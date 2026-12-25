@@ -49,7 +49,7 @@ Adding a model: copy the template in `db/models/README.md` into `db/models/<name
 
 Production runs on Azure Cosmos DB for MongoDB, which supports most but not all MongoDB features:
 
-- Store things that belong together in one document (a team with its members), since there are no joins.
+- Embed data that belongs to one parent (a team's members inside the team document): one read instead of several, and it can't go out of sync. Reference shared or unbounded data by ID (an event many teams register for) and load it with Mongoose `populate()`. There are no foreign keys, so the app has to keep references valid.
 - Sorting on a field needs an index on it (`schema.index({ createdAt: -1 })`).
 - Unique indexes (e.g. on email) only work if created before the collection has data. Add them with the model, not later.
 

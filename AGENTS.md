@@ -16,7 +16,8 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 - The connection is `db/index.ts`: `await connectDB()` before using any model. Don't call `mongoose.connect` anywhere else.
 - Models live in `db/models/`, one per file, following `db/models/README.md` (keep the `models.X ||` guard).
 - Use the database only in server code (Server Components, Route Handlers, Server Actions), never in `"use client"` files.
-- Cosmos DB limits: no joins (embed related data), sorts need an index, unique indexes must be defined with the model before data exists.
+- Data modeling: embed data owned by one parent (team members in the team); reference shared or unbounded data by ID and use `populate()`. No foreign keys, so keep references valid in code.
+- Cosmos DB limits: sorts need an index; unique indexes must be defined with the model before data exists; multi-document transactions only within one collection.
 
 ## Before finishing
 
