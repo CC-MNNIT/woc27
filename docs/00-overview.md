@@ -114,6 +114,8 @@ The registration, development and final evaluation dates come from the calendar 
 | Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
 | Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
+| The three rooms are a strip of full-screen paintings right under the castle; flying in is added on top | Swiping, links such as `/#devjam`, search and no JavaScript all keep working, and nobody misses the event details |
+| PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions

@@ -44,18 +44,18 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 5. Registration
 
-- [ ] `Team` model and indexes, tested on Azure Cosmos DB
-- [ ] Form steps and server checks
-- [ ] Success screen with team ID
+- [ ] `Team` model and indexes, tested on Azure Cosmos DB. Built and tested on local MongoDB. The `teams` collection must be empty when its unique indexes are first made, so submit a test team on Azure early
+- [x] Form steps and server checks. All three events sent on laptop and phone sizes in Chromium, by keyboard too
+- [x] Success screen with team ID
 - [ ] Team count lights the castle windows
 - [x] Organiser page with Excel and CSV. Checked on the production build with invented teams: tampered and expired cookies, bursts of guesses, both files, 500 teams. Still to try: a login and a block on Cosmos DB, and the files in real Excel
-- [ ] Automated tests for the form rules, repeats and closing time
+- [x] Automated tests for the form rules and closing time. Repeats were tested with simultaneous requests against a production build and local MongoDB
 
 ## 6. PS book
 
-- [ ] Flat version first, for phones and as the fallback
+- [ ] Flat version first, for phones and as the fallback. Built. On an M2 MacBook a page turn runs at about 60 fps, longest frame 38 ms with the processor slowed 4x (83 ms for a 40-paragraph problem, over the 50 ms target). Tick after Safari and a real Android phone
 - [ ] 3D book, page lift, Next and Previous
-- [ ] Links like `/ps/3`
+- [x] Links like `/ps/3`
 - [ ] Real PS in place of the dummy ones
 
 ## 7. Leaderboard
