@@ -176,6 +176,6 @@ function summary(step: Step, draft: Draft, broken: Errors) {
   if (step === "event") return findEvent(draft.event)?.name;
   if (step === "team") return draft.name.trim();
   if (step === "question" && draft.event === "codestart") return draft.members.map((member) => member.codeforces.trim()).join(", ");
-  if (step === "question") return fill(text.question.psShort, { number: String(readPsNumber(draft.psNumber)).padStart(2, "0") });
-  return "";
+  const ps = readPsNumber(draft.psNumber);
+  return step === "question" && ps !== null ? fill(text.question.psShort, { number: String(ps).padStart(2, "0") }) : "";
 }
