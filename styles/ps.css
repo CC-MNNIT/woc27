@@ -1,7 +1,8 @@
-/* The PS book, flat. All pictures in public/book are painted by art/book. */
+/* The PS book, flat. All pictures in public/book are painted by art/book.
+   Next.js keeps pages someone has left in the document, with style="display: none". Hence the :not([style*="none"]). */
 
 /* A new page starts at its top at once, without scrolling there. */
-html:has(.desk) { scroll-behavior: auto; }
+html:has(.desk:not([style*="none"])) { scroll-behavior: auto; }
 
 .desk {
   --u: 1px; /* one unit of the painted frames; smaller on phones */
@@ -24,7 +25,7 @@ html:has(.desk) { scroll-behavior: auto; }
 
 /* The menu is clear over the desk too, even on a page too short to scroll. */
 @supports (animation-timeline: scroll()) {
-  body:has(.desk) .menu::before { opacity: 0; animation-name: menu-over-desk; }
+  body:has(.desk:not([style*="none"])) .menu::before { opacity: 0; animation-name: menu-over-desk; }
 }
 
 @keyframes menu-over-desk {
@@ -37,7 +38,7 @@ html:has(.desk) { scroll-behavior: auto; }
 
 @media (min-width: 68.001rem) {
   .desk { --beside: calc((100% - 76rem) / 4); }
-  .desk:has(.tabs) { --beside: calc((100% - 67rem) / 4); }
+  .desk:has(.tabs:not([style*="none"])) { --beside: calc((100% - 67rem) / 4); }
 
   .desk-candle, .desk-quill {
     display: block;
@@ -50,13 +51,13 @@ html:has(.desk) { scroll-behavior: auto; }
   .desk-quill { top: 17rem; right: calc(var(--beside) - 8rem); width: 16.65rem; height: 35.1rem; background-image: url("/book/quill.webp"); }
 }
 
-.book {
+.ps-book {
   position: relative;
   margin-inline: auto;
 }
 
 /* Boards, page block and shadow. The leaf lies on top, 66 units in from the edge of the picture. */
-.book::before {
+.ps-book::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -66,8 +67,8 @@ html:has(.desk) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
-.book { width: min(100% - 7rem, 76rem); }
-.book:has(.tabs) { width: min(100% - 16.5rem, 67rem); }
+.ps-book { width: min(100% - 7rem, 76rem); }
+.ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); }
 
 .leaf {
   position: relative;
@@ -105,7 +106,7 @@ html:has(.desk) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
-.book:has(.tabs) .leaf::after {
+.ps-book:has(.tabs:not([style*="none"])) .leaf::after {
   left: 0;
   width: calc(130 * var(--u));
   margin-left: 0;
@@ -364,8 +365,8 @@ html:has(.desk) { scroll-behavior: auto; }
 ::view-transition { pointer-events: none; }
 
 /* Only the page moves. The desk and the boards are simply there. */
-html:has(.desk)::view-transition-old(root),
-html:has(.desk)::view-transition-new(root) { animation: none; }
+html:has(.desk:not([style*="none"]))::view-transition-old(root),
+html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: none; }
 
 ::view-transition-group(.leaf-under),
 ::view-transition-group(.leaf-return),
@@ -399,11 +400,80 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
   ::view-transition-new(*) { animation: none !important; }
 }
 
+/* ---- the 3D book, on laptops: lib/scene/book. <html data-book> says what may show (see director.ts there) ---- */
+
+.desk-scene { display: none; }
+
+@media screen {
+  [data-book] .menu { animation: none; }
+
+  [data-book] .desk {
+    display: flow-root;
+    --above: 7.6rem;
+    --open: min(100% - 11rem, 76rem); /* width of the open pages */
+    --tall: clamp(36rem, 100svh - 12.6rem, 46rem);
+    min-height: calc(100svh + 1px); /* always scrolls a little: on a page that can't, the menu would keep the bar it got while scrolled */
+    padding-block: var(--above) 0;
+    background: var(--color-ink);
+  }
+
+  [data-book] .desk::before,
+  [data-book] .ps-book::before,
+  [data-book] .leaf::before,
+  [data-book] .leaf::after,
+  [data-book] .desk-candle,
+  [data-book] .desk-quill { display: none; }
+
+  [data-book] .desk-scene {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  /* Behind the contents the canvas scrolls with the text. Behind a problem, which can be long, it stays in the window. */
+  [data-book] .desk-canvas { position: sticky; top: 0; height: 100%; }
+  [data-book] .desk:has(.tabs:not([style*="none"])) .desk-canvas { height: 100svh; }
+  .desk-spread { position: absolute; top: var(--above); left: 50%; width: var(--open); height: var(--tall); transform: translateX(-50%); visibility: hidden; }
+  .desk-canvas canvas { animation: castle-in 0.35s; }
+
+  [data-book] .ps-book { width: var(--open); padding-bottom: 5rem; }
+  [data-book] .leaf { min-height: var(--tall); background: none; }
+  [data-book] .spread { padding-block: 3rem 2.5rem; }
+  [data-book] .title-picture { width: min(100%, 24rem, 41svh); }
+  /* The page in front runs off the bottom of the window, like anything held close. */
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); margin-bottom: -1.5rem; padding-bottom: 0; }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf {
+    min-height: calc(100svh - var(--above) + 1.5rem);
+    background: var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+    box-shadow: -26px 34px 70px rgb(7 6 13 / 0.62);
+  }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf::before { display: block; }
+
+  /* Hidden from sight only: it can still be read aloud and reached by keyboard. */
+  [data-book="busy"] :is(.leaf, .tabs),
+  [data-book="wait"] .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf { opacity: 0; }
+  [data-book="busy"] .leaf :is(.ink, .ps-picture) { animation: none; }
+  [data-book="landed"] .spread { animation: strip 0.18s ease-out; }
+  /* If the 3D book never comes */
+  [data-book="wait"] .leaf { animation: late 0.3s 6s forwards; }
+
+  /* The page has just come to the front: first its title and picture, then all of the text at once. */
+  [data-book="landed"] .ink { animation-duration: 0.3s; }
+  [data-book="landed"] .leaf :is(.ps-story, .ps-part) { animation: strip 0.12s 0.4s backwards; }
+
+  [data-book]::view-transition-new(.leaf-rise) { animation: none; }
+
+  @keyframes late { to { opacity: 1; background: var(--color-parchment); } }
+}
+
 /* ---- narrower screens: the tabs move to the bottom, in reach of a thumb ---- */
 
 @media (max-width: 68rem) {
-  .desk:has(.tabs) { padding-bottom: 7.5rem; }
-  .book, .book:has(.tabs) { width: calc(100% - 2.5rem); }
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 7.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 2.5rem); }
 
   .tabs {
     position: fixed;
@@ -425,7 +495,7 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- too narrow for two pages side by side, or for headings in the margin ---- */
 
 @media (max-width: 60rem) {
-  .book:not(:has(.tabs)) .leaf::after { display: none; }
+  .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf::after { display: none; }
   .spread { columns: auto; }
   .index, .spread-long .index { max-width: 36rem; margin: 2.5rem auto 0; }
 
@@ -437,8 +507,8 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 
 @media (max-width: 48rem) {
   .desk { --u: 0.5px; padding: 5.25rem 0 2.5rem; }
-  .desk:has(.tabs) { padding-bottom: 6.5rem; }
-  .book, .book:has(.tabs) { width: calc(100% - 1.75rem); }
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 6.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 1.75rem); }
   .leaf { font-size: 1.0625rem; min-height: calc(100svh - 11rem); }
   .leaf h1 { font-size: 2.35rem; }
 
@@ -489,10 +559,10 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- on paper ---- */
 
 @media print {
-  .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
+  .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
   html, body, .desk, .leaf { background: none; color: #000; }
-  .desk, .desk:has(.tabs) { min-height: 0; padding: 0; }
-  .book, .book:has(.tabs) { width: auto; }
+  .desk, .desk:has(.tabs:not([style*="none"])) { min-height: 0; padding: 0; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: auto; }
   .leaf { min-height: 0; font-size: 11pt; }
   .spread { columns: auto; padding: 0; }
   .ps { padding: 0; }

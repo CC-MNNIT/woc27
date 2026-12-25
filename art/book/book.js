@@ -1,8 +1,9 @@
-// Paints everything the flat PS book uses, in the castle's ink and colours, and shows it on one page.
+// Paints everything the PS book uses, flat and 3D, in the castle's ink and colours, and shows it on one page.
 // Each canvas has a file name and a quality. They are saved to public/book/ as WebP, with alphaQuality 60 to keep them
 // small (sharp, which comes with Next.js, can do that). ?only=tower paints one.
 
 import * as pieces from "./pieces.js";
+import * as scene from "./scene.js";
 import * as surfaces from "./surfaces.js";
 
 /** name: [painter, pixels per unit, WebP quality, 0 to 100] */
@@ -20,6 +21,11 @@ const list = {
   sprig: [pieces.paintSprig, 2, 84],
   dab: [pieces.paintDab, 2, 84],
   tab: [pieces.paintTab, 2, 84],
+  // only for the 3D book
+  room: [scene.paintRoom, 1.2, 70],
+  props: [scene.paintProps, 1.5, 80],
+  leather: [scene.paintLeather, 1.5, 74],
+  script: [scene.paintScript, 1, 70],
 };
 
 const only = new URLSearchParams(location.search).get("only");

@@ -14,7 +14,7 @@ const keys: Record<string, Turn> = { ArrowLeft: "previous", ArrowRight: "next", 
 let pressed: Turn | null = null;
 
 /** Jump to the end of the page turn and the ink. Leaves alone anything that is tied to scrolling. */
-function finishMotion() {
+export function finishMotion() {
   for (const animation of document.getAnimations()) {
     if (animation instanceof CSSAnimation && animation.timeline === document.timeline) animation.finish();
   }

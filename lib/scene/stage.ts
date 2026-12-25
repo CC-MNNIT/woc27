@@ -103,6 +103,18 @@ class Stage {
     surface.canvas.remove();
   }
 
+  /** False without WebGL. Ask before downloading a large scene. */
+  available() {
+    this.surface ??= this.create();
+    return this.surface !== null && !this.surface.gl.isContextLost();
+  }
+
+  /** The place the scene is in may have changed size just now: fit the canvas to it in the next frame, before it is painted. */
+  refit() {
+    this.resized = true;
+    this.wake();
+  }
+
   /** Something changed, so draw again. Cheap to call often. */
   wake() {
     if (this.frameId || !this.show?.ready || !this.visible || this.covered || document.hidden) return;
