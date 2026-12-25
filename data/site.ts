@@ -164,6 +164,7 @@ export const speakerSection = {
 //     links: [{ label: "LinkedIn", href: "https://..." }],
 //   }
 // Photo: only if the speaker agrees to it being public. See "HOW TO ADD A PHOTO" below. No photo? Leave the line out.
+// While this is `null`, a cloth covers the frame. With a speaker here, it slides off as people scroll.
 // Links: only the ones they gave you. No links? Write `links: []`.
 export const speaker: Speaker | null = null;
 
@@ -181,7 +182,9 @@ export const teamSection = {
 // 1. Ask the person. This repo and the site are public, so use a photo only if they agree.
 // 2. Run `node art/people/photo.mjs ~/Downloads/photo.jpg full-name`. It cuts the photo to shape, makes it small,
 //    removes hidden details such as the place it was taken, and saves public/people/full-name.webp.
-// 3. Write `photo: "full-name.webp"` here. The page adds the ink-wash colours itself.
+//    For the speaker, add the word speaker at the end: `node art/people/photo.mjs ~/Downloads/photo.jpg full-name speaker`.
+//    That saves three pictures (an ink sketch, a watercolour and the photo). Commit all three.
+// 3. Write `photo: "full-name.webp"` in the person's line. The page adds the ink-wash colours itself.
 // No photo, or not sure? Leave `photo` out, and a painted candle hangs in the frame.
 export const team: TeamMember[] = [];
 
