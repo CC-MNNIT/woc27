@@ -117,4 +117,5 @@ The registration, development and final evaluation dates come from the calendar 
 | Who are the speaker and sponsors? | Hide those sections until confirmed |
 | Who is on this year's team, with photos? | Hide the section. The list in `data/site.ts` is last year's |
 | What are the WhatsApp group links? | Hide the link on the success screen |
+| How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
 | Who adds the organiser password in Azure? | Must be done before launch |
