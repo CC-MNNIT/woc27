@@ -1,4 +1,4 @@
-import type { EventId, EventInfo, FaqItem, IconName, TimelineStop } from "./types";
+import type { EventId, EventInfo, FaqItem, IconName, Speaker, Sponsor, TeamMember, TimelineStop } from "./types";
 
 // ALL text and content shown on the website lives in this file: edit here, not in components.
 // The one exception, planned in docs/03-features.md, is long lists: the problem statements and the results.
@@ -134,6 +134,59 @@ export const timeline: TimelineStop[] = [
   { date: "2027-01-19", when: "19 January", title: "Mid evaluation" },
   { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
 ];
+
+// ---- Speaker, team and sponsors ----
+// Each of these sections stays off the site until its list is filled in. Add only what the club has confirmed.
+
+// The words around the names. {name} and {site} are filled in by the page. Draft
+export const people = {
+  photo: "Portrait of {name}", // read out by screen readers
+  link: "{name} on {site}", // read out by screen readers
+  sites: { linkedin: "LinkedIn", instagram: "Instagram", github: "GitHub" },
+};
+
+export const speakerSection = { label: "Our speaker" }; // draft
+
+// HOW TO ADD THE SPEAKER: replace `null` with
+//   {
+//     name: "Full Name",
+//     role: "What they do, and where",
+//     about: ["One or two sentences.", "Each line in quotes becomes a paragraph. Two or three are enough."],
+//     photo: "full-name.webp",
+//     links: [{ label: "LinkedIn", href: "https://..." }],
+//   }
+// Photo: only if the speaker agrees to it being public. See "HOW TO ADD A PHOTO" below. No photo? Leave the line out.
+// Links: only the ones they gave you. No links? Write `links: []`.
+export const speaker: Speaker | null = null;
+
+export const teamSection = {
+  title: "The portrait stair", // draft
+  intro: "The Computer Coding Club members who run Weekend of Code 10.0.", // draft
+};
+
+// HOW TO ADD THE TEAM: one line per person, in the order they should hang.
+//   { name: "Full Name", photo: "full-name.webp", linkedin: "https://...", instagram: "https://...", github: "https://..." },
+// Only `name` is needed. Leave out every link a person has not given you; don't look it up for them.
+//
+// HOW TO ADD A PHOTO
+// 1. Ask the person. This repo and the site are public, so use a photo only if they agree.
+// 2. Run `node art/people/photo.mjs ~/Downloads/photo.jpg full-name`. It cuts the photo to shape, makes it small,
+//    removes hidden details such as the place it was taken, and saves public/people/full-name.webp.
+// 3. Write `photo: "full-name.webp"` here. The page adds the ink-wash colours itself.
+// No photo, or not sure? Leave `photo` out, and a painted candle hangs in the frame.
+export const team: TeamMember[] = [];
+
+export const sponsorsSection = {
+  title: "The lamplit street", // draft
+  intro: "The sponsors who keep the lamps burning.", // draft
+};
+
+// HOW TO ADD A SPONSOR: one line each, the biggest first.
+//   { name: "Company Name", tier: "Gold sponsor", logo: "company-name.svg", href: "https://..." },
+// Logo: put the file the sponsor sent in public/sponsors/. SVG is best; otherwise a PNG or WebP about 600 pixels wide,
+// under 40 KB. It hangs on a light board, so ask for the version made for light backgrounds. Never redraw or recolour it.
+// Tier: keep it under about 20 letters. Add this year's sponsors only.
+export const sponsors: Sponsor[] = [];
 
 export const faqSection = {
   title: "Owl post", // draft
@@ -313,89 +366,6 @@ export const socials: { label: string; href: string; icon: IconName }[] = [
   { label: "Instagram", href: "https://www.instagram.com/weekend.of.code.mnnit/", icon: "instagram" },
   { label: "GitHub", href: "https://github.com/CC-MNNIT/", icon: "github" },
   { label: "Discord", href: "https://discord.com/invite/kdmEqqGjgC", icon: "discord" },
-];
-
-// Last year's list. The team section stays hidden until this year's list and photos are confirmed.
-export const team: { name: string; linkedin?: string; instagram?: string }[] = [
-  {
-    "name": "Shourya Mishra",
-    "linkedin": "https://www.linkedin.com/in/shourya-mishra-33482227b/",
-    "instagram": "https://www.instagram.com/shouryamishra07/"
-  },
-  {
-    "name": "Sakshi Patil",
-    "linkedin": "http://www.linkedin.com/in/sakshi--patil",
-    "instagram": "https://www.instagram.com/sakshipatil_1111/"
-  },
-  {
-    "name": "Samudraneel Sarkar",
-    "linkedin": "https://in.linkedin.com/in/samudraneel-sarkar",
-    "instagram": "https://www.instagram.com/samudraneel05/"
-  },
-  {
-    "name": "Shubhranshu Mishra",
-    "linkedin": "https://www.linkedin.com/in/shubhranshu-mishra-092311256/",
-    "instagram": "https://www.instagram.com/shubhranshu_1718/"
-  },
-  {
-    "name": "Prakhar Garg",
-    "linkedin": "https://www.linkedin.com/in/prakhar-garg-251659282/",
-    "instagram": "https://www.instagram.com/prakhar_garg1405/"
-  },
-  {
-    "name": "Arjun Gaur",
-    "linkedin": "https://www.linkedin.com/in/arj0n-g0d/"
-  },
-  {
-    "name": "Rishi Prasad Sulakhe",
-    "linkedin": "https://www.linkedin.com/in/rishiprasadsulakhe/",
-    "instagram": "https://www.instagram.com/rishi.sulakhe/"
-  },
-  {
-    "name": "Ayush Tiwari",
-    "linkedin": "https://www.linkedin.com/in/ayush-tiwari-84a823281",
-    "instagram": "https://www.instagram.com/ayushtiwari5071/"
-  },
-  {
-    "name": "Harshit K. Jayaswal",
-    "linkedin": "https://www.linkedin.com/in/kharshit801/",
-    "instagram": "https://www.instagram.com/harshitk.jayaswal/"
-  },
-  {
-    "name": "Parth Panchiwala",
-    "linkedin": "https://www.linkedin.com/in/parth-panchiwala-09366522b/",
-    "instagram": "https://www.instagram.com/parth.panchi/"
-  },
-  {
-    "name": "Naman Agarwal",
-    "linkedin": "https://www.linkedin.com/in/naman-agarwal-a79b44286/",
-    "instagram": "https://www.instagram.com/imnaman0905/"
-  },
-  {
-    "name": "Abhay Sachan",
-    "linkedin": "https://www.linkedin.com/in/abhaysachan01",
-    "instagram": "https://www.instagram.com/abhaysachan01/"
-  },
-  {
-    "name": "Surya Pratap Singh",
-    "linkedin": "https://www.linkedin.com/in/surya-pratap-singh-652473313/",
-    "instagram": "https://www.instagram.com/surya_pratap_singh999/"
-  },
-  {
-    "name": "Himanshu Kumar",
-    "linkedin": "https://www.linkedin.com/in/himanshukumar46",
-    "instagram": "https://www.instagram.com/himanshu_222_._"
-  },
-  {
-    "name": "Shanu Kumawat",
-    "linkedin": "https://www.linkedin.com/in/shanukumawat/",
-    "instagram": "https://www.instagram.com/shanu.kumawat01/"
-  },
-  {
-    "name": "Uditansh Srivastava",
-    "linkedin": "https://www.linkedin.com/in/uditansh-srivastava/",
-    "instagram": "https://www.instagram.com/uditansh2509/"
-  }
 ];
 
 // The password-protected page for organisers. Nothing here may point to it from the public pages.
