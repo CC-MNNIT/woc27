@@ -1,12 +1,13 @@
-// Small WebGL2 helpers for scenes that are one full-screen pass.
+// Small WebGL2 helpers for the castle and the rooms.
 
 const VERTEX = `#version 300 es
 void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2, gl_VertexID&2)*2.-1., 0., 1.); }`;
 
-export function buildProgram(gl: WebGL2RenderingContext, fragment: string) {
+/** Without a vertex shader of its own, the program fills the whole screen. */
+export function buildProgram(gl: WebGL2RenderingContext, fragment: string, vertex = VERTEX) {
   const program = gl.createProgram();
   const shaders = [
-    [gl.VERTEX_SHADER, VERTEX],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ].map(([type, source]) => {
     const shader = gl.createShader(type as number)!;

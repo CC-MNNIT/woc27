@@ -48,6 +48,11 @@ class Stage {
   private sizes: ResizeObserver | null = null;
   private sight: IntersectionObserver | null = null;
 
+  /** Where the current scene is shown, if there is one */
+  get host() {
+    return this.show?.host ?? null;
+  }
+
   /**
    * Shows a scene inside `host`, replacing the one before it. Resolves to true once its first frame is on screen,
    * or false if WebGL isn't available or another scene took over. Then the picture under the canvas stays visible.
