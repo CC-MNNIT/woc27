@@ -1,3 +1,4 @@
+import Sunrise from "@/components/register/Sunrise";
 import Castle from "@/sections/Castle";
 import Events from "@/sections/Events";
 import Faq from "@/sections/Faq";
@@ -21,8 +22,7 @@ export default function Home() {
         <Faq />
       </div>
       <div className="sunrise">
-        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-        <img className="sunrise-picture" src="/art/sunrise.webp" alt="" width={1920} height={1330} loading="lazy" decoding="async" />
+        <Sunrise />
         <Register />
         <SiteFooter />
       </div>

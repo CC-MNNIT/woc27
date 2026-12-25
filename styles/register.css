@@ -29,7 +29,7 @@
 .book a:not(.button) { font-weight: 700; text-decoration: underline; }
 
 /* The line where the two pages meet */
-.book:not(.book-shut)::before {
+.book::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 41.667%;
@@ -44,20 +44,69 @@
 .book h2 + p { margin-top: 0.9rem; }
 #register:focus-visible, #register-step:focus-visible { outline: none; }
 
-/* ---- no form: too early, or too late ---- */
+/* ---- no form: too early, or too late. The shut book stands on a jetty, with a candle beside it ---- */
 
-.book-shut {
-  display: block;
-  min-height: 0;
-  padding: calc(var(--page-pad) * 1.3) var(--page-pad);
-  background:
-    linear-gradient(90deg, rgb(107 52 51 / 0.16), transparent 5rem calc(100% - 5rem), rgb(107 52 51 / 0.16)),
-    linear-gradient(rgb(107 52 51 / 0.1), transparent 4rem calc(100% - 4rem), rgb(107 52 51 / 0.14)),
-    var(--color-parchment);
+.shut-book {
+  --u: calc(100cqw / 1120); /* one unit of the painting */
+  position: relative;
+  display: grid;
+  min-height: calc(1024px * 720 / 1120);
+  color: var(--color-ink);
+  font-variant-numeric: lining-nums;
 }
 
-.notice { margin-bottom: 0.35rem; font-size: 1.35rem; font-weight: 700; line-height: 1.35; }
-.book-message { font: 1.5rem/1.35 var(--font-story); margin-top: 1rem; }
+.shut-picture { position: absolute; inset: 0; container-type: inline-size; }
+.shut-cover { width: 100%; height: 100%; } /* gets taller with the label */
+
+.shut-seal { position: absolute; left: 51.6%; top: 25%; width: 14.5%; rotate: 9deg; filter: drop-shadow(0 3px 2px rgb(12 6 12 / 0.6)); }
+
+/* A label pasted on the leather */
+.shut-label {
+  position: relative;
+  align-self: center;
+  width: 41%;
+  margin: 5.5% 0 25% 9.2%;
+  padding: 1.75rem 1.9rem 1.6rem;
+  background:
+    linear-gradient(90deg, rgb(107 52 51 / 0.16), transparent 2rem calc(100% - 2rem), rgb(107 52 51 / 0.16)),
+    linear-gradient(rgb(107 52 51 / 0.12), transparent 2rem calc(100% - 2rem), rgb(107 52 51 / 0.18)),
+    var(--color-parchment);
+  box-shadow: 0 0 0 1px var(--color-ink), 0 2px 5px 1px rgb(12 6 12 / 0.55);
+  rotate: -0.5deg;
+}
+
+.shut-label h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
+.days-left { min-height: 1.25em; margin-top: 0.75rem; font: italic 1.9rem/1.25 var(--font-story); color: var(--color-oxblood); }
+.notice { margin-block: 0.75rem 0.35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+
+/* The candle: the wax stands behind the rim of its cup, one ring lower every day. */
+.hour-candle {
+  --c: calc(1.12 * var(--u));
+  --down: calc(var(--burnt) * 21.14 * var(--c));
+  position: absolute;
+  left: 74.2%;
+  bottom: 19.6%;
+  width: calc(200 * var(--c));
+  height: calc(96 * var(--c));
+}
+
+.hour-candle > * { position: absolute; }
+.hour-candle img { display: block; width: 100%; }
+.hour-dish { inset: auto 0 0; }
+.hour-wax { left: calc(55 * var(--c)); bottom: calc(58 * var(--c)); width: calc(70 * var(--c)); height: calc(330 * var(--c)); overflow: hidden; }
+.hour-wax img { transform: translateY(var(--down)); }
+.hour-flame { left: calc(21 * var(--c)); bottom: calc(355 * var(--c)); width: calc(140 * var(--c)); transform: translateY(var(--down)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hour-flame img { transform-origin: 50% 80%; animation: flame-stirs 3.4s ease-in-out infinite; }
+}
+
+@keyframes flame-stirs {
+  18% { transform: scale(0.97, 1.05) skewX(-2deg); }
+  37% { transform: scale(1.02, 0.95) skewX(1.5deg); }
+  55% { transform: scale(0.98, 1.03) skewX(3deg); }
+  78% { transform: scale(1.01, 0.97) skewX(-1.5deg); }
+}
 
 /* ---- left page: what is written so far ---- */
 
@@ -184,10 +233,83 @@
 .member { display: grid; grid-template-columns: 2fr 3fr; gap: 0 1.5rem; overflow-wrap: anywhere; }
 .privacy { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 
+/* ---- the cover, and the pages that turn ---- */
+
+.book-cover { display: none; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .book { view-timeline: --book block 0px; }
+
+    /* Scrolling opens it, before the book is half-way up the window. It never catches a click. */
+    .book-cover {
+      display: block;
+      position: absolute;
+      z-index: 3;
+      inset: -0.8rem -0.8rem calc(-0.8rem - 5px);
+      background: url("/art/book-cover.webp") 0 0 / 100% 100%;
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: cover-opens 1ms linear both;
+      animation-timeline: --book;
+      animation-range: cover 10svh cover 46svh;
+    }
+
+    .book:focus-within > .book-cover { display: none; }
+  }
+}
+
+@keyframes cover-opens {
+  from { transform: perspective(2600px) rotateY(0deg); }
+  80% { opacity: 1; }
+  to { transform: perspective(2600px) rotateY(-100deg); opacity: 0; visibility: hidden; }
+}
+
+/* Only a copy, made and moved in components/register/turn.ts */
+.turning-page {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 0 41.667%;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgb(22 19 29 / 0.24), transparent 3rem calc(100% - 5rem), rgb(107 52 51 / 0.16)),
+    linear-gradient(rgb(107 52 51 / 0.1), transparent 4rem calc(100% - 4rem), rgb(107 52 51 / 0.14)),
+    var(--color-parchment);
+  box-shadow: 0 0 0 1px var(--rule);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
 /* ---- after submitting ---- */
 
 .book-done { min-height: 26rem; }
 .book-done .page { align-self: center; }
+
+.signed { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 1.25rem; margin-top: 1.5rem; }
+
+.signed-name {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-bottom: 0.1em;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+  font: italic clamp(1.9rem, 3.2vw, 2.75rem)/1.25 var(--font-story);
+  color: var(--color-oxblood);
+}
+
+.signed-seal { width: 6.5rem; height: 6.5rem; margin-top: -0.7rem; } /* on the end of the line */
+.signed-event { margin-top: 0.75rem; font-size: 1.1875rem; font-weight: 700; }
+
+/* While the pen writes, copies of the lines lie over the name. */
+.signed[data-writing] .signed-name { opacity: 0; }
+.signed-sheet { position: absolute; inset: 0; pointer-events: none; font: italic clamp(1.9rem, 3.2vw, 2.75rem)/1.25 var(--font-story); color: var(--color-oxblood); }
+.signed-sheet div { position: absolute; overflow: hidden; }
+.signed-sheet span { display: block; width: max-content; white-space: pre; }
+.signed-quill { position: absolute; left: -0.6rem; top: -10.35rem; width: 9.15rem; max-width: none; } /* the tip of the nib is at 0, 0 */
+
+.window-line { margin-top: 1rem; }
+.window-line .text-button { min-height: 0; padding-block: 0.3rem; }
+
 
 .team-id {
   display: block;
@@ -209,9 +331,19 @@
       var(--color-parchment);
   }
 
-  .book:not(.book-shut)::before { display: none; }
+  .book::before { display: none; }
+  .turning-page { inset: 0; }
   .page { padding: 1.5rem 1.25rem; }
   .page-index { padding-bottom: 0; }
+
+  /* The candle stands in front of a narrower book. */
+  .shut-book { --u: calc(100cqw / 420); width: 100%; max-width: 25rem; min-height: min(calc((100vw - 2.5rem) * 700 / 420), 41.67rem); margin-inline: auto; }
+  .shut-seal { left: 69.5%; top: 15%; width: 26%; }
+  .shut-label { width: 63%; margin: 9% 0 40% 11.5%; padding: 1.15rem 1rem 1rem; }
+  .shut-label h2 { font-size: 1.7rem; }
+  .days-left { font-size: 1.5rem; margin-top: 0.5rem; }
+  .notice { text-wrap: balance; margin-block: 0.5rem 0.25rem; font-size: 1.0625rem; }
+  .hour-candle { --c: calc(0.68 * var(--u)); left: 69%; bottom: 19%; }
   .page-index nav, .page-index[data-started] { display: none; }
   .progress { font-size: 1rem; }
   .book-done .page:first-child { padding-bottom: 0; }

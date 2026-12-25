@@ -5,8 +5,11 @@ import { registerSection } from "@/data/site";
 import { findEvent, pickEvent, type Draft } from "@/lib/registration/draft";
 import { focusStep } from "@/lib/registration/open";
 import { check, fill, readPsNumber, stepOf, stepsFor, type Errors, type Step } from "@/lib/registration/rules";
+import { keepWindow, windowFor } from "@/lib/registration/windows";
+import windows from "@/public/art/sunrise-windows.json";
 import { clearDraft, getSaved, serverSaved, setSaved, subscribe } from "@/lib/registration/saved";
 import type { ProblemTitle } from "./RegisterBook";
+import { turnPage } from "./turn";
 import { CheckStep, EventStep, LeaderStep, QuestionStep, stepTitle, TeamStep, type StepProps } from "./steps";
 
 const text = registerSection;
@@ -15,7 +18,7 @@ const views = { leader: LeaderStep, event: EventStep, team: TeamStep, question: 
 
 const stepErrors = (errors: Errors, step: Step) => Object.keys(errors).filter((field) => stepOf(field) === step);
 
-export default function RegisterForm({ problems }: { problems: ProblemTitle[] }) {
+export default function RegisterForm({ problems, lastDay }: { problems: ProblemTitle[]; lastDay: boolean }) {
   const { draft, step, reachedCheck } = useSyncExternalStore(subscribe, getSaved, serverSaved);
   // Errors from the rules show only after someone presses Next, and then follow every key they type.
   const [shown, setShown] = useState<string[]>([]);
@@ -41,7 +44,11 @@ export default function RegisterForm({ problems }: { problems: ProblemTitle[] })
     if (lookForError) form.current?.querySelector<HTMLElement>("[data-wrong]")?.focus();
   }, [lookForError]);
 
+  /** Turns a page of the book, before the form changes. */
+  const turnTo = (next: Step) => next !== step && turnPage(form.current, steps.indexOf(next) > steps.indexOf(step));
+
   const goTo = (next: Step) => {
+    turnTo(next);
     setShown([]);
     setSaved({ step: next, reachedCheck: reachedCheck || next === "check" });
     focusStep();
@@ -74,13 +81,14 @@ export default function RegisterForm({ problems }: { problems: ProblemTitle[] })
     startSending(async () => {
       const result = await register(draft).catch(() => ({ errors: { form: text.errors.offline } as Errors }));
       if ("receipt" in result) {
-        clearDraft(result.receipt);
-        focusStep();
+        keepWindow(windowFor(result.receipt, windows));
+        clearDraft(result.receipt); // shows the team ID
         return;
       }
       setFromServer(result.errors);
       const wrong = steps.find((name) => stepErrors(result.errors, name).length > 0) ?? "check";
       if (wrong === "check") return;
+      turnTo(wrong);
       setSaved({ step: wrong });
       setLookForError((count) => count + 1);
     });
@@ -112,7 +120,7 @@ export default function RegisterForm({ problems }: { problems: ProblemTitle[] })
     <div className="book">
       <div className="page page-index" data-started={position > 0 || undefined}>
         <h2>{text.title}</h2>
-        <p>{text.closes}</p>
+        <p>{lastDay ? text.closesToday : text.closes}</p>
         <nav aria-label={text.stepsLabel}>
           <ol>
             {steps.map((name, i) => {
@@ -165,6 +173,8 @@ export default function RegisterForm({ problems }: { problems: ProblemTitle[] })
           )}
         </p>
       </form>
+      {/* Swings open as the visitor scrolls to the book. */}
+      <div className="book-cover" aria-hidden="true" />
     </div>
   );
 }
