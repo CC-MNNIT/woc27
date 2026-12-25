@@ -62,7 +62,7 @@ a { text-underline-offset: 0.2em; }
   }
 
   /* Its tip lights up over anything that can be clicked. */
-  :is(a, button, summary, label, select, [role="button"]):not(:disabled) {
+  :is(a, button, summary, label, select, [role="button"], .wand-bar):not(:disabled) {
     cursor: url("/cursor/broom-lit.png") 2 2, pointer;
     cursor: image-set(url("/cursor/broom-lit.png") 1x, url("/cursor/broom-lit-2x.png") 2x) 2 2, pointer;
   }

@@ -107,6 +107,7 @@ The registration, development and final evaluation dates come from the calendar 
 | Teams can't edit after submitting; they contact an organiser | Much simpler to build |
 | One fixed sharpness and a steady 60 fps, with one safety step | See `04-quality.md` |
 | The mouse cursor is a small broomstick, on laptops only | Asked for by Aryan. It is a plain CSS cursor, so it can't lag or cost frames |
+| The scroll bar is a small wand with a trail of sparks, on laptops only | Asked for by Aryan, in place of the white bar. It lies over the page, moves by CSS alone and can be dragged |
 | The letter also shows the event name and the registration dates | A first visitor sees the facts at once, before breaking the seal |
 | With "reduce motion" on, the letter is skipped too | The finished castle shows straight away |
 | Nobody can be in two teams for one event: kept by a separate `signups` collection, one record per person per event | Azure Cosmos DB ignores values inside arrays in unique indexes ([Microsoft's page](https://learn.microsoft.com/azure/cosmos-db/mongodb/indexing)) |

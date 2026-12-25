@@ -69,6 +69,12 @@ The sky moves from dusk to deep night to sunrise down the page. Text must stay r
 - In text fields it is the normal text cursor. Phones have no cursor.
 - It is a CSS cursor image, 32 pixels, never an element that follows the mouse. Drawn in `art/cursor/`.
 
+## Scroll bar
+
+- On laptops the scroll bar is a wand, tip up, that moves down the right edge with the page and leaves gold sparks above it. Our own design, not one from a film or a book.
+- It can be dragged, and a click above or below it jumps there. It is hidden while the letter is open and on pages that don't scroll.
+- CSS moves it (`styles/wand.css`), so it can't lag behind the page. Phones, and browsers without scroll-driven animations, keep their own bar. Drawn in `art/wand/`.
+
 ## Sound
 
 - **Background:** soft wind and candle crackle, slightly different in each room.

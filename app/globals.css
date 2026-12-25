@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/base.css";
 @import "../styles/menu.css";
+@import "../styles/wand.css";
 @import "../styles/castle.css";
 @import "../styles/rooms.css";
 @import "../styles/walk.css";
