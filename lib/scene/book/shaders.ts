@@ -100,6 +100,7 @@ void main(){
   else if(kind<4.5) c=pigment(vec3(.60,.47,.28), 1.+(n4.g-.5)*1.6);
   else c=pigment(vec3(.50,.17,.17), 1.+(n4.g-.5)*1.4);
   c*=candle(vPos, normalize(vNormal));
+  c/=max(1., max(c.r,max(c.g,c.b))); // right beside the flame: as bright as it goes, but still its own colour
   c=pigment(clamp(c,0.,1.), 1.+(n4.r-.5)*.8+(.5-grain)*.28);
   o=vec4(dim(c*shade),1.);
 }`;
