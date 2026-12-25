@@ -119,7 +119,7 @@ The registration, development and final evaluation dates come from the calendar 
 | The map draws itself while scrolling. The Timeline link, searching the page and printing show it finished, and once finished it stays so until the page is reloaded | The dates are never hidden from someone looking for them |
 | Sponsors: one lane for up to 5, two lanes for 6 to 10. A sign is grey before the lamplighter comes and cream after, and its logo is never recoloured. A link to `#sponsors` arrives at the lit street | The names can be read and clicked at any moment |
 | The FAQ letters arrive once, in time and not by scrolling | A letter hanging in the air looks broken |
-| `contacts` in `data/site.ts` is a list, shown in the last FAQ letter. Empty means "coming soon" | A group and a person can both be added |
+| `contacts` in `content/faq.ts` is a list, shown in the last FAQ letter. Empty means "coming soon" | A group and a person can both be added |
 | The 3D PS book shows with a mouse, a window wider than 68rem, WebGL and no reduced motion. Everyone else gets the flat book | Phones stay light, and nobody is locked out |
 | The words in the 3D book are always the page's own HTML, lying exactly on the 3D paper. Next and Previous turn the HTML page | The text stays sharp and can be copied, and the browser's back button and links work |
 | The loose pages swirl once per browser, on the contents page only. The flame stops while a PS is read | Reading stays calm, and a laptop can rest |
@@ -130,13 +130,13 @@ The registration, development and final evaluation dates come from the calendar 
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
 | On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
-| Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
+| Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `content/timeline.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | On a laptop the team hangs along one long stair that moves sideways in step with normal scrolling. On phones each person has their own flight | Nothing takes over the scroll, so the keyboard works too |
 | A portrait is dark until the lantern reaches it. The lantern lights a small candle beside it, so it stays lit | The light has a reason to stay |
 | A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |
 | The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
-| Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
+| Speaker, team and sponsors are never hidden. They show placeholders until their file in `content/` has an entry; how to add one is written above each list, and how to add a photo is in `content/team.ts` | Asked for by Aryan: the details come later, and then nobody has to touch the code |
 | Registration is open already, and the site gives only the closing date: 13 January, 5 PM. After that the book stays shut | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
 | The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
 | The sky turns from night to sunrise as the form comes near | The form is where the night ends |
@@ -145,6 +145,7 @@ The registration, development and final evaluation dates come from the calendar 
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
+| All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
 
 ## Open questions
 

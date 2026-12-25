@@ -19,8 +19,9 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 
 ## Website content
 
-- All user-visible text and content (headings, copy, buttons, links, dates, FAQ, team, socials, metadata, aria labels) lives in `data/site.ts`. Never hard-code text in components; add it to `data/site.ts` and import it.
-- Content changes should only touch `data/site.ts`.
+- All user-visible text and content (headings, copy, buttons, links, dates, FAQ, team, socials, metadata, aria labels) lives in `content/`, one file per part of the site (`content/README.md` lists them). Never hard-code text in components; add it to the right file in `content/` and import it from that exact file, such as `@/content/team`.
+- Content changes should only touch `content/`.
+- Keep `problems.ts` and `leaderboard.ts` out of `"use client"` files: pass what the page needs as props. Their page words are in `problems-page.ts` and `leaderboard-page.ts`.
 
 ## Database
 

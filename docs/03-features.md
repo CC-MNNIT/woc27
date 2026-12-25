@@ -41,7 +41,7 @@ On phones, without WebGL or with "reduce motion" on, show the same pages as flat
 
 ### Content
 
-PS live in `data/problems.ts`: number, title, story lines, body, optional picture. The book builds itself from that list. Keep real PS out of the repo until the club agrees they can be public.
+PS live in `content/problems.ts`: number, title, story lines, body, optional picture. The book builds itself from that list. Keep real PS out of the repo until the club agrees they can be public.
 
 ## 2. Registration form
 
@@ -71,7 +71,7 @@ If they came from a room, the event is already selected. If the chosen year can'
 | Team size | DevJam 2 to 4, CodeStart 1 to 3, Turing's Playground 2 to 4, counting the leader |
 | Team name | Unique within the event, ignoring capitals and extra spaces |
 | Members | No repeats inside a team. Nobody can be in two teams for the same event |
-| PS number | Must exist in `data/problems.ts` |
+| PS number | Must exist in `content/problems.ts` |
 | Codeforces handle | Letters, numbers, `_`, `-` and `.`, 3 to 24 characters |
 | Dates | The server rejects entries before opening and after 13 January 2027, 5:00 PM, India time |
 
@@ -125,11 +125,11 @@ The castle's great hall, with one tab per event.
 | **Published** | Banners drop for the top three. Below them, a plain table of rank, team and score, with a search box |
 
 - Each event is published separately.
-- Results live in `data/leaderboard.ts`: for each event, a state and a list of teams with rank and score. Equal ranks are allowed.
+- Results live in `content/leaderboard.ts`: for each event, a state and a list of teams with rank and score. Equal ranks are allowed.
 - Only team names and scores appear. No emails, phone numbers or years.
 - The repo is public, so push the results only when they can be announced.
 - The banners drop once. After that the page is still.
 
 ## Content files
 
-The repo's rule is that all text lives in `data/site.ts`. We keep that, with two extra files for long lists: `data/problems.ts` and `data/leaderboard.ts`. Tell the team about this in the pull request.
+All text lives in `content/`, one file per part of the site; `content/README.md` lists them. The two long lists, `content/problems.ts` and `content/leaderboard.ts`, are apart from the words on their pages, so the browser never gets a whole list or an unpublished result. This replaces the single `data/site.ts`: tell the team about it in the pull request.

@@ -1,6 +1,6 @@
 # Home page sections
 
-Lines marked *draft* are suggestions the club can change. All final text goes in `data/site.ts`.
+Lines marked *draft* are suggestions the club can change. All final text goes in `content/`, one file per part.
 
 ## 1. Letter
 
@@ -91,7 +91,7 @@ A village street below the castle at night. Each sponsor's logo hangs as a shop 
 
 Owl post: a stack of envelopes, each with a question on the front. Clicking one opens it and slides out the answer. The questions are real buttons, and the browser's search should find text in closed answers.
 
-Start from the FAQ in `data/site.ts`, with these changes:
+Start from the FAQ in `content/faq.ts`, with these changes:
 
 - Entry is for MNNIT students only.
 - Add the team size for each event.
