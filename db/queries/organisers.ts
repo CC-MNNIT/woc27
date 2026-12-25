@@ -1,0 +1,62 @@
+import "server-only";
+import type { EventId } from "@/data/types";
+import { connectDB } from "@/db";
+import { LoginAttempt } from "@/db/models/loginAttempt";
+import { Team } from "@/db/models/team";
+import { organiserSession } from "@/lib/organisers/access";
+import type { AddToCount } from "@/lib/organisers/attempts";
+import { indiaTime } from "@/lib/organisers/rows";
+
+// Student details. Never add "use cache" here.
+
+export type Member = {
+  name: string;
+  collegeEmail: string;
+  personalEmail: string;
+  phone: string;
+  year: number;
+  codeforces?: string | null;
+};
+export type ListedTeam = { teamId: string; name: string; psNumber?: number | null; registered: string; members: Member[] };
+
+/** Reads the teams of one event, oldest first. Checks the login itself, so no caller can forget to. */
+export async function readTeams(event: EventId) {
+  if (!(await organiserSession())) throw new Error("Not logged in as an organiser");
+  await connectDB();
+  return Team.find({ event }).select("-_id -nameKey").sort({ createdAt: 1 }).lean<Team[]>();
+}
+
+/** Only what the list shows, as plain values that can be sent to the browser. */
+export async function listTeams(event: EventId): Promise<ListedTeam[]> {
+  return (await readTeams(event)).map((team) => ({
+    teamId: team.teamId,
+    name: team.name,
+    psNumber: team.psNumber,
+    registered: indiaTime(team.createdAt).slice(0, 16),
+    members: team.members.map(({ name, collegeEmail, personalEmail, phone, year, codeforces }) => ({
+      name,
+      collegeEmail,
+      personalEmail,
+      phone,
+      year,
+      codeforces,
+    })),
+  }));
+}
+
+export const addToCount: AddToCount = async (_id, by, expires) => {
+  await connectDB();
+  const add = () =>
+    LoginAttempt.findOneAndUpdate(
+      { _id },
+      { $inc: { count: by }, $setOnInsert: { expires: new Date(expires) } },
+      { upsert: true, returnDocument: "after" },
+    ).lean();
+  // When the first two guesses arrive together, both try to create the record and one is told it exists. It then adds.
+  const { count } = await add().catch((error) => {
+    if (error?.code === 11000) return add();
+    throw error;
+  });
+  if (count === 1 && by === 1) await LoginAttempt.deleteMany({ expires: { $lt: new Date() } });
+  return count;
+};
