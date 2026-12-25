@@ -179,9 +179,9 @@
 .team-front > ul { margin-top: 3rem; }
 
 .team-front > ul > li {
-  --start: 36vw; /* from the top of the row down to the first step */
+  --start: 42vw; /* from the top of the row down to the first step: room for a name of three lines under the candle */
   position: relative;
-  height: 98vw;
+  height: 104vw;
 }
 
 .team-front > ul > li::before {
@@ -199,12 +199,12 @@
 .team-person { position: absolute; inset: 0 5vw auto; display: grid; grid-template-columns: 1fr 46vw; }
 .team-person .portrait { width: 46vw; }
 .team-person > :first-child { grid-area: 1 / 2; }
-.team-name { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; height: calc(var(--start) - 4vw); padding: 0 0.5rem; text-align: center; }
+.team-name { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; height: calc(var(--start) - 4vw); padding: 0 0.25rem; text-align: center; }
 .team-front > ul > li:nth-child(even) .team-person { grid-template-columns: 46vw 1fr; }
 .team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: 1 / 1; }
 .team-front > ul > li:nth-child(even) .team-name { grid-area: 1 / 2; }
 
-.team-name h3 { font-size: 1.4rem; text-wrap: balance; overflow-wrap: anywhere; }
+.team-name h3 { font-size: clamp(1.1rem, 5.2vw, 1.4rem); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
 .team-links { display: flex; }
 .team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
 
@@ -260,11 +260,16 @@
   .team-person > :first-child,
   .team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: auto; }
   .team-name,
-  .team-front > ul > li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; }
+  .team-front > ul > li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; padding: 0 2.4vw; }
 
   .team-sconce,
-  .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -2.6vw; width: 5vw; }
+  .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -1.2vw; width: 5vw; }
   .team-pool { inset: auto auto calc(56vw * (1 - var(--along)) + 1vw) -4vw; width: 33vw; height: 36vw; }
+
+  /* A little to the right, so the first candle of a flight is whole. */
+  .team-person,
+  .team-sconce,
+  .team-pool { translate: 1.4vw; }
 
   .team-end { height: calc(760 * var(--u)); --u: calc(100vw / 1500); }
   .team-wall { bottom: calc(390 * 100vw / 1500); }
@@ -589,6 +594,9 @@
 
     .team-front > ul > li::before,
     .team-front > ul > li:nth-child(4n + 1)::before { display: none; }
+    .team-person,
+    .team-sconce,
+    .team-pool { translate: none; }
 
     .team-person,
     .team-front > ul > li:nth-child(even) .team-person {
@@ -605,7 +613,7 @@
     .team-links a { scroll-margin-block: 48svh 34svh; }
 
     .team-name,
-    .team-front > ul > li:nth-child(even) .team-name { min-height: 0; }
+    .team-front > ul > li:nth-child(even) .team-name { min-height: 0; padding: 0 0.25rem; }
 
     .team-person .portrait { width: calc(236 * var(--u)); }
     .team-name { pointer-events: none; }
