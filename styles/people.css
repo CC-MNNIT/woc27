@@ -1,41 +1,30 @@
-/* The speaker's wall and the team's stair. The pictures are painted in art/people/. */
+/* The speaker's painting and the team's stair: one walk through the dark with a lantern. The pictures are painted in art/people/.
+   First comes the finished, lit version that every browser can show. The walk itself starts at "the walk". */
 
-.speaker,
-.team {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-/* Backgrounds can't load lazily, but nothing inside these boxes loads until they come near the screen. */
-.wall,
-.stair-painting,
+/* Nothing inside these boxes loads until they come near the screen. */
+.speaker-wall,
+.team-wall,
 .portrait-photo { content-visibility: auto; }
 
-.wall { position: absolute; z-index: -2; inset: 0; }
-
-/* One dark wall behind both. It fades out at the top and the bottom, like a wall that leaves the light. */
-.wall::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/art/people-wall.webp") 50% 0 / 54rem;
-  mask-image: linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
-}
-
-/* Candlelight, on the wall around a lantern */
 .speaker,
 .team {
-  --light: rgb(226 150 84 / 0.36), rgb(226 150 84 / 0.25) 18%, rgb(226 150 84 / 0.12) 42%, rgb(226 150 84 / 0.04) 70%, transparent;
+  --wall: url("/art/people-wall.webp") 0 0 / 54rem;
+  --shade: rgb(14 12 24 / 0.64); /* what the dark leaves of the wall */
+  --glow: rgb(226 150 84 / 0.36), rgb(226 150 84 / 0.25) 18%, rgb(226 150 84 / 0.12) 42%, rgb(226 150 84 / 0.04) 70%, transparent;
+  position: relative;
 }
 
 /* ---- a portrait. Each frame has its own opening, in % of the frame's picture ---- */
 
-.portrait { position: relative; }
-.portrait-frame { position: relative; width: 100%; aspect-ratio: 440 / 560; }
+.portrait { position: relative; display: block; }
+.portrait-frame,
+.portrait-dark { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 440 / 560; }
+.portrait-dark { display: none; }
+.portrait-lit { display: block; }
 
 .portrait-photo,
-.portrait-candle {
+.portrait-candle,
+.portrait-canvas {
   position: absolute;
   inset: var(--top) auto auto var(--left);
   width: var(--w);
@@ -46,16 +35,17 @@
 
 .portrait-1 { --left: 24.1%; --top: 25%; --w: 52.7%; --h: 56.8%; rotate: -0.8deg; }
 .portrait-2 { --left: 21.8%; --top: 25.7%; --w: 56.4%; --h: 60%; rotate: 1.2deg; }
-.portrait-2 > div { border-radius: 50%; }
+.portrait-2 :is(.portrait-photo, .portrait-candle) { border-radius: 50%; }
 .portrait-3 { --left: 24.3%; --top: 25.2%; --w: 53%; --h: 58.6%; rotate: 1deg; }
 .portrait-4 { --left: 22%; --top: 23.2%; --w: 55.9%; --h: 60.7%; }
-.portrait-4 > div { border-radius: 50% 50% 0 0 / 35% 35% 0 0; }
+.portrait-4 :is(.portrait-photo, .portrait-candle) { border-radius: 50% 50% 0 0 / 35% 35% 0 0; }
 .portrait-5 { --left: 22.7%; --top: 27.1%; --w: 54.5%; --h: 56.4%; }
 .portrait-great { --left: 25.3%; --top: 27.8%; --w: 48.9%; --h: 54.6%; }
 .portrait-great .portrait-frame { aspect-ratio: 900 / 1080; }
 
 .portrait-photo img,
-.portrait-candle img { width: 100%; height: 100%; object-fit: cover; }
+.portrait-candle img,
+.portrait-canvas img { width: 100%; height: 100%; object-fit: cover; }
 
 /* The castle's ink wash: warm paper in the light, night blue in the shadows, pigment pooled at the edge.
    Three still layers. Nothing here ever changes, so it is painted once. */
@@ -76,28 +66,36 @@
 /* ---- speaker ---- */
 
 .speaker {
+  --cw: min(100vw - 2.5rem, 34rem); /* the width of the painting */
   display: grid;
-  grid-template-columns: minmax(0, 40rem) minmax(0, 30rem);
   justify-content: center;
   align-items: center;
-  gap: clamp(1rem, 4vw, 4rem);
-  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+  gap: 1rem clamp(1rem, 4vw, 4rem);
+  padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+  isolation: isolate;
 }
 
-.speaker-text { position: relative; display: grid; gap: 0.9rem; justify-items: start; }
-.speaker-text h2 { margin-top: -0.4rem; }
-.speaker-role { font-weight: 700; }
-.speaker-lantern { width: 15rem; margin: 0 0 1rem -4rem; }
+.speaker-scene { display: contents; }
 
-.speaker-text::before {
+/* One dark wall behind both. At the top it comes out of the night. */
+.speaker-wall { position: absolute; z-index: -1; inset: 0; mask-image: linear-gradient(transparent, #000 9rem); }
+
+.speaker-wall::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0.9rem auto auto -6.8rem;
-  width: 16rem;
-  height: 16rem;
-  background: radial-gradient(closest-side, var(--light));
+  inset: 0;
+  background: linear-gradient(var(--shade) 0 0), var(--wall);
+  background-position: 0 0, 0 100%; /* counted from below, so it runs on into the team's wall */
 }
+
+.portrait-great { width: var(--cw); }
+.portrait-canvas { background: var(--color-parchment); }
+.portrait-canvas img { position: absolute; inset: 0; }
+
+.speaker-text { position: relative; display: grid; gap: 0.9rem; justify-items: start; max-width: 30rem; }
+.speaker-text h2 { margin-top: -0.4rem; }
+.speaker-role { font-weight: 700; }
+.speaker-lantern { display: none; width: 15rem; margin: 0 0 1rem -4rem; }
 .speaker-links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
 
 .speaker-links a {
@@ -108,94 +106,554 @@
   text-decoration: underline;
 }
 
-/* ---- team ----
-   Each row is one flight, climbing from left to right. It leaves on the right at the height where the flight above
-   comes in on the left, like a stair winding up a tower. So a flight is as high as a row: --pitch. */
+/* The cloth: upright strips of one picture. How they fall: lib/scene/cloth.ts */
+.speaker-cloth { position: absolute; inset: 0; display: none; pointer-events: none; }
+.speaker[data-covered] .speaker-cloth { display: block; content-visibility: auto; }
 
-.team {
-  --cols: 2;
-  --frame: 43cqw;
-  --pitch: max(98cqw, 24rem);
-  --clear: 3.4rem; /* from the bottom of a caption down to the stair under its middle */
-  --deep: calc(var(--pitch) * 0.2); /* how far the stair hangs below its line, with its shadow */
-  --stair: url("/art/people-stair-tall.webp");
-  container-type: inline-size;
-  padding: 7rem 0;
-}
-
-.team-text { max-width: 44rem; padding-inline: clamp(1.25rem, 5vw, 4rem); }
-.team-text p { max-width: 24rem; margin-top: 0.75rem; text-wrap: balance; }
-
-.stair {
-  position: relative;
-  margin-top: calc(var(--frame) * 1.273 + 1rem);
-}
-
-.stair ul {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  grid-auto-rows: var(--pitch);
-  background: radial-gradient(circle 31cqw at 53% 40%, var(--light)) 0 0 / 100% var(--pitch); /* light around each lantern */
-}
-
-/* The stair repeats once per row. The cut keeps the flights above the first and below the last from showing. */
-.stair-painting { position: absolute; z-index: -1; inset: calc(var(--pitch) * -1) 0; }
-
-.stair-painting::before {
-  content: "";
+.speaker-cloth i {
   position: absolute;
-  inset: 0;
-  background: var(--stair) 0 0 / 100% var(--pitch);
-  clip-path: polygon(
-    0 calc(var(--pitch) * 1.75),
-    100% calc(var(--pitch) * 0.75),
-    100% calc(100% - var(--pitch) * 2 + var(--deep)),
-    0 calc(100% - var(--pitch) + var(--deep))
-  );
+  inset: 0 auto 0 calc(var(--i) * var(--cw) / var(--strips));
+  width: calc(var(--cw) / var(--strips) + 1px); /* a pixel over its neighbour, so no gap shows */
+  background: url("/art/speaker-cloth.webp") calc(var(--i) * var(--cw) / var(--strips) * -1) 0 / var(--cw) auto no-repeat;
+  transform-origin: 0 0;
 }
 
-.stair li {
-  --along: calc((mod(var(--i), var(--cols)) + 0.5) / var(--cols));
-  position: relative;
-  bottom: calc(var(--pitch) * var(--along) + var(--clear));
-  display: grid;
-  justify-items: center;
-  align-self: end;
-  text-align: center;
+/* A draught moves the hem. It rests when the painting is off the screen: content-visibility above. */
+@media (prefers-reduced-motion: no-preference) {
+  .speaker[data-covered] .speaker-cloth i { animation: cloth-stir 3.8s ease-in-out calc(var(--i) * -0.62s) infinite alternate; }
 }
 
-.stair .portrait { width: var(--frame); }
-.stair h3 { max-width: calc(var(--frame) * 1.05); font-size: clamp(1.25rem, 1.7cqw, 1.6rem); }
-.team-links { display: flex; min-height: 2.75rem; }
-.team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
+@keyframes cloth-stir { to { transform: scaleY(1.0075); } }
 
-@container (min-width: 40rem) {
-  .stair, .stair li { --cols: 4; --frame: 19cqw; --pitch: max(44cqw, 20.5rem); --clear: 2.6rem; }
-  .stair-painting { --stair: url("/art/people-stair-wide.webp"); }
+@media (min-width: 48rem) {
+  .speaker { --cw: min(44vw, 40rem); grid-template-columns: var(--cw) minmax(0, 30rem); padding-inline: 4rem; }
+  .speaker-lantern { display: block; }
 
-  .stair ul { background-image: radial-gradient(circle 11cqw at 23.6% 69%, var(--light)); }
-
-  /* The upper lantern of each flight stands so high that it lights the row above too. */
-  .stair-painting::after {
+  .speaker-text::before {
     content: "";
     position: absolute;
-    inset: calc(var(--pitch) * 0.67) 0 calc(var(--pitch) * 1.33);
-    background: radial-gradient(circle 11cqw at 78.6% 47%, var(--light)) 0 0 / 100% var(--pitch);
+    z-index: -1;
+    inset: 0.9rem auto auto -6.8rem;
+    width: 16rem;
+    height: 16rem;
+    background: radial-gradient(closest-side, var(--glow));
   }
 }
 
-@container (min-width: 64rem) {
-  .stair, .stair li {
-    --cols: var(--wide);
-    --frame: calc(9cqw + 32cqw / var(--wide));
-    --pitch: calc(18cqw + 74cqw / var(--wide));
-    --clear: 2.4rem;
-  }
-  .stair { margin-top: calc(var(--frame) * 1.273 - 8rem); }
+/* ---- the stair. It goes down 0.56 for every step to the right, as painted in art/people/stair.js. --u is one unit of
+   that painting ---- */
+
+.team {
+  --u: calc(100vw / 960);
+  --fall: 0.56;
+  isolation: isolate;
+  overflow: clip;
 }
 
-@media (max-width: 48rem) {
-  .speaker { grid-template-columns: minmax(0, 30rem); }
-  .speaker-lantern,
-  .speaker-text::before { display: none; }
+.team-carry,
+.team-landing,
+.team-treads { display: none; }
+
+.team-wall {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 calc(200 * var(--u));
+  background: linear-gradient(var(--shade) 0 0), var(--wall);
 }
+
+.team-text { padding: 5rem clamp(1.25rem, 5vw, 4rem) 0; }
+.team-text p { max-width: 24rem; margin-top: 0.75rem; text-wrap: balance; }
+
+/* Phones: one flight for every person, turning at each side. The portrait hangs over the deep end, the name over the high end. */
+.team-front ul { margin-top: 3rem; }
+
+.team-front li {
+  --start: 36vw; /* from the top of the row down to the first step */
+  position: relative;
+  height: 98vw;
+}
+
+.team-front li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--start) - 40 * var(--u)) auto auto 0;
+  width: 100vw;
+  height: calc(760 * var(--u));
+  background: url("/art/people-stair.webp") 0 0 / 100% auto no-repeat;
+}
+
+.team-front li:nth-child(even)::before { scale: -1 1; }
+
+.team-person { position: absolute; inset: 0 5vw auto; display: grid; grid-template-columns: 1fr 46vw; }
+.team-person .portrait { width: 46vw; }
+.team-person > :first-child { grid-area: 1 / 2; }
+.team-name { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; height: calc(var(--start) - 4vw); padding: 0 0.5rem; text-align: center; }
+.team-front li:nth-child(even) .team-person { grid-template-columns: 46vw 1fr; }
+.team-front li:nth-child(even) .team-person > :first-child { grid-area: 1 / 1; }
+.team-front li:nth-child(even) .team-name { grid-area: 1 / 2; }
+
+.team-name h3 { font-size: 1.4rem; text-wrap: balance; overflow-wrap: anywhere; }
+.team-links { display: flex; }
+.team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
+
+.team-sconce { position: absolute; inset: 1vw auto auto 23vw; width: 9vw; aspect-ratio: 80 / 170; }
+.team-front li:nth-child(even) .team-sconce { left: 68vw; }
+.team-sconce img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.team-unlit { display: none; }
+
+.team-pool {
+  position: absolute;
+  z-index: -2;
+  inset: -14vw auto auto 2vw;
+  width: 96vw;
+  height: 84vw;
+  background: radial-gradient(closest-side, var(--glow));
+}
+
+/* The way out. Under the floor the night begins, and the sponsors' street. */
+.team-end { position: relative; height: calc(1010 * var(--u)); }
+
+.team-floor {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: calc(254 * var(--u));
+  background: url("/art/people-floor.webp") 0 0 / auto 100%;
+}
+
+.team-door { position: absolute; bottom: calc(198 * var(--u)); left: calc(130 * var(--u)); width: calc(700 * var(--u)); max-width: none; height: auto; aspect-ratio: 700 / 760; }
+
+/* Wide screens without the walk: four people on a flight. It leaves on the right where the next one comes in on the left. */
+@media (min-width: 48rem) {
+  .team-text { position: absolute; left: 50vw; padding: 6rem 4rem 0 1rem; }
+  .team-front ul { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0; padding-top: 42vw; }
+
+  .team-front li {
+    --along: calc((mod(var(--i), 4) + 0.5) / 4);
+    --start: 0vw;
+    height: 56vw;
+  }
+
+  .team-front li::before { display: none; }
+  .team-front li:nth-child(4n + 1)::before { display: block; scale: none; }
+
+  .team-person,
+  .team-front li:nth-child(even) .team-person {
+    inset: auto 0 calc(56vw * (1 - var(--along)) + 6.4vw);
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .team-person .portrait { width: 18vw; }
+  .team-person > :first-child,
+  .team-front li:nth-child(even) .team-person > :first-child { grid-area: auto; }
+  .team-name,
+  .team-front li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; }
+
+  .team-sconce,
+  .team-front li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -2.6vw; width: 5vw; }
+  .team-pool { inset: auto auto calc(56vw * (1 - var(--along)) + 1vw) -4vw; width: 33vw; height: 36vw; }
+
+  .team-end { height: calc(560 * var(--u)); --u: calc(100vw / 1500); }
+  .team-wall { bottom: calc(200 * 100vw / 1500); }
+}
+
+/* ---- pointing at a portrait, and taking it down ---- */
+
+.portrait-hook { display: block; padding: 0; border: 0; background: none; color: inherit; perspective: 60rem; }
+.portrait-hook .portrait { transform-origin: 50% 88%; transition: transform 0.18s ease-out; }
+.portrait-hook[data-away] .portrait { visibility: hidden; }
+.portrait-hook:focus-visible { outline-offset: 0; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portrait-hook:hover .portrait { transform: rotateX(-9deg) scale(1.045); }
+}
+
+.portrait-close {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 5rem 1.25rem 2rem;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: rgb(10 9 18 / 0.9);
+  color: var(--color-parchment);
+}
+
+.portrait-close[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem);
+  place-content: safe center;
+  justify-items: center;
+  gap: 1rem 4rem;
+}
+
+.portrait-close::backdrop { background: none; }
+.portrait-near { position: relative; width: min(19rem, 100%, 42svh); }
+
+.portrait-near::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(closest-side, var(--glow, rgb(226 150 84 / 0.3), rgb(226 150 84 / 0.12) 45%, transparent));
+}
+
+.portrait-words { position: relative; display: grid; gap: 0.75rem; justify-items: center; text-align: center; }
+.portrait-words h2 { overflow-wrap: anywhere; }
+
+.portrait-words a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: var(--color-candle);
+  text-decoration: underline;
+}
+
+.portrait-back {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-candle);
+}
+
+@media (min-width: 48rem) {
+  .portrait-close[open] { grid-template-columns: min(26rem, 58svh) minmax(0, 24rem); align-items: center; }
+  .portrait-near { width: 100%; }
+  .portrait-words { justify-items: start; text-align: left; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-close { transition: background-color 0.3s; }
+  .portrait-words { transition: opacity 0.25s 0.12s; }
+  .portrait-close[data-closing] { background-color: transparent; }
+  .portrait-close[data-closing] .portrait-words { opacity: 0; transition-delay: 0s; }
+
+  @starting-style {
+    .portrait-close[open] { background-color: transparent; }
+    .portrait-close[open] .portrait-words { opacity: 0; }
+  }
+}
+
+/* ---- the walk ---- */
+
+@supports (animation-timeline: view()) {
+  /* Phones and tablets: a portrait lights up as it comes up the screen, and the cloth falls when the painting is in the middle. */
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait-dark,
+    .team-unlit { display: block; }
+
+    .team-front .portrait-dark { position: absolute; inset: 0; }
+    .team-front li { view-timeline: --person block 0px; }
+
+    .team-front :is(.portrait-lit, .team-lit, .team-pool, .team-name) {
+      animation: people-light 1ms linear both;
+      animation-timeline: --person;
+      animation-range: cover 22% cover 40%;
+    }
+
+    .team-front .team-name { animation-name: people-name; }
+
+    /* Whoever is reached with the Tab key stands in the light. */
+    .team-front li:focus-within :is(.portrait-lit, .team-lit, .team-pool, .team-name) { animation: none; }
+  }
+}
+
+@keyframes people-light { from { opacity: 0; } }
+@keyframes people-name { from { opacity: 0.3; } }
+@keyframes people-gone { to { opacity: 0; } }
+
+@keyframes cloth-fall {
+  8.33% { transform: translate(calc(var(--x1) * var(--cw)), calc(var(--y1) * var(--cw))) skewY(var(--k1)) scaleX(var(--s1)); }
+  16.67% { transform: translate(calc(var(--x2) * var(--cw)), calc(var(--y2) * var(--cw))) skewY(var(--k2)) scaleX(var(--s2)); }
+  25.00% { transform: translate(calc(var(--x3) * var(--cw)), calc(var(--y3) * var(--cw))) skewY(var(--k3)) scaleX(var(--s3)); }
+  33.33% { transform: translate(calc(var(--x4) * var(--cw)), calc(var(--y4) * var(--cw))) skewY(var(--k4)) scaleX(var(--s4)); }
+  41.67% { transform: translate(calc(var(--x5) * var(--cw)), calc(var(--y5) * var(--cw))) skewY(var(--k5)) scaleX(var(--s5)); }
+  50.00% { transform: translate(calc(var(--x6) * var(--cw)), calc(var(--y6) * var(--cw))) skewY(var(--k6)) scaleX(var(--s6)); }
+  58.33% { transform: translate(calc(var(--x7) * var(--cw)), calc(var(--y7) * var(--cw))) skewY(var(--k7)) scaleX(var(--s7)); }
+  66.67% { transform: translate(calc(var(--x8) * var(--cw)), calc(var(--y8) * var(--cw))) skewY(var(--k8)) scaleX(var(--s8)); }
+  75.00% { transform: translate(calc(var(--x9) * var(--cw)), calc(var(--y9) * var(--cw))) skewY(var(--k9)) scaleX(var(--s9)); }
+  83.33% { transform: translate(calc(var(--x10) * var(--cw)), calc(var(--y10) * var(--cw))) skewY(var(--k10)) scaleX(var(--s10)); }
+  91.67% { transform: translate(calc(var(--x11) * var(--cw)), calc(var(--y11) * var(--cw))) skewY(var(--k11)) scaleX(var(--s11)); }
+  to { transform: translate(calc(var(--x12) * var(--cw)), calc(var(--y12) * var(--cw))) skewY(var(--k12)) scaleX(var(--s12)); }
+}
+
+/* Laptops. The painting stays in the window while the lantern finds it and its cloth comes off. Then you walk down one long stair: the page
+   scrolls down as always, and the stair slides to the left just as fast as it falls, so its steps stay under you. Only transform and opacity
+   move. The light is one dark sheet with a bright hole that lies over the wall and moves with the lantern. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 60rem) and (min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
+    .speaker,
+    .team {
+      --u: max(100vw / 1440, 100svh / 1000);
+      --lead: 10rem; /* above the painting the wall comes out of the night */
+      --hold: 200svh; /* how long the painting stays */
+      isolation: auto; /* the dark sheet belongs to the team, and lies over the speaker's wall too */
+    }
+
+    :is(.speaker, .team)[data-covered] { --hold: 70svh; }
+
+    .speaker {
+      --cw: min(42vw, 70svh);
+      display: grid;
+      grid-template-columns: 100%;
+      align-items: start;
+      gap: 0;
+      height: calc(100svh + var(--lead) + var(--hold));
+      padding: 0;
+      view-timeline: --speaker block 0px;
+      scroll-margin-top: calc(-5rem - var(--lead) - var(--hold) * 0.94); /* links arrive when it can be seen */
+    }
+
+    .speaker-scene,
+    .speaker-text { grid-area: 1 / 1; position: sticky; }
+
+    .speaker-scene { display: block; top: calc(var(--lead) * -1); height: calc(100svh + var(--lead)); overflow: clip; }
+    .speaker-wall::before { background: var(--wall); background-position: 0 100%; }
+    .speaker-wall { content-visibility: visible; }
+
+    .portrait-great { position: absolute; left: calc(28vw - var(--cw) / 2); bottom: calc((100svh - var(--cw) * 1.2) / 2 - 2svh); }
+
+    .speaker-text {
+      z-index: 2;
+      top: 0;
+      align-content: center;
+      width: min(33rem, 36vw);
+      max-width: none;
+      height: 100svh;
+      margin: var(--lead) 0 0 58.5vw;
+      padding-bottom: 6svh;
+    }
+
+    .speaker-lantern,
+    .speaker-text::before { display: none; }
+
+    .speaker:not([data-covered]) .speaker-cloth { display: block; }
+
+    .speaker:not([data-covered]) :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) {
+      animation: people-light 1ms linear both;
+      animation-timeline: --speaker;
+    }
+
+    .speaker:not([data-covered]) .speaker-cloth i { animation-name: cloth-fall; animation-range: contain 52svh contain 118svh; }
+    .speaker .speaker-ink { animation-range: contain 84svh contain 116svh; }
+    .speaker .speaker-wash { animation-range: contain 120svh contain 148svh; }
+    .speaker .speaker-photo { animation-range: contain 156svh contain 184svh; }
+
+    /* ---- the stair ---- */
+
+    .team {
+      --stand: 84svh; /* the height on the screen where you stand */
+      --foot: 44vw; /* and how far from the left */
+      --step: calc(320 * var(--u)); /* from one person to the next */
+      --run: calc((var(--n) + 1) * var(--step));
+      --drop: calc(var(--run) * var(--fall));
+      --before: 92svh; /* from the top of the section down to the first step */
+      --after: calc(300 * var(--u)); /* below the street door */
+      height: calc(var(--before) + var(--drop) + var(--after));
+      overflow: visible;
+      timeline-scope: --walk-down;
+      scroll-margin-top: calc(-5rem - 8svh);
+    }
+
+    /* Its top is where the first step is and its foot where the last one ends. It counts how far down you are. */
+    .team-walk {
+      position: absolute;
+      inset: var(--before) auto auto 0;
+      width: 1px;
+      height: var(--drop);
+      view-timeline: --walk-down block var(--stand) calc(100svh - var(--stand));
+    }
+
+    .team-view { position: absolute; inset: 0; overflow: clip; }
+
+    .team-back,
+    .team-front {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(var(--run) + 100vw);
+      animation: walk-down 1ms linear both;
+      animation-timeline: --walk-down;
+      animation-range: cover;
+    }
+
+    .team-front { z-index: 2; pointer-events: none; }
+    .team-person { pointer-events: auto; }
+
+    .team-wall { z-index: auto; inset: 0 0 var(--after); background: var(--wall); content-visibility: visible; }
+
+    .team-landing {
+      display: block;
+      position: absolute;
+      top: calc(var(--before) - 12 * var(--u));
+      left: 0;
+      width: var(--foot);
+      height: calc(254 * var(--u));
+      background: url("/art/people-floor.webp") 100% 0 / auto 100%;
+    }
+
+    .team-treads {
+      display: block;
+      position: absolute;
+      top: calc(var(--before) - 40 * var(--u));
+      left: var(--foot);
+      width: var(--run);
+      height: calc(var(--drop) + 300 * var(--u));
+      overflow: clip;
+    }
+
+    .team-treads i {
+      position: absolute;
+      top: calc(var(--k) * 960 * var(--fall) * var(--u));
+      left: calc(var(--k) * 960 * var(--u));
+      width: calc(960 * var(--u) + 1px);
+      height: calc(759.6 * var(--u));
+      background: url("/art/people-stair.webp") 0 0 / 100% 100%;
+    }
+
+    .team-text { position: absolute; z-index: 2; top: 27svh; left: 56vw; width: 40vw; padding: 0; }
+
+    .team-front ul { display: block; margin: 0; padding: 0; }
+
+    /* A person's place is a point on the stair, right under the portrait. */
+    .team-front li {
+      --at: calc((var(--i) + 0.75) * var(--step));
+      position: absolute;
+      top: calc(var(--before) + var(--at) * var(--fall));
+      left: calc(var(--foot) + var(--at));
+      width: 0;
+      height: 0;
+      view-timeline: none;
+      scroll-margin-block: 30svh;
+    }
+
+    .team-front li::before,
+    .team-front li:nth-child(4n + 1)::before { display: none; }
+
+    .team-person,
+    .team-front li:nth-child(even) .team-person {
+      inset: auto auto calc((92 + var(--higher) * 0.8) * var(--u)) calc(var(--step) / -2);
+      width: var(--step);
+      pointer-events: none;
+    }
+
+    .team-person > *,
+    .team-name > * { pointer-events: auto; }
+
+    .team-name,
+    .team-front li:nth-child(even) .team-name { min-height: 0; }
+
+    .team-person .portrait { width: calc(236 * var(--u)); }
+    .team-name { pointer-events: none; }
+
+    .team-sconce,
+    .team-front li:nth-child(even) .team-sconce { inset: auto auto calc(270 * var(--u)) calc(-200 * var(--u)); width: calc(80 * var(--u)); }
+
+    /* The same wall as behind everything, but lit. It lies exactly on it. */
+    .team-pool {
+      --wide: calc(330 * var(--u));
+      --high: calc(312 * var(--u));
+      inset: auto auto calc(28 * var(--u)) calc(var(--wide) * -1);
+      width: calc(var(--wide) * 2);
+      height: calc(var(--high) * 2);
+      background:
+        radial-gradient(closest-side, rgb(226 150 84 / 0.3), rgb(226 150 84 / 0.1) 55%, transparent),
+        linear-gradient(rgb(14 12 24 / 0.2) 0 0),
+        url("/art/people-wall.webp") calc((var(--foot) + var(--at) - var(--wide)) * -1) calc((var(--before) + var(--at) * var(--fall) - 28 * var(--u) - var(--high) * 2) * -1) / 54rem;
+      mask-image: radial-gradient(closest-side, #000 20%, rgb(0 0 0 / 0.72) 48%, rgb(0 0 0 / 0.28) 74%, transparent);
+    }
+
+    .team-front :is(.portrait-lit, .team-lit, .team-pool, .team-name) {
+      animation-timeline: --walk-down;
+      animation-range: cover calc((var(--at) - 13vw) * var(--fall)) cover calc((var(--at) - 3vw) * var(--fall));
+    }
+
+    .team-end {
+      --u: max(100vw / 1440, 100svh / 1000);
+      position: absolute;
+      z-index: 1;
+      top: calc(var(--before) + var(--drop) - 716 * var(--u));
+      left: calc(var(--foot) + var(--run));
+      width: calc(100vw - var(--foot));
+      height: calc(970 * var(--u));
+    }
+
+    .team-floor { inset: calc(704 * var(--u)) 0 auto -1px; }
+    .team-door { inset: 0 auto auto 0; }
+
+    /* ---- the lantern ---- */
+
+    .team-carry {
+      display: grid;
+      position: absolute;
+      inset: calc((100svh + var(--lead) + var(--hold)) * -1) 0 0;
+      pointer-events: none;
+      view-timeline: --carry block 0px;
+    }
+
+    /* The dark ends at the street door, behind the edge of the floor. */
+    .team-dark { grid-area: 1 / 1; position: relative; z-index: 1; margin-bottom: calc(var(--after) - 50 * var(--u)); overflow: clip; }
+
+    .team-night { position: absolute; inset: 0 0 -60svh; }
+
+    .team-sheet { position: sticky; top: calc(var(--lead) * -1); height: calc(100svh + var(--lead)); }
+    .team-sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--lead); background: linear-gradient(transparent, rgb(11 10 20 / 0.88)); }
+    .team-hole { position: absolute; inset: var(--lead) 0 0; overflow: clip; }
+
+    .team-light {
+      --r: calc(1000 * var(--u));
+      position: absolute;
+      top: -110svh;
+      left: -100vw;
+      width: 200vw;
+      height: 220svh;
+      background:
+        radial-gradient(circle calc(400 * var(--u)), rgb(240 160 84 / 0.34), rgb(226 150 84 / 0.2) 24%, rgb(226 150 84 / 0.07) 60%, transparent),
+        radial-gradient(circle var(--r), rgb(11 10 20 / 0.06), rgb(11 10 20 / 0.16) 20%, rgb(11 10 20 / 0.4) 40%, rgb(11 10 20 / 0.66) 60%, rgb(11 10 20 / 0.82) 80%, rgb(11 10 20 / 0.88));
+    }
+
+    .team-hand { grid-area: 1 / 1; position: sticky; z-index: 3; top: 0; height: 100svh; margin-top: var(--lead); overflow: clip; }
+    .team-staff { position: absolute; top: 0; left: 0; }
+
+    .team-light,
+    .team-staff {
+      animation: lantern-find 1ms linear both, lantern-leave 1ms linear forwards;
+      animation-timing-function: ease-out, ease-in-out;
+      animation-timeline: --carry;
+      animation-range:
+        cover 45svh cover calc(135svh + var(--lead)),
+        contain calc(var(--lead) + var(--hold) + 8svh) contain calc(var(--lead) + var(--hold) + 100svh);
+    }
+
+    .team-bob { animation: lantern-bob 1ms ease-in-out calc(var(--n) * 2 + 12) alternate both; animation-timeline: --carry; animation-range: cover; }
+    .team-crook { position: absolute; top: calc(-182 * var(--u)); left: calc(-62 * var(--u)); width: calc(216 * var(--u)); max-width: none; }
+
+    .team-lantern {
+      position: absolute;
+      top: calc(-126 * var(--u));
+      left: calc(-72 * var(--u));
+      width: calc(144 * var(--u));
+      max-width: none;
+      transform-origin: 50% 6%;
+      animation: lantern-swing 1ms ease-in-out calc(var(--n) + 7) alternate both;
+      animation-timeline: --carry;
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes walk-down { to { transform: translateX(calc(var(--run) * -1)); } }
+@keyframes lantern-find { from { transform: translate(88vw, 96svh); } to { transform: translate(52vw, 74svh); } }
+@keyframes lantern-leave { from { transform: translate(52vw, 74svh); } to { transform: translate(29vw, 87svh); } }
+@keyframes lantern-bob { to { transform: translateY(calc(9 * var(--u))); } }
+@keyframes lantern-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }

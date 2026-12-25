@@ -144,6 +144,8 @@ export const people = {
   photo: "Portrait of {name}", // read out by screen readers
   link: "{name} on {site}", // read out by screen readers
   sites: { linkedin: "LinkedIn", instagram: "Instagram", github: "GitHub" },
+  open: "See {name} up close", // read out by screen readers
+  close: "Hang the portrait back", // the button beside an opened portrait
 };
 
 export const speakerSection = {
