@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
+  // `next dev` prints what Server Actions receive, which here would be students' details.
+  logging: { serverFunctions: false },
   turbopack: {
     // pins the project root, so stray lockfiles in parent folders are ignored
     root: __dirname,
