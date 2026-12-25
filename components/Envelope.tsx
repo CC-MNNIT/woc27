@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { FaqItem } from "@/data/types";
+import { play } from "@/lib/sound";
 import envelope1 from "@/public/art/post/envelope-1.webp";
 import envelope2 from "@/public/art/post/envelope-2.webp";
 import envelope3 from "@/public/art/post/envelope-3.webp";
@@ -17,6 +18,9 @@ const papers = [envelope1, envelope3, envelope2, envelope4];
 const waxes = [seal1, seal2, seal1, seal4, seal3];
 
 const SLIDE = { duration: 380, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "both" } as const;
+
+// The owl calls when the first letter of a visit is opened, not every time.
+let owlCalled = false;
 
 /** Everything lying lower in the pile than `item`. On a phone the second pile lies under the first. */
 function below(item: Element) {
@@ -39,6 +43,13 @@ export default function Envelope({ faq, look }: { faq: FaqItem; look: number }) 
   function toggle(next: boolean) {
     setOpen(next);
     if (next) setBroken(true);
+  }
+
+  function press() {
+    play(broken ? "page" : "seal");
+    if (!owlCalled) play("owl");
+    owlCalled = true;
+    toggle(!open);
   }
 
   // React can't write hidden="until-found", which lets the browser's search look inside a closed letter and
@@ -93,7 +104,7 @@ export default function Envelope({ faq, look }: { faq: FaqItem; look: number }) 
   return (
     <div className="post-item" data-tilt={look % 5} data-broken={broken ? "" : undefined}>
       <h3>
-        <button type="button" className="envelope" aria-expanded={open} aria-controls={id} onClick={() => toggle(!open)}>
+        <button type="button" className="envelope" aria-expanded={open} aria-controls={id} onClick={press}>
           <Image src={paper} alt="" fill unoptimized />
           <span className="envelope-address">{faq.question}</span>
           <Image className="envelope-strap" src={strap} alt="" unoptimized />
