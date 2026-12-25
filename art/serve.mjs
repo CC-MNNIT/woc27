@@ -9,6 +9,8 @@ const here = import.meta.dirname;
 const out = join(here, "..", "public", "art");
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript" };
 
+const port = Number(process.env.PORT ?? 4110);
+
 createServer(async (request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url, "http://x").pathname));
   try {
@@ -27,4 +29,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-}).listen(4110, "127.0.0.1", () => console.log("http://localhost:4110/castle/"));
+}).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}/castle/`));
