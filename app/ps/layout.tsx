@@ -1,7 +1,15 @@
-/** The desk and the leather boards stay where they are while the pages on them change. */
+import { Suspense } from "react";
+import BookStage from "@/components/BookStage";
+import { markBeforePaint } from "@/lib/scene/book/when";
+
+/** The desk and the leather boards stay where they are while the pages on them change. On laptops they are 3D. */
 export default function PsLayout({ children }: LayoutProps<"/ps">) {
   return (
     <div className="desk">
+      <script dangerouslySetInnerHTML={{ __html: markBeforePaint }} />
+      <Suspense>
+        <BookStage />
+      </Suspense>
       <div className="desk-candle" />
       <div className="desk-quill" />
       <div className="ps-book">{children}</div>

@@ -400,6 +400,74 @@ html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: non
   ::view-transition-new(*) { animation: none !important; }
 }
 
+/* ---- the 3D book, on laptops: lib/scene/book. <html data-book> says what may show (see director.ts there) ---- */
+
+.desk-scene { display: none; }
+
+@media screen {
+  [data-book] .menu { animation: none; }
+
+  [data-book] .desk {
+    display: flow-root;
+    --above: 7.6rem;
+    --open: min(100% - 11rem, 76rem); /* width of the open pages */
+    --tall: clamp(36rem, 100svh - 12.6rem, 46rem);
+    padding-block: var(--above) 0;
+    background: var(--color-ink);
+  }
+
+  [data-book] .desk::before,
+  [data-book] .ps-book::before,
+  [data-book] .leaf::before,
+  [data-book] .leaf::after,
+  [data-book] .desk-candle,
+  [data-book] .desk-quill { display: none; }
+
+  [data-book] .desk-scene {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  /* Behind the contents the canvas scrolls with the text. Behind a problem, which can be long, it stays in the window. */
+  [data-book] .desk-canvas { position: sticky; top: 0; height: 100%; }
+  [data-book] .desk:has(.tabs:not([style*="none"])) .desk-canvas { height: 100svh; }
+  .desk-spread { position: absolute; top: var(--above); left: 50%; width: var(--open); height: var(--tall); transform: translateX(-50%); visibility: hidden; }
+  .desk-canvas canvas { animation: castle-in 0.35s; }
+
+  [data-book] .ps-book { width: var(--open); padding-bottom: 5rem; }
+  [data-book] .leaf { min-height: var(--tall); background: none; }
+  [data-book] .spread { padding-block: 3rem 2.5rem; }
+  [data-book] .title-picture { width: min(100%, 24rem, 41svh); }
+  /* The page in front runs off the bottom of the window, like anything held close. */
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); margin-bottom: -1.5rem; padding-bottom: 0; }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf {
+    min-height: calc(100svh - var(--above) + 1.5rem);
+    background: var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+    box-shadow: -26px 34px 70px rgb(7 6 13 / 0.62);
+  }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf::before { display: block; }
+
+  /* Hidden from sight only: it can still be read aloud and reached by keyboard. */
+  [data-book="busy"] :is(.leaf, .tabs),
+  [data-book="wait"] .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf { opacity: 0; }
+  [data-book="busy"] .leaf :is(.ink, .ps-picture) { animation: none; }
+  [data-book="landed"] .spread { animation: strip 0.18s ease-out; }
+  /* If the 3D book never comes */
+  [data-book="wait"] .leaf { animation: late 0.3s 6s forwards; }
+
+  /* The page has just come to the front: first its title and picture, then all of the text at once. */
+  [data-book="landed"] .ink { animation-duration: 0.3s; }
+  [data-book="landed"] .leaf :is(.ps-story, .ps-part) { animation: strip 0.12s 0.4s backwards; }
+
+  [data-book]::view-transition-new(.leaf-rise) { animation: none; }
+
+  @keyframes late { to { opacity: 1; background: var(--color-parchment); } }
+}
+
 /* ---- narrower screens: the tabs move to the bottom, in reach of a thumb ---- */
 
 @media (max-width: 68rem) {
