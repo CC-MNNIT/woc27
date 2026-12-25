@@ -1,13 +1,16 @@
-/* Walking through the castle by scrolling, on a laptop. You fly in through a lit window, stand in the room for a while,
-   go back out until the whole castle is seen, and fly in through the next window. Scrolling drives all of it, so going up
+/* Walking through the castle by scrolling, on a laptop. You fly in through the workshop's window and stand in the room for
+   a while. Then the view climbs like a lift: the room sinks away, a floor passes, and the next room comes down from above.
+   From the library you go out through its window until the whole castle is seen. Scrolling drives all of it, so going up
    plays it backwards, and only opacity and transform move. Other browsers, small screens, and people who asked for less
    motion get the castle and the rooms one below the other. */
 
-.passage { display: none; }
+.passage,
+.climb,
+.rooms-frame { display: none; }
 
 @supports (animation-timeline: view()) {
   @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
-    /* Each part stays in the window while the page scrolls by --stay, and the next starts exactly where it lets go. */
+    /* Each part stays in the window while the page scrolls by --stay. */
     .castle-walk,
     .room,
     .passage {
@@ -17,88 +20,249 @@
       view-timeline: --walk block 0px; /* without the 0, the page's scroll padding shifts it */
     }
 
+    .rooms {
+      --climb: 145svh; /* scrolling from one room up to the next */
+      --rest: 60svh; /* scrolling while a room holds still */
+      --zoom: 170svh; /* out of the library's window */
+
+      /* One unit of the paintings, the same as object-fit: cover gives the rooms */
+      --p: max(100vw / 1920, 100svh / 1080);
+
+      /* How far the rooms sink for each climb: one window, and what the floor between them covers. The floor is nearer, so
+         it moves 1.12 times as far, and it must still cover the gap when it comes in and goes out. */
+      --rise-floor: calc(100svh + (880 * var(--p) - 12svh) / 1.12);
+      --rise-tower: calc(100svh + (1000 * var(--p) - 12svh) / 1.12);
+      position: relative;
+      view-timeline: --rooms block 0px;
+    }
+
     .castle-walk { --stay: 70svh; }
-    .room { --stay: 85svh; --open: 18svh; --leave: 20svh; }
-    .passage { --stay: 110svh; }
+    .room { --stay: calc(var(--in) + var(--rest) + var(--out)); --in: var(--climb); --out: var(--climb); --drop: 70svh; margin-top: calc(-100svh - var(--in)); }
+    .room:nth-of-type(1) { --in: 24svh; --sink: var(--rise-floor); margin-top: -100svh; }
+    .room:nth-of-type(2) { --lift: var(--rise-floor); --sink: var(--rise-tower); }
+    .room:nth-of-type(3) { --lift: var(--rise-tower); --out: var(--zoom); --drop: 34svh; }
+    .passage { --stay: var(--zoom); margin-top: calc(-100svh - var(--zoom)); }
 
     /* The next part's box already lies over this one. Only its picture catches clicks, once it has its turn. */
     .room,
-    .passage { margin-top: -100svh; pointer-events: none; }
+    .passage { pointer-events: none; }
+    .room-scene { pointer-events: auto; }
 
-    .room-scene,
-    .passage-scene { pointer-events: auto; }
-
-    /* Links to a room arrive when it has opened. */
-    .rooms,
-    .room { scroll-margin-top: calc(-5rem - 28svh); }
+    /* Links to a room arrive when it holds still, with its parchment in place. */
+    .rooms { scroll-margin-top: calc(-5rem - 30svh); }
+    .room { scroll-margin-top: calc(-5rem - var(--in) - 12svh); }
 
     .castle,
     .room-scene,
-    .passage-scene { position: sticky; top: 0; height: 100svh; min-height: 0; }
+    .passage-scene,
+    .rooms-frame > div { position: sticky; top: 0; height: 100svh; min-height: 0; }
 
+    .room-scene { isolation: isolate; }
     .castle { background: var(--color-ink); }
     .castle-here { bottom: 50svh; }
-    .room-here { inset: 50svh 0; }
+
+    /* The renderer changes rooms halfway up, while the floor hides both. */
+    .room-here { inset: calc(50svh + var(--in) / 2) 0 calc(50svh + var(--out) / 2); }
+    .room:nth-of-type(1) .room-here { top: 50svh; }
 
     .castle-view,
     .castle-text,
     .castle-places,
     .room-scene,
+    .room-painting::before,
     .room-view,
     .room-sheet,
+    .climb,
+    .climb-back,
     .passage-scene,
-    .passage-view { animation: 1ms linear; animation-timeline: --walk; }
+    .passage-view,
+    .passage-towers,
+    .passage-near { animation: 1ms linear; animation-timeline: --walk; }
 
     /* It lies over the part before it until its turn. */
     .room-scene,
-    .passage-scene { animation-name: walk-wait; animation-fill-mode: backwards; animation-range: contain 0% contain 1px; }
+    .passage-scene,
+    .rooms-frame { animation-name: walk-wait; animation-fill-mode: backwards; animation-range: contain 0% contain 1px; }
+
+    /* One ragged edge for all the rooms, which stays where it is while they move. */
+    .rooms-frame {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation-duration: 1ms;
+      animation-timeline: --rooms;
+    }
+
+    .rooms-frame > div {
+      box-sizing: border-box;
+      border: solid transparent;
+      border-width: var(--edge);
+      border-image: url("/art/paper-edge.webp") 58 / 1 / 0 stretch;
+    }
+
+    .room-painting::after { content: none; }
 
     .castle-text,
     .castle-places { animation-name: walk-words; animation-fill-mode: forwards; animation-range: contain 2svh contain 22svh; }
 
-    .castle-view,
-    .passage-view {
+    .castle-view {
       --in-left: calc((var(--in-x) - 1748) * var(--u) + 42vw);
       --in-top: calc((var(--in-y) - 321) * var(--u) - 20svh);
       animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6), linear;
-    }
-
-    .castle-view {
       animation-name: walk-in, walk-dark;
       animation-fill-mode: forwards;
       animation-range: contain 4svh contain 100%, contain 80% contain 99%;
     }
 
-    .passage-view {
-      --out-left: calc((var(--out-x) - 1748) * var(--u) + 42vw);
-      --out-top: calc((var(--out-y) - 321) * var(--u) - 20svh);
-      animation-name: walk-in, walk-dark, walk-out, walk-light;
-      animation-fill-mode: forwards, forwards, backwards, backwards;
-      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6), linear, cubic-bezier(0.1, 0.4, 0.5, 1), linear;
-      animation-range: contain 54% contain 100%, contain 87% contain 99%, contain 0% contain 46%, contain 0% contain 10%;
-    }
+    /* ---- the climb. Every part of it has the same start, end and pace, so together they are one move of the view ---- */
 
     .room-view {
-      animation-name: room-open, room-leave;
+      animation-name: room-lower, room-sink;
       animation-fill-mode: backwards, forwards;
-      animation-range: contain 0% contain var(--open), contain calc(100% - var(--leave)) contain 100%;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+      animation-range: contain 0% contain var(--in), contain calc(100% - var(--out)) contain 100%;
     }
 
+    /* The room below shows through until this one has come down. */
+    .room-painting { background: none; }
+    .room-painting::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--color-ink);
+      animation-name: walk-light;
+      animation-fill-mode: backwards;
+      animation-range: contain calc(var(--in) - 1px) contain var(--in);
+    }
+
+    /* The wall with its opening, and the stairwell behind the opening, which is further away and falls back a little */
+    .climb {
+      display: block;
+      position: absolute;
+      left: calc((100vw - 1920 * var(--p)) * 0.6);
+      top: calc(50svh - var(--h) * var(--p) / 2);
+      width: calc(1920 * var(--p));
+      height: calc(var(--h) * var(--p));
+      pointer-events: none;
+      animation-name: climb-pass;
+      animation-fill-mode: both;
+      animation-range: contain 0% contain var(--in);
+      --far: calc(var(--lift) * 0.56 + var(--off) * var(--p)); /* what sticks out of the stone must be out of sight too */
+    }
+
+    .climb-floor { --h: 1000; --off: 20; --well-x: 870; --well-y: 140; --well-w: 860; --well-h: 680; --back-x: 770; --back-w: 1060; }
+    .climb-tower { --h: 1220; --off: 50; --well-x: 1010; --well-y: 200; --well-w: 460; --well-h: 840; --back-x: 930; --back-w: 620; }
+
+    .climb-well {
+      position: absolute;
+      overflow: clip;
+      left: calc(var(--well-x) * var(--p));
+      top: calc(var(--well-y) * var(--p));
+      width: calc(var(--well-w) * var(--p));
+      height: calc(var(--well-h) * var(--p));
+    }
+
+    .climb-back {
+      position: absolute;
+      left: calc((var(--back-x) - var(--well-x)) * var(--p));
+      top: calc(var(--well-y) * var(--p) * -1);
+      width: calc(var(--back-w) * var(--p));
+      height: calc(var(--h) * var(--p));
+      max-width: none;
+      animation-name: climb-pass;
+      animation-fill-mode: both;
+      animation-range: contain 0% contain var(--in);
+      --far: calc(var(--lift) * -0.055);
+    }
+
+    .climb-front { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+    .climb,
+    .climb-back { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+
+    /* The parchment is nearest: it drops away first, and is let down last. */
     .room-sheet {
-      animation-name: sheet-open, sheet-leave;
+      animation-name: sheet-lower, sheet-drop;
       animation-fill-mode: backwards, forwards;
-      animation-range: contain 6svh contain calc(var(--open) + 6svh), contain calc(100% - var(--leave)) contain calc(100% - 8svh);
+      animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1), cubic-bezier(0.5, 0, 0.85, 0.6);
+      animation-range: contain calc(var(--in) * 0.62) contain calc(var(--in) + 8svh), contain calc(100% - var(--out)) contain calc(100% - var(--out) + var(--drop));
     }
 
-    /* From the library the page simply goes on to the map. */
-    .room:last-child { --stay: 60svh; }
-    .room:last-child .room-view { animation-name: room-open, none; }
-    .room:last-child .room-sheet { animation-name: sheet-open, none; }
+    /* Into the workshop you come through its window. */
+    .room:nth-of-type(1) {
+      .room-view { animation-name: room-open, room-sink; animation-timing-function: ease, cubic-bezier(0.4, 0, 0.6, 1); animation-range-end: contain 18svh, contain 100%; }
+      .room-sheet { animation-name: sheet-open, sheet-drop; animation-range: contain 6svh contain 24svh, contain calc(100% - var(--out)) contain calc(100% - var(--out) + var(--drop)); }
+      .room-painting::before { animation: none; }
+    }
+
+    /* ---- out of the library's window. The room, the window seen from close by, and the whole castle shrink together ---- */
+
+    .room:nth-of-type(3) .room-view,
+    .passage-view,
+    .passage-towers,
+    .passage-near {
+      --out-left: calc((var(--out-x) - 1748) * var(--u) + 42vw);
+      --out-top: calc((var(--out-y) - 321) * var(--u) - 20svh);
+      --u: max(100vw / 1880, 100svh / 1056);
+      will-change: transform; /* or the browser draws them again at every new size */
+
+      /* From 48 times as large to its own size, by the same share at every step, slowly at both ends */
+      --shrink: linear(0, 0.0113, 0.0434, 0.0932, 0.1565, 0.2291, 0.3068, 0.386, 0.4635, 0.5371, 0.6052, 0.6667, 0.7212, 0.7688, 0.8098, 0.8446, 0.8739, 0.8983, 0.9185, 0.9352, 0.9489, 0.96, 0.9691, 0.9764, 0.9823, 0.9871, 0.9909, 0.9938, 0.9961, 0.9979, 0.9991, 0.9998, 1);
+
+      /* What is seen through a window hardly changes at first, and then shrinks with it: always just as large as the glass */
+      --recede: linear(0, 0.0001, 0.0006, 0.0015, 0.0031, 0.0057, 0.0101, 0.0177, 0.0309, 0.0537, 0.0913, 0.1492, 0.2287, 0.324, 0.4247, 0.5211, 0.6075, 0.6819, 0.7446, 0.7966, 0.8393, 0.8743, 0.9027, 0.9258, 0.9444, 0.9594, 0.9713, 0.9807, 0.9879, 0.9933, 0.997, 0.9993, 1);
+    }
+
+    .room:nth-of-type(3) .room-view {
+      animation-name: room-lower, room-aside, room-recede;
+      animation-fill-mode: backwards, forwards, forwards;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1), var(--shrink), var(--recede);
+      animation-range: contain 0% contain var(--in), contain calc(100% - var(--zoom)) contain calc(100% - var(--zoom) * 0.06), contain calc(100% - var(--zoom)) contain calc(100% - var(--zoom) * 0.06);
+    }
+
+    .passage-scene { overflow: clip; }
+
+    .passage-view,
+    .passage-towers,
+    .passage-near {
+      animation-fill-mode: both;
+      animation-timing-function: var(--shrink), linear;
+    }
+
+    .passage-view {
+      position: absolute;
+      inset: 0;
+      animation-name: walk-out, walk-light;
+      animation-range: contain 0% contain 94%, contain 35% contain 41%;
+    }
+
+    .passage-towers,
+    .passage-near {
+      position: absolute;
+      max-width: none;
+      animation-range: contain 0% contain 94%;
+    }
+
+    /* Both have the middle of the window's glass in the middle of the screen, and turn around it. The numbers are in art/climb/window.js */
+    .passage-towers {
+      left: calc(50vw - 447 * 2.75 * var(--u));
+      top: calc(50svh - 98 * 2.75 * var(--u));
+      width: calc(700 * 2.75 * var(--u));
+      height: calc(394 * 2.75 * var(--u));
+      transform-origin: calc(447 * 2.75 * var(--u)) calc(98 * 2.75 * var(--u));
+      animation-name: towers-out, towers-seen;
+    }
+
+    .passage-near {
+      left: calc(50vw - 960 * var(--u));
+      top: calc(50svh - 540 * var(--u));
+      width: calc(1920 * var(--u));
+      height: calc(1080 * var(--u));
+      animation-name: near-out, near-seen;
+    }
   }
 }
-
-.passage-scene { overflow: clip; background: var(--color-ink); }
-.passage-view { position: absolute; inset: 0; }
 
 @keyframes walk-wait { from { opacity: 0; pointer-events: none; } }
 @keyframes walk-words { to { opacity: 0; pointer-events: none; } }
@@ -112,11 +276,46 @@
 }
 
 @keyframes walk-out {
-  from { transform: translate(0px, 0px) scale(10) translate(calc(var(--out-left) * -1), calc(var(--out-top) * -1)); }
+  from { transform: translate(0px, 0px) scale(48) translate(calc(var(--out-left) * -1), calc(var(--out-top) * -1)); }
   to { transform: translate(var(--out-left), var(--out-top)) scale(1) translate(calc(var(--out-left) * -1), calc(var(--out-top) * -1)); }
 }
 
+/* They are painted 2.75 and 8 times as large as the castle. */
+@keyframes towers-out {
+  from { transform: translate(0px, 0px) scale(17.4545); }
+  to { transform: translate(var(--out-left), var(--out-top)) scale(0.363636); }
+}
+
+@keyframes near-out {
+  from { transform: translate(0px, 0px) scale(6); }
+  to { transform: translate(var(--out-left), var(--out-top)) scale(0.125); }
+}
+
+/* Each is gone before its own edges come into the screen. */
+@keyframes towers-seen {
+  0%, 36% { opacity: 0; }
+  43%, 61% { opacity: 1; }
+  65%, 100% { opacity: 0; }
+}
+
+@keyframes near-seen {
+  0%, 15% { opacity: 0; }
+  24%, 46% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+@keyframes room-aside { to { translate: var(--out-left) var(--out-top); } }
+@keyframes room-recede { to { scale: 0.06269; } }
+
 @keyframes room-open { from { opacity: 0; transform: scale(1.12); } }
-@keyframes room-leave { 90% { opacity: 0; } to { opacity: 0; transform: scale(0.86); } }
+@keyframes room-lower { from { transform: translateY(calc(var(--lift) * -1)); } }
+@keyframes room-sink { to { transform: translateY(var(--sink)); } }
+
+@keyframes climb-pass {
+  from { transform: translateY(calc(var(--far) * -1)); }
+  to { transform: translateY(var(--far)); }
+}
+
 @keyframes sheet-open { from { opacity: 0; transform: translateY(2rem); } }
-@keyframes sheet-leave { to { opacity: 0; transform: translateY(-2rem); pointer-events: none; } }
+@keyframes sheet-lower { from { transform: translateY(-112svh); } }
+@keyframes sheet-drop { to { transform: translateY(112svh); } }

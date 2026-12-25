@@ -87,8 +87,7 @@
 .room-spot:is(:hover, :focus-visible) span { opacity: 1; }
 
 /* The painting has the same ragged edge as the castle. */
-.room-painting::after,
-.passage-scene::after {
+.room-painting::after {
   content: "";
   position: absolute;
   z-index: 1;
