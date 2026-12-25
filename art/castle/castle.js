@@ -1,7 +1,7 @@
 // The castle on its cliff, the bridge, the workshop at the foot of the rock, and the near shore.
 
 import { arc, group, H, hatch, layer, mix, pen, puddle, quad, rgba, stones, TAU, trace, W, wash, WATER } from "./tools.js";
-import { chimney, crenels, gable, lancet, pine, rock, tower, wall, win, windows } from "./buildings.js";
+import { chimney, crenels, dropHiddenWindows, gable, lancet, pine, rock, tower, wall, win, windows } from "./buildings.js";
 
 const FAR = "#5f6c8b";
 const MID = "#474e6b";
@@ -380,6 +380,7 @@ export function paintCastle(scale, tall = false) {
     C.ellipse(x, WATER - 1 + R.r(-2, 2), R.r(5, 14), R.r(2, 5), 0, 0, TAU);
     C.fill();
   }
+  dropHiddenWindows(L, scale);
   return L;
 }
 

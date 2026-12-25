@@ -5,6 +5,17 @@ import { arc, bounds, densify, hatch, mix, pen, quad, rgba, stones, TAU, trace, 
 /** Every window in the picture, in page units. `room` is set on the places that are always lit. */
 export const windows = [];
 
+const GLASS = [12, 16, 29];
+
+/** Forgets the windows that something painted later hides, such as a roof. Otherwise their light would shine through it. */
+export function dropHiddenWindows(L, scale) {
+  const c = L.color.getContext("2d");
+  const clear = (x, y) => c.getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1).data.slice(0, 3).every((v, i) => Math.abs(v - GLASS[i]) < 26);
+  const spots = [[0, 0.2], [0, 0.5], [0, 0.8], [-0.3, 0.4], [0.3, 0.4]];
+  const seen = windows.filter((w) => w.room === "lamp" || spots.filter(([u, v]) => clear(w.x + u * w.w, w.y - v * w.h)).length > 3);
+  windows.splice(0, windows.length, ...seen);
+}
+
 /** A pointed window, standing a little crooked. */
 export function lancet(c, x, y, w, h, tilt = 0) {
   c.save();
@@ -23,7 +34,7 @@ export function lancet(c, x, y, w, h, tilt = 0) {
 export function win(L, x, y, w = 7, h = 15, room = "") {
   const { C, I } = L;
   const tilt = L.R.r(-0.05, 0.05);
-  C.fillStyle = "#0c101d";
+  C.fillStyle = `rgb(${GLASS})`;
   lancet(C, x, y, w, h, tilt);
   C.fill();
   I.fillStyle = "#000";

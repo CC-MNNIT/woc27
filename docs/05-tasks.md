@@ -23,7 +23,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [x] **Aryan approves the look before any other art starts**. The hall and the bridge were redrawn right after, to keep clear of the films
 - [ ] Broomstick cursor. Built and working in Chromium; tick after a check in Safari
 - [x] Export the layers as images. Run `node art/serve.mjs`, open `/castle/export.html` or `/letter/`; the files land in `public/art/` (all under 850 KB, and a screen loads only its own half)
-- [ ] Shader: wet edges, grain, lake, mist, window light. Built. Measured on an M2 MacBook, production build: 60 fps from the seal to the finished castle and after it, longest frame 17.8 ms, the same with the processor slowed 4x. Tick after Safari and opening and leaving ten times
+- [ ] Shader: wet edges, grain, lake, mist, window light. Built. Measured on an M2 MacBook, production build: 60 fps from the seal to the finished castle and after it, longest frame 17.8 ms, the same with the processor slowed 4x. Opening and leaving ten times keeps the same 7 textures and one renderer. Tick after Safari
 - [ ] Letter, seal and ink splash. Built, same measurement; about 11 seconds in all. Tick after Safari
 - [x] Skip, repeat visits, reduced motion, no WebGL. Also checked: a click anywhere during the opening, keyboard only, and no JavaScript
 - [ ] Phone version. Built and checked in Chromium at 390×844, 360×640, 844×390 and 768×1024. Tick after a real Android phone
@@ -47,7 +47,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] `Team` model and indexes, tested on Azure Cosmos DB. Built and tested on local MongoDB. The `teams` collection must be empty when its unique indexes are first made, so submit a test team on Azure early
 - [x] Form steps and server checks. All three events sent on laptop and phone sizes in Chromium, by keyboard too
 - [x] Success screen with team ID
-- [ ] Team count lights the castle windows. Built; if the database is down the castle stays dark and the page still opens. Tick after trying it with real entries
+- [x] Team count lights the castle windows. Tried with 40 test teams on the production build. There are 46 windows for teams, then the castle is full. If the database is down it stays dark and the page still opens
 - [x] Organiser page with Excel and CSV. Checked on the production build with invented teams: tampered and expired cookies, bursts of guesses, both files, 500 teams. Still to try: a login and a block on Cosmos DB, and the files in real Excel
 - [x] Automated tests for the form rules and closing time. Repeats were tested with simultaneous requests against a production build and local MongoDB
 
