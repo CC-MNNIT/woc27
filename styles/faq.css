@@ -13,14 +13,14 @@
   margin-top: clamp(5rem, 9vw, 7rem);
 }
 
-.post-pile { position: relative; isolation: isolate; }
-.post-pile li { position: relative; }
-.post-pile li + li { margin-top: calc(var(--tuck) * -1); }
+.post-pile { position: relative; }
+.post-pile > li { position: relative; }
+.post-pile > li + li { margin-top: calc(var(--tuck) * -1); }
 
 /* The owl stands on the top envelope. */
 .post-owl {
   position: absolute;
-  z-index: 2;
+  z-index: 40;
   right: 9%;
   bottom: calc(100% - 2.1rem);
   width: clamp(6.5rem, 12vw, 10.5rem);
@@ -70,29 +70,33 @@
   outline: 3px solid var(--color-ink);
 }
 
-.envelope-strap {
+/* The flap comes up over the lower edge, and the wax holds it. */
+.envelope-flap {
   position: absolute;
-  right: 2.1rem;
+  right: 1.75rem;
   bottom: 6%;
-  width: 4.4rem;
-  height: auto;
-  transform-origin: bottom;
-  transition: transform 0.18s ease-in;
+  width: 5.1rem;
+  height: 7.1rem;
+  transform-origin: 50% 100%;
+  transition: transform 0.16s 0.2s ease-in;
 }
 
-.envelope-seal { position: absolute; right: 1.75rem; bottom: calc(6% + 2rem); width: 5.1rem; height: 5.1rem; }
-.envelope-seal img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.12s; }
+.envelope-strap { position: absolute; right: 0.35rem; bottom: 0; width: 4.4rem; height: auto; }
+.envelope-wax { position: absolute; width: 5.1rem; height: 5.1rem; transition: transform 0.11s cubic-bezier(0.2, 1.6, 0.5, 1); }
+.envelope > .envelope-wax { z-index: 1; right: 1.75rem; bottom: calc(6% + 2rem); }
+.envelope-flap .envelope-wax { top: 0; left: 0; }
 
 /* One seal, drawn as two halves that part along a crack. */
-.envelope-seal img:first-child { clip-path: polygon(0 0, 58% 0, 47% 22%, 56% 41%, 44% 60%, 52% 79%, 43% 100%, 0 100%); }
-.envelope-seal img:last-child { clip-path: polygon(57.5% 0, 100% 0, 100% 100%, 42.5% 100%, 51.5% 79%, 43.5% 60%, 55.5% 41%, 46.5% 22%); }
-[data-broken] .envelope-seal img:first-child { transform: translate(-0.22rem, 0.06rem) rotate(-5deg); }
-[data-broken] .envelope-seal img:last-child { transform: translate(0.22rem, -0.04rem) rotate(6deg); }
+.envelope > .envelope-wax { clip-path: polygon(0 0, 58% 0, 47% 22%, 56% 41%, 44% 60%, 52% 79%, 43% 100%, 0 100%); }
+.envelope-flap .envelope-wax { clip-path: polygon(57.5% 0, 100% 0, 100% 100%, 42.5% 100%, 51.5% 79%, 43.5% 60%, 55.5% 41%, 46.5% 22%); }
 
-/* The strap folds away behind the envelope, and the wax goes with it. */
-[aria-expanded="true"] .envelope-strap { transform: scaleY(0); }
-[aria-expanded="true"] .envelope-seal img:first-child { transform: translate(-0.5rem, 0.2rem) rotate(-13deg); }
-[aria-expanded="true"] .envelope-seal img:last-child { transform: translate(0.4rem, 0.35rem) rotate(15deg); }
+/* Read: the halves never meet again. */
+[data-broken] .envelope > .envelope-wax { transform: translate(-0.3rem, 0.12rem) rotate(-8deg); }
+[data-broken] .envelope-flap .envelope-wax { transform: translate(0.32rem, -0.06rem) rotate(9deg); }
+[data-broken] .envelope-flap { transform: perspective(26rem) rotateX(0deg) rotate(1.5deg); }
+
+/* The flap lifts towards you, until only its edge is left. The paper then covers where it goes. */
+[aria-expanded="true"] .envelope-flap { transform: perspective(26rem) rotateX(-92deg) rotate(1.5deg); transition: transform 0.16s 0.05s cubic-bezier(0.4, 0, 0.8, 0.7), visibility 0s 0.21s; visibility: hidden; }
 
 /* ---- the letter ---- */
 
@@ -113,22 +117,37 @@
 }
 
 /* Hung from its foot, so a short answer shows only the end of the sheet. */
-.answer-sheet::before {
-  content: "";
+.answer-top, .answer-foot {
   position: absolute;
-  z-index: -1;
   inset: 0 0 0.4rem;
   background: url("/art/post/letter.webp") bottom / 100% auto no-repeat;
 }
 
+/* The sheet is one picture, except while it unfolds: then its lower half hangs on the fold. */
+.answer-foot { visibility: hidden; clip-path: inset(50% 0 0); }
+[data-folded] { perspective: 60rem; }
+[data-folded] .answer-top { clip-path: inset(0 0 calc(50% - 1px)); }
+[data-folded] .answer-foot { visibility: visible; }
+.answer-shade { position: absolute; inset: 0 1.7%; background: linear-gradient(#1b1210, #1b1210) 50% / 100% 5px no-repeat, #6d5236; opacity: 0; } /* the line is the fold */
+
+.answer-words { position: relative; }
+.answer-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.5rem; }
+.answer-links a { display: inline-block; padding-block: 0.4rem; font-weight: 700; text-decoration: underline; }
+.answer a:focus-visible { outline-color: var(--color-ink); }
+
 @media (max-width: 54rem) {
   .post { --tuck: 3.1rem; grid-template-columns: 1fr; gap: 0; margin-top: 7.75rem; }
-  .post-pile:first-of-type { z-index: 1; }
   .post-pile + .post-pile { margin-top: calc(var(--tuck) * -1); }
   .post-owl { right: 6%; bottom: calc(100% - 1.6rem); width: 5.75rem; }
   .envelope { min-height: 8.75rem; padding: calc(var(--tuck) + 0.3rem) 6.25rem 1.3rem 1.5rem; }
-  .envelope-strap { right: 1.4rem; width: 3.7rem; }
-  .envelope-seal { right: 1.1rem; bottom: calc(6% + 1.6rem); width: 4.3rem; height: 4.3rem; }
+  .envelope-flap { right: 1.1rem; width: 4.3rem; height: 5.9rem; }
+  .envelope-strap { right: 0.3rem; width: 3.7rem; }
+  .envelope-wax { width: 4.3rem; height: 4.3rem; }
+  .envelope > .envelope-wax { right: 1.1rem; bottom: calc(6% + 1.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-flap { transition-delay: 0s !important; }
 }
 
 /* Before the script runs the letters stay in; without it they all lie open. */
