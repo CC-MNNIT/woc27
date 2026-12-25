@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { rooms } from "@/data/site";
 import type { EventId } from "@/data/types";
-import { calm, flyOut } from "@/lib/scene/fly";
+import { comeFromLibrary, HAS_ROOM } from "@/lib/scene/book/when";
+import { calm, flyOut, flyToBook } from "@/lib/scene/fly";
 import { boxOnScreen } from "@/lib/scene/rooms/camera";
 import { ROOMS } from "@/lib/scene/rooms";
 import { stage } from "@/lib/scene/stage";
@@ -15,6 +17,7 @@ type Spot = ReturnType<typeof boxOnScreen>;
 export default function RoomStage({ id }: { id: EventId }) {
   const host = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const box = host.current!;
@@ -30,7 +33,7 @@ export default function RoomStage({ id }: { id: EventId }) {
         import("@/lib/scene/rooms/camera"),
       ]);
       if (closed) return;
-      const measure = () => place && setSpot(boxOnScreen(roomView(box.clientWidth, box.clientHeight, across()), place));
+      const measure = () => place && box.clientWidth && setSpot(boxOnScreen(roomView(box.clientWidth, box.clientHeight, across()), place));
       measure();
       sizes.disconnect();
       if (place) sizes = new ResizeObserver(measure);
@@ -55,11 +58,23 @@ export default function RoomStage({ id }: { id: EventId }) {
     };
   }, [id]);
 
+  /** On a laptop, move in on the book until it is the 3D one on its own page. */
+  const readBook = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || !matchMedia(HAS_ROOM).matches || !stage.available()) return;
+    event.preventDefault();
+    void import("@/lib/scene/book/scene").catch(() => {}); // a head start: it downloads while we move
+    void flyToBook(host.current!.closest<HTMLElement>(".room-view")!, event.currentTarget, () => {
+      const there = comeFromLibrary();
+      router.push(rooms.book.href);
+      return there;
+    });
+  };
+
   return (
     <>
       <div ref={host} className="room-canvas" />
       {spot && (
-        <Link className="room-spot" href={rooms.book.href} aria-label={rooms.book.label} style={spot}>
+        <Link className="room-spot" href={rooms.book.href} aria-label={rooms.book.label} style={spot} onClick={readBook}>
           <span>{rooms.book.label}</span>
         </Link>
       )}

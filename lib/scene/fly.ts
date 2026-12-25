@@ -71,6 +71,27 @@ export function flyIn(castle: HTMLElement, from: readonly [number, number], room
   );
 }
 
+/** From the library down to the open book on its desk. `spot` is the book, and `go` opens its page and waits for it. */
+export function flyToBook(view: HTMLElement, spot: HTMLElement, go: () => Promise<unknown>) {
+  const book = spot.getBoundingClientRect();
+  const room = view.getBoundingClientRect();
+  const [x, y] = [book.left + book.width / 2 - room.left, book.top + book.height / 2 - room.top];
+  return throughInk(
+    () => {
+      view.style.transformOrigin = `${x}px ${y}px`;
+      const middle = `translate(${room.width / 2 - x}px, ${room.height / 2 - y}px)`;
+      const large = Math.min((room.width * 0.7) / book.width, (room.height * 0.8) / book.height);
+      const words = view.closest(".room")!.querySelector(".room-sheet")!;
+      return [
+        words.animate({ opacity: [1, 0] }, { duration: IN_MS / 2.5, fill: "forwards" }),
+        view.animate({ transform: ["none", `${middle} scale(${large})`] }, { duration: IN_MS, easing: "cubic-bezier(.5,0,.8,.7)", fill: "forwards" }),
+      ];
+    },
+    go,
+    () => [],
+  );
+}
+
 export function flyOut() {
   return throughInk(
     () => [],
