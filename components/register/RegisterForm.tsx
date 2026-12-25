@@ -173,8 +173,6 @@ export default function RegisterForm({ problems, lastDay }: { problems: ProblemT
           )}
         </p>
       </form>
-      {/* Swings open as the visitor scrolls to the book. */}
-      <div className="book-cover" aria-hidden="true" />
     </div>
   );
 }

@@ -20,7 +20,7 @@ test("a damaged save starts a new form", () => {
 });
 
 test("a saved form comes back as it was", () => {
-  const saved: Saved = { ...withEvent(started, "turing"), step: "question", reachedCheck: true };
+  const saved: Saved = { ...withEvent(started, "turing"), step: "question", reachedCheck: true, opened: true };
   assert.deepEqual(readSaved(JSON.parse(JSON.stringify(saved))), saved);
 });
 

@@ -275,6 +275,7 @@ export const faqs: FaqItem[] = [
 // Words in {braces} are filled in by the form. Keep them when you change a sentence.
 export const registerSection = {
   title: "Sign the admission book", // draft
+  seal: "Click the seal to open the book.",
   closes: "Registration closes on 13 January at 5\u00a0PM, for all three events.",
   closesToday: "Registration closes today at 5\u00a0PM, for all three events.",
   closed: "Registration is closed. It ended on 13 January 2027 at 5\u00a0PM.",

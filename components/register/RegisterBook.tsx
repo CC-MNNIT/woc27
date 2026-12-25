@@ -13,9 +13,10 @@ export type ProblemTitle = { number: number; title: string };
 /** Shows the form, or why there is no form. The page is built once for everyone, so only the browser knows the time. */
 export default function RegisterBook({ problems, pretendNow }: { problems: ProblemTitle[]; pretendNow: number | null }) {
   const { phase, lastDay } = useClock(pretendNow);
-  const { receipt } = useSyncExternalStore(subscribe, getSaved, serverSaved);
+  const { receipt, opened } = useSyncExternalStore(subscribe, getSaved, serverSaved);
 
   const open = phase === "open";
+  const shut = !receipt && !(open && opened);
 
   return (
     <>
@@ -23,8 +24,8 @@ export default function RegisterBook({ problems, pretendNow }: { problems: Probl
         <EventFromLink />
       </Suspense>
       {receipt && <Done receipt={receipt} canRegister={open} />}
-      {!receipt && open && <RegisterForm problems={problems} lastDay={lastDay} />}
-      {!receipt && !open && <ShutBook closed={phase === "closed"} />}
+      {!receipt && !shut && <RegisterForm problems={problems} lastDay={lastDay} />}
+      {shut && <ShutBook closed={phase === "closed"} />}
     </>
   );
 }

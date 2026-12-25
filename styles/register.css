@@ -44,7 +44,7 @@
 .book h2 + p { margin-top: 0.9rem; }
 #register:focus-visible, #register-step:focus-visible { outline: none; }
 
-/* ---- no form: too early, or too late. The shut book stands on a jetty, with a candle beside it ---- */
+/* ---- before the seal is broken, and once registration has closed. The shut book stands on a jetty, with a candle beside it ---- */
 
 .shut-book {
   --u: calc(100cqw / 1120); /* one unit of the painting */
@@ -56,9 +56,46 @@
 }
 
 .shut-picture { position: absolute; inset: 0; container-type: inline-size; }
-.shut-cover { width: 100%; height: 100%; } /* gets taller with the label */
+.shut-next { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.001; }
+.shut-cover { position: relative; width: 100%; height: 100%; } /* gets taller with the label */
 
 .shut-seal { position: absolute; left: 51.6%; top: 25%; width: 14.5%; rotate: 9deg; filter: drop-shadow(0 3px 2px rgb(12 6 12 / 0.6)); }
+
+/* One picture shown twice, each half cut along the same crack. The halves fall like those of the letter's seal. */
+button.shut-seal { aspect-ratio: 1; border-radius: 50%; }
+.shut-seal i { position: absolute; inset: 0; background: url("/art/seal.webp") center / contain; clip-path: polygon(0 0, 53% 0, 47% 17%, 55% 31%, 45% 47%, 54% 62%, 46% 79%, 51% 100%, 0 100%); }
+.shut-seal i + i { clip-path: polygon(100% 0, 53% 0, 47% 17%, 55% 31%, 45% 47%, 54% 62%, 46% 79%, 51% 100%, 100% 100%); }
+@media (scripting: none) { .seal-hint { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  button.shut-seal { transition: transform 0.18s; }
+  button.shut-seal:hover { transform: scale(1.06) rotate(-3deg); }
+  .shut-book:not([data-broken]) button.shut-seal:not(:hover, :focus-visible) { animation: seal-stirs 5s ease-in-out infinite; }
+  [data-broken] .shut-seal i { animation: half-left 0.9s cubic-bezier(0.5, 0, 0.9, 0.5) var(--fallen, 0s) forwards; }
+  [data-broken] .shut-seal i + i { animation-name: half-right; }
+}
+
+/* A small shake now and then, so the seal looks like something to press */
+@keyframes seal-stirs {
+  0%, 82%, 100% { transform: none; }
+  86% { transform: rotate(-5deg) scale(1.04); }
+  90% { transform: rotate(4deg) scale(1.04); }
+  95% { transform: rotate(-2deg); }
+}
+
+@keyframes half-left {
+  25% { transform: translate(-5%, 0) rotate(-4deg); }
+  45% { transform: translate(-8%, 2%) rotate(-6deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(-60%, 260%) rotate(-50deg); opacity: 0; }
+}
+
+@keyframes half-right {
+  25% { transform: translate(5%, 0) rotate(3deg); }
+  45% { transform: translate(8%, 3%) rotate(6deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(55%, 260%) rotate(58deg); opacity: 0; }
+}
 
 /* A label pasted on the leather */
 .shut-label {
@@ -77,6 +114,7 @@
 
 .shut-label h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
 .notice { margin-block: 0.75rem 0.35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+.seal-hint { margin-top: 0.6rem; font: italic 1.45rem/1.25 var(--font-story); color: var(--color-oxblood); }
 
 /* The candle: the wax stands behind the rim of its cup, and is gone once registration has closed. */
 .hour-candle {
@@ -234,35 +272,17 @@
 
 /* ---- the cover, and the pages that turn ---- */
 
-.book-cover { display: none; }
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .book { view-timeline: --book block 0px; }
-
-    /* Scrolling opens it, before the book is half-way up the window. It never catches a click. */
-    .book-cover {
-      display: block;
-      position: absolute;
-      z-index: 3;
-      inset: -0.8rem -0.8rem calc(-0.8rem - 5px);
-      background: url("/art/book-cover.webp") 0 0 / 100% 100%;
-      transform-origin: 0 50%;
-      pointer-events: none;
-      animation: cover-opens 1ms linear both;
-      animation-timeline: --book;
-      animation-range: cover 10svh cover 46svh;
-    }
-
-    .book:focus-within > .book-cover { display: none; }
-  }
+/* Only while the book opens, in components/register/open-book.ts */
+.book-cover {
+  position: absolute;
+  z-index: 3;
+  inset: -0.8rem -0.8rem calc(-0.8rem - 5px);
+  background: url("/art/book-cover.webp") 0 0 / 100% 100%;
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
-@keyframes cover-opens {
-  from { transform: perspective(2600px) rotateY(0deg); }
-  80% { opacity: 1; }
-  to { transform: perspective(2600px) rotateY(-100deg); opacity: 0; visibility: hidden; }
-}
+.shut-ghost { position: absolute; z-index: 4; margin: 0; pointer-events: none; }
 
 /* Only a copy, made and moved in components/register/turn.ts */
 .turning-page {
@@ -341,6 +361,7 @@
   .shut-label { width: 63%; margin: 9% 0 40% 11.5%; padding: 1.15rem 1rem 1rem; }
   .shut-label h2 { font-size: 1.7rem; }
   .notice { text-wrap: balance; margin-block: 0.5rem 0.25rem; font-size: 1.0625rem; }
+  .seal-hint { font-size: 1.25rem; text-wrap: balance; }
   .hour-candle { --c: calc(0.68 * var(--u)); left: 69%; bottom: 19%; }
   .page-index nav, .page-index[data-started] { display: none; }
   .progress { font-size: 1rem; }
