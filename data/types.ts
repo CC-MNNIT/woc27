@@ -20,3 +20,9 @@ export type EventInfo = {
 export type TimelineStop = { date: string; when: string; title: string; note?: boolean };
 
 export type FaqItem = { question: string; answer: string };
+
+/** Teams can share a rank. Leave `score` out if a team has none. */
+export type RankedTeam = { rank: number; name: string; score?: number };
+
+/** An event stays on "waiting", whatever is in `teams`, until its state is "published". */
+export type EventResults = { state: "waiting" | "published"; teams: RankedTeam[] };
