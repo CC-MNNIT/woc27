@@ -10,7 +10,7 @@ import tower from "@/public/book/tower.webp";
 export const metadata: Metadata = {
   title: psPage.metaTitle,
   description: psPage.description,
-  openGraph: { title: psPage.metaTitle, description: psPage.description, type: "website" },
+  openGraph: { title: psPage.metaTitle, description: psPage.description, type: "website", images: "/opengraph-image.jpg" },
 };
 
 export default function Contents() {

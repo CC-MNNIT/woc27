@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/ps/[number]">): P
   const { number, body } = page.problem;
   const title = `${psLabel(number)}: ${page.problem.title}`;
   const description = body[0].length > 160 ? `${body[0].slice(0, 160).replace(/\s+\S*$/, "")}…` : body[0];
-  return { title: `${title} | ${meta.ogTitle}`, description, openGraph: { title, description, type: "article" } };
+  return { title: `${title} | ${meta.ogTitle}`, description, openGraph: { title, description, type: "article", images: "/opengraph-image.jpg" } };
 }
 
 const parts = Object.entries(psPage.parts) as [keyof typeof psPage.parts, string][];

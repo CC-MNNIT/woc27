@@ -5,6 +5,7 @@ import type { EventId, EventInfo, FaqItem, IconName, TimelineStop } from "./type
 // Lines marked "draft" are suggestions the club can change.
 
 export const meta = {
+  url: "https://woc27.ambitiousrock-81178c28.centralindia.azurecontainerapps.io", // change it if the site gets its own address
   title: "Weekend of Code 10.0 | Computer Coding Club, MNNIT Allahabad",
   description:
     "Three events for first and second-year students of MNNIT Allahabad: DevJam, CodeStart and Turing's Playground. Registration is open from 7 to 13 January 2027.",

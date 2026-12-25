@@ -66,7 +66,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 ## 8. Finish
 
 - [ ] Sound, mute button and `docs/credits.md`
-- [ ] Link preview picture and text for WhatsApp
+- [ ] Link preview picture and text for WhatsApp. Built: the picture is `app/opengraph-image.jpg`, drawn by `art/preview/`. The address in `meta.url` (`data/site.ts`) must be the real one. Tick after sending the live link in WhatsApp
 - [ ] Full quality check on a laptop and a real phone
 - [ ] `ORGANISER_PASSWORD` set in Azure
 - [ ] Remove test registrations

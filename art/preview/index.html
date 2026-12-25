@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <!-- The picture WhatsApp and others show for a link to the site. Serve the project folder, open this at 1200 x 630,
+       and save a screenshot as app/opengraph-image.jpg (WhatsApp needs it well under 600 KB). -->
+  <meta charset="utf-8" />
+  <title>Link preview</title>
+  <link rel="icon" href="data:," />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=IM+Fell+English:ital@0;1&display=block" rel="stylesheet" />
+  <style>
+    body { position: relative; width: 1200px; height: 630px; margin: 0; overflow: hidden; color: #e9dcc0; background: #1d2746; font: 700 34px/1.3 "Alegreya Sans"; }
+    img { position: absolute; left: -62px; top: -4px; width: 1290px; }
+    body::after { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: 32px; border-image: url("../../public/art/paper-edge.webp") 58 / 1 / 0 stretch; }
+    div { position: absolute; left: 84px; top: 72px; }
+    h1 { margin: 0 0 16px; font: 400 86px/0.96 "IM Fell English"; }
+    span { font: 400 0.98em "Alegreya Sans"; font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+    p { margin: 0; }
+  </style>
+  <body>
+    <img src="../../public/art/castle-wide.webp" alt="" />
+    <div>
+      <h1>Weekend<br />of Code <span>10.0</span></h1>
+      <p>Register 7 to 13 January</p>
+    </div>
+  </body>
+</html>

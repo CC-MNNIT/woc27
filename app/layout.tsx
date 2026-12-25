@@ -8,6 +8,7 @@ const plain = Alegreya_Sans({ weight: ["400", "700"], subsets: ["latin"], variab
 const story = IM_Fell_English({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fell" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(meta.url), // link previews need full addresses
   title: meta.title,
   description: meta.description,
   keywords: meta.keywords,
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     description: meta.ogDescription,
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#1d2746" };
