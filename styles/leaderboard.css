@@ -19,7 +19,7 @@
 .hall-head {
   position: absolute;
   z-index: 2;
-  inset: 5rem 0 auto;
+  inset: calc(4.25rem + var(--edge) * 0.72) 0 auto; /* the menu starts this much lower too */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -181,7 +181,7 @@
 
 @media (max-width: 48rem) {
   .hall { --wide: 1000; --high: 1800; }
-  .hall-head { inset-block-start: 4.25rem; }
+  .hall-head { inset-block-start: 4.9rem; }
   .hall-tabs button { font-size: 1rem; }
   .hall-waiting { top: 32%; width: 54%; }
   .hall-waiting h2 { font-size: clamp(1.9rem, 8cqw, 4rem); margin-bottom: 0.5rem; }
