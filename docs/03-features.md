@@ -91,8 +91,9 @@ One `Team` document per entry in MongoDB, with the members inside it, following 
 
 `event`, `teamId`, `name`, `nameKey`, `psNumber?`, `members[]` (`name`, `collegeEmail`, `personalEmail`, `phone`, `year`, `codeforces?`; the first member is the leader), `createdAt`.
 
-- The database itself must block repeats, because two people can submit at the same moment. Use unique indexes on event + `nameKey`, event + member college email, and `teamId`.
-- Production is Azure Cosmos DB, which does not support every MongoDB index. **Test the event + member email index there early.** If it isn't supported, keep a separate collection with one record per person per event.
+- The database itself must block repeats, because two people can submit at the same moment. Unique indexes on event + `nameKey` and on `teamId`, and one `signups` record per person per event, with the event and college email as its `_id`.
+- A unique index on event + member college email does not work: Azure Cosmos DB ignores values inside arrays. **Test the form against Azure before launch**, because all of this has only run on local MongoDB.
+- If an organiser deletes a team from the database, its members can register again a minute after they first submitted.
 - After a new entry, refresh the cached team count that lights the castle windows.
 - Limit repeated submissions from one visitor, but not too tightly: a whole hostel can share one address.
 

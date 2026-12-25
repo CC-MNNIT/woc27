@@ -32,6 +32,8 @@ npm run dev                 # http://localhost:3000
 | `components/` | Shared UI |
 | `lib/scene/` | The one WebGL renderer all scenes share (`stage.ts`), and its pacing rules |
 | `lib/organisers/` | Rules behind the organiser page: login, guess limit, downloads, search |
+| `lib/registration/` | The registration rules, dates and saved draft, shared by the form and the server |
+| `app/actions/` | Server Actions |
 | `data/site.ts` | **All text and content on the website** (see below) |
 | `data/types.ts` | Shared types for the content |
 | `styles/` | Theme CSS |
@@ -39,6 +41,8 @@ npm run dev                 # http://localhost:3000
 | `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
 | `db/queries/` | Reusable (and optionally cached) read functions |
 | `public/` | Static files |
+
+To see the registration form outside 7 to 13 January, set `REGISTRATION_NOW` in `.env` (see `.env.example`). It works only with `npm run dev`.
 
 ## Website content
 

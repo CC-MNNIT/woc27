@@ -110,6 +110,10 @@ The registration, development and final evaluation dates come from the calendar 
 | The mouse cursor is a small broomstick, on laptops only | Asked for by Aryan. It is a plain CSS cursor, so it can't lag or cost frames |
 | The letter also shows the event name and the registration dates | A first visitor sees the facts at once, before breaking the seal |
 | With "reduce motion" on, the letter is skipped too | The finished castle shows straight away |
+| Nobody can be in two teams for one event: kept by a separate `signups` collection, one record per person per event | Azure Cosmos DB ignores values inside arrays in unique indexes ([Microsoft's page](https://learn.microsoft.com/azure/cosmos-db/mongodb/indexing)) |
+| Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
+| Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
+| Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
@@ -117,7 +121,7 @@ The registration, development and final evaluation dates come from the calendar 
 | Question | What we do until it is answered |
 |---|---|
 | How many PS are there, and what is the text? | Use dummy PS. The book works with any number |
-| What time does registration open on 7 Jan? | Show only the date. Last year's site said 11:59 PM |
+| What time does registration open on 7 Jan? | Show only the date. The form opens as the day starts in India: `OPENS_AT` in `lib/registration/dates.ts`. Last year's site said 11:59 PM |
 | Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
 | Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
 | Who are the speaker and sponsors? | Hide those sections until confirmed |
