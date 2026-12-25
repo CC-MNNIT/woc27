@@ -9,13 +9,15 @@ export type Saved = {
   step: Step;
   /** They have reached the last step once, so Next goes straight back to it. */
   reachedCheck: boolean;
+  /** They have broken the seal of the book, so it stays open. */
+  opened: boolean;
   /** Set after registering, when the draft has been cleared. */
   receipt: Receipt | null;
 };
 
 const KEY = "woc-registration";
 const listeners = new Set<() => void>();
-const blank: Saved = { draft: emptyDraft(), step: "leader", reachedCheck: false, receipt: null };
+const blank: Saved = { draft: emptyDraft(), step: "leader", reachedCheck: false, opened: false, receipt: null };
 let current: Saved | undefined;
 
 export const serverSaved = () => blank;
@@ -39,7 +41,7 @@ export function setSaved(change: Partial<Saved>) {
 }
 
 /** Forgets everything typed. Keeps only the team ID, if there is one. */
-export const clearDraft = (receipt: Receipt | null = null) => setSaved({ ...blank, receipt });
+export const clearDraft = (receipt: Receipt | null = null) => setSaved({ ...blank, opened: true, receipt });
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -52,7 +54,7 @@ export function preselect(event: EventId) {
 }
 
 export function withEvent(saved: Saved, event: EventId): Saved {
-  const from = saved.receipt ? blank : saved;
+  const from = saved.receipt ? { ...blank, opened: true } : saved;
   if (from.draft.event === event) return from;
   const draft = pickEvent(from.draft, event);
   const result = check(draft, []);
@@ -68,5 +70,5 @@ export function readSaved(value: unknown): Saved {
   const step = stepsFor(draft.event).find((name) => name === from.step) ?? "leader";
   const receipt = from.receipt as Receipt | null | undefined;
   const whole = typeof receipt?.teamId === "string" && typeof receipt.team === "string" && isEventId(receipt.event);
-  return { draft, step, reachedCheck: from.reachedCheck === true, receipt: whole ? receipt! : null };
+  return { draft, step, reachedCheck: from.reachedCheck === true, opened: from.opened === true, receipt: whole ? receipt! : null };
 }

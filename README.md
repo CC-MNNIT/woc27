@@ -43,7 +43,7 @@ npm run dev                 # http://localhost:3000
 | `db/queries/` | Reusable (and optionally cached) read functions |
 | `public/` | Static files |
 
-To see the registration form outside 7 to 13 January, set `REGISTRATION_NOW` in `.env` (see `.env.example`). It works only with `npm run dev`.
+To see the registration form after it closes on 13 January, or the closed book before that, set `REGISTRATION_NOW` in `.env` (see `.env.example`). It works only with `npm run dev`.
 
 ## Website content
 

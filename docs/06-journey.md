@@ -57,8 +57,8 @@ The street starts as a dark ink sketch. A lamplighter walks along it with a long
 ## 6. Registration: sunrise and your window
 
 1. The night ends as you scroll here, and the sun rises over the lake.
-2. Before 7 January the book is shut with a strap and a seal. A candle beside it burns lower every day, with the number of days left.
-3. From 7 January the book opens. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
+2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 13 January, 5 PM, the seal can't be broken any more and the candle beside it has burnt down.
+3. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
 5. Then one new window lights up in the castle above: that is their team.
 
@@ -73,4 +73,4 @@ All the letters stay on one page, and no question is hidden.
 
 ## Build order
 
-Climb and map, then registration, which has to be ready by 7 January, then speaker and team, then sponsors.
+Climb and map, then registration, then speaker and team, then sponsors.

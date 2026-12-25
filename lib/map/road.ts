@@ -31,7 +31,7 @@ export const dayInIndia = (now: number) => day.format(now);
 /** The road has ten spots. These are the best ones for 6 to 10 stops, always from the gate to the castle. */
 const CHOICES: Record<number, number[]> = {
   6: [0, 1, 3, 5, 7, 9],
-  7: [0, 1, 3, 4, 6, 8, 9],
+  7: [0, 2, 3, 4, 6, 8, 9],
   8: [0, 1, 2, 3, 4, 6, 8, 9],
   9: [0, 1, 2, 3, 4, 5, 6, 8, 9],
   10: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],

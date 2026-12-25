@@ -8,10 +8,10 @@ export const meta = {
   url: "https://woc27.ambitiousrock-81178c28.centralindia.azurecontainerapps.io", // change it if the site gets its own address
   title: "Weekend of Code 10.0 | Computer Coding Club, MNNIT Allahabad",
   description:
-    "Three events for first and second-year students of MNNIT Allahabad: DevJam, CodeStart and Turing's Playground. Registration is open from 7 to 13 January 2027.",
+    "Three events for first and second-year students of MNNIT Allahabad: DevJam, CodeStart and Turing's Playground. Registration closes on 13 January 2027.",
   keywords: ["Weekend of Code", "WOC", "WOC 10.0", "MNNIT", "Computer Coding Club", "DevJam", "CodeStart", "Turing's Playground"],
   ogTitle: "Weekend of Code 10.0",
-  ogDescription: "Some spells compile. Registration is open from 7 to 13 January 2027.",
+  ogDescription: "Some spells compile. Registration closes on 13 January 2027.",
 };
 
 export const brand = {
@@ -26,7 +26,10 @@ export const menu = {
   links: [
     { label: "Events", href: "/#events" },
     { label: "Timeline", href: "/#timeline" },
-    { label: "Problem Statements", href: "/ps" },
+    { label: "Speaker", href: "/#speaker" },
+    { label: "Team", href: "/#team" },
+    { label: "Sponsors", href: "/#sponsors" },
+    { label: "FAQ", href: "/#faq" },
     { label: "Leaderboard", href: "/leaderboard" },
   ],
   register: { label: "Register", href: "/#register" },
@@ -41,8 +44,8 @@ export const menu = {
 // Draft
 export const letter = {
   greeting: "Dear coder,",
-  lines: ["The castle opens its doors on the seventh of January.", "Come with an idea, or come to find one."],
-  facts: "Registration 7 to 13 January, closes 5\u00a0PM. MNNIT Allahabad.",
+  lines: ["The candles are lit and the castle gate is open.", "Come with an idea, or come to find one."],
+  facts: "Registration closes on 13 January at 5\u00a0PM. MNNIT Allahabad.",
   prompt: "Break the seal",
   skip: "Skip",
 };
@@ -51,7 +54,7 @@ export const castle = {
   title: "Weekend of Code",
   edition: "10.0",
   tagline: brand.tagline,
-  dates: "Registration 7 to 13 January, closes 5\u00a0PM",
+  dates: "Registration closes on 13 January at 5\u00a0PM",
   place: "MNNIT Allahabad",
   register: { label: "Register", href: "/#register" },
   placesLabel: "Lit rooms of the castle",
@@ -126,7 +129,6 @@ export const timelineSection = {
 // `when` is what people read. `date` is the same moment for the map, in India time: the day, and "T17:00" for 5 PM.
 // The map has room for 6 to 10 stops, in order. A `note` is written along the road instead of being a place.
 export const timeline: TimelineStop[] = [
-  { date: "2027-01-07", when: "7 January", title: "Registration opens" },
   { date: "2027-01-12T19:00", when: "12 January, 7 PM, online", title: "Inaugural ceremony" },
   { date: "2027-01-13T17:00", when: "13 January, 5 PM", title: "Registration closes", note: true },
   { date: "2027-01-13T20:00", when: "13 January, 8 PM", title: "CodeStart contest" },
@@ -275,8 +277,9 @@ export const faqs: FaqItem[] = [
 // Words in {braces} are filled in by the form. Keep them when you change a sentence.
 export const registerSection = {
   title: "Sign the admission book", // draft
-  notOpen: "Registration opens on 7 January 2027.",
-  closes: "It closes on 13 January at 5\u00a0PM, for all three events.",
+  seal: "Click the seal to open the book.",
+  closes: "Registration closes on 13 January at 5\u00a0PM, for all three events.",
+  closesToday: "Registration closes today at 5\u00a0PM, for all three events.",
   closed: "Registration is closed. It ended on 13 January 2027 at 5\u00a0PM.",
   noScript: "The form needs JavaScript. Turn it on and reload this page.",
 
@@ -337,12 +340,16 @@ export const registerSection = {
   done: {
     title: "You are in the book", // draft
     idLabel: "Your team ID",
-    team: "{team}, {event}",
     note: "Take a screenshot of this page. You need the team ID if you contact an organiser.",
+    window: "A new window is lit in the castle. That is your team.", // draft
+    seeWindow: "See your window",
     whatsapp: "Join the WhatsApp group",
     // Empty links are not shown. Add them when we have them.
     whatsappLinks: { devjam: "", codestart: "", turing: "" } as Record<EventId, string>,
   },
+
+  // Written under the castle at sunrise, for someone who registered in this browser
+  castleNote: { one: "The lit window is your team.", many: "The lit windows are your teams." }, // draft
 
   errors: {
     name: "Type the full name.",
@@ -375,14 +382,6 @@ export const registerSection = {
     busy: "We could not save your team just now. Wait a minute, then press Submit again.",
     offline: "We could not reach the server. Check your internet, then press Submit again. It will not make two teams.",
   },
-};
-
-export const footer = {
-  links: [
-    { label: "Problem Statements", href: "/ps" },
-    { label: "Leaderboard", href: "/leaderboard" },
-  ],
-  label: "Footer",
 };
 
 export const socials: { label: string; href: string; icon: IconName }[] = [
