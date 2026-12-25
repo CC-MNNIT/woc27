@@ -1,0 +1,96 @@
+/* The organiser page: a plain work page. No art, no motion. */
+.organisers {
+  padding-top: 4rem; /* the menu, which needs dark ground behind it */
+  font-variant-numeric: lining-nums tabular-nums; /* phone numbers are easier to read and compare */
+}
+
+.organisers > .parchment {
+  min-height: calc(100dvh - 4rem);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.organisers h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.organisers label { font-weight: 700; }
+
+.organisers input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-ink);
+  background: #f6eedc;
+  font-size: 1.0625rem;
+}
+
+.organisers-plain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.1rem;
+  border: 1px solid var(--color-ink);
+  font-weight: 700;
+}
+
+.organisers-plain:hover { background: #f6eedc; }
+
+.organisers-login { display: grid; justify-items: start; gap: 0.5rem; max-width: 24rem; margin: clamp(1rem, 8vh, 5rem) auto; }
+.organisers-login h1 { margin-bottom: 1rem; }
+.organisers-login [role="alert"] { min-height: 1.55em; color: var(--color-oxblood); font-weight: 700; }
+
+.organisers-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+
+.organisers-tabs { display: flex; flex-wrap: wrap; gap: 0 0.25rem; border-bottom: 1px solid var(--color-ink); }
+
+.organisers-tabs button {
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border-bottom: 4px solid transparent;
+}
+
+.organisers-tabs button[aria-selected="true"] { border-color: var(--color-oxblood); font-weight: 700; }
+.organisers-tabs span { margin-left: 0.35rem; }
+
+.organisers-tools { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; margin-block: 1.5rem; }
+.organisers-tools > div { flex: 1 1 20rem; }
+/* Level with the search box, below its label. */
+.organisers-tools > a { margin-top: 1.55em; }
+
+.organisers-count { display: block; font-weight: 700; }
+
+.organisers-teams > li {
+  padding-block: 1.25rem;
+  border-top: 1px solid rgb(22 19 29 / 0.35);
+  overflow-wrap: anywhere;
+  /* Long lists: only what is on screen gets laid out. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 11rem;
+}
+
+.organisers-teams { margin-top: 1rem; }
+.organisers-teams h2 { font: 700 1.25rem/1.3 var(--font-plain); }
+.organisers-teams h2 span { margin-right: 0.5rem; color: var(--color-oxblood); }
+.organisers-teams p b { margin-right: 1rem; }
+.organisers-teams a { text-decoration: none; }
+.organisers-teams a:hover { text-decoration: underline; }
+
+.organisers-teams li li {
+  display: grid;
+  grid-template-columns: 1.3fr 1.7fr 1.6fr 7rem 5rem 1.2fr;
+  gap: 0 1rem;
+  padding-block: 0.3rem;
+}
+
+.organisers-teams li li b { margin-left: 0.5rem; color: var(--color-oxblood); }
+.organisers-teams ul { margin-top: 0.5rem; }
+
+@media (max-width: 64rem) {
+  .organisers-teams li li { grid-template-columns: 1fr 1fr; padding-block: 0.6rem; }
+}
+
+@media (max-width: 40rem) {
+  .organisers-tools > a { margin-top: 0; }
+  .organisers-teams li li { grid-template-columns: 1fr; }
+  .organisers-teams li li > :first-child { font-weight: 700; }
+  /* Room for a finger. */
+  .organisers-teams a { padding-block: 0.35rem; }
+}
