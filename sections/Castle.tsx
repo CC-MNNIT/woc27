@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CastleStage from "@/components/CastleStage";
+import InlineScript from "@/components/InlineScript";
 import { castle } from "@/content/castle";
 import { letter } from "@/content/letter";
 import { windowOf } from "@/lib/scene/castle/windows";
@@ -13,7 +14,7 @@ export default function Castle() {
     <section id="castle" className="castle-walk" tabIndex={-1} aria-label={castle.title} style={windowOf("devjam", "in")}>
       <div className="castle-here" aria-hidden="true" />
       <div className="castle">
-        <script dangerouslySetInnerHTML={{ __html: firstVisit }} />
+        <InlineScript code={firstVisit} />
         <CastleStage
           picture={
             <picture>
