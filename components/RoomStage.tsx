@@ -41,17 +41,25 @@ export default function RoomStage({ id }: { id: EventId }) {
     };
     let sizes = new ResizeObserver(() => {});
     // The finished picture stays under the canvas, so the page still works if this fails.
-    const stop = takeTurns(room, box, id, () => void open().catch(console.warn));
+    const stop = takeTurns(room.querySelector<HTMLElement>(".room-here")!, box, id, () => void open().catch(console.warn));
 
     const follow = (event: PointerEvent) => {
       if (event.pointerType === "mouse") look?.((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
     };
+    // Someone moving with the Tab key must see the room they are in, not the one still in front of it.
+    const enter = (event: FocusEvent) => {
+      if (event.target === room || !(event.target as Element).matches(":focus-visible")) return;
+      const { top, bottom } = room.querySelector(".room-here")!.getBoundingClientRect();
+      if (top > innerHeight / 2 || bottom < innerHeight / 2) room.scrollIntoView({ behavior: "instant" });
+    };
     room.addEventListener("pointermove", follow);
+    room.addEventListener("focusin", enter);
     return () => {
       closed = true;
       stop();
       sizes.disconnect();
       room.removeEventListener("pointermove", follow);
+      room.removeEventListener("focusin", enter);
     };
   }, [id]);
 
