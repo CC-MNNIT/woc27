@@ -30,7 +30,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 3. Rooms
 
-- [ ] Fly in and out, arrows, links to each room, and scrolling from room to room. Built. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Scrolling down through all three and back up: 60 fps, longest frame 17.7 ms at 4x, and one single 34 ms frame on the way up in two runs without it. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
+- [ ] Fly in and out, arrows, links to each room, and scrolling from room to room. Built. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Scrolling down through all three and back up: 60 fps, longest frame 17.7 ms at 4x, and one single 34 ms frame on the way up in two of three runs without it. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
 - [ ] Workshop. Painted and moving, in the measurement above. The painter is in `art/rooms/devjam/`
 - [ ] Duelling hall. Painted and moving, in the measurement above. The painter is in `art/rooms/codestart/`
 - [ ] Library. Painted and moving, in the measurement above. The painter is in `art/rooms/turing/`
@@ -54,7 +54,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 ## 6. PS book
 
 - [ ] Flat version first, for phones and as the fallback. Built. On an M2 MacBook a page turn runs at about 60 fps, longest frame 38 ms with the processor slowed 4x (83 ms for a 40-paragraph problem, over the 50 ms target). Tick after Safari and a real Android phone
-- [ ] 3D book, page lift, Next and Previous
+- [ ] 3D book, page lift, Next and Previous. Built. On an M2 MacBook, production build: 59 to 60 fps while pages move, longest frame once open 33 ms, and 50 ms with the processor slowed 4x (83 ms while loading). Contents ready in 0.5 s, 0.75 s slowed. Three.js is 144 KB compressed and loads only here. Ten visits keep the same 11 textures. During a page lift the paper passes behind the menu for about 0.2 s. Tick after Safari and an ordinary laptop
 - [x] Links like `/ps/3`
 - [ ] Real PS in place of the dummy ones
 

@@ -115,6 +115,9 @@ The registration, development and final evaluation dates come from the calendar 
 | Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
 | On a laptop, scrolling flies in through a room's window, back out until the whole castle is seen, and in through the next window. Scrolling up plays it backwards | Asked for by Aryan: the same zoom as clicking a window. Nobody misses an event, and everyone sees where each room is in the castle. The arrows, the menu and links such as `/#devjam` land in the open room. Phones, reduced motion and browsers without scroll animations get the rooms one below the other |
+| The 3D PS book shows with a mouse, a window wider than 68rem, WebGL and no reduced motion. Everyone else gets the flat book | Phones stay light, and nobody is locked out |
+| The words in the 3D book are always the page's own HTML, lying exactly on the 3D paper. Next and Previous turn the HTML page | The text stays sharp and can be copied, and the browser's back button and links work |
+| The loose pages swirl once per browser, on the contents page only. The flame stops while a PS is read | Reading stays calm, and a laptop can rest |
 | On phones, with "reduce motion", and in browsers without scroll-driven animations, the rooms simply follow each other down the page | A phone's room is taller than its screen, so it can't be held still. Nothing depends on JavaScript |
 | PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
 | Sounds are made in code while the page is open, with no sound files | Nothing to download, and nothing to license |
