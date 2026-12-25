@@ -138,7 +138,7 @@ export function QuestionStep({ draft, errors, problems, setField, setMember }: S
         </p>
         <Field
           field="psNumber"
-          className="ps-number"
+          className="ps-field"
           {...text.fields.psNumber}
           inputMode="numeric"
           autoComplete="off"
