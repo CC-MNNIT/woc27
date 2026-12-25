@@ -1,6 +1,6 @@
-# WOC '27
+# Weekend of Code
 
-Website for WOC '27. Next.js 16 (App Router, TypeScript, Tailwind) with MongoDB via Mongoose (Azure Cosmos DB for MongoDB in production). Deployed to Azure Container Apps.
+Website for Weekend of Code (WoC) '27. Next.js 16 (App Router, TypeScript, Tailwind) with MongoDB via Mongoose (Azure Cosmos DB for MongoDB in production). Deployed to Azure Container Apps.
 
 ## Getting started
 
@@ -27,7 +27,11 @@ npm run dev                 # http://localhost:3000
 
 | Path | What it is |
 |---|---|
-| `app/` | Pages, layouts, Route Handlers (Next.js App Router) |
+| `app/` | Routes and global styles (Next.js App Router) |
+| `sections/` | One file per page section |
+| `components/` | Shared UI and effects |
+| `data/` | Editable content (dates, FAQ, team) |
+| `styles/` | Theme CSS |
 | `db/index.ts` | The database connection: `connectDB()` |
 | `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
 | `db/queries/` | Reusable (and optionally cached) read functions |
