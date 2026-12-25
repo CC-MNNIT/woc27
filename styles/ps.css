@@ -231,6 +231,10 @@ html:has(.desk:not([style*="none"])) { scroll-behavior: auto; }
   font-variant-numeric: lining-nums; /* so that 0 can't be read as a letter */
   white-space: nowrap;
   pointer-events: auto;
+  /* In front of the picture as it scrolls past, with bare paper around the letters */
+  z-index: 1;
+  -webkit-text-stroke: 0.2em var(--color-parchment);
+  paint-order: stroke fill;
 }
 
 .ps-head { padding-right: var(--corner); }
@@ -524,7 +528,6 @@ html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: non
 
   /* a running head: the number, on a strip of the same paper */
   .ps-number {
-    z-index: 1;
     top: 4rem;
     margin-inline: -1.6rem -1.4rem;
     padding: 1.1rem 1.4rem 0.7rem;
