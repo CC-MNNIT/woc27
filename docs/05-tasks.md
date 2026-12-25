@@ -12,10 +12,10 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 1. Clear the old design
 
-- [ ] Remove the old sections, effects and theme styles. Keep `db/`, `data/`, the deploy files and the logo
-- [ ] Rewrite `data/site.ts` for the new sections
-- [ ] New base: colours, fonts, page frame, menu
-- [ ] Scene manager: one renderer, fixed sharpness, even pace, safety step, pause when hidden
+- [x] Remove the old sections, effects and theme styles. Keep `db/`, `data/`, the deploy files and the logo
+- [x] Rewrite `data/site.ts` for the new sections
+- [x] New base: colours, fonts, page frame, menu. The sound button is added with the sound, in section 8
+- [x] Scene manager: one renderer, fixed sharpness, even pace, safety step, pause when hidden. Checked with an empty scene in headless Chromium on a MacBook: 60 fps, longest frame 18 ms. Real scenes still need their own checks
 
 ## 2. Castle (sets the style for everything else)
 

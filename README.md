@@ -29,7 +29,8 @@ npm run dev                 # http://localhost:3000
 |---|---|
 | `app/` | Routes and global styles (Next.js App Router) |
 | `sections/` | One file per page section |
-| `components/` | Shared UI and effects |
+| `components/` | Shared UI |
+| `lib/scene/` | The one WebGL renderer all scenes share (`stage.ts`), and its pacing rules |
 | `data/site.ts` | **All text and content on the website** (see below) |
 | `data/types.ts` | Shared types for the content |
 | `styles/` | Theme CSS |
@@ -40,7 +41,7 @@ npm run dev                 # http://localhost:3000
 
 ## Website content
 
-**Every piece of text on the website lives in one file: `data/site.ts`.** Headings, paragraphs, buttons, links, dates, FAQ, rules, the team list, social links and page metadata are all there. Components in `sections/` and `components/` only display it.
+**Every piece of text on the website lives in one file: `data/site.ts`.** Headings, paragraphs, buttons, links, dates, FAQ, the team list, social links and page metadata are all there. Components in `sections/` and `components/` only display it.
 
 - To change wording, a date, a link or a team member, edit `data/site.ts`. You never need to open a component for that.
 - Adding a new section? Put its text in `data/site.ts` first and import it. Don't type text directly into a `.tsx` file.
@@ -121,6 +122,7 @@ The cache is in memory, per server instance, and resets on every deploy. With mo
 | `npm run build` | Production build |
 | `npm run lint` | Oxlint |
 | `npm run typecheck` | Generate Next.js types, then `tsc` |
+| `npm test` | Unit tests (`lib/**/*.test.ts`) |
 
 ## Deployment
 
