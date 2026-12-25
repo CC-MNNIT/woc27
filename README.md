@@ -35,6 +35,7 @@ npm run dev                 # http://localhost:3000
 | `lib/registration/` | The registration rules, dates and saved draft, shared by the form and the server |
 | `app/actions/` | Server Actions |
 | `data/site.ts` | **All text and content on the website** (see below) |
+| `data/problems.ts` | The problem statements for Turing's Playground. The PS book (`/ps`) builds itself from this list |
 | `data/types.ts` | Shared types for the content |
 | `styles/` | Theme CSS |
 | `db/index.ts` | The database connection: `connectDB()` |
