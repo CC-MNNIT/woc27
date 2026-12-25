@@ -9,8 +9,10 @@
 
 /* The painting. Everything in it is placed in parts of its own size. */
 .dawn {
+  --risen: 17vw; /* how far the picture has left the top of the window when the sun is fully up */
   position: absolute;
   inset: 0 0 auto;
+  scroll-margin-top: calc(-5rem - var(--risen)); /* "See your window" stops in full daylight. 5rem is the page's scroll padding. */
   aspect-ratio: 1920 / 1330;
   container-type: inline-size;
   pointer-events: none;
@@ -38,13 +40,13 @@
 
 .dawn-sun { position: absolute; left: 9.375%; top: 4.286%; width: 81.25%; height: auto; }
 
-/* Without scroll-driven animations or JavaScript it is simply morning, and the browser never loads the night. */
+/* Without scroll-driven animations or JavaScript it is simply morning. */
 .dawn-night { display: none; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* It starts when the lake comes into the window, and the sun is up well before the book is at the top. */
-    .dawn { --from: 60svh; --to: calc(100svh + 17vw); view-timeline: --dawn block 0px; }
+    .dawn { --from: 60svh; --to: calc(100svh + var(--risen)); view-timeline: --dawn block 0px; }
 
     .dawn-night,
     .dawn-sun { animation: night-ends 1ms linear both; animation-timeline: --dawn; animation-range: cover var(--from) cover var(--to); }
@@ -120,13 +122,13 @@
 @media (max-width: 48rem) {
   .sunrise { --vista: 27rem; overflow-x: clip; }
   /* As tall as the phone needs, with the castle and the sun in the middle */
-  .dawn { inset: 0 auto auto 68%; height: 34rem; translate: -68%; }
+  .dawn { --risen: 9rem; inset: 0 auto auto 68%; height: 34rem; translate: -68%; }
   .dawn-note { left: 61%; top: 72.6%; }
   .site-footer > div { flex-direction: column; }
 }
 
 @supports (animation-timeline: view()) {
   @media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
-    .dawn { --from: 58svh; --to: calc(100svh + 9rem); }
+    .dawn { --from: 58svh; }
   }
 }

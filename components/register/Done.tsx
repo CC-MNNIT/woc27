@@ -10,7 +10,8 @@ import SignedName from "./SignedName";
 
 const { buttons, done } = registerSection;
 
-const seeWindow = () => [...document.querySelectorAll(".dawn-window")].at(-1)?.scrollIntoView({ block: "center" });
+/** To the castle in full daylight, where only the teams' own windows are lit. */
+const seeWindow = () => document.querySelector(".dawn")?.scrollIntoView();
 
 /** After registering. Everything a team needs is readable at once. The pen, the seal and the window only decorate it. */
 export default function Done({ receipt, canRegister }: { receipt: Receipt; canRegister: boolean }) {

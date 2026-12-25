@@ -6,7 +6,7 @@ import places from "@/public/art/sunrise-windows.json";
 
 /**
  * The castle over the lake. Scrolling turns the night into morning and lifts the sun, in styles/sunrise.css.
- * Without that the morning picture simply shows, and the night is never downloaded.
+ * Without that the morning picture simply shows.
  */
 export default function Sunrise() {
   return (
