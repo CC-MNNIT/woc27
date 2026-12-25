@@ -2,27 +2,30 @@ import { people } from "@/data/site";
 
 type Props = { frame: string; name: string; photo?: string };
 
-/** A painted frame with a photo in it, or a candle for someone without one. Openings and colours: styles/people.css */
+const art = (src: string, className?: string) => (
+  // oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed
+  <img className={className} src={src} alt="" loading="lazy" decoding="async" />
+);
+
+/**
+ * A painted frame with a photo in it, or a candle for someone without one. Under it lies the same frame in the dark:
+ * the light only fades the finished picture in. Openings and colours: styles/people.css
+ */
 export default function Portrait({ frame, name, photo }: Props) {
   return (
-    <div className={`portrait portrait-${frame}`}>
-      <div className={photo ? "portrait-photo" : "portrait-candle"}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-        <img
-          src={photo ? `/people/${photo}` : "/art/people-candle.webp"}
-          alt={photo ? people.photo.replace("{name}", name) : ""}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-      <img
-        className="portrait-frame"
-        src={frame === "great" ? "/art/speaker-frame.webp" : `/art/people-frame-${frame}.webp`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
+    <span className={`portrait portrait-${frame}`}>
+      {art(`/art/people-dark-${frame}.webp`, "portrait-dark")}
+      <span className="portrait-lit">
+        <span className={photo ? "portrait-photo" : "portrait-candle"}>
+          {photo ? (
+            // oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed
+            <img src={`/people/${photo}`} alt={people.photo.replace("{name}", name)} loading="lazy" decoding="async" />
+          ) : (
+            art("/art/people-candle.webp")
+          )}
+        </span>
+        {art(`/art/people-frame-${frame}.webp`, "portrait-frame")}
+      </span>
+    </span>
   );
 }
