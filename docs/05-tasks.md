@@ -56,7 +56,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] `Team` model and indexes, tested on Azure Cosmos DB. Built and tested on local MongoDB. The `teams` collection must be empty when its unique indexes are first made, so submit a test team on Azure early
 - [x] Form steps and server checks. All three events sent on laptop and phone sizes in Chromium, by keyboard too
 - [x] Success screen with team ID
-- [x] Team count lights the castle windows. Tried with 40 test teams on the production build. There are 46 windows for teams, then the castle is full. If the database is down it stays dark and the page still opens
+- [x] All the castle's windows are lit. This replaced one window per team
 - [x] Organiser page with Excel and CSV. Checked on the production build with invented teams: tampered and expired cookies, bursts of guesses, both files, 500 teams. Still to try: a login and a block on Cosmos DB, and the files in real Excel
 - [x] Automated tests for the form rules and closing time. Repeats were tested with simultaneous requests against a production build and local MongoDB
 

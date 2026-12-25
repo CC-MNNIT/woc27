@@ -137,7 +137,8 @@ The registration, development and final evaluation dates come from the calendar 
 | Registration is open already, and the site gives only the closing date: 13 January, 5 PM. After that the book stays shut | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
 | The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
 | The sky turns from night to sunrise as the form comes near | The form is where the night ends |
-| After registering, a window lights in the castle by the form. Windows are shared by several teams, and only that browser remembers which one is lit | No team's details are sent to other visitors |
+| Every window of the castle at the top is always lit. The number of teams is not shown anywhere | Asked for by Aryan, in place of one window per team. The home page needs no database |
+| After registering, a great window of the hall lights in the castle by the form: the biggest for the first event, the next ones for a second and third. Only that browser remembers them | Asked for by Aryan: a small window was hard to notice. No team's details are sent to other visitors |
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
