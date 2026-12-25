@@ -75,11 +75,11 @@ An old map of the castle grounds. Ink footprints walk from one stop to the next 
 
 ## 5. Speaker
 
-One large painted portrait frame under a cloth, with the speaker's name, role, a few lines and their links. Not a card. The cloth falls as you scroll, and the portrait turns from ink to watercolour to the photo. Until a speaker is confirmed, the cloth stays on, with "To be announced".
+One large painted portrait frame under a cloth, with the speaker's name, role, a few lines and their links. Not a card. The cloth falls as you scroll, and the portrait turns from ink to watercolour to the photo. Until a speaker is confirmed, a painted candle hangs behind the cloth, with "To be announced".
 
 ## 6. Team
 
-A staircase wall hung with portraits in mismatched frames. You walk down it with a lantern as you scroll, and at the bottom a door opens to the sponsors' street. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. Until the list is filled in, every frame does. It must work for about 16 people, and for more or fewer.
+A staircase wall hung with portraits in mismatched frames. You walk down it with a lantern as you scroll, and at the bottom a door opens to the sponsors' street. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. Until the list is filled in, every frame does, with "Team member" and the club's own LinkedIn and Instagram under it. It must work for about 16 people, and for more or fewer.
 
 Use a photo only if that person agrees. Leave out a link they haven't given.
 
