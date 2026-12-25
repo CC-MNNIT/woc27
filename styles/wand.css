@@ -1,0 +1,55 @@
+/* The scroll bar on laptops is a wand: components/Wand.tsx, painted in art/wand. It lies over the page, so it takes no
+   width. Phones, and browsers without scroll-driven animations, keep their own bar. */
+
+.wand-bar { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  /* For browsers that can't move the wand: their own bar, in the colours of its wood */
+  html { scrollbar-color: #8a5a40 #16131d; }
+
+  @supports (animation-timeline: scroll()) and (scrollbar-width: none) {
+    html { scrollbar-width: none; }
+
+    .wand-bar {
+      display: block;
+      position: fixed;
+      z-index: 9; /* under the menu */
+      inset: 4.25rem 0 0.4rem auto;
+      width: 1.6rem;
+      overflow: clip;
+      touch-action: none;
+      visibility: hidden; /* on a page too short to scroll the animation doesn't run, and there is no wand */
+      animation: wand-shows 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* As tall as the bar, so that 100% is the whole way */
+    .wand-way {
+      height: 100%;
+      animation: wand-goes 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .wand {
+      position: relative;
+      width: 1.5rem;
+      height: 9.25rem;
+      background: url("/art/wand.webp") 0 0 / 100% 100%;
+    }
+
+    .wand::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 calc(100% - 0.5rem);
+      height: 16.25rem;
+      background: url("/art/wand-sparks.webp") 0 0 / 100% 100%;
+    }
+
+    /* Not over the letter, nor on a page that scrolls only a few lines */
+    [data-opening] .wand-bar,
+    .wand-bar[hidden] { display: none; }
+  }
+}
+
+@keyframes wand-shows { from, to { visibility: visible; } }
+@keyframes wand-goes { to { transform: translateY(calc(100% - 9.25rem)); } }

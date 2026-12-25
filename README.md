@@ -29,22 +29,26 @@ npm run dev                 # http://localhost:3000
 |---|---|
 | `app/` | Routes and global styles (Next.js App Router) |
 | `sections/` | One file per page section |
-| `components/` | Shared UI and effects |
-| `data/site.ts` | **All text and content on the website** (see below) |
-| `data/types.ts` | Shared types for the content |
+| `components/` | Shared UI |
+| `lib/scene/` | The one WebGL renderer all scenes share (`stage.ts`), and its pacing rules |
+| `lib/organisers/` | Rules behind the organiser page: login, guess limit, downloads, search |
+| `lib/registration/` | The registration rules, dates and saved draft, shared by the form and the server |
+| `app/actions/` | Server Actions |
+| `content/` | **All text and content on the website**, one file per part (see below) |
 | `styles/` | Theme CSS |
 | `db/index.ts` | The database connection: `connectDB()` |
 | `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
 | `db/queries/` | Reusable (and optionally cached) read functions |
 | `public/` | Static files |
 
+To see the registration form after it closes on 13 January, or the closed book before that, set `REGISTRATION_NOW` in `.env` (see `.env.example`). It works only with `npm run dev`.
+
 ## Website content
 
-**Every piece of text on the website lives in one file: `data/site.ts`.** Headings, paragraphs, buttons, links, dates, FAQ, rules, the team list, social links and page metadata are all there. Components in `sections/` and `components/` only display it.
+**Every piece of text on the website lives in `content/`, one file per part of the site.** Headings, paragraphs, buttons, links, dates, FAQ, the team list, problem statements, results, social links and page metadata are all there. Components in `sections/` and `components/` only display it.
 
-- To change wording, a date, a link or a team member, edit `data/site.ts`. You never need to open a component for that.
-- Adding a new section? Put its text in `data/site.ts` first and import it. Don't type text directly into a `.tsx` file.
-- Headings are split into `title` and `emphasis` (the italic second line).
+- To change wording, a date, a link or a team member, edit its file in `content/`. [`content/README.md`](content/README.md) says which file is which and how to edit safely. You never need to open a component for that.
+- Adding a new section? Put its text in a file in `content/` first and import it. Don't type text directly into a `.tsx` file.
 
 ## Database
 
@@ -121,6 +125,7 @@ The cache is in memory, per server instance, and resets on every deploy. With mo
 | `npm run build` | Production build |
 | `npm run lint` | Oxlint |
 | `npm run typecheck` | Generate Next.js types, then `tsc` |
+| `npm test` | Unit tests (`lib/**/*.test.ts`) |
 
 ## Deployment
 

@@ -1,0 +1,227 @@
+/* The great hall. Sizes marked "units" are in the painting's own units: see `views` in art/hall/hall.js. */
+
+.hall {
+  --wide: 1920;
+  --high: 1200;
+  position: relative;
+  padding: 0;
+}
+
+/* The sheet is torn along its foot, so the parchment below has to show there and nowhere else. */
+.hall-picture {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(var(--color-ink) 94%, transparent 94%);
+}
+
+.hall-picture img { width: 100%; height: auto; aspect-ratio: var(--wide) / var(--high); }
+
+.hall-head {
+  position: absolute;
+  z-index: 2;
+  inset: calc(4.25rem + var(--edge) * 0.72) 0 auto; /* the menu starts this much lower too */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  color: var(--color-parchment);
+}
+
+.hall-head h1 { font-size: clamp(2.25rem, 4vw, 3.75rem); }
+.hall-tabs { display: flex; gap: clamp(0.9rem, 2.5vw, 2.25rem); }
+
+.hall-tabs button {
+  position: relative;
+  min-height: 2.75rem;
+  font-size: 1.125rem;
+}
+
+.hall-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.3rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.15s;
+}
+
+.hall-tabs button:hover::after,
+.hall-tabs [aria-selected="true"]::after { transform: none; }
+.hall-tabs [aria-selected="true"] { color: var(--color-candle); font-weight: 700; }
+.hall-head :focus-visible { outline-color: var(--color-candle); }
+
+/* A box exactly over the painting. */
+.hall-stage {
+  position: relative;
+  aspect-ratio: var(--wide) / var(--high);
+  container-type: inline-size;
+  color: var(--color-parchment);
+}
+
+.hall-waiting {
+  position: absolute;
+  inset: 34% 0 auto;
+  width: min(38%, 34rem);
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hall-waiting h2 { margin-bottom: 0.75rem; font-size: clamp(1.9rem, 3.6cqw, 4rem); }
+.hall-waiting p { font-size: clamp(1rem, 1.35cqw, 1.375rem); }
+
+/* ---- banners ---- */
+
+.hall-banner {
+  position: absolute;
+  left: calc(var(--x) / var(--wide) * 100%);
+  top: calc(var(--y) / var(--high) * 100%);
+  width: calc(var(--w) / var(--wide) * 100%);
+  height: calc(var(--h) / var(--high) * 100%);
+  overflow: clip;
+}
+
+/* units */
+.hall-banner[data-place="1"] { --x: 795; --y: 312; --w: 330; --h: 432; --wait: 1.1s; }
+.hall-banner[data-place="2"] { --x: 445; --y: 358; --w: 290; --h: 362; --wait: 0.7s; }
+.hall-banner[data-place="3"] { --x: 1185; --y: 386; --w: 290; --h: 332; --wait: 0.3s; }
+
+.hall-cloth {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 4% 13% 28%;
+  text-align: center;
+  font-size: clamp(1rem, 1.15cqw, 1.375rem);
+  line-height: 1.2;
+  animation: hall-drop 0.9s var(--wait) backwards;
+}
+
+/* More cloth than the banner needs, so it can swing past its place without coming off the pole. */
+.hall-cloth img { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: auto; }
+
+@keyframes hall-drop {
+  from { transform: translateY(-101%); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  55% { transform: translateY(3%); animation-timing-function: ease-out; }
+  78% { transform: translateY(-1.4%); animation-timing-function: ease-in-out; }
+}
+
+.hall-panel[data-seen] .hall-cloth { animation: none; }
+
+.hall-place { font: 2rem/1.1 var(--font-story); font-size: clamp(1.4rem, 2.6cqw, 3rem); margin-bottom: auto; }
+[data-tied] .hall-place { font-size: clamp(1.15rem, 2cqw, 2.2rem); }
+
+.hall-name {
+  flex: none;
+  display: -webkit-box;
+  max-width: 100%;
+  margin-bottom: 0.4rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font: clamp(1.0625rem, 1.75cqw, 2rem)/1.15 var(--font-story);
+  overflow-wrap: anywhere;
+}
+
+[data-tied] .hall-name { -webkit-line-clamp: 1; font-size: clamp(1rem, 1.4cqw, 1.6rem); }
+.hall-name + p:last-child { margin-bottom: auto; }
+
+/* ---- the table: ink on the same sheet of paper ---- */
+
+.results {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 5vw, 2rem) 4rem;
+}
+
+.results h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+
+.results-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.results-search label { font-weight: 700; }
+
+.results-search input {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1.5px solid var(--color-ink);
+}
+
+.results-search output { overflow-wrap: anywhere; }
+.results table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+
+.results thead th {
+  position: sticky;
+  top: 4rem;
+  background: var(--color-parchment);
+  box-shadow: inset 0 -2px var(--color-ink);
+  font-weight: 700;
+}
+
+.results :is(th, td) { padding: 0.65rem 0.75rem; text-align: left; vertical-align: baseline; }
+.results tbody tr { border-bottom: 1px solid rgb(22 19 29 / 0.25); }
+.results tbody th { font-weight: 400; overflow-wrap: anywhere; }
+.results :is(th, td):first-child { width: 4.5rem; }
+.results :is(th, td):nth-child(3) { width: 6.5rem; text-align: right; }
+
+/* ---- phone: the tall painting ---- */
+
+@media (max-width: 48rem) {
+  .hall { --wide: 1000; --high: 1800; }
+  .hall-head { inset-block-start: 4.9rem; }
+  .hall-tabs button { font-size: 1rem; }
+  .hall-waiting { top: 32%; width: 54%; }
+  .hall-waiting h2 { font-size: clamp(1.9rem, 8cqw, 4rem); margin-bottom: 0.5rem; }
+  .hall-waiting p { font-size: clamp(1rem, 3.6cqw, 1.5rem); line-height: 1.4; }
+  .hall-banner[data-place="1"] { --x: 265; --y: 531; --w: 470; --h: 480; }
+  .hall-banner[data-place="2"] { --x: 50; --y: 1065; --w: 424; --h: 396; }
+  .hall-banner[data-place="3"] { --x: 530; --y: 1095; --w: 424; --h: 372; }
+  .hall-place { font-size: clamp(1.5rem, 6.4cqw, 3rem); }
+  [data-tied] .hall-place { font-size: clamp(1.2rem, 5cqw, 2.4rem); }
+  .hall-name { font-size: clamp(1.0625rem, 4.6cqw, 2.2rem); -webkit-line-clamp: 3; }
+  .hall-banner:not([data-place="1"]) .hall-name { -webkit-line-clamp: 2; }
+  .hall-banner:not([data-place="1"]) .hall-cloth { padding-bottom: 25%; }
+  .hall-banner[data-tied] .hall-name { font-size: clamp(1rem, 4.1cqw, 1.8rem); -webkit-line-clamp: 1; }
+  .results { padding-top: 1rem; }
+  .results :is(th, td) { padding-inline: 0.35rem; }
+  .results :is(th, td):first-child { width: 3.25rem; }
+  .results :is(th, td):nth-child(3) { width: 5rem; }
+}
+
+/* ---- before the script runs, and without it ---- */
+
+@media (scripting: enabled) {
+  .hall-panel:not([data-ready]) ~ .hall-panel:not([data-ready]) { display: none; }
+}
+
+@media (scripting: none) {
+  .hall-tabs, .results-search { display: none; }
+  .hall-panel ~ .hall-panel .hall-stage {
+    aspect-ratio: auto;
+    display: grid;
+    gap: 1rem;
+    padding: 3rem 1.25rem;
+    background: var(--color-ink);
+  }
+  .hall-panel ~ .hall-panel .hall-waiting { position: static; width: auto; }
+  .hall-panel ~ .hall-panel .hall-banner { position: static; width: auto; height: auto; }
+  .hall-panel ~ .hall-panel .hall-cloth { padding: 0; }
+  .hall-panel ~ .hall-panel .hall-cloth img { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-cloth { animation: none; }
+}

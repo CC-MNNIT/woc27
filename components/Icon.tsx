@@ -1,18 +1,10 @@
-import type { IconName } from "@/data/types";
+import type { IconName } from "@/content/types";
 
 const paths: Record<IconName, string> = {
-  duel: "M4 20 17 7M20 20 7 7M17 7l1.5-3.5L20 5l-3 2M7 7 5.5 3.5 4 5l3 2M5 17l3 3M19 17l-3 3",
-  cauldron:
-    "M5 10h14M6 10c-2 4-1 9 3 10h6c4-1 5-6 3-10M8 20l-1 2M16 20l1 2M9 6h.01M13 3h.01M15 7h.01",
-  orb: "M12 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14M9 8a3.5 3.5 0 0 1 3-2M7 21l2-5M17 21l-2-5M6 21h12",
-  book: "M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1v14",
-  compass: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M15.5 8.5l-2 5-5 2 2-5z",
-  feather: "M20 4C11 4 6 9 6 18M20 4c0 8-5 13-12 12M4 21l3-4M10 12h6",
-  star: "M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z",
-  arrowUp: "M7 17 17 7M8 7h9v9",
-  arrowDown: "M12 4v16M6 14l6 6 6-6",
   menu: "M3 8h18M3 16h18",
   close: "M6 6l12 12M18 6 6 18",
+  sound: "M4 10v4h4l5 4V6L8 10zM16.5 9c1.6 1.7 1.6 4.3 0 6M19 6.5c3 3 3 8 0 11",
+  mute: "M4 10v4h4l5 4V6L8 10zM16.5 9.5l5 5M21.5 9.5l-5 5",
   linkedin: "M4 4h16v16H4zM8 11v5M8 8h.01M12 16v-5M12 13c0-3 4-3 4 0v3",
   instagram:
     "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M17 7h.01",

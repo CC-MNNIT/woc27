@@ -1,0 +1,335 @@
+/* The timeline: a map of the grounds, lying in the dark. Its pictures and positions come from art/map.
+   First the finished map. How it is drawn while the page scrolls is at the end. */
+.map-section {
+  --map-w: min(100vw - 1rem, 32rem);
+  --map-pad: clamp(3.5rem, 8vw, 7rem);
+  padding: var(--map-pad) 0.5rem;
+}
+
+.map {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 32rem);
+  margin-inline: auto;
+  color: var(--color-ink);
+}
+
+.map-sheet { display: block; width: 100%; height: auto; }
+.map-plate { display: none; }
+
+/* The country, the road and the castle, each as big as the map. The canvas shows them being drawn. */
+.map-layer,
+.map-ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-ink,
+.map-wide { display: none; }
+
+.map-title,
+.map-line,
+.map-words,
+.map-place,
+.map-view { position: absolute; }
+
+.map-title { left: 9%; right: 9%; top: 2.1%; }
+.map-title h2 { font-size: clamp(2.1rem, 10.5cqw, 3rem); }
+.map-line { left: 9%; right: 9%; top: 6.7%; font: italic 1.25rem/1.3 var(--font-story); }
+.map-line span { font: 500 0.92em/1 var(--font-plain); white-space: nowrap; }
+
+.map-place,
+.map-view {
+  left: var(--tall-x);
+  top: var(--tall-y);
+  width: var(--tall-w);
+  height: auto;
+}
+
+.map-place img { display: block; width: 100%; height: auto; }
+.map-place > .map-fades { position: absolute; inset: 0; }
+
+.map-words {
+  left: var(--tall-x);
+  top: var(--tall-y);
+  width: var(--tall-w);
+  text-align: var(--tall-side);
+  rotate: var(--tall-turn, 0deg);
+}
+
+.map-words h3 { font-size: 1.45rem; line-height: 1.08; }
+.map-words p { margin-top: 0.2rem; font-size: 1rem; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+
+/* Written along the road, the way a map names its rivers */
+.map-stop[data-note] h3 { font-style: italic; }
+
+/* Places without a stop this year stay in the background. */
+.map > .map-place { opacity: 0.5; }
+
+/* What is still to come is thinner ink. */
+.map-stop[data-later] { color: #4a382f; }
+.map-stop[data-later] .map-place { opacity: 0.72; }
+
+/* ---- footprints ---- */
+
+.map-prints > i,
+.map-prints > b {
+  position: absolute;
+  background: url("/art/map-print.webp") center / contain no-repeat;
+  translate: -50% -50%;
+}
+
+.map-prints > i { width: 2.05cqw; aspect-ratio: 19 / 44; }
+.map-prints > i[data-left] { scale: -1 1; }
+
+.map-prints > b {
+  width: 5.4cqw;
+  aspect-ratio: 34 / 54;
+  background-image: url("/art/map-lantern.webp");
+  translate: -50% -72%;
+}
+
+.map-prints > :is(i, b) { transition: opacity 0.2s; }
+.map-prints > [data-off] { opacity: 0; }
+.map-pen { position: absolute; }
+
+.map-prints-wide { display: none; }
+
+@media (min-width: 75rem) {
+  .map-section { --map-w: min(100vw - 4rem, 96rem); padding-inline: 2rem; }
+  .map-wide { display: block; }
+  .map-tall { display: none; }
+  .map { width: min(100%, 96rem); }
+  .map-title { left: 27%; right: auto; top: 4.3%; width: 21%; }
+  .map-title h2 { font-size: clamp(2.05rem, 2.8cqw, 2.75rem); line-height: 1; }
+  .map-line { left: 27.1%; right: auto; top: 11.5%; width: 20%; font-size: clamp(1.1rem, 1.5cqw, 1.45rem); line-height: 1.2; }
+
+  .map-place,
+  .map-view { left: var(--wide-x); top: var(--wide-y); width: var(--wide-w); }
+
+  .map-words {
+    left: var(--wide-x);
+    top: var(--wide-y);
+    width: var(--wide-w);
+    text-align: var(--wide-side);
+    rotate: var(--wide-turn, 0deg);
+  }
+
+  .map-words h3 { font-size: clamp(1.3rem, 1.75cqw, 1.7rem); }
+  .map-words p { font-size: clamp(1.0625rem, 1.3cqw, 1.25rem); }
+
+  .map-prints > i { width: 0.6cqw; }
+  .map-prints > b { width: 1.9cqw; }
+  .map-prints-wide { display: block; }
+  .map-prints-tall { display: none; }
+}
+
+/* ---- drawing it ---------------------------------------------------------------------------------
+
+   The page's scrolling moves a pen over the map. Where the pen is runs from 0 to 1: along the road on the wide map, down the
+   page on the tall one. The country, the road and the castle are inked in the canvas, by lib/map/ink.ts. The stops have --from and
+   --to, and fade in when the pen comes by.
+
+   :target and data-finished: a link to the map finds it finished. data-drawn: it has been drawn once in this visit.
+   lib/map/pen.ts sets both. Without scripts, scroll animations or with less motion, none of this applies. */
+
+@supports (animation-timeline: view()) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* Lying on the page: the pen stays at four fifths of the window, and the map passes under it. */
+    .map { view-timeline: --map block 0px; }
+
+    .map-section {
+      --map-h: calc(var(--map-w) * 5.28);
+      --map-end: var(--tall-end);
+      --pen-start: 22svh;
+      --pen-way: var(--map-h);
+      --early: -9999px;
+      --early-way: 0px;
+    }
+
+    .map-both { --from: var(--tall-from); --to: var(--tall-to); }
+
+    .map-section:not(:target, [data-drawn]) :where(.map-fades) {
+      --start: max(var(--early) + var(--from) * var(--early-way), var(--pen-start) + var(--from) * var(--pen-way));
+      --stop: max(var(--early) + var(--to) * var(--early-way) + 1px, var(--pen-start) + var(--to) * var(--pen-way));
+      animation: map-fade linear backwards;
+      animation-timeline: --map;
+      animation-range: cover var(--start) cover var(--stop);
+    }
+
+    /* data-flat: this browser can't draw it, so the finished pictures lie there from the start. */
+    .map-section:not([data-flat]) .map-layer { display: none; }
+    .map-section:not([data-flat]) .map-ink { display: block; }
+
+    /* lib/map/pen.ts reads how far this one is. */
+    .map-section:not(:target) .map-pen {
+      animation: map-pen linear both;
+      animation-timeline: --map;
+      animation-range: cover var(--pen-start) cover calc(var(--pen-start) + var(--map-end) * var(--pen-way));
+    }
+
+    @media (min-width: 75rem) {
+      .map-section { --map-h: calc(var(--map-w) * 0.8125); --map-end: var(--wide-end); --pen-start: calc(var(--map-h) * 0.32 + 12svh); --pen-way: calc(var(--map-h) * 0.5 + 8svh); }
+      .map-both { --from: var(--wide-from); --to: var(--wide-to); }
+    }
+
+    /* On a laptop it starts with the painted castle that the rooms end with. The part stays in the window: first you rise until
+       the castle is a small drawing on the map, then the map passes slowly while it is drawn. */
+    @media (min-aspect-ratio: 105/100) and (min-height: 35rem) {
+      .map-section:not(:target, [data-finished]) {
+        --rise: 125svh;
+        --lead: 30svh;
+        --map-pad: 5rem;
+        --under: 2rem;
+        --pan: max(0px, var(--map-h) + var(--map-pad) + var(--under) - 100svh);
+        --draw: calc(var(--lead) + var(--pan));
+        --rest: 0px;
+        /* the first stops are above the pen's line, so they are drawn a little faster */
+        --early: calc(var(--rise) - var(--map-h) * 0.05);
+        --early-way: calc(var(--map-h) * 0.36);
+        --pen-start: calc(var(--rise) + var(--lead) + var(--map-pad) - 78svh);
+
+        position: relative;
+        height: calc(100svh + var(--rise) + var(--draw) + var(--rest));
+        margin-top: -100svh;
+        padding: 0;
+        pointer-events: none; /* its box already lies over the last room */
+        view-timeline: --map block 0px;
+
+        .map-scene {
+          position: sticky;
+          top: 0;
+          height: 100svh;
+          overflow: clip;
+          pointer-events: auto;
+          animation: map-wait 1ms linear backwards;
+          animation-timeline: --map;
+          animation-range: contain 0% contain 1px;
+        }
+
+        /* Hides the last room until it has gone. After that the map lies on the same night as the rest of the page. */
+        .map-scene::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: var(--color-ink);
+          animation: map-away linear forwards;
+          animation-timeline: --map;
+          animation-range: contain 101svh contain var(--rise);
+        }
+
+        :is(.map-fades) { animation-range: contain var(--start) contain var(--stop); }
+        .map-pen { animation-range: contain var(--pen-start) contain calc(var(--pen-start) + var(--map-end) * var(--pen-way)); }
+
+        /* The same castle twice: painted over the whole window, and drawn at --view-x, --view-y on the map. One flight for both,
+           so that they stay exactly on each other. --unit is one unit of the painting, as in styles/castle.css. */
+        --unit: max(100vw / 1880, 100svh / 1056);
+        --big-x: calc((1900 * var(--unit) - 100vw) * -0.92);
+        --big-y: calc((1070 * var(--unit) - 100svh) * -0.3);
+        --left: calc(50vw - var(--map-w) / 2);
+        --view-x: calc(var(--map-w) * var(--tall-view-x));
+        --view-y: calc(var(--map-w) * var(--tall-view-y));
+        --small: calc(var(--map-w) * var(--tall-view-w) / 1920);
+        --grow: tan(atan2(var(--unit), var(--small)));
+        --shrink: tan(atan2(var(--small), var(--unit)));
+
+        .map,
+        .map-plate {
+          animation-timeline: --map;
+          animation-fill-mode: both;
+          animation-timing-function: linear(0, 0.0107, 0.0411, 0.0879, 0.1475, 0.2162, 0.2902, 0.3665, 0.4423, 0.5155, 0.5846, 0.6485, 0.7066, 0.7587, 0.8048, 0.845, 0.8797, 0.9093, 0.9341, 0.9546, 0.971, 0.9837, 0.9927, 0.9981, 1), linear;
+          animation-range: contain 3svh contain calc(var(--rise) * 0.97), contain calc(var(--rise) + var(--lead)) contain calc(var(--rise) + var(--draw));
+          transform-origin: 0 0;
+        }
+
+        .map {
+          position: absolute;
+          left: var(--left);
+          top: var(--map-pad);
+          width: var(--map-w);
+          view-timeline: none;
+          animation-name: map-rise, map-pan;
+          animation-duration: auto;
+        }
+
+        /* A picture made smaller while it moves gets rough, so at the end the map's own small one takes over. */
+        .map-view {
+          animation: map-fade linear backwards;
+          animation-timeline: --map;
+          animation-range: contain calc(var(--rise) * 0.8) contain calc(var(--rise) * 0.9);
+        }
+
+        .map-plate {
+          display: block;
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          animation-name: map-shrink, map-away;
+          animation-duration: auto;
+          animation-range: contain 3svh contain calc(var(--rise) * 0.97), contain calc(var(--rise) * 0.86) contain calc(var(--rise) * 0.96);
+        }
+
+        .map-paint {
+          position: absolute;
+          inset: 0;
+          overflow: clip;
+          animation: map-away linear forwards;
+          animation-timeline: --map;
+          animation-range: contain calc(var(--rise) * 0.34) contain calc(var(--rise) * 0.76);
+        }
+
+        .castle-picture { --u: var(--unit); }
+
+        /* The drawing comes up as the colours go. What lies left of the window follows last, as if the pen went on. */
+        .map-lines { position: absolute; inset: -20svh -20vw -20svh 0; overflow: clip; }
+        .map-lines > img { margin: 20svh 0 0; }
+        .map-lines.map-beyond { right: 100%; left: -60vw; }
+        .map-lines.map-beyond > img { margin-left: 60vw; }
+
+        .map-lines {
+          animation: map-fade linear backwards;
+          animation-timeline: --map;
+          animation-range: contain calc(var(--rise) * 0.26) contain calc(var(--rise) * 0.6);
+        }
+
+        .map-lines.map-beyond { animation-range: contain calc(var(--rise) * 0.5) contain calc(var(--rise) * 0.8); }
+
+        .map-paint::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border: solid transparent;
+          border-width: var(--edge);
+          border-image: url("/art/paper-edge.webp") 58 / 1 / 0 stretch;
+        }
+      }
+
+      @media (min-width: 75rem) {
+        .map-section:not(:target, [data-finished]) {
+          --lead: 40svh;
+          --draw: 260svh;
+          --early: -9999px;
+          --early-way: 0px;
+          --pen-start: var(--rise);
+          --pen-way: calc((var(--draw) - 12svh) / var(--map-end));
+          --view-x: calc(var(--map-w) * var(--wide-view-x));
+          --view-y: calc(var(--map-w) * var(--wide-view-y));
+          --small: calc(var(--map-w) * var(--wide-view-w) / 1920);
+        }
+      }
+    }
+  }
+}
+
+@keyframes map-fade { from { opacity: 0; } }
+@keyframes map-away { to { opacity: 0; } }
+/* Not quite 0: far too little to see, but it makes the browser unpack the big pictures before they are needed. */
+@keyframes map-wait { from { opacity: 0.001; pointer-events: none; } }
+@keyframes map-pen { from { z-index: 0; } to { z-index: 1; } }
+@keyframes map-pan { to { translate: 0 calc(var(--pan) * -1); } }
+
+@keyframes map-rise {
+  from { transform: translate(calc(var(--big-x) - var(--left) - var(--view-x) * var(--grow)), calc(var(--big-y) - var(--map-pad) - var(--view-y) * var(--grow))) scale(var(--grow)); }
+  to { transform: translate(0px, 0px) scale(1); }
+}
+
+@keyframes map-shrink {
+  from { transform: translate(0px, 0px) scale(1); }
+  to { transform: translate(calc(var(--left) + var(--view-x) - var(--big-x) * var(--shrink)), calc(var(--map-pad) + var(--view-y) - var(--big-y) * var(--shrink))) scale(var(--shrink)); }
+}

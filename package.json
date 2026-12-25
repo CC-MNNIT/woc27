@@ -7,19 +7,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "mongoose": "^9.13.6",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "^0.188.0",
+    "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "oxlint": "^1.99.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

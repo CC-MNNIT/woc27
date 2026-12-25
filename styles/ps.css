@@ -1,0 +1,587 @@
+/* The PS book, flat. All pictures in public/book are painted by art/book.
+   Next.js keeps pages someone has left in the document, with style="display: none". Hence the :not([style*="none"]). */
+
+/* A new page starts at its top at once, without scrolling there. */
+html:has(.desk:not([style*="none"])) { scroll-behavior: auto; }
+
+.desk {
+  --u: 1px; /* one unit of the painted frames; smaller on phones */
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100svh;
+  padding: 7rem 1rem 4.5rem;
+  background: var(--color-ink) url("/book/desk.webp") center top / max(100%, 1440px) auto;
+}
+
+/* Candlelight from the left; the far side of the desk is in the dark. */
+.desk::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(90rem 60rem at 12% 12rem, rgb(216 167 119 / 0.2), transparent 60%), linear-gradient(100deg, transparent 40%, rgb(12 10 20 / 0.6));
+}
+
+/* The menu is clear over the desk too, even on a page too short to scroll. */
+@supports (animation-timeline: scroll()) {
+  body:has(.desk:not([style*="none"])) .menu::before { opacity: 0; animation-name: menu-over-desk; }
+}
+
+@keyframes menu-over-desk {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* A candle and a quill, in what is left of the desk beside the book */
+.desk-candle, .desk-quill { display: none; }
+
+@media (min-width: 68.001rem) {
+  .desk { --beside: calc((100% - 76rem) / 4); }
+  .desk:has(.tabs:not([style*="none"])) { --beside: calc((100% - 67rem) / 4); }
+
+  .desk-candle, .desk-quill {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    background: url("/book/candle.webp") 0 0 / 100% 100%;
+  }
+
+  .desk-candle { top: 30rem; left: calc(var(--beside) - 9.5rem); width: 19rem; height: 18rem; }
+  .desk-quill { top: 17rem; right: calc(var(--beside) - 8rem); width: 16.65rem; height: 35.1rem; background-image: url("/book/quill.webp"); }
+}
+
+.ps-book {
+  position: relative;
+  margin-inline: auto;
+}
+
+/* Boards, page block and shadow. The leaf lies on top, 66 units in from the edge of the picture. */
+.ps-book::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-66 * var(--u));
+  border: calc(90 * var(--u)) solid transparent;
+  border-image: url("/book/cover.webp") 135 / calc(90 * var(--u)) stretch;
+  pointer-events: none;
+}
+
+.ps-book { width: min(100% - 7rem, 76rem); }
+.ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); }
+
+.leaf {
+  position: relative;
+  isolation: isolate;
+  min-height: min(44rem, 100svh - 11.5rem);
+  background: var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+/* Browned edges. They lie over everything on the page and only ever darken it. */
+.leaf::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -1px;
+  border: calc(120 * var(--u)) solid transparent;
+  border-image: url("/book/edge.webp") 150 / calc(120 * var(--u)) stretch;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* The fold: down the middle of a spread, down the left of a single page */
+.leaf::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  left: 50%;
+  width: calc(260 * var(--u));
+  margin-left: calc(-130 * var(--u));
+  background: url("/book/fold.webp") 0 0 / 100% auto repeat-y;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.ps-book:has(.tabs:not([style*="none"])) .leaf::after {
+  left: 0;
+  width: calc(130 * var(--u));
+  margin-left: 0;
+  background-position: 100% 0;
+  background-size: 200% auto;
+}
+
+.leaf :focus-visible { outline-color: var(--color-ink); }
+.leaf h1 { font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: 1.04; }
+
+/* ---- contents: an open spread. Columns, so that a long list runs over to the right-hand page ---- */
+
+.spread {
+  columns: 2;
+  column-gap: 8rem;
+  padding: 3.75rem 4.5rem;
+}
+
+.title-page {
+  break-inside: avoid;
+  text-align: center;
+}
+
+.title-page h1 { font-size: clamp(2.5rem, 3.6vw, 3.25rem); }
+
+.title-event {
+  margin-top: 0.5rem;
+  font: 1.5rem/1.3 var(--font-story);
+}
+
+.title-picture {
+  width: min(100%, 25rem, 46svh);
+  height: auto;
+  margin: 1rem auto 0.75rem;
+}
+
+.title-page .story { color: var(--color-oxblood); }
+.title-note { max-width: 24rem; margin: 0.6rem auto 0; }
+
+.index { break-before: column; }
+
+.index h2 {
+  padding-bottom: 1.5rem;
+  background: url("/book/rule.webp") 50% 100% / 100% 11px no-repeat;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.index ol { padding-top: 0.75rem; }
+.index li { break-inside: avoid; }
+
+/* the printer's ornament that closes a page */
+.index::after,
+.ps::after {
+  content: "";
+  display: block;
+  height: 45px;
+  margin-top: 2.5rem;
+  background: url("/book/sprig.webp") center / contain no-repeat;
+}
+
+.index a {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 3.5rem;
+  padding-block: 0.65rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Candle yellow, because it can be clicked: one stroke of the brush under the number */
+.index-number,
+.dab-link {
+  background: url("/book/dab.webp") 50% 50% / 100% 100% no-repeat;
+}
+
+.index-number {
+  padding: 0.5rem 0;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  white-space: nowrap;
+  transition: transform 0.15s;
+}
+
+.index-title {
+  font: 1.45rem/1.2 var(--font-story);
+  text-wrap: balance;
+}
+
+.index a:hover .index-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.index a:hover .index-number { transform: translateX(4px); }
+
+.spread-long .index { break-before: auto; margin-top: 2.5rem; }
+.spread-long .title-picture { width: min(80%, 17rem); }
+.spread-long .index a { min-height: 2.9rem; padding-block: 0.3rem; }
+.spread-long .index-title { font-size: 1.3rem; }
+
+/* ---- one problem. Headings stand in the margin, as printers used to set them ---- */
+
+.ps {
+  --side: 10.5rem;
+  --gap: 2.25rem;
+  --corner: 9rem;
+  padding: 3.75rem 4rem 4.5rem 4.75rem;
+}
+
+/* The number stays in the top corner while a long page is read. */
+.ps-corner {
+  position: absolute;
+  inset-block: 3.5rem 4rem;
+  right: 3.5rem;
+  pointer-events: none;
+}
+
+.ps-number {
+  position: sticky;
+  top: 5.5rem;
+  font: 700 3rem/1 var(--font-plain);
+  font-variant-numeric: lining-nums; /* so that 0 can't be read as a letter */
+  white-space: nowrap;
+  pointer-events: auto;
+  /* In front of the picture as it scrolls past, with bare paper around the letters */
+  z-index: 1;
+  -webkit-text-stroke: 0.2em var(--color-parchment);
+  paint-order: stroke fill;
+}
+
+.ps-head { padding-right: var(--corner); }
+.ps-head h1 { max-width: 15em; }
+
+/* Story: red-brown and italic, like the red ink of old books. The problem below it is plain and black. */
+.ps-story {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  color: var(--color-oxblood);
+  font: italic 1.5rem/1.35 var(--font-story);
+  text-wrap: pretty;
+}
+
+.ps-head-picture {
+  display: grid;
+  grid-template: auto 1fr / 1fr 17rem;
+  column-gap: 2.5rem;
+  padding-right: 0;
+}
+
+.ps-head-picture .ps-picture { grid-area: 1 / 2 / 3; margin-top: 3.75rem; }
+.ps-picture { width: 100%; height: auto; }
+
+.ps-part {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 40rem);
+  column-gap: var(--gap);
+  padding-top: 1.75rem;
+  padding-right: calc(var(--corner) - 2.5rem);
+}
+
+.ps-head + .ps-part {
+  margin-top: 2rem;
+  padding-top: 2.75rem;
+  background: url("/book/rule.webp") 0 0 / 100% 11px no-repeat;
+}
+
+.ps-part h2 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.ps-part :is(p, li) { text-wrap: pretty; }
+.ps-part p + p { margin-top: 0.85em; }
+.ps-part a { color: inherit; text-decoration: underline 0.45em rgb(255 206 107 / 0.9); text-decoration-skip-ink: none; text-underline-offset: -0.3em; }
+
+.ps-part li {
+  position: relative;
+  padding-left: 1.3rem;
+}
+
+.ps-part li + li { margin-top: 0.4em; }
+
+/* a short pen stroke for each point */
+.ps-part li::before {
+  content: "";
+  position: absolute;
+  top: 0.78em;
+  left: 0;
+  width: 0.75rem;
+  border-top: 1.5px solid;
+  transform: rotate(-4deg);
+}
+
+.ps-missing { display: grid; justify-items: start; gap: 1.25rem; }
+.dab-link { display: inline-block; margin-left: -1rem; padding: 0.7rem 1.6rem; color: inherit; font-weight: 700; text-decoration: none; }
+
+/* ---- Previous, Next and Close: slips of paper pasted to the edge of the page ---- */
+
+.tabs { font-weight: 700; }
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.25rem;
+  height: 2.75rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/book/tab.webp") 0 0 / 100% 100% no-repeat;
+  transition: transform 0.15s;
+}
+
+.tab-previous::before { scale: -1 1; }
+.tab:hover::before { transform: translateX(3px); }
+
+@media (min-width: 68.001rem) {
+  /* A frame around the page, as tall as it is, so that the slips can follow the reader down. */
+  .tabs {
+    position: absolute;
+    inset: 0 -7.2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    pointer-events: none;
+  }
+
+  .tab {
+    grid-row: 1;
+    position: sticky;
+    top: 6rem;
+    margin-top: 1.5rem;
+    pointer-events: auto;
+  }
+
+  .tab-close, .tab-next { grid-column: 2; justify-self: end; }
+  .tab-previous { grid-column: 1; }
+  .tab-next, .tab-previous { top: 10rem; margin-top: 5.5rem; }
+}
+
+/* The way out of the book, pasted over the outer edge of the contents. It is no part of .tabs, which only a problem has. */
+.tab-back { z-index: 3; margin: 1.25rem 0 0 1rem; font-weight: 700; }
+.tab-back::before { background-image: url("/book/dab.webp"); } /* torn at both ends, because both lie on the page */
+.tab-back:hover::before { transform: translateX(3px); }
+
+@media (min-width: 68.001rem) {
+  .tab-back { position: absolute; top: 1.5rem; left: -3.6rem; margin: 0; }
+}
+
+/* ---- motion: only transform and opacity. A click or a key jumps to the end (components/PageTabs.tsx) ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink { animation: ink 0.24s ease-out both; animation-delay: calc(var(--at) * 0.24s); }
+  .ps-picture { animation: bloom 0.4s 0.08s ease-out both; }
+}
+
+@keyframes ink { from { opacity: 0; } }
+@keyframes strip { from { opacity: 0; } }
+@keyframes bloom { from { opacity: 0; transform: scale(0.96); } }
+
+::view-transition { pointer-events: none; }
+
+/* Only the page moves. The desk and the boards are simply there. */
+html:has(.desk:not([style*="none"]))::view-transition-old(root),
+html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: none; }
+
+::view-transition-group(.leaf-under),
+::view-transition-group(.leaf-return),
+::view-transition-group(.leaf-away),
+::view-transition-group(.leaf-stay) { animation: none; }
+
+/* Next: the page turns away over the fold, and the new one is already lying under it. */
+::view-transition-group(.leaf-away),
+::view-transition-group(.leaf-return) { z-index: 1; }
+
+::view-transition-old(.leaf-away) { transform-origin: 0 50vh; animation: turn 0.4s cubic-bezier(0.35, 0.15, 0.7, 0.75) both; }
+::view-transition-new(.leaf-under),
+::view-transition-old(.leaf-stay) { animation: none; }
+/* Previous: it comes back. */
+::view-transition-new(.leaf-return) { transform-origin: 0 50vh; animation: turn 0.4s cubic-bezier(0.35, 0.15, 0.7, 0.75) reverse both; }
+
+@keyframes turn {
+  70% { opacity: 1; }
+  to { opacity: 0; transform: perspective(2400px) rotateY(-88deg); }
+}
+
+::view-transition-old(.leaf-fade) { animation: fade 0.12s ease-in both; }
+::view-transition-new(.leaf-rise) { animation: rise 0.26s ease-out both; }
+
+@keyframes fade { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---- the 3D book, on laptops: lib/scene/book. <html data-book> says what may show (see director.ts there) ---- */
+
+.desk-scene { display: none; }
+
+@media screen {
+  [data-book] .menu { animation: none; }
+
+  [data-book] .desk {
+    display: flow-root;
+    --above: 7.6rem;
+    --open: min(100% - 11rem, 76rem); /* width of the open pages */
+    --tall: clamp(36rem, 100svh - 12.6rem, 46rem);
+    min-height: calc(100svh + 1px); /* always scrolls a little: on a page that can't, the menu would keep the bar it got while scrolled */
+    padding-block: var(--above) 0;
+    background: var(--color-ink);
+  }
+
+  [data-book] .desk::before,
+  [data-book] .ps-book::before,
+  [data-book] .leaf::before,
+  [data-book] .leaf::after,
+  [data-book] .desk-candle,
+  [data-book] .desk-quill { display: none; }
+
+  [data-book] .desk-scene {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  /* Behind the contents the canvas scrolls with the text. Behind a problem, which can be long, it stays in the window. */
+  [data-book] .desk-canvas { position: sticky; top: 0; height: 100%; }
+  [data-book] .desk:has(.tabs:not([style*="none"])) .desk-canvas { height: 100svh; }
+  .desk-spread { position: absolute; top: var(--above); left: 50%; width: var(--open); height: var(--tall); transform: translateX(-50%); visibility: hidden; }
+  .desk-canvas canvas { animation: castle-in 0.35s; }
+
+  [data-book] .ps-book { width: var(--open); padding-bottom: 5rem; }
+  [data-book] .leaf { min-height: var(--tall); background: none; }
+  [data-book] .spread { padding-block: 3rem 2.5rem; }
+  [data-book] .title-picture { width: min(100%, 24rem, 41svh); }
+  /* The page in front runs off the bottom of the window, like anything held close. */
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); margin-bottom: -1.5rem; padding-bottom: 0; }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf {
+    min-height: calc(100svh - var(--above) + 1.5rem);
+    background: var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+    box-shadow: -26px 34px 70px rgb(7 6 13 / 0.62);
+  }
+
+  [data-book] .ps-book:has(.tabs:not([style*="none"])) .leaf::before { display: block; }
+
+  /* Hidden from sight only: it can still be read aloud and reached by keyboard. */
+  [data-book="busy"] :is(.leaf, .tabs),
+  [data-book="wait"] .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf { opacity: 0; }
+  [data-book="busy"] .leaf :is(.ink, .ps-picture) { animation: none; }
+  [data-book="landed"] .spread { animation: strip 0.18s ease-out; }
+  /* If the 3D book never comes */
+  [data-book="wait"] .leaf { animation: late 0.3s 6s forwards; }
+
+  /* The page has just come to the front: first its title and picture, then all of the text at once. */
+  [data-book="landed"] .ink { animation-duration: 0.3s; }
+  [data-book="landed"] .leaf :is(.ps-story, .ps-part) { animation: strip 0.12s 0.4s backwards; }
+
+  [data-book]::view-transition-new(.leaf-rise) { animation: none; }
+
+  @keyframes late { to { opacity: 1; background: var(--color-parchment); } }
+}
+
+/* ---- narrower screens: the tabs move to the bottom, in reach of a thumb ---- */
+
+@media (max-width: 68rem) {
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 7.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 2.5rem); }
+
+  .tabs {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    justify-items: center;
+    padding: 0.6rem 0.75rem max(0.6rem, env(safe-area-inset-bottom));
+    background: var(--color-ink);
+  }
+
+  .tab { grid-row: 1; }
+  .tab-previous { grid-column: 1; justify-self: start; }
+  .tab-close { grid-column: 2; }
+  .tab-next { grid-column: 3; justify-self: end; }
+}
+
+/* ---- too narrow for two pages side by side, or for headings in the margin ---- */
+
+@media (max-width: 60rem) {
+  .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf::after { display: none; }
+  .spread { columns: auto; }
+  .index, .spread-long .index { max-width: 36rem; margin: 2.5rem auto 0; }
+
+  .ps-part { display: block; padding-right: 5rem; }
+  .ps-part h2 { margin-bottom: 0.4rem; text-align: left; }
+}
+
+/* ---- phones: one page at a time, almost the full width ---- */
+
+@media (max-width: 48rem) {
+  .desk { --u: 0.5px; padding: 5.25rem 0 2.5rem; }
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 6.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 1.75rem); }
+  .leaf { font-size: 1.0625rem; min-height: calc(100svh - 11rem); }
+  .leaf h1 { font-size: 2.35rem; }
+
+  .spread { padding: 2.25rem 1.4rem 2.5rem; }
+  .title-event { font-size: 1.3rem; }
+  .title-picture, .spread-long .title-picture { width: min(72%, 16rem); margin-block: 0.75rem 0.25rem; }
+  .index a { grid-template-columns: 5rem 1fr; gap: 0.9rem; }
+  .index-title { font-size: 1.3rem; }
+
+  .ps { padding: 0 1.4rem 2.5rem 1.6rem; }
+  .ps-missing { padding-top: 2.5rem; }
+  .ps-corner { display: contents; }
+
+  /* a running head: the number, on a strip of the same paper */
+  .ps-number {
+    top: 4rem;
+    margin-inline: -1.6rem -1.4rem;
+    padding: 1.1rem 1.4rem 0.7rem;
+    font-size: 2.4rem;
+    text-align: right;
+  }
+
+  .ps-number::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url("/book/rule.webp") 50% 100% / calc(100% - 3rem) 9px no-repeat, var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+  }
+
+  /* At the top of the page the number needs no strip. Browsers without scroll timelines always show it. */
+  @supports (animation-timeline: scroll()) {
+    .ps-number::before {
+      animation: strip linear both;
+      animation-timeline: scroll();
+      animation-range: 0.5rem 3rem;
+    }
+  }
+
+  .ps-head, .ps-part { padding-right: 0; }
+  .ps-head-picture { display: block; }
+  .ps-head-picture .ps-picture { width: 12rem; margin: 1.25rem auto 0; }
+  .ps-story { font-size: 1.3rem; }
+  .tab { width: 6.5rem; }
+}
+
+/* ---- on paper ---- */
+
+@media print {
+  .menu, .skip-link, .tabs, .tab-back, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
+  html, body, .desk, .leaf { background: none; color: #000; }
+  .desk, .desk:has(.tabs:not([style*="none"])) { min-height: 0; padding: 0; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: auto; }
+  .leaf { min-height: 0; font-size: 11pt; }
+  .spread { columns: auto; padding: 0; }
+  .ps { padding: 0; }
+  .ps-corner { inset-block: 0 auto; right: 0; }
+  .ps-number { position: static; font-size: 30pt; }
+  .ps-number::before { display: none; }
+  .ps-part h2, .index h2 { break-after: avoid; }
+  .ps-part a { text-decoration: underline; }
+  .ps-part p, .ps-part li { orphans: 3; widows: 3; }
+}

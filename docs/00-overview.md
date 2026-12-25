@@ -1,0 +1,164 @@
+# WOC 10.0 website: overview
+
+This folder is the plan for the redesign on the `aryan` branch. Read it before building. If something is not decided here, ask; don't invent it. When a decision changes, change it here first.
+
+| File | What it covers |
+|---|---|
+| `00-overview.md` | The idea, page flow, dates, events, decisions, open questions |
+| `01-design.md` | How everything looks, moves and sounds |
+| `02-sections.md` | The home page, section by section |
+| `03-features.md` | PS book, registration form, organiser page, leaderboard |
+| `04-quality.md` | Frame rate, sharpness, loading speed, and how we check them |
+| `05-tasks.md` | Build order, with checkboxes |
+
+**This repo is public.** Never put the organiser password, student details or unreleased problem statements in it, on any branch.
+
+## What we are making
+
+The website for Weekend of Code 10.0 (WOC 2027), run by the Computer Coding Club, MNNIT Allahabad. It replaces the design currently on `main`. The database setup, deployment and content rules in the repo stay.
+
+A student should be able to do four things easily:
+
+1. Understand the three events and see which ones they can join.
+2. Register a team.
+3. Read the problem statements (PS) for Turing's Playground.
+4. See the results at the end.
+
+## The idea
+
+**One night at a castle.** A sealed letter opens, ink spills across it, and a watercolour castle paints itself. The page starts at dusk, and the sky slowly changes to sunrise by the bottom, where the registration form is. Every section is a real place in or around the castle.
+
+The feeling is a school of magic, but the castle, names and art are our own. See "Names and rights" in `01-design.md`.
+
+**Tagline:** "Some spells compile."
+
+## Pages
+
+| Address | What it is |
+|---|---|
+| `/` | Home: letter, castle, rooms, map, speaker, team, sponsors, FAQ, registration form |
+| `/ps` | The PS book for Turing's Playground |
+| `/ps/3` | The same book, opened at PS 3, so a team can share the link |
+| `/leaderboard` | Results |
+| `/organisers` | Password-protected list of registrations. Not linked from anywhere |
+
+**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, Register, and a sound on/off button. The problem statements are opened from the rooms and the form.
+
+## Home page order
+
+1. Letter
+2. Castle (event name, dates, Register)
+3. Three rooms (the events)
+4. Map (timeline)
+5. Speaker
+6. Team
+7. Sponsors
+8. FAQ
+9. Sunrise: registration form, then footer
+
+## Events
+
+| Event | Who can join | Team size | Extra question in the form | Room |
+|---|---|---|---|---|
+| **DevJam** | 1st year only | 2 to 4 | None | Workshop |
+| **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
+
+- CodeStart is a contest on Codeforces.
+- Only Turing's Playground has problem statements.
+- A student can join more than one event, but only one team per event.
+- Entry is free. MNNIT students only, checked by college email (`name.20260000@mnnit.ac.in`).
+
+## Dates (January 2027)
+
+| Date | What happens |
+|---|---|
+| Tue 12, 7:00 PM | Inaugural ceremony (online) |
+| Wed 13, 5:00 PM | Registration closes for all three events |
+| Wed 13, 8:00 PM | CodeStart contest |
+| Thu 14, 9:00 AM | Development period starts (DevJam and Turing's Playground) |
+| Sun 17 | Mentors announced |
+| Tue 19 | Mid evaluation |
+| Sat 23 | Development period ends |
+| Sun 24 and Mon 25 | Final evaluation, on campus |
+
+The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan confirmed the 5 PM closing time. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
+
+**Everything launches together, and registration is open from the moment the site is live.** The leaderboard launches in its "waiting" state.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Redesign on the `aryan` branch, merge later by pull request | `main` deploys to production on every push |
+| Watercolour layers for the castle and rooms; real 3D only for the PS book | Lighter on phones, and the book feels more special |
+| Rooms are for looking and reading, with no mini-games | People come to learn about the event and register |
+| No "which event suits you" quiz | We want people to explore the rooms |
+| The PS book is read-only, with no "choose this PS" button | Teams type the PS number in the form |
+| PS text appears at once; only the title gets an ink effect | Watching long text being written gets annoying |
+| All PS are public from launch | Teams need a PS number to register |
+| Registrations are stored in the repo's MongoDB | It is already set up |
+| Organisers download registrations as Excel or CSV from a password-protected page | Nothing about it shows on the site |
+| Organiser login lasts 4 hours, and changing the password logs everyone out | The cookie is signed with a key made from the password, so there is no second secret |
+| 10 wrong passwords per address and 100 in all, every 15 minutes | Blocks end on the quarter hour, even under attack. A browser that has logged in before has its own count, so strangers can't lock it out |
+| In the CSV, phone numbers have a space (98765 43210) | Without it, Excel turns them into numbers like 9.88E+09. The Excel file has plain digits |
+| Leaderboard is a content file | It is only filled in at the end, so it needs no admin panel |
+| No confirmation email for now; show a team ID instead | No email service is set up |
+| Teams can't edit after submitting; they contact an organiser | Much simpler to build |
+| One fixed sharpness and a steady 60 fps, with one safety step | See `04-quality.md` |
+| The mouse cursor is a small broomstick, on laptops only | Asked for by Aryan. It is a plain CSS cursor, so it can't lag or cost frames |
+| The scroll bar is a small wand with a trail of sparks, on laptops only | Asked for by Aryan, in place of the white bar. It lies over the page, moves by CSS alone and can be dragged |
+| The letter also shows the event name and the registration dates | A first visitor sees the facts at once, before breaking the seal |
+| With "reduce motion" on, the letter is skipped too | The finished castle shows straight away |
+| Nobody can be in two teams for one event: kept by a separate `signups` collection, one record per person per event | Azure Cosmos DB ignores values inside arrays in unique indexes ([Microsoft's page](https://learn.microsoft.com/azure/cosmos-db/mongodb/indexing)) |
+| Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
+| Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
+| Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
+| On a laptop, scrolling flies in through the workshop's window, climbs to the hall and the library, and flies out once through the tower window. Scrolling up plays it backwards | It matches the painting: the library is in the highest tower. The arrows, the menu and links such as `/#devjam` land in the open room. Phones, reduced motion and browsers without scroll animations get the rooms one below the other |
+| A room's parchment moves as the nearest layer: it leaves first and arrives last | It gives the climb depth |
+| The castle shrinks into the map's title picture, a small ink drawing. The last stop stays the big castle in colour | The two castles can't be mixed up |
+| The map draws itself while scrolling. The Timeline link, searching the page and printing show it finished, and once finished it stays so until the page is reloaded | The dates are never hidden from someone looking for them |
+| The country, the road and the castle on the map are inked in one canvas. A small picture says when each spot is drawn | As about 60 separate pieces they were heavy, and hills and houses showed up cut in half, which looked like lag |
+| Sponsors: one lane for up to 5, two lanes for 6 to 10. A sign is grey before the lamplighter comes and cream after, and its logo is never recoloured. A link to `#sponsors` arrives at the lit street | The names can be read and clicked at any moment |
+| The FAQ letters arrive once, in time and not by scrolling | A letter hanging in the air looks broken |
+| `contacts` in `content/faq.ts` is a list, shown in the last FAQ letter. Empty means "coming soon" | A group and a person can both be added |
+| The 3D PS book shows with a mouse, a window wider than 68rem, WebGL and no reduced motion. Everyone else gets the flat book | Phones stay light, and nobody is locked out |
+| The words in the 3D book are always the page's own HTML, lying exactly on the 3D paper. Next and Previous turn the HTML page | The text stays sharp and can be copied, and the browser's back button and links work |
+| The loose pages swirl once per browser, on the contents page only. The flame stops while a PS is read | Reading stays calm, and a laptop can rest |
+| On phones, with "reduce motion", and in browsers without scroll-driven animations, the rooms simply follow each other down the page | A phone's room is taller than its screen, so it can't be held still. Nothing depends on JavaScript |
+| PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
+| Sounds are made in code while the page is open, with no sound files | Nothing to download, and nothing to license |
+| The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |
+| On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
+| An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
+| On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `content/timeline.ts` needs no new art. More than 10 stops the build with a clear message |
+| Screens under 1200 px get the tall map | The wide map's text would be too small to read |
+| On a laptop the team hangs along one long stair that moves sideways in step with normal scrolling. On phones each person has their own flight | Nothing takes over the scroll, so the keyboard works too |
+| A portrait is dark until the lantern reaches it. The lantern lights a small candle beside it, so it stays lit | The light has a reason to stay |
+| A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |
+| The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
+| Speaker, team and sponsors are never hidden. They show placeholders until their file in `content/` has an entry; how to add one is written above each list, and how to add a photo is in `content/team.ts` | Asked for by Aryan: the details come later, and then nobody has to touch the code |
+| Registration is open already, and the site gives only the closing date: 13 January, 5 PM. After that the book stays shut | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
+| The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
+| The sky turns from night to sunrise as the form comes near | The form is where the night ends |
+| Every window of the castle at the top is always lit. The number of teams is not shown anywhere | Asked for by Aryan, in place of one window per team. The home page needs no database |
+| After registering, a great window of the hall lights in the castle by the form: the biggest for the first event, the next ones for a second and third. Only that browser remembers them | Asked for by Aryan: a small window was hard to notice. No team's details are sent to other visitors |
+| Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
+| Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
+| The memory game from the current site is dropped | It doesn't fit the new flow |
+| All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
+
+## Open questions
+
+| Question | What we do until it is answered |
+|---|---|
+| How many PS are there, and what is the text? | Use dummy PS. The book works with any number |
+| Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
+| Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
+| Who are the speaker and sponsors? | The sections show "To be announced" and "Coming soon" |
+| Who is on this year's team, with photos? | The frames hold candles. Last year's list was removed; it is still in the git history |
+| What are the WhatsApp group links? | Hide the link on the success screen |
+| How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
+| Do CodeStart's results come out before 24 January, since its contest is on the 13th? | The waiting page gives the final evaluation dates for all three events |
+| Who adds the organiser password in Azure? | Must be done before launch |

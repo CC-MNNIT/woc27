@@ -2,6 +2,13 @@
 
 Read `README.md` first: setup, layout, and the database workflow are there.
 
+## The plan (redesign)
+
+- Before building anything, read `docs/00-overview.md`, then the doc for the part you are working on. `docs/` is the source of truth for the redesign.
+- If the docs don't answer a question, ask; don't invent. Record new decisions in `docs/00-overview.md`.
+- Every scene must meet `docs/04-quality.md` (steady 60 fps, fixed sharpness). Tick tasks in `docs/05-tasks.md` only after checking.
+- This repo is public. Never commit passwords, student details or unreleased problem statements.
+
 ## Git rules (strict)
 
 - Never commit or push to `main`. Every push to `main` deploys to production. Before any commit, check `git branch --show-current`; if it says `main`, create a branch first: `git switch -c <type>/<short-name>` (`feat/`, `fix/`, `chore/`).
@@ -12,8 +19,9 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 
 ## Website content
 
-- All user-visible text and content (headings, copy, buttons, links, dates, FAQ, team, socials, metadata, aria labels) lives in `data/site.ts`. Never hard-code text in components; add it to `data/site.ts` and import it.
-- Content changes should only touch `data/site.ts`.
+- All user-visible text and content (headings, copy, buttons, links, dates, FAQ, team, socials, metadata, aria labels) lives in `content/`, one file per part of the site (`content/README.md` lists them). Never hard-code text in components; add it to the right file in `content/` and import it from that exact file, such as `@/content/team`.
+- Content changes should only touch `content/`.
+- Keep `problems.ts` and `leaderboard.ts` out of `"use client"` files: pass what the page needs as props. Their page words are in `problems-page.ts` and `leaderboard-page.ts`.
 
 ## Database
 
