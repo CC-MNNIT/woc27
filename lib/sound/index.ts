@@ -1,4 +1,4 @@
-// Sound for the whole site, made in code: nothing to download and nothing to credit. See docs/credits.md
+// Sound for the whole site: effects and wind are made in code; the background music is public/audio/theme.mp3. See docs/credits.md
 // It is off until someone breaks the seal or presses the sound button, and the choice is remembered.
 
 import type { Mixer, Place, Sound } from "./mixer";

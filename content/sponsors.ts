@@ -4,8 +4,8 @@ import type { Sponsor } from "./types";
 // Until `sponsors` below is filled in, the section shows placeholders. Add only what the club has confirmed.
 
 export const sponsorsSection = {
-  title: "The lamplit street", // draft
-  intro: "The sponsors who keep the lamps burning.", // draft
+  title: "Hogsmeade", // draft
+  intro: "The sponsors who keep the butterbeer flowing.", // draft
   soon: "Coming soon", // on the empty shop signs
 };
 
