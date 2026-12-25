@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useRef } from "react";
 import { psPage } from "@/content/problems-page";
+import { calm, flyFromBook } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 
 type Entry = { index: number; url: string | null };
@@ -27,6 +29,7 @@ function instantRestore() {
 /** The way out of the book: to the exact place people came from, or else to the room the book lies in. Also Escape. */
 export default function BookBack() {
   const link = useRef<HTMLAnchorElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -42,10 +45,17 @@ export default function BookBack() {
 
   const leave = (event: MouseEvent) => {
     play("page");
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const steps = stepsOut();
-    if (!steps || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const go = () => (steps ? history.go(-steps) : router.push(psPage.back.href));
+    if (calm()) {
+      if (!steps) return;
+      event.preventDefault();
+      go();
+      return;
+    }
     event.preventDefault();
-    history.go(-steps);
+    void flyFromBook(new URL(psPage.back.href, location.href).hash.slice(1), go);
   };
 
   return (

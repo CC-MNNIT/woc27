@@ -95,6 +95,48 @@ export function flyToBook(view: HTMLElement, spot: HTMLElement, go: () => Promis
   );
 }
 
+/** Resolves once the room with `id` is shown and scrolled into the window, or after a while without it. */
+const backIn = (id: string) =>
+  new Promise<void>((done) => {
+    const until = performance.now() + 1500;
+    const check = () => {
+      // The painting, not the room: rooms that climb are taller than the window, with the painting held still inside.
+      const view = document.querySelector(`#${id} .room-view`);
+      // A page Next.js keeps hidden has no boxes; and the browser puts the scroll back a moment after it shows.
+      const there = view?.getClientRects().length && Math.abs(view.getBoundingClientRect().top) < innerHeight / 2;
+      if (there || performance.now() > until) done();
+      else requestAnimationFrame(check);
+    };
+    check();
+  });
+
+/** The way back from the book: ink, `go` changes the page, then the library pulls back from the book on its desk. The reverse of flyToBook. */
+export function flyFromBook(room: string, go: () => void) {
+  return throughInk(
+    () => [],
+    async () => {
+      go();
+      await backIn(room);
+    },
+    () => {
+      const view = document.querySelector<HTMLElement>(`#${room} .room-view`);
+      const spot = view?.querySelector(".room-spot");
+      if (!view || !spot) return zoom(view, 1.14);
+      const book = spot.getBoundingClientRect();
+      const box = view.getBoundingClientRect();
+      const [x, y] = [book.left + book.width / 2 - box.left, book.top + book.height / 2 - box.top];
+      const large = Math.min((box.width * 0.7) / book.width, (box.height * 0.8) / book.height);
+      view.style.transformOrigin = `${x}px ${y}px`;
+      const back = view.animate(
+        { transform: [`translate(${box.width / 2 - x}px, ${box.height / 2 - y}px) scale(${large})`, "none"] },
+        { duration: OUT_MS + 350, easing: "cubic-bezier(.2,.6,.3,1)" },
+      );
+      void back.finished.finally(() => (view.style.transformOrigin = "")).catch(() => {});
+      return [back];
+    },
+  );
+}
+
 export function flyOut() {
   return throughInk(
     () => [],
