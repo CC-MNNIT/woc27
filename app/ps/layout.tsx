@@ -4,7 +4,7 @@ export default function PsLayout({ children }: LayoutProps<"/ps">) {
     <div className="desk">
       <div className="desk-candle" />
       <div className="desk-quill" />
-      <div className="book">{children}</div>
+      <div className="ps-book">{children}</div>
     </div>
   );
 }

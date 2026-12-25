@@ -50,13 +50,13 @@ html:has(.desk) { scroll-behavior: auto; }
   .desk-quill { top: 17rem; right: calc(var(--beside) - 8rem); width: 16.65rem; height: 35.1rem; background-image: url("/book/quill.webp"); }
 }
 
-.book {
+.ps-book {
   position: relative;
   margin-inline: auto;
 }
 
 /* Boards, page block and shadow. The leaf lies on top, 66 units in from the edge of the picture. */
-.book::before {
+.ps-book::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -66,8 +66,8 @@ html:has(.desk) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
-.book { width: min(100% - 7rem, 76rem); }
-.book:has(.tabs) { width: min(100% - 16.5rem, 67rem); }
+.ps-book { width: min(100% - 7rem, 76rem); }
+.ps-book:has(.tabs) { width: min(100% - 16.5rem, 67rem); }
 
 .leaf {
   position: relative;
@@ -105,7 +105,7 @@ html:has(.desk) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
-.book:has(.tabs) .leaf::after {
+.ps-book:has(.tabs) .leaf::after {
   left: 0;
   width: calc(130 * var(--u));
   margin-left: 0;
@@ -403,7 +403,7 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 
 @media (max-width: 68rem) {
   .desk:has(.tabs) { padding-bottom: 7.5rem; }
-  .book, .book:has(.tabs) { width: calc(100% - 2.5rem); }
+  .ps-book, .ps-book:has(.tabs) { width: calc(100% - 2.5rem); }
 
   .tabs {
     position: fixed;
@@ -425,7 +425,7 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- too narrow for two pages side by side, or for headings in the margin ---- */
 
 @media (max-width: 60rem) {
-  .book:not(:has(.tabs)) .leaf::after { display: none; }
+  .ps-book:not(:has(.tabs)) .leaf::after { display: none; }
   .spread { columns: auto; }
   .index, .spread-long .index { max-width: 36rem; margin: 2.5rem auto 0; }
 
@@ -438,7 +438,7 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 @media (max-width: 48rem) {
   .desk { --u: 0.5px; padding: 5.25rem 0 2.5rem; }
   .desk:has(.tabs) { padding-bottom: 6.5rem; }
-  .book, .book:has(.tabs) { width: calc(100% - 1.75rem); }
+  .ps-book, .ps-book:has(.tabs) { width: calc(100% - 1.75rem); }
   .leaf { font-size: 1.0625rem; min-height: calc(100svh - 11rem); }
   .leaf h1 { font-size: 2.35rem; }
 
@@ -489,10 +489,10 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- on paper ---- */
 
 @media print {
-  .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
+  .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
   html, body, .desk, .leaf { background: none; color: #000; }
   .desk, .desk:has(.tabs) { min-height: 0; padding: 0; }
-  .book, .book:has(.tabs) { width: auto; }
+  .ps-book, .ps-book:has(.tabs) { width: auto; }
   .leaf { min-height: 0; font-size: 11pt; }
   .spread { columns: auto; padding: 0; }
   .ps { padding: 0; }
