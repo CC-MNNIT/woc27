@@ -42,7 +42,7 @@ export const menu = {
 export const letter = {
   greeting: "Dear coder,",
   lines: ["The castle opens its doors on the seventh of January.", "Come with an idea, or come to find one."],
-  facts: "Registration 7 to 13 January, closes 5 PM. MNNIT Allahabad.",
+  facts: "Registration 7 to 13 January, closes 5\u00a0PM. MNNIT Allahabad.",
   prompt: "Break the seal",
   skip: "Skip",
 };
@@ -51,7 +51,7 @@ export const castle = {
   title: "Weekend of Code",
   edition: "10.0",
   tagline: brand.tagline,
-  dates: "Registration 7 to 13 January, closes 5 PM",
+  dates: "Registration 7 to 13 January, closes 5\u00a0PM",
   place: "MNNIT Allahabad",
   register: { label: "Register", href: "/#register" },
   placesLabel: "Lit rooms of the castle",
@@ -210,7 +210,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Is there a registration fee?",
-    answer: "No, it is free. You still have to register, before 13 January, 5 PM.",
+    answer: "No, it is free. You still have to register, before 13 January, 5\u00a0PM.",
   },
   {
     question: "Can I join more than one event?",
@@ -223,7 +223,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Where is the CodeStart contest held?",
-    answer: "On Codeforces, on 13 January at 8 PM. Every member needs a Codeforces handle to register.",
+    answer: "On Codeforces, on 13 January at 8\u00a0PM. Every member needs a Codeforces handle to register.",
   },
   {
     question: "Where are the problem statements?",
@@ -252,8 +252,8 @@ export const faqs: FaqItem[] = [
 export const registerSection = {
   title: "Sign the admission book", // draft
   notOpen: "Registration opens on 7 January 2027.",
-  closes: "It closes on 13 January at 5 PM, for all three events.",
-  closed: "Registration is closed. It ended on 13 January 2027 at 5 PM.",
+  closes: "It closes on 13 January at 5\u00a0PM, for all three events.",
+  closed: "Registration is closed. It ended on 13 January 2027 at 5\u00a0PM.",
   noScript: "The form needs JavaScript. Turn it on and reload this page.",
 
   // The left page of the book, and the line above each step on a phone
