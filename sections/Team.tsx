@@ -68,7 +68,6 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
         <div className="team-text">
           <h2 id="team-title">{teamSection.title}</h2>
           <p>{teamSection.intro}</p>
-          {waiting && <p>{teamSection.soon}</p>}
         </div>
         <div className="team-front">
           <ul aria-hidden={waiting || undefined}>

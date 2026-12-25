@@ -171,7 +171,6 @@ export const speaker: Speaker | null = null;
 export const teamSection = {
   title: "The portrait stair", // draft
   intro: "The Computer Coding Club members who run Weekend of Code 10.0.", // draft
-  soon: "Their portraits will hang here soon.", // draft
 };
 
 // HOW TO ADD THE TEAM: one line per person, in the order they should hang.
