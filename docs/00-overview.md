@@ -114,7 +114,8 @@ The registration, development and final evaluation dates come from the calendar 
 | Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
 | Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
-| The three rooms are a strip of full-screen paintings right under the castle; flying in is added on top | Swiping, links such as `/#devjam`, search and no JavaScript all keep working, and nobody misses the event details |
+| Scrolling walks through the three rooms: each stays in the window, then its picture comes closer and goes dark, and the next opens in the same frame | Asked for by Aryan, and nobody misses an event. Flying in, the arrows and links such as `/#devjam` land in the same places |
+| On phones, with "reduce motion", and in browsers without scroll-driven animations, the rooms simply follow each other down the page | A phone's room is taller than its screen, so it can't be held still. Nothing depends on JavaScript |
 | PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
 | Sounds are made in code while the page is open, with no sound files | Nothing to download, and nothing to license |
 | The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |

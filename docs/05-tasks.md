@@ -30,7 +30,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 3. Rooms
 
-- [ ] Fly in and out, arrows, links to each room. Built. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
+- [ ] Fly in and out, arrows, links to each room, and scrolling from room to room. Built. Scrolling through all three was measured too, with the same result. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
 - [ ] Workshop. Painted and moving, in the measurement above. The painter is in `art/rooms/devjam/`
 - [ ] Duelling hall. Painted and moving, in the measurement above. The painter is in `art/rooms/codestart/`
 - [ ] Library. Painted and moving, in the measurement above. The painter is in `art/rooms/turing/`
