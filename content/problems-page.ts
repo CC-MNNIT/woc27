@@ -5,6 +5,7 @@ export const psPage = {
   title: "Problem Statements",
   metaTitle: "Problem Statements | Weekend of Code 10.0",
   description: "The problem statements for Turing's Playground, the AI/ML event of Weekend of Code 10.0 at MNNIT Allahabad.",
+  number: "PS {number}", // how a problem's number is written. {number} is filled in by the page, such as 03
   event: "For Turing's Playground",
   story: "One of these pages is meant for you.", // draft
   note: "Pick a problem and remember its number. The registration form asks for it.",

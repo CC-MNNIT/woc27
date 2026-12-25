@@ -1,5 +1,7 @@
+import { psPage } from "../content/problems-page.ts";
+
 /** "PS 03": how a problem's number is written everywhere. */
-export const psLabel = (number: number) => `PS ${String(number).padStart(2, "0")}`;
+export const psLabel = (number: number) => psPage.number.replace("{number}", String(number).padStart(2, "0"));
 
 /** The problem that `/ps/<address>` opens, and the ones on either side of it. */
 export function openAt<T extends { number: number }>(list: T[], address: string) {
