@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import Icon from "@/components/Icon";
+import SoundButton from "@/components/SoundButton";
 import { brand, menu } from "@/data/site";
 import logo from "@/public/woc-logo-gold.png";
 
@@ -31,6 +32,7 @@ export default function Menu() {
           <Image src={logo} alt={brand.name} height={40} loading="eager" />
         </Link>
         {links}
+        <SoundButton />
         <button type="button" className="menu-toggle" aria-label={menu.open} onClick={() => sheet.current?.showModal()}>
           <Icon name="menu" size={26} />
         </button>

@@ -5,6 +5,7 @@ import { isTall, toScreen, type Camera } from "@/lib/scene/castle/camera";
 import type { CastleScene } from "@/lib/scene/castle/scene";
 import { calm, flyIn } from "@/lib/scene/fly";
 import { stage } from "@/lib/scene/stage";
+import { play, rememberedSound, setSound } from "@/lib/sound";
 import { takeTurns } from "@/lib/scene/turns";
 
 const root = () => document.documentElement;
@@ -94,7 +95,7 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
     };
     // The letter covers the castle, so it can get ready at once. Later it takes turns with the rooms.
     if (root().dataset.opening) start();
-    const stop = takeTurns(section, box, start);
+    const stop = takeTurns(section, box, "castle", start);
 
     // Turning a phone sideways needs the other painting.
     let tall = isTall(box.clientWidth, box.clientHeight);
@@ -135,12 +136,16 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
 
   const breakSeal = async () => {
     root().dataset.opening = "breaking";
+    // This click is the first moment a browser allows sound.
+    if (rememberedSound() !== "off") setSound(true);
+    play("seal");
     const seal = sealButton.current!.getBoundingClientRect();
     const [shown] = await Promise.all([ready.current, new Promise((done) => setTimeout(done, CRACK_MS))]);
     // Skipped while the seal was cracking
     if (root().dataset.opening !== "breaking") return;
     if (!shown) return settle();
     root().dataset.opening = "ink";
+    play("ink");
     const box = host.current!.getBoundingClientRect();
     scene.current!.play(seal.left + seal.width / 2 - box.left, seal.top + seal.height / 2 - box.top);
     stage.wake();

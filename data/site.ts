@@ -34,6 +34,7 @@ export const menu = {
   label: "Main menu",
   open: "Open menu",
   close: "Close menu",
+  sound: "Sound",
   skipToContent: "Skip to content",
 };
 

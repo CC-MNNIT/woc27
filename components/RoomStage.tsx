@@ -41,7 +41,7 @@ export default function RoomStage({ id }: { id: EventId }) {
     };
     let sizes = new ResizeObserver(() => {});
     // The finished picture stays under the canvas, so the page still works if this fails.
-    const stop = takeTurns(room, box, () => void open().catch(console.warn));
+    const stop = takeTurns(room, box, id, () => void open().catch(console.warn));
 
     const follow = (event: PointerEvent) => {
       if (event.pointerType === "mouse") look?.((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);

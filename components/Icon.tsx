@@ -3,6 +3,8 @@ import type { IconName } from "@/data/types";
 const paths: Record<IconName, string> = {
   menu: "M3 8h18M3 16h18",
   close: "M6 6l12 12M18 6 6 18",
+  sound: "M4 10v4h4l5 4V6L8 10zM16.5 9c1.6 1.7 1.6 4.3 0 6M19 6.5c3 3 3 8 0 11",
+  mute: "M4 10v4h4l5 4V6L8 10zM16.5 9.5l5 5M21.5 9.5l-5 5",
   linkedin: "M4 4h16v16H4zM8 11v5M8 8h.01M12 16v-5M12 13c0-3 4-3 4 0v3",
   instagram:
     "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M17 7h.01",

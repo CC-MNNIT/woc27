@@ -3,6 +3,7 @@ import Link from "next/link";
 import { type MouseEvent, useEffect, useRef } from "react";
 import { psPage } from "@/data/site";
 import { swipe } from "@/lib/ps";
+import { play } from "@/lib/sound";
 
 type Turn = "previous" | "next" | "close";
 type Props = { previous?: string; next?: string };
@@ -35,7 +36,7 @@ export default function PageTabs({ previous, next }: Props) {
       finishMotion();
       const turn = keys[event.key];
       if (!turn || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (document.querySelector("dialog[open]")) return; // the phone menu uses Escape too
+      if (document.querySelector("dialog:modal")) return; // the phone menu uses Escape too
       tab(turn)?.click();
     }
     function onTouchStart(event: TouchEvent) {
@@ -43,7 +44,7 @@ export default function PageTabs({ previous, next }: Props) {
       const zoomed = (window.visualViewport?.scale ?? 1) > 1.05;
       // The outer edges belong to the browser's own back gesture.
       const edge = touch.clientX < 24 || touch.clientX > window.innerWidth - 24;
-      const busy = event.touches.length > 1 || zoomed || edge || selecting() || document.querySelector("dialog[open]");
+      const busy = event.touches.length > 1 || zoomed || edge || selecting() || document.querySelector("dialog:modal");
       start = busy ? null : { x: touch.clientX, y: touch.clientY, at: event.timeStamp };
     }
     function onTouchEnd(event: TouchEvent) {
@@ -72,6 +73,7 @@ export default function PageTabs({ previous, next }: Props) {
       transitionTypes={[turn]}
       aria-keyshortcuts={key}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        play("page");
         pressed = event.detail === 0 && event.currentTarget === document.activeElement ? turn : null;
       }}
     >
