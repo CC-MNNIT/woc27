@@ -160,7 +160,7 @@ const WOOD = "#8a6448";
 /** The staff. It comes up from below the screen, and the lantern's ring goes over the tip of the crook at (70, 62). */
 export function paintStaff(scale) {
   const L = layer(Math.max(1.4, scale), 63);
-  const { C, R } = L;
+  const { R } = L;
   const spine = [...quad([70, 62], [74, 14], [128, 16], 14), ...quad([128, 16], [180, 20], [176, 92], 14), ...quad([176, 92], [172, 220], [196, 560], 22)];
   const side = (d) => spine.map(([x, y], i) => {
     const [a, b] = [spine[Math.max(0, i - 1)], spine[Math.min(spine.length - 1, i + 1)]];

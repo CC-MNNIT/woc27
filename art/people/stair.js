@@ -1,7 +1,7 @@
 // The way down: the stair, the two landings, and the door at the bottom that stands open to the street.
 // Units are the stair's own: styles/people.css calls one of them --u.
 
-import { canvas, hatch, layer, mix, pen, puddle, quad, rgba, rng, stones, trace, wash } from "../castle/tools.js";
+import { canvas, hatch, layer, mix, pen, puddle, quad, rng, stones, trace, wash } from "../castle/tools.js";
 import { paintLayer } from "../castle/watercolour.js";
 import { ring } from "./frames.js";
 import { lantern, shine } from "./wall.js";
