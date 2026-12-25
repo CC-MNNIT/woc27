@@ -434,5 +434,21 @@ export const organisersPage = {
     },
     yes: "Yes",
     no: "No",
+// The PS book. The problems themselves are in data/problems.ts.
+export const psPage = {
+  title: "Problem Statements",
+  metaTitle: "Problem Statements | Weekend of Code 10.0",
+  description: "The problem statements for Turing's Playground, the AI/ML event of Weekend of Code 10.0 at MNNIT Allahabad.",
+  event: "For Turing's Playground",
+  story: "One of these pages is meant for you.", // draft
+  note: "Pick a problem and remember its number. The registration form asks for it.",
+  contents: "Contents",
+  // Headings on a PS page, in reading order
+  parts: { body: "The problem", output: "Expected output", data: "Data", constraints: "Constraints", judging: "Judging" },
+  nav: { label: "Turn the page", previous: "Previous", next: "Next", close: "Close" },
+  missing: {
+    title: "This page is missing", // draft
+    text: "There is no problem statement with this number.",
+    link: "See all problem statements",
   },
 };
