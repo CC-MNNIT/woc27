@@ -171,10 +171,12 @@ export const speaker: Speaker | null = null;
 export const teamSection = {
   title: "The portrait stair", // draft
   intro: "The Computer Coding Club members who run Weekend of Code 10.0.", // draft
+  placeholder: "Team member", // under every frame while the list below is empty, with the club's own LinkedIn and Instagram
 };
 
 // HOW TO ADD THE TEAM: one line per person, in the order they should hang.
 //   { name: "Full Name", photo: "full-name.webp", linkedin: "https://...", instagram: "https://...", github: "https://..." },
+// The placeholder frames disappear as soon as the first person is here.
 // Only `name` is needed. Leave out every link a person has not given you; don't look it up for them.
 //
 // HOW TO ADD A PHOTO

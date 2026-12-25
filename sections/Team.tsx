@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import PortraitUpClose, { type PersonLink } from "@/components/PortraitUpClose";
-import { people, team, teamSection } from "@/data/site";
-import type { TeamMember } from "@/data/types";
+import { people, socials, team, teamSection } from "@/data/site";
+import type { IconName, TeamMember } from "@/data/types";
 
 const FRAMES = [1, 2, 3, 4, 5, 2, 1, 4, 3, 5, 4, 2]; // no two alike side by side
 const HIGHER = [0, 52, 16, 74, 30]; // nobody hangs pictures quite level
@@ -14,6 +14,9 @@ const PER_PIECE = 3; // people along one piece of the painted stair
 const linksOf = (member: TeamMember): PersonLink[] =>
   SITES.flatMap((site) => (member[site] ? [{ site, label: people.sites[site], href: member[site] }] : []));
 
+const ours = (site: IconName) => socials.find((social) => social.icon === site)?.href;
+const placeholder: TeamMember = { name: teamSection.placeholder, linkedin: ours("linkedin"), instagram: ours("instagram") };
+
 const vars = (list: Record<string, number>) => list as CSSProperties;
 
 // oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed
@@ -21,10 +24,9 @@ const art = (name: string, className: string) => <img className={className} src=
 
 // The way down from the speaker's wall to the street. On a laptop you walk down one long stair with a lantern, and it lights the portraits
 // one by one. Everywhere else the stair winds down the page: styles/people.css
-// Until `team` is filled in, a candle waits in every frame.
+// Until `team` is filled in, every frame holds a candle and leads to the club's own accounts.
 export default function Team({ members = team }: { members?: TeamMember[] }) {
-  const waiting = members.length === 0;
-  const hung: TeamMember[] = waiting ? Array.from({ length: EMPTY }, () => ({ name: "" })) : members;
+  const hung = members.length > 0 ? members : Array<TeamMember>(EMPTY).fill(placeholder);
   const pieces = Math.ceil((hung.length + 1) / PER_PIECE);
   return (
     <section id="team" className="team" style={vars({ "--n": hung.length })} aria-labelledby="team-title">
@@ -70,12 +72,12 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
           <p>{teamSection.intro}</p>
         </div>
         <div className="team-front">
-          <ul aria-hidden={waiting || undefined}>
+          <ul>
             {hung.map((member, i) => {
               const frame = String(FRAMES[i % FRAMES.length]);
               const links = linksOf(member);
               return (
-                <li key={member.name || i} style={vars({ "--i": i, "--higher": HIGHER[i % HIGHER.length] })}>
+                <li key={`${i} ${member.name}`} style={vars({ "--i": i, "--higher": HIGHER[i % HIGHER.length] })}>
                   <div className="team-pool" />
                   <div className="team-sconce">
                     {art("people-sconce", "team-unlit")}
@@ -88,7 +90,7 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
                       <Portrait frame={frame} name={member.name} />
                     )}
                     <div className="team-name">
-                      {member.name && <h3>{member.name}</h3>}
+                      <h3>{member.name}</h3>
                       {links.length > 0 && (
                         <div className="team-links">
                           {links.map(({ site, label, href }) => (
