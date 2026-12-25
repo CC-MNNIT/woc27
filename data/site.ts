@@ -127,7 +127,10 @@ export const timeline: TimelineStop[] = [
   { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
 ];
 
-export const faqSection = { title: "Owl post" }; // draft
+export const faqSection = {
+  title: "Owl post", // draft
+  intro: "Answers to common questions. Break a seal to read one.", // draft
+};
 
 export const faqs: FaqItem[] = [
   {
