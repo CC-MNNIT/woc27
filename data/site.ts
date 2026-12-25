@@ -113,15 +113,23 @@ export const events: EventInfo[] = [
   },
 ];
 
-export const timelineSection = { title: "The road through January" }; // draft
+export const timelineSection = {
+  title: "The road through January", // draft
+  // One line under the title. The first is for browsers without JavaScript; the others depend on today's date in India.
+  story: "Follow the road from the gate to the castle.", // draft
+  waiting: "The lantern waits at the gate until {date}.", // draft
+  today: "The lantern stands at today, {date}.", // draft
+  arrived: "The lantern has reached the castle.", // draft
+};
 
-// `date` is the day in India (used to work out what has passed); `when` is what people read.
+// `when` is what people read. `date` is the same moment for the map, in India time: the day, and "T17:00" for 5 PM.
+// The map has room for 6 to 10 stops, in order. A `note` is written along the road instead of being a place.
 export const timeline: TimelineStop[] = [
   { date: "2027-01-07", when: "7 January", title: "Registration opens" },
-  { date: "2027-01-12", when: "12 January, 7 PM, online", title: "Inaugural ceremony" },
-  { date: "2027-01-13", when: "13 January, 5 PM", title: "Registration closes", note: true },
-  { date: "2027-01-13", when: "13 January, 8 PM", title: "CodeStart contest" },
-  { date: "2027-01-14", when: "14 January, 9 AM", title: "Development period starts" },
+  { date: "2027-01-12T19:00", when: "12 January, 7 PM, online", title: "Inaugural ceremony" },
+  { date: "2027-01-13T17:00", when: "13 January, 5 PM", title: "Registration closes", note: true },
+  { date: "2027-01-13T20:00", when: "13 January, 8 PM", title: "CodeStart contest" },
+  { date: "2027-01-14T09:00", when: "14 January, 9 AM", title: "Development period starts" },
   { date: "2027-01-17", when: "17 January", title: "Mentors announced" },
   { date: "2027-01-19", when: "19 January", title: "Mid evaluation" },
   { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
