@@ -30,17 +30,17 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 3. Rooms
 
-- [ ] Fly in and out, arrows, links to each room. Built. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
+- [ ] Fly in and out, arrows, links to each room, and scrolling from room to room. Built. Scrolling through all three was measured too, with the same result. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
 - [ ] Workshop. Painted and moving, in the measurement above. The painter is in `art/rooms/devjam/`
 - [ ] Duelling hall. Painted and moving, in the measurement above. The painter is in `art/rooms/codestart/`
 - [ ] Library. Painted and moving, in the measurement above. The painter is in `art/rooms/turing/`
 
 ## 4. The rest of the home page
 
-- [ ] Map with footprints
+- [ ] Map with footprints. Built. On an M2 MacBook, production build: 60 fps while scrolling through it, longest frame 21 ms with the processor slowed 4x. Checked in Chromium at 390, 1024, 1440 and 1920 wide, before, during and after the event. The painter is in `art/map/`. Tick after Safari and a real Android phone
 - [ ] FAQ. Built as owl post and checked in Chromium. The art is in `art/post/`. Tick after Safari and a phone
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
-- [ ] Speaker, team and sponsors, hidden until confirmed
+- [ ] Speaker, team and sponsors. Built, with placeholders while their lists in `data/site.ts` are empty. Replace the placeholders before launch. Tried with invented data in Chromium: 1 to 30 people, 1 to 10 sponsors, 60 fps with the processor slowed 4x. The painters are in `art/people/` and `art/village/`. Tick after the first real photo and logo, Safari and a phone
 
 ## 5. Registration
 

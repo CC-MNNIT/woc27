@@ -43,7 +43,7 @@ The flicker must be slow and gentle: never more than three flashes in a second.
 
 ## 3. Three rooms
 
-Click a lit window and you fly inside. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
+Click a lit window and you fly inside, or scroll down from the castle. Scrolling on walks from the workshop to the duelling hall to the library, then to the map. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
 
 Each room has **one parchment** with everything: what the event is, who can join, team size, dates and **Register**. Register opens the form with that event already selected. Arrows lead to the next room or back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
 
@@ -77,17 +77,17 @@ An old map of the castle grounds. Ink footprints walk from one stop to the next 
 
 ## 5. Speaker
 
-One large painted portrait frame with the speaker's name, role, a few lines and their links. Not a card. Hidden until a speaker is confirmed.
+One large painted portrait frame with the speaker's name, role, a few lines and their links. Not a card. Until a speaker is confirmed, a candle burns in the frame with "To be announced".
 
 ## 6. Team
 
-A staircase wall hung with portraits in mismatched frames, climbing as you scroll. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. It must work for about 16 people, and for more or fewer.
+A staircase wall hung with portraits in mismatched frames, climbing as you scroll. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. Until the list is filled in, every frame does. It must work for about 16 people, and for more or fewer.
 
 Use a photo only if that person agrees. Leave out a link they haven't given.
 
 ## 7. Sponsors
 
-A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath. It must look right with one sponsor or with ten. Hidden until one is confirmed. Don't carry over last year's sponsors.
+A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath. It must look right with one sponsor or with ten. Until one is confirmed, three houses have "Coming soon" on their signs. Don't carry over last year's sponsors.
 
 ## 8. FAQ
 

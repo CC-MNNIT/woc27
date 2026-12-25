@@ -114,12 +114,18 @@ The registration, development and final evaluation dates come from the calendar 
 | Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
 | Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
-| The three rooms are a strip of full-screen paintings right under the castle; flying in is added on top | Swiping, links such as `/#devjam`, search and no JavaScript all keep working, and nobody misses the event details |
+| Scrolling walks through the three rooms: each stays in the window, then its picture comes closer and goes dark, and the next opens in the same frame | Asked for by Aryan, and nobody misses an event. Flying in, the arrows and links such as `/#devjam` land in the same places |
+| On phones, with "reduce motion", and in browsers without scroll-driven animations, the rooms simply follow each other down the page | A phone's room is taller than its screen, so it can't be held still. Nothing depends on JavaScript |
 | PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
 | Sounds are made in code while the page is open, with no sound files | Nothing to download, and nothing to license |
 | The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
+| On the map, a lantern marks today. Before 7 January it waits at the shut gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
+| Screens under 1200 px get the tall map | The wide map's text would be too small to read |
+| The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
+| Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
@@ -130,8 +136,8 @@ The registration, development and final evaluation dates come from the calendar 
 | What time does registration open on 7 Jan? | Show only the date. The form opens as the day starts in India: `OPENS_AT` in `lib/registration/dates.ts`. Last year's site said 11:59 PM |
 | Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
 | Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
-| Who are the speaker and sponsors? | Hide those sections until confirmed |
-| Who is on this year's team, with photos? | Hide the section. The list in `data/site.ts` is last year's |
+| Who are the speaker and sponsors? | The sections show "To be announced" and "Coming soon" |
+| Who is on this year's team, with photos? | The frames hold candles. Last year's list was removed; it is still in the git history |
 | What are the WhatsApp group links? | Hide the link on the success screen |
 | How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
 | Do CodeStart's results come out before 24 January, since its contest is on the 13th? | The waiting page gives the final evaluation dates for all three events |

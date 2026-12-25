@@ -114,8 +114,8 @@ export default function Envelope({ faq, look }: { faq: FaqItem; look: number }) 
           </span>
         </button>
       </h3>
-      <div ref={letter} id={id} className="letter">
-        <div className="letter-sheet">
+      <div ref={letter} id={id} className="answer">
+        <div className="answer-sheet">
           <p>{faq.answer}</p>
         </div>
       </div>

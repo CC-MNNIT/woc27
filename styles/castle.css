@@ -57,7 +57,15 @@
   max-width: 34rem;
 }
 
-.castle-text h1 { font-size: clamp(3rem, min(5.8vw, 12svh), 6.5rem); line-height: 0.98; }
+/* The moon is as pale as the title. Its left side is at 92vw - 80svh, and the title is 5.1em wide, so the last size
+   keeps them apart on screens shaped like a tablet. */
+.castle-text h1 { max-width: 6.5em; font-size: clamp(2.5rem, min(5.8vw, 12svh, (84vw - 80svh - 1.25rem) / 5.1), 6.5rem); line-height: 0.98; }
+
+/* Nearly square: no room beside the moon, so the title goes under it */
+@media (max-aspect-ratio: 128/100) {
+  .castle-text { top: 29svh; }
+  .castle-text h1 { font-size: clamp(2.5rem, 5.8vw, 4.5rem); }
+}
 .castle-text .button { margin-top: 0.5rem; }
 
 /* Fell's old-style 1 reads as a letter i, so the number is set in the plain face. */
@@ -95,7 +103,7 @@
     padding-inline: 2rem;
     text-align: center;
   }
-  .castle-text h1 { font-size: clamp(2.3rem, 11vw, 4.5rem); }
+  .castle-text h1 { max-width: none; font-size: clamp(2.3rem, 11vw, 4.5rem); }
 }
 
 /* Phones held sideways */

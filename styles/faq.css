@@ -96,7 +96,7 @@
 
 /* ---- the letter ---- */
 
-.letter {
+.answer {
   position: relative;
   margin: -1.6rem 4% 0 3%;
   overflow-x: visible;
@@ -104,16 +104,16 @@
 }
 
 /* An empty box would still pull the pile up by its margin. */
-.letter[hidden] { margin-block: 0; }
+.answer[hidden] { margin-block: 0; }
 
-.letter-sheet {
+.answer-sheet {
   position: relative;
   padding: 2.6rem clamp(1.4rem, 3vw, 2.25rem) 2.4rem;
   color: var(--color-ink);
 }
 
 /* Hung from its foot, so a short answer shows only the end of the sheet. */
-.letter-sheet::before {
+.answer-sheet::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -133,5 +133,5 @@
 
 /* Before the script runs the letters stay in; without it they all lie open. */
 @media (scripting: enabled) {
-  .post-item:not([data-broken]) .letter:not([hidden]) { display: none; }
+  .post-item:not([data-broken]) .answer:not([hidden]) { display: none; }
 }

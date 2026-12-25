@@ -26,3 +26,11 @@ export type RankedTeam = { rank: number; name: string; score?: number };
 
 /** An event stays on "waiting", whatever is in `teams`, until its state is "published". */
 export type EventResults = { state: "waiting" | "published"; teams: RankedTeam[] };
+
+/** `photo` is a file in public/people/. Without one, the frame holds a painted candle. */
+export type Speaker = { name: string; role: string; about: string[]; photo?: string; links: { label: string; href: string }[] };
+
+export type TeamMember = { name: string; photo?: string; linkedin?: string; instagram?: string; github?: string };
+
+/** `logo` is a file in public/sponsors/. */
+export type Sponsor = { name: string; tier: string; logo: string; href: string };
