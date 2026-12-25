@@ -7,6 +7,7 @@ import sharp from "sharp";
 
 const art = join(import.meta.dirname, "..", "..", "public", "art");
 const QUALITY = [
+  [/-order/, 100, 100],
   [/^map-(print|lantern)/, 70, 90],
   [/^map-view/, 40, 40],
   // the empty sheets are seen much bigger while the castle gets smaller
@@ -19,7 +20,7 @@ const QUALITY = [
 let all = 0;
 for (const file of (await readdir(art)).filter((name) => /^map-.*\.png$/.test(name))) {
   const [, quality, alphaQuality] = QUALITY.find(([name]) => name.test(file));
-  const { size } = await sharp(join(art, file)).webp({ quality, alphaQuality, effort: 6, smartSubsample: false }).toFile(join(art, file.replace(".png", ".webp")));
+  const { size } = await sharp(join(art, file)).webp({ quality, alphaQuality, effort: 6, smartSubsample: false, lossless: quality === 100 }).toFile(join(art, file.replace(".png", ".webp")));
   await unlink(join(art, file));
   all += size;
   console.log(file.replace(".png", ""), `${(size / 1024).toFixed(1)} KB`);

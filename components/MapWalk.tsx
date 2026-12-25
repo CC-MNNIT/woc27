@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { timeline, timelineSection } from "@/content/timeline";
 import { DRAWN, MAPS, placeStops, SHAPES, TIMES, type Shape } from "@/lib/map/layout";
+import { inkWhenNear } from "@/lib/map/near";
 import { followPen } from "@/lib/map/pen";
 import { dayInIndia, momentOf, reachedAt, stepsAt } from "@/lib/map/road";
 
@@ -42,8 +43,13 @@ export default function MapWalk() {
   useEffect(() => {
     if (now === null) return;
     const walks = SHAPES.map((shape) => walk(host.current!.querySelector<HTMLElement>(`.map-prints-${shape}`)!, shape));
-    const stop = followPen(host.current!.closest<HTMLElement>(".map-section")!, pen.current!, (at) => walks.forEach((walk) => walk(at)));
-    return stop;
+    const section = host.current!.closest<HTMLElement>(".map-section")!;
+    const ink = inkWhenNear(section);
+    const stop = followPen(section, pen.current!, (at) => [ink.move, ...walks].forEach((move) => move(at)));
+    return () => {
+      stop();
+      ink.close();
+    };
     // The time itself doesn't matter, only how far the footprints go.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [now === null, wide, tall]);

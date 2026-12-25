@@ -17,14 +17,11 @@
 .map-sheet { display: block; width: 100%; height: auto; }
 .map-plate { display: none; }
 
-/* A piece of the country, the road or the castle, cut out of a picture as big as the map */
-.map-part { position: absolute; overflow: clip; }
-.map-part img { position: absolute; max-width: none; width: 100cqw; height: auto; }
+/* The country, the road and the castle, each as big as the map. The canvas shows them being drawn. */
+.map-layer,
+.map-ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-ink,
 .map-wide { display: none; }
-
-.map-inked,
-.map-inked > div { width: 100%; height: 100%; }
-.map-inked > div { position: relative; overflow: clip; }
 
 .map-title,
 .map-line,
@@ -126,8 +123,8 @@
 /* ---- drawing it ---------------------------------------------------------------------------------
 
    The page's scrolling moves a pen over the map. Where the pen is runs from 0 to 1: along the road on the wide map, down the
-   page on the tall one. Every piece has --from and --to, so all of them are drawn by the same three rules below. Lines are inked
-   by a window that slides open over them, colours only fade in, and nothing but transform and opacity moves.
+   page on the tall one. The country, the road and the castle are inked in the canvas, by lib/map/ink.ts. The stops have --from and
+   --to, and fade in when the pen comes by.
 
    :target and data-finished: a link to the map finds it finished. data-drawn: it has been drawn once in this visit.
    lib/map/pen.ts sets both. Without scripts, scroll animations or with less motion, none of this applies. */
@@ -148,7 +145,7 @@
 
     .map-both { --from: var(--tall-from); --to: var(--tall-to); }
 
-    .map-section:not(:target, [data-drawn]) :where(.map-fades, .map-inked, .map-inked > div) {
+    .map-section:not(:target, [data-drawn]) :where(.map-fades) {
       --start: max(var(--early) + var(--from) * var(--early-way), var(--pen-start) + var(--from) * var(--pen-way));
       --stop: max(var(--early) + var(--to) * var(--early-way) + 1px, var(--pen-start) + var(--to) * var(--pen-way));
       animation: map-fade linear backwards;
@@ -156,13 +153,9 @@
       animation-range: cover var(--start) cover var(--stop);
     }
 
-    .map-section:not(:target, [data-drawn]) .map-inked { animation-name: map-open; }
-    .map-section:not(:target, [data-drawn]) .map-inked > div { animation-name: map-still; }
-
-    .map-inked { --w: var(--tall-w); --right: calc(var(--w) * -1); --down: 0px; overflow: clip; }
-    .map-part.map-inked[data-way="left"] { --right: var(--w); }
-    .map-part.map-inked[data-way="down"] { --right: 0px; --down: calc(var(--h) * -1); }
-    .map-part.map-inked[data-way="up"] { --right: 0px; --down: var(--h); }
+    /* data-flat: this browser can't draw it, so the finished pictures lie there from the start. */
+    .map-section:not([data-flat]) .map-layer { display: none; }
+    .map-section:not([data-flat]) .map-ink { display: block; }
 
     /* lib/map/pen.ts reads how far this one is. */
     .map-section:not(:target) .map-pen {
@@ -174,7 +167,6 @@
     @media (min-width: 75rem) {
       .map-section { --map-h: calc(var(--map-w) * 0.8125); --map-end: var(--wide-end); --pen-start: calc(var(--map-h) * 0.32 + 12svh); --pen-way: calc(var(--map-h) * 0.5 + 8svh); }
       .map-both { --from: var(--wide-from); --to: var(--wide-to); }
-      .map-inked { --w: var(--wide-w); }
     }
 
     /* On a laptop it starts with the painted castle that the rooms end with. The part stays in the window: first you rise until
@@ -222,7 +214,7 @@
           animation-range: contain 101svh contain var(--rise);
         }
 
-        :is(.map-fades, .map-inked, .map-inked > div) { animation-range: contain var(--start) contain var(--stop); }
+        :is(.map-fades) { animation-range: contain var(--start) contain var(--stop); }
         .map-pen { animation-range: contain var(--pen-start) contain calc(var(--pen-start) + var(--map-end) * var(--pen-way)); }
 
         /* The same castle twice: painted over the whole window, and drawn at --view-x, --view-y on the map. One flight for both,
@@ -298,24 +290,6 @@
 
         .map-lines.map-beyond { animation-range: contain calc(var(--rise) * 0.5) contain calc(var(--rise) * 0.8); }
 
-        .map-paint {
-          position: absolute;
-          inset: 0;
-          overflow: clip;
-          animation: map-away linear forwards;
-          animation-timeline: --map;
-          animation-range: contain calc(var(--rise) * 0.34) contain calc(var(--rise) * 0.76);
-        }
-
-        .castle-picture { --u: var(--unit); }
-
-        /* The drawing comes up as the colours go. */
-        .map-plate > .castle-picture {
-          animation: map-fade linear backwards;
-          animation-timeline: --map;
-          animation-range: contain calc(var(--rise) * 0.26) contain calc(var(--rise) * 0.6);
-        }
-
         .map-paint::after {
           content: "";
           position: absolute;
@@ -345,9 +319,8 @@
 
 @keyframes map-fade { from { opacity: 0; } }
 @keyframes map-away { to { opacity: 0; } }
-@keyframes map-wait { from { opacity: 0; pointer-events: none; } }
-@keyframes map-open { from { transform: translate(var(--right), var(--down)); } }
-@keyframes map-still { from { transform: translate(calc(var(--right) * -1), calc(var(--down) * -1)); } }
+/* Not quite 0: far too little to see, but it makes the browser unpack the big pictures before they are needed. */
+@keyframes map-wait { from { opacity: 0.001; pointer-events: none; } }
 @keyframes map-pen { from { z-index: 0; } to { z-index: 1; } }
 @keyframes map-pan { to { translate: 0 calc(var(--pan) * -1); } }
 

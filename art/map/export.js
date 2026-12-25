@@ -1,15 +1,18 @@
 // Paints both maps in parts, the places, a footprint and the lantern, and saves them to public/art as PNG. Then run
-// `node art/map/pack.mjs` to make the WebP files the site serves. The site reads map-layout.json for where things are. Open /map/ to export, or /map/?look=wide, tall, view or places to only look.
+// `node art/map/pack.mjs` to make the WebP files the site serves. The site reads map-layout.json for where things are. Open /map/ to export, or /map/?look=wide, tall, view places or order to only look. /map/?only=order saves just
+// the two pictures that say when everything is drawn, for the maps that are already in public/art.
 
 import { canvas, pen, quad, wash } from "../castle/tools.js";
 import { along, footprints, smooth, stepsTo, TALL, WIDE } from "./ground.js";
 import { CASTLE, LAND, paintTall, paintWide, ROAD, SHEET } from "./map.js";
+import { paintOrder } from "./order.js";
 import { PLACES } from "./places.js";
 import { layer, paintPieces, paintSheet } from "./sheet.js";
 import { paintView } from "./view.js";
 
 const log = document.querySelector("pre");
 const look = new URLSearchParams(location.search).get("look");
+const only = new URLSearchParams(location.search).get("only");
 
 async function save(name, picture) {
   if (look) return document.body.append(picture);
@@ -60,7 +63,9 @@ async function sheets(name, paint, scale, options) {
   // the castle in ink, before it gets its colours
   const ink = sheet({ ...castle, color: road.color });
   await save(`map-${name}`, a);
-  await save(`map-${name}-land`, added(a, b));
+  const country = added(a, b);
+  await save(`map-${name}-land`, country);
+  await save(`map-${name}-order`, paintOrder(name === "wide" ? WIDE : TALL, country));
   await save(`map-${name}-road`, added(b, c));
   await save(`map-${name}-ink`, added(c, ink));
   await save(`map-${name}-castle`, added(c, d));
@@ -140,26 +145,29 @@ const layout = (map) => {
   const prints = footprints(map);
   // On the wide map the pen follows the road. On the tall one it simply goes down the page.
   const on = (point) => round(map.name === "tall" ? point[1] / map.h : along(map, point));
-  const pull = ({ box, way, ends }) => ({ box, way, on: ends ? ends.map(on) : [round(box[1] / map.h), round((box[1] + box[3]) / map.h)] });
   return {
     w: map.w,
     h: map.h,
     prints,
     spots: map.spots.map((spot) => ({ ...spot, turn: lean(map, spot), step: stepsTo(prints, spot.at), on: on(spot.at) })),
     view: map.view,
-    strokes: map.strokes.map((stroke) => pull(stroke)),
-    bridge: pull(map.bridge),
-    keep: map.keep,
-    // where on the road the pen is when each piece is drawn
-    land: map.land.map(([x, y, w, h, ...near]) => ({ box: [x, y, w, h], on: near.length ? on(near) : round(y / map.h) })),
   };
 };
 
-if (!look || look === "wide") await sheets("wide", (upTo) => paintWide(1.6, upTo), look ? 1 : 1.3, { folds: [4, 2] });
-if (!look || look === "tall") await sheets("tall", (upTo) => paintTall(1.4, upTo), look ? 1 : 0.75, { folds: [2, 6], big: 1.5 });
-if (!look || look === "view") await save("map-view", await paintView(0.646));
-if (!look || look === "places") await places();
-if (!look || look === "small") await small();
-if (!look) await fetch("/map-layout.json", { method: "PUT", body: `${JSON.stringify({ box: BOX, wide: layout(WIDE), tall: layout(TALL) })}\n` });
+const all = !look && !only;
+if (look === "order" || only === "order") {
+  for (const map of [WIDE, TALL]) {
+    const land = new Image();
+    land.src = `/map-${map.name}-land.webp`;
+    await land.decode();
+    await save(`map-${map.name}-order`, paintOrder(map, land));
+  }
+}
+if (all || look === "wide") await sheets("wide", (upTo) => paintWide(1.6, upTo), look ? 1 : 1.3, { folds: [4, 2] });
+if (all || look === "tall") await sheets("tall", (upTo) => paintTall(1.4, upTo), look ? 1 : 0.75, { folds: [2, 6], big: 1.5 });
+if (all || look === "view") await save("map-view", await paintView(0.646));
+if (all || look === "places") await places();
+if (all || look === "small") await small();
+if (all) await fetch("/map-layout.json", { method: "PUT", body: `${JSON.stringify({ box: BOX, wide: layout(WIDE), tall: layout(TALL) })}\n` });
 log.textContent += "Done\n";
 document.title = "Done";

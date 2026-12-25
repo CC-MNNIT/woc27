@@ -37,6 +37,7 @@ export function followPen(section: HTMLElement, pen: HTMLElement, move: (at: num
   let last = scrollY;
   let near = false;
   let moved = -1;
+  let pause = 0;
 
   const read = () => {
     frame = 0;
@@ -50,7 +51,9 @@ export function followPen(section: HTMLElement, pen: HTMLElement, move: (at: num
     // No animation: the map is simply finished.
     const at = pen.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 1;
     if (at >= 1) drawn = true;
-    if (drawn) section.dataset.drawn = "";
+    // Letting go of all the animations takes a moment, so it waits until the page stands still.
+    clearTimeout(pause);
+    if (drawn && !("drawn" in section.dataset)) pause = window.setTimeout(() => (section.dataset.drawn = ""), 200);
     const now = drawn ? 1 : at;
     if (now !== moved) move((moved = now));
   };
@@ -58,7 +61,13 @@ export function followPen(section: HTMLElement, pen: HTMLElement, move: (at: num
     frame ||= requestAnimationFrame(read);
   };
 
-  if (location.hash === HASH) finish(section);
+  if (location.hash === HASH) {
+    // Coming from another page, the browser has already gone to the map, and finishing it would move it away again.
+    const { top } = section.getBoundingClientRect();
+    const here = top >= 0 && top < innerHeight / 2;
+    finish(section);
+    if (here) section.scrollIntoView({ behavior: "instant" });
+  }
   // A little early, so that it is right when it comes into view
   const sight = new IntersectionObserver(
     ([entry]) => {
@@ -82,5 +91,6 @@ export function followPen(section: HTMLElement, pen: HTMLElement, move: (at: num
     stop.abort();
     sight.disconnect();
     cancelAnimationFrame(frame);
+    clearTimeout(pause);
   };
 }
