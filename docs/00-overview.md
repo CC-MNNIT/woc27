@@ -1,0 +1,120 @@
+# WOC 10.0 website: overview
+
+This folder is the plan for the redesign on the `aryan` branch. Read it before building. If something is not decided here, ask; don't invent it. When a decision changes, change it here first.
+
+| File | What it covers |
+|---|---|
+| `00-overview.md` | The idea, page flow, dates, events, decisions, open questions |
+| `01-design.md` | How everything looks, moves and sounds |
+| `02-sections.md` | The home page, section by section |
+| `03-features.md` | PS book, registration form, organiser page, leaderboard |
+| `04-quality.md` | Frame rate, sharpness, loading speed, and how we check them |
+| `05-tasks.md` | Build order, with checkboxes |
+
+**This repo is public.** Never put the organiser password, student details or unreleased problem statements in it, on any branch.
+
+## What we are making
+
+The website for Weekend of Code 10.0 (WOC 2027), run by the Computer Coding Club, MNNIT Allahabad. It replaces the design currently on `main`. The database setup, deployment and content rules in the repo stay.
+
+A student should be able to do four things easily:
+
+1. Understand the three events and see which ones they can join.
+2. Register a team.
+3. Read the problem statements (PS) for Turing's Playground.
+4. See the results at the end.
+
+## The idea
+
+**One night at a castle.** A sealed letter opens, ink spills across it, and a watercolour castle paints itself. The page starts at dusk, and the sky slowly changes to sunrise by the bottom, where the registration form is. Every section is a real place in or around the castle.
+
+The feeling is a school of magic, but the castle, names and art are our own. See "Names and rights" in `01-design.md`.
+
+**Tagline:** "Some spells compile."
+
+## Pages
+
+| Address | What it is |
+|---|---|
+| `/` | Home: letter, castle, rooms, map, speaker, team, sponsors, FAQ, registration form |
+| `/ps` | The PS book for Turing's Playground |
+| `/ps/3` | The same book, opened at PS 3, so a team can share the link |
+| `/leaderboard` | Results |
+| `/organisers` | Password-protected list of registrations. Not linked from anywhere |
+
+**Menu:** Events, Timeline, Problem Statements, Leaderboard, Register, and a sound on/off button.
+
+## Home page order
+
+1. Letter
+2. Castle (event name, dates, Register)
+3. Three rooms (the events)
+4. Map (timeline)
+5. Speaker
+6. Team
+7. Sponsors
+8. FAQ
+9. Sunrise: registration form, then footer
+
+## Events
+
+| Event | Who can join | Team size | Extra question in the form | Room |
+|---|---|---|---|---|
+| **DevJam** | 1st year only | 2 to 4 | None | Workshop |
+| **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
+
+- CodeStart is a contest on Codeforces.
+- Only Turing's Playground has problem statements.
+- A student can join more than one event, but only one team per event.
+- Entry is free. MNNIT students only, checked by college email (`name.20260000@mnnit.ac.in`).
+
+## Dates (January 2027)
+
+| Date | What happens |
+|---|---|
+| Thu 7 | Registration opens |
+| Tue 12, 7:00 PM | Inaugural ceremony (online) |
+| Wed 13, 5:00 PM | Registration closes for all three events |
+| Wed 13, 8:00 PM | CodeStart contest |
+| Thu 14, 9:00 AM | Development period starts (DevJam and Turing's Playground) |
+| Sun 17 | Mentors announced |
+| Tue 19 | Mid evaluation |
+| Sat 23 | Development period ends |
+| Sun 24 and Mon 25 | Final evaluation, on campus |
+
+The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan confirmed the 5 PM closing time. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
+
+**Everything launches together, before registration opens on 7 January.** The leaderboard launches in its "waiting" state.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Redesign on the `aryan` branch, merge later by pull request | `main` deploys to production on every push |
+| Watercolour layers for the castle and rooms; real 3D only for the PS book | Lighter on phones, and the book feels more special |
+| Rooms are for looking and reading, with no mini-games | People come to learn about the event and register |
+| No "which event suits you" quiz | We want people to explore the rooms |
+| The PS book is read-only, with no "choose this PS" button | Teams type the PS number in the form |
+| PS text appears at once; only the title gets an ink effect | Watching long text being written gets annoying |
+| All PS are public from launch | Teams need a PS number to register |
+| Registrations are stored in the repo's MongoDB | It is already set up |
+| Organisers download registrations as Excel or CSV from a password-protected page | Nothing about it shows on the site |
+| Leaderboard is a content file | It is only filled in at the end, so it needs no admin panel |
+| No confirmation email for now; show a team ID instead | No email service is set up |
+| Teams can't edit after submitting; they contact an organiser | Much simpler to build |
+| One fixed sharpness and a steady 60 fps, with one safety step | See `04-quality.md` |
+| The memory game from the current site is dropped | It doesn't fit the new flow |
+
+## Open questions
+
+| Question | What we do until it is answered |
+|---|---|
+| How many PS are there, and what is the text? | Use dummy PS. The book works with any number |
+| What time does registration open on 7 Jan? | Show only the date. Last year's site said 11:59 PM |
+| Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
+| Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
+| Who are the speaker and sponsors? | Hide those sections until confirmed |
+| Who is on this year's team, with photos? | Hide the section. The list in `data/site.ts` is last year's |
+| What are the WhatsApp group links? | Hide the link on the success screen |
+| Who adds the organiser password in Azure? | Must be done before launch |

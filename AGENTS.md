@@ -2,6 +2,13 @@
 
 Read `README.md` first: setup, layout, and the database workflow are there.
 
+## The plan (redesign)
+
+- Before building anything, read `docs/00-overview.md`, then the doc for the part you are working on. `docs/` is the source of truth for the redesign.
+- If the docs don't answer a question, ask; don't invent. Record new decisions in `docs/00-overview.md`.
+- Every scene must meet `docs/04-quality.md` (steady 60 fps, fixed sharpness). Tick tasks in `docs/05-tasks.md` only after checking.
+- This repo is public. Never commit passwords, student details or unreleased problem statements.
+
 ## Git rules (strict)
 
 - Never commit or push to `main`. Every push to `main` deploys to production. Before any commit, check `git branch --show-current`; if it says `main`, create a branch first: `git switch -c <type>/<short-name>` (`feat/`, `fix/`, `chore/`).

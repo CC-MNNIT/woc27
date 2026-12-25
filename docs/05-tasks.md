@@ -1,0 +1,78 @@
+# Tasks
+
+Tick a task only when it works, has passed the checks in `04-quality.md`, and `npm run lint && npm run typecheck && npm run build` all pass.
+
+Rules for this branch: work on `aryan`, never on `main`. One change per commit. Merge by pull request, and a person merges it.
+
+## 0. Before code
+
+- [x] Aryan reads and approves these docs
+- [ ] Tell Ayush and Anmol that the redesign is happening on `aryan`, and ask them to pause design work on `main`
+- [ ] Ask the club the open questions in `00-overview.md`
+
+## 1. Clear the old design
+
+- [ ] Remove the old sections, effects and theme styles. Keep `db/`, `data/`, the deploy files and the logo
+- [ ] Rewrite `data/site.ts` for the new sections
+- [ ] New base: colours, fonts, page frame, menu
+- [ ] Scene manager: one renderer, fixed sharpness, even pace, safety step, pause when hidden
+
+## 2. Castle (sets the style for everything else)
+
+- [ ] Paint the castle in layers. A first, untested painter is on Aryan's laptop in `woc-castle-sample/paint.js`
+- [ ] **Aryan approves the look before any other art starts**
+- [ ] Export the layers as images
+- [ ] Shader: wet edges, grain, lake, mist, window light
+- [ ] Letter, seal and ink splash
+- [ ] Skip, repeat visits, reduced motion, no WebGL
+- [ ] Phone version
+
+## 3. Rooms
+
+- [ ] Fly in and out, arrows, links to each room
+- [ ] Workshop
+- [ ] Duelling hall
+- [ ] Library
+
+## 4. The rest of the home page
+
+- [ ] Map with footprints
+- [ ] FAQ
+- [ ] Sunrise and footer
+- [ ] Speaker, team and sponsors, hidden until confirmed
+
+## 5. Registration
+
+- [ ] `Team` model and indexes, tested on Azure Cosmos DB
+- [ ] Form steps and server checks
+- [ ] Success screen with team ID
+- [ ] Team count lights the castle windows
+- [ ] Organiser page with Excel and CSV
+- [ ] Automated tests for the form rules, repeats and closing time
+
+## 6. PS book
+
+- [ ] Flat version first, for phones and as the fallback
+- [ ] 3D book, page lift, Next and Previous
+- [ ] Links like `/ps/3`
+- [ ] Real PS in place of the dummy ones
+
+## 7. Leaderboard
+
+- [ ] Waiting state
+- [ ] Published state, tested with dummy results
+
+## 8. Finish
+
+- [ ] Sound, mute button and `docs/credits.md`
+- [ ] Link preview picture and text for WhatsApp
+- [ ] Full quality check on a laptop and a real phone
+- [ ] `ORGANISER_PASSWORD` set in Azure
+- [ ] Remove test registrations
+- [ ] Pull request to `main`, reviewed and merged before 7 January
+
+## If time runs short
+
+Cut in this order: sound, the flying-pages intro of the PS book, the 3D book (keep the flat version), room movement, the 12-second opening (keep a short one).
+
+Never cut: event details, the form, the PS text, the phone version.

@@ -1,0 +1,108 @@
+# Home page sections
+
+Lines marked *draft* are suggestions the club can change. All final text goes in `data/site.ts`.
+
+## 1. Letter
+
+A sheet of parchment fills the screen, with the club's wax seal on it.
+
+> *Draft:* Dear coder,
+> The castle opens its doors on the seventh of January.
+> Come with an idea, or come to find one.
+
+Prompt under the seal: *Break the seal.* **Skip** is in the corner.
+
+What happens on click:
+
+1. The seal cracks in two and falls away. Sound begins.
+2. A drop of ink lands and spreads across the whole screen.
+3. The ink thins out into the evening sky.
+4. The castle appears as ink lines, from the rock upwards.
+5. Colour bleeds into the lines.
+6. The windows light one by one, and the event name appears.
+
+## 2. Castle
+
+Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
+
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration 7 to 13 January, closes 5 PM. MNNIT Allahabad.
+- **Button:** Register, which goes to the form.
+- **Windows:** the castle starts nearly dark. **Every team that registers lights one window.** The browser only ever receives the number of teams, never their details.
+- If there are more teams than windows, the castle is simply full.
+- **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
+
+Three places are always lit, and can be clicked:
+
+| Place | Where in the castle | How you notice it |
+|---|---|---|
+| Workshop (DevJam) | At the foot of the cliff | Coloured smoke from its chimney |
+| Duelling hall (CodeStart) | In the middle | Tall windows that flicker softly now and then |
+| Library (Turing's Playground) | In the highest tower | One steady gold light |
+
+The flicker must be slow and gentle: never more than three flashes in a second.
+
+## 3. Three rooms
+
+Click a lit window and you fly inside. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
+
+Each room has **one parchment** with everything: what the event is, who can join, team size, dates and **Register**. Register opens the form with that event already selected. Arrows lead to the next room or back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
+
+| Room | What you see | What moves by itself |
+|---|---|---|
+| **Workshop** | Blueprints, tools, a half-built flying machine | Its wings flap slowly, and coloured smoke rises |
+| **Duelling hall** | A long stage, tall windows, candles in the air | The candles drift, and light flickers outside |
+| **Library** | Tall shelves, a brass machine, the PS book on a desk | The gears turn, and the book glows |
+
+Event descriptions, from last year's site:
+
+- **DevJam:** A development-focused event exclusively for first-year students. Channel your creativity to build impactful projects and learn new technologies.
+- **CodeStart:** A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.
+- **Turing's Playground:** An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.
+
+In the library, clicking the book opens `/ps`.
+
+## 4. Map (timeline)
+
+An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
+
+1. Registration opens, 7 Jan
+2. Inaugural ceremony, 12 Jan, 7 PM, online
+3. CodeStart contest, 13 Jan, 8 PM
+4. Development period starts, 14 Jan, 9 AM
+5. Mentors announced, 17 Jan
+6. Mid evaluation, 19 Jan
+7. Final evaluation, 24 and 25 Jan
+
+"Registration closes, 13 Jan, 5 PM" is written along the path before stop 3. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
+
+## 5. Speaker
+
+One large painted portrait frame with the speaker's name, role, a few lines and their links. Not a card. Hidden until a speaker is confirmed.
+
+## 6. Team
+
+A staircase wall hung with portraits in mismatched frames, climbing as you scroll. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. It must work for about 16 people, and for more or fewer.
+
+Use a photo only if that person agrees. Leave out a link they haven't given.
+
+## 7. Sponsors
+
+A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath. It must look right with one sponsor or with ten. Hidden until one is confirmed. Don't carry over last year's sponsors.
+
+## 8. FAQ
+
+Owl post: a stack of envelopes, each with a question on the front. Clicking one opens it and slides out the answer. The questions are real buttons, and the browser's search should find text in closed answers.
+
+Start from the FAQ in `data/site.ts`, with these changes:
+
+- Entry is for MNNIT students only.
+- Add the team size for each event.
+- CodeStart is held on Codeforces.
+- Where to find the PS, and that Turing teams need a PS number to register.
+- How to fix a mistake after registering: contact an organiser.
+
+## 9. Sunrise, form and footer
+
+The sky turns to sunrise over the castle, and the registration form sits here as an open admission book. See `03-features.md`.
+
+After it, a quiet footer: club name, LinkedIn, Instagram, GitHub, Discord, and links to the PS and the leaderboard.
