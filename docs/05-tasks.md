@@ -40,7 +40,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Map with footprints. Built. On an M2 MacBook, production build: 60 fps while scrolling through it, longest frame 21 ms with the processor slowed 4x. Checked in Chromium at 390, 1024, 1440 and 1920 wide, before, during and after the event. The painter is in `art/map/`. Tick after Safari and a real Android phone
 - [ ] FAQ. Built as owl post and checked in Chromium. The art is in `art/post/`. Tick after Safari and a phone
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
-- [ ] Speaker, team and sponsors, hidden until confirmed. Built, and hidden while their lists in `data/site.ts` are empty. Tried with invented data in Chromium: 1 to 30 people, 1 to 10 sponsors, 60 fps with the processor slowed 4x. The painters are in `art/people/` and `art/village/`. Tick after the first real photo and logo, Safari and a phone
+- [ ] Speaker, team and sponsors. Built, with placeholders while their lists in `data/site.ts` are empty. Replace the placeholders before launch. Tried with invented data in Chromium: 1 to 30 people, 1 to 10 sponsors, 60 fps with the processor slowed 4x. The painters are in `art/people/` and `art/village/`. Tick after the first real photo and logo, Safari and a phone
 
 ## 5. Registration
 
