@@ -40,6 +40,7 @@ export const menu = {
 export const letter = {
   greeting: "Dear coder,",
   lines: ["The castle opens its doors on the seventh of January.", "Come with an idea, or come to find one."],
+  facts: "Registration 7 to 13 January, closes 5 PM. MNNIT Allahabad.",
   prompt: "Break the seal",
   skip: "Skip",
 };
@@ -51,6 +52,13 @@ export const castle = {
   dates: "Registration 7 to 13 January, closes 5 PM",
   place: "MNNIT Allahabad",
   register: { label: "Register", href: "/#register" },
+  placesLabel: "Lit rooms of the castle",
+  // The lit places in the painting. `at` is where its windows are: x, y, width, height in painting units.
+  places: [
+    { href: "/#devjam", label: "DevJam, the workshop", at: { wide: [1622, 556, 172, 236], tall: [1494, 556, 172, 236] } },
+    { href: "/#codestart", label: "CodeStart, the duelling hall", at: { wide: [1088, 396, 186, 190], tall: [1088, 396, 186, 190] } },
+    { href: "/#turing", label: "Turing's Playground, the library", at: { wide: [1262, 62, 130, 206], tall: [1262, 62, 130, 206] } },
+  ],
 };
 
 export const eventsSection = {

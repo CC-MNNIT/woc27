@@ -9,7 +9,8 @@
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
-/* Clear over the castle, solid once the page has scrolled. Browsers without scroll timelines keep it solid. */
+/* Inside the painting at the top of the page, then a solid bar once it has scrolled.
+   Browsers without scroll timelines get the solid bar from the start. */
 .menu::before {
   content: "";
   position: absolute;
@@ -19,11 +20,21 @@
 }
 
 @supports (animation-timeline: scroll()) {
+  .menu {
+    animation: menu-rise linear both;
+    animation-timeline: scroll();
+    animation-range: 0 12rem;
+  }
+
   .menu::before {
     animation: menu-ground linear both;
     animation-timeline: scroll();
     animation-range: 0 12rem;
   }
+}
+
+@keyframes menu-rise {
+  from { transform: translateY(calc(var(--edge) * 0.72)); }
 }
 
 @keyframes menu-ground {

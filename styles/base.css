@@ -13,6 +13,8 @@
 }
 
 html {
+  /* Width of the bare paper around a painting */
+  --edge: round(clamp(20px, 3.4vw, 60px), 4px); /* a multiple of 4 stays whole at every common pixel density */
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   background: var(--color-night);

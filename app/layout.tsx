@@ -22,7 +22,8 @@ export const viewport: Viewport = { themeColor: "#1d2746" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${plain.variable} ${story.variable}`}>
+    // The home page marks <html> before its first paint when the letter should show.
+    <html lang="en" className={`${plain.variable} ${story.variable}`} suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#content">
           {menu.skipToContent}
