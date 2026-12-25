@@ -1,13 +1,20 @@
+/* One painting unit, and the same view as lib/scene/castle/camera.ts */
+.castle-walk,
+.passage { --u: max(100vw / 1880, 100svh / 1056); }
+
+.castle-walk { position: relative; scroll-margin-top: -5rem; }
+.castle-walk:focus { outline: none; }
+
+/* While this is at the middle of the window, the castle has the renderer. */
+.castle-here { position: absolute; inset: 0; pointer-events: none; }
+
 .castle {
   position: relative;
   height: 100svh;
   min-height: 34rem;
   overflow: clip;
   background: var(--color-night);
-  scroll-margin-top: -5rem;
 }
-
-.castle:focus { outline: none; }
 
 /* This moves when flying in through a window. */
 .castle-view,
@@ -19,9 +26,8 @@
   height: 100%;
 }
 
-/* The same view as lib/scene/castle/camera.ts, so the canvas can fade in over it. --u is one painting unit. */
+/* Exactly where the canvas draws it, so the canvas can fade in over it */
 .castle-picture {
-  --u: max(100vw / 1880, 100svh / 1056);
   max-width: none;
   inset: calc((1070 * var(--u) - 100svh) * -0.3) auto auto calc((1900 * var(--u) - 100vw) * -0.92);
   width: calc(1920 * var(--u));
@@ -122,6 +128,7 @@
   overflow: hidden;
 
   .castle { z-index: 20; }
+  .castle-view, .castle-text, .castle-places { animation: none; } /* or the canvas can't come in front of the letter */
   .castle::after, .castle-text, .castle-places { opacity: 0; }
   .castle-picture { visibility: hidden; }
   .castle-canvas { z-index: 4; pointer-events: none; }

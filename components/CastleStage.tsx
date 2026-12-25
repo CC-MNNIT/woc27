@@ -27,7 +27,7 @@ export function TeamLights({ teams }: { teams: number }) {
 
 /** While the letter is open, the page around it can't be reached. */
 function hold(section: HTMLElement) {
-  const around = [document.querySelector("header"), section.querySelector(".castle-text"), ...document.querySelectorAll("#content section:not(.castle), #content footer")];
+  const around = [document.querySelector("header"), section.querySelector(".castle-text"), ...document.querySelectorAll("#content section:not(#castle), #content footer")];
   around.forEach((element) => {
     element?.setAttribute("inert", "");
     element?.setAttribute("data-held", "");
@@ -95,7 +95,7 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
     };
     // The letter covers the castle, so it can get ready at once. Later it takes turns with the rooms.
     if (root().dataset.opening) start();
-    const stop = takeTurns(section, box, "castle", start);
+    const stop = takeTurns(section.querySelector<HTMLElement>(".castle-here")!, box, "castle", start);
 
     // Turning a phone sideways needs the other painting.
     let tall = isTall(box.clientWidth, box.clientHeight);
@@ -113,12 +113,19 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
       if (event.pointerType !== "mouse") return;
       scene.current?.look((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
     };
+    // Someone moving with the Tab key must see what they are on, and it fades while scrolling into the castle.
+    const enter = (event: FocusEvent) => {
+      if (event.target === section || !(event.target as Element).matches(":focus-visible")) return;
+      if (section.getBoundingClientRect().top < -1) section.scrollIntoView({ behavior: "instant" });
+    };
     section.addEventListener("pointermove", look);
+    section.addEventListener("focusin", enter);
 
     return () => {
       closed = true;
       sizes.disconnect();
       section.removeEventListener("pointermove", look);
+      section.removeEventListener("focusin", enter);
       delete section.dataset.live;
       stop();
       liveScene = null;
@@ -175,7 +182,7 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
                 href={`#${place.room}`}
                 aria-label={place.label}
                 style={style}
-                onClick={(event) => visit(event, place.room, [left + style.width / 2, top + style.height / 2])}
+                onClick={(event) => visit(event, place.room, [left + place.pane[0] * view.scale, top + place.pane[1] * view.scale])}
               >
                 <span>{place.label}</span>
               </a>

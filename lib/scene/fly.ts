@@ -2,7 +2,7 @@
 
 const IN_MS = 650;
 const OUT_MS = 550;
-const CLOSER = 7;
+const CLOSER = 10; // also in styles/walk.css
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,12 +58,12 @@ export function flyIn(castle: HTMLElement, from: readonly [number, number], room
   const [x, y] = from;
   return throughInk(
     () => {
-      const middle = `translate(${castle.clientWidth / 2 - x}px, ${castle.clientHeight / 2 - y}px)`;
-      castle.style.transformOrigin = `${x}px ${y}px`;
+      const [right, down] = [x - castle.clientWidth / 2, y - castle.clientHeight / 2];
+      const at = (left: number, top: number, scale: number) => `translate(${left}px, ${top}px) scale(${scale}) translate(${-right}px, ${-down}px)`;
       const words = castle.parentElement!.querySelector(".castle-text")!;
       return [
         words.animate({ opacity: [1, 0] }, { duration: IN_MS / 3, fill: "forwards" }),
-        castle.animate({ transform: ["none", `${middle} scale(${CLOSER})`] }, { duration: IN_MS, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }),
+        castle.animate({ transform: [at(right, down, 1), at(0, 0, CLOSER)] }, { duration: IN_MS, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }),
       ];
     },
     () => shown(arrive(room).querySelector("img")),

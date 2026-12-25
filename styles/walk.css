@@ -1,0 +1,122 @@
+/* Walking through the castle by scrolling, on a laptop. You fly in through a lit window, stand in the room for a while,
+   go back out until the whole castle is seen, and fly in through the next window. Scrolling drives all of it, so going up
+   plays it backwards, and only opacity and transform move. Other browsers, small screens, and people who asked for less
+   motion get the castle and the rooms one below the other. */
+
+.passage { display: none; }
+
+@supports (animation-timeline: view()) {
+  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
+    /* Each part stays in the window while the page scrolls by --stay, and the next starts exactly where it lets go. */
+    .castle-walk,
+    .room,
+    .passage {
+      display: block;
+      position: relative;
+      height: calc(100svh + var(--stay));
+      view-timeline: --walk block 0px; /* without the 0, the page's scroll padding shifts it */
+    }
+
+    .castle-walk { --stay: 70svh; }
+    .room { --stay: 85svh; --open: 18svh; --leave: 20svh; }
+    .passage { --stay: 110svh; }
+
+    /* The next part's box already lies over this one. Only its picture catches clicks, once it has its turn. */
+    .room,
+    .passage { margin-top: -100svh; pointer-events: none; }
+
+    .room-scene,
+    .passage-scene { pointer-events: auto; }
+
+    /* Links to a room arrive when it has opened. */
+    .rooms,
+    .room { scroll-margin-top: calc(-5rem - 28svh); }
+
+    .castle,
+    .room-scene,
+    .passage-scene { position: sticky; top: 0; height: 100svh; min-height: 0; }
+
+    .castle { background: var(--color-ink); }
+    .castle-here { bottom: 50svh; }
+    .room-here { inset: 50svh 0; }
+
+    .castle-view,
+    .castle-text,
+    .castle-places,
+    .room-scene,
+    .room-view,
+    .room-sheet,
+    .passage-scene,
+    .passage-view { animation: 1ms linear; animation-timeline: --walk; }
+
+    /* It lies over the part before it until its turn. */
+    .room-scene,
+    .passage-scene { animation-name: walk-wait; animation-fill-mode: backwards; animation-range: contain 0% contain 1px; }
+
+    .castle-text,
+    .castle-places { animation-name: walk-words; animation-fill-mode: forwards; animation-range: contain 2svh contain 22svh; }
+
+    .castle-view,
+    .passage-view {
+      --in-left: calc((var(--in-x) - 1748) * var(--u) + 42vw);
+      --in-top: calc((var(--in-y) - 321) * var(--u) - 20svh);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6), linear;
+    }
+
+    .castle-view {
+      animation-name: walk-in, walk-dark;
+      animation-fill-mode: forwards;
+      animation-range: contain 4svh contain 100%, contain 80% contain 99%;
+    }
+
+    .passage-view {
+      --out-left: calc((var(--out-x) - 1748) * var(--u) + 42vw);
+      --out-top: calc((var(--out-y) - 321) * var(--u) - 20svh);
+      animation-name: walk-in, walk-dark, walk-out, walk-light;
+      animation-fill-mode: forwards, forwards, backwards, backwards;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6), linear, cubic-bezier(0.1, 0.4, 0.5, 1), linear;
+      animation-range: contain 54% contain 100%, contain 87% contain 99%, contain 0% contain 46%, contain 0% contain 10%;
+    }
+
+    .room-view {
+      animation-name: room-open, room-leave;
+      animation-fill-mode: backwards, forwards;
+      animation-range: contain 0% contain var(--open), contain calc(100% - var(--leave)) contain 100%;
+    }
+
+    .room-sheet {
+      animation-name: sheet-open, sheet-leave;
+      animation-fill-mode: backwards, forwards;
+      animation-range: contain 6svh contain calc(var(--open) + 6svh), contain calc(100% - var(--leave)) contain calc(100% - 8svh);
+    }
+
+    /* From the library the page simply goes on to the map. */
+    .room:last-child { --stay: 60svh; }
+    .room:last-child .room-view { animation-name: room-open, none; }
+    .room:last-child .room-sheet { animation-name: sheet-open, none; }
+  }
+}
+
+.passage-scene { overflow: clip; background: var(--color-ink); }
+.passage-view { position: absolute; inset: 0; }
+
+@keyframes walk-wait { from { opacity: 0; pointer-events: none; } }
+@keyframes walk-words { to { opacity: 0; pointer-events: none; } }
+@keyframes walk-dark { to { opacity: 0; } }
+@keyframes walk-light { from { opacity: 0; } }
+
+/* The window goes to the middle of the screen while everything grows. The same flight as in lib/scene/fly.ts */
+@keyframes walk-in {
+  from { transform: translate(var(--in-left), var(--in-top)) scale(1) translate(calc(var(--in-left) * -1), calc(var(--in-top) * -1)); }
+  to { transform: translate(0px, 0px) scale(10) translate(calc(var(--in-left) * -1), calc(var(--in-top) * -1)); }
+}
+
+@keyframes walk-out {
+  from { transform: translate(0px, 0px) scale(10) translate(calc(var(--out-left) * -1), calc(var(--out-top) * -1)); }
+  to { transform: translate(var(--out-left), var(--out-top)) scale(1) translate(calc(var(--out-left) * -1), calc(var(--out-top) * -1)); }
+}
+
+@keyframes room-open { from { opacity: 0; transform: scale(1.12); } }
+@keyframes room-leave { 90% { opacity: 0; } to { opacity: 0; transform: scale(0.86); } }
+@keyframes sheet-open { from { opacity: 0; transform: translateY(2rem); } }
+@keyframes sheet-leave { to { opacity: 0; transform: translateY(-2rem); pointer-events: none; } }

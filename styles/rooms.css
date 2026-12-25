@@ -87,7 +87,8 @@
 .room-spot:is(:hover, :focus-visible) span { opacity: 1; }
 
 /* The painting has the same ragged edge as the castle. */
-.room-painting::after {
+.room-painting::after,
+.passage-scene::after {
   content: "";
   position: absolute;
   z-index: 1;
@@ -121,57 +122,6 @@
   .room-sheet { gap: 0.45rem; margin-block: 4.75rem 1.25rem; padding: 1.1rem 1.75rem; }
   .room-sheet h2 { font-size: 2.4rem; }
 }
-
-/* Walking from room to room on a laptop. Each room stays in the window for a while. At its end the picture comes closer
-   and goes dark, and the next room opens inside the same ragged frame. Scrolling drives all of it, and only opacity and
-   transform move. Other browsers, and people who asked for less motion, get the rooms one below the other. */
-@supports (animation-timeline: view()) {
-  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
-    .room {
-      --stay: 125svh; /* how far to scroll before the next room has the window */
-      --open: 25svh;
-      --leave: 32svh;
-      height: calc(100svh + var(--stay));
-      view-timeline: --room block 0px; /* without the 0, the page's scroll padding shifts it */
-    }
-
-    .room:first-child { --stay: 95svh; }
-    .room:last-child { --stay: 85svh; }
-
-    /* The next room starts exactly where this one lets go of the window. */
-    .room + .room { margin-top: -100svh; scroll-margin-top: calc(-5rem - var(--open) - 8svh); }
-
-    .room-scene { position: sticky; top: 0; height: 100svh; min-height: 0; }
-    .room-here { inset: 50svh 0; }
-
-    .room-scene,
-    .room-view,
-    .room-sheet { animation: 1ms linear; animation-timeline: --room; }
-
-    .room + .room .room-scene { animation-name: room-wait; animation-fill-mode: backwards; animation-range: contain 0% contain 1px; }
-
-    .room-view,
-    .room-sheet { animation-name: none, none; animation-fill-mode: backwards, forwards; }
-
-    .room-view { animation-range: contain 0% contain var(--open), contain calc(100% - var(--leave)) contain 100%; }
-    .room-sheet { animation-range: contain 8svh contain calc(var(--open) + 8svh), contain calc(100% - var(--leave)) contain calc(100% - 10svh); }
-
-    .room + .room .room-view { animation-name: room-open, none; }
-    .room:not(:last-child) .room-view { animation-name: none, room-leave; }
-    .room + .room:not(:last-child) .room-view { animation-name: room-open, room-leave; }
-
-    .room + .room .room-sheet { animation-name: sheet-open, none; }
-    .room:not(:last-child) .room-sheet { animation-name: none, sheet-leave; }
-    .room + .room:not(:last-child) .room-sheet { animation-name: sheet-open, sheet-leave; }
-  }
-}
-
-/* It lies over the room before it until its turn, so it must not catch the clicks. */
-@keyframes room-wait { from { opacity: 0; pointer-events: none; } }
-@keyframes room-open { from { opacity: 0; transform: scale(1.12); } }
-@keyframes room-leave { 45% { opacity: 1; } to { opacity: 0; transform: scale(1.5); } }
-@keyframes sheet-open { from { opacity: 0; transform: translateY(2rem); } }
-@keyframes sheet-leave { to { opacity: 0; transform: translateY(-2rem); } }
 
 .fly-ink {
   position: fixed;
