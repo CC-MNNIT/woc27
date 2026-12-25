@@ -10,6 +10,19 @@ permissions:
   contents: read
 
 jobs:
+  # Runs alongside deploy to keep deploys ~2 min; a red check means fix and push again.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
   deploy:
     runs-on: ubuntu-latest
     steps:
