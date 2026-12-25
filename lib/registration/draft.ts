@@ -1,5 +1,5 @@
-import { events } from "../../data/site.ts";
-import type { EventId } from "../../data/types.ts";
+import { events } from "../../content/events.ts";
+import type { EventId } from "../../content/types.ts";
 
 // What the form holds while it is being filled in: plain strings, exactly as typed.
 export type MemberDraft = {

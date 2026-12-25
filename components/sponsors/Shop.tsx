@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { sponsorsSection } from "@/data/site";
-import type { Sponsor } from "@/data/types";
+import { sponsorsSection } from "@/content/sponsors";
+import type { Sponsor } from "@/content/types";
 import Picture from "./Picture";
 import { Lamplighter, StreetLamp } from "./StreetLane";
 

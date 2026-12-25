@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { getLit, serverLit, subscribeLit } from "@/lib/registration/windows";
 import places from "@/public/art/sunrise-windows.json";
 

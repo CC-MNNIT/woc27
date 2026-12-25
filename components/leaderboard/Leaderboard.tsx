@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import Banners from "@/components/leaderboard/Banners";
 import Results from "@/components/leaderboard/Results";
-import { events, leaderboardPage } from "@/data/site";
-import type { EventId, RankedTeam } from "@/data/types";
+import { events } from "@/content/events";
+import { leaderboardPage } from "@/content/leaderboard-page";
+import type { EventId, RankedTeam } from "@/content/types";
 
 const { title, tabsLabel, waiting } = leaderboardPage;
 

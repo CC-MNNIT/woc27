@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type CSSProperties } from "react";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 import { CRACK_MS, openBook } from "./open-book";

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import LoginForm from "@/components/organisers/LoginForm";
 import Registrations from "@/components/organisers/Registrations";
-import { events, organisersPage } from "@/data/site";
+import { events } from "@/content/events";
+import { organisersPage } from "@/content/organisers";
 import { listTeams } from "@/db/queries/organisers";
 import { organiserSession } from "@/lib/organisers/access";
 

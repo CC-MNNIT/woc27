@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { countUp } from "@/db/models/counter";
 import { Signup } from "@/db/models/signup";
 import { Team } from "@/db/models/team";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { findEvent } from "@/lib/registration/draft";
 import { fill, sameEntry, teamId, type Entry, type Errors } from "@/lib/registration/rules";
 

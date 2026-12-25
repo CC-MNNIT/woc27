@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CastleStage from "@/components/CastleStage";
-import { castle, letter } from "@/data/site";
+import { castle } from "@/content/castle";
+import { letter } from "@/content/letter";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 // Runs before the first paint: a first visit starts with the letter, unless the link goes to a section

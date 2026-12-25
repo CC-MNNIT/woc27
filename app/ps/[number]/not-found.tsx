@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Leaf from "@/components/Leaf";
 import PageTabs from "@/components/PageTabs";
-import { psPage } from "@/data/site";
+import { psPage } from "@/content/problems-page";
 
 export default function MissingPage() {
   return (

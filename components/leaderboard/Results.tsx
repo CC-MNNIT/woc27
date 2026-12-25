@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import { leaderboardPage } from "@/data/site";
-import type { RankedTeam } from "@/data/types";
+import { leaderboardPage } from "@/content/leaderboard-page";
+import type { RankedTeam } from "@/content/types";
 import { byRank, findTeams } from "@/lib/leaderboard";
 
 const { columns, count, noScore, results, search } = leaderboardPage;

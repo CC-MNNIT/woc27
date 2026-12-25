@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { events } from "../../data/site.ts";
+import { events } from "../../content/events.ts";
 import { getLit, keepWindow, lightWindow, readEvents } from "./windows.ts";
 
 const places = JSON.parse(readFileSync(new URL("../../public/art/sunrise-windows.json", import.meta.url), "utf8")) as number[][];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { timeline } from "../../data/site.ts";
+import { timeline } from "../../content/timeline.ts";
 import { dayInIndia, momentOf, reachedAt, spotsFor, stepsAt } from "./road.ts";
 
 const at = (time: string) => Date.parse(time);
@@ -56,7 +56,7 @@ test("any number of stops from 2 to 10 runs from the gate to the castle", () => 
   assert.throws(() => spotsFor(11), /room for 10/);
 });
 
-test("the timeline in data/site.ts is in order, and its dates match what people read", () => {
+test("the timeline in content/timeline.ts is in order, and its dates match what people read", () => {
   const dates = timeline.map((stop) => momentOf(stop.date));
   assert.ok(dates.every((moment, i) => i === 0 || moment >= dates[i - 1]));
   spotsFor(timeline.length);

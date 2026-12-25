@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Leaderboard from "@/components/leaderboard/Leaderboard";
-import { leaderboard } from "@/data/leaderboard";
-import { leaderboardPage } from "@/data/site";
+import { leaderboard } from "@/content/leaderboard";
+import { leaderboardPage } from "@/content/leaderboard-page";
 import { isPublished } from "@/lib/leaderboard";
 import tall from "@/public/art/hall/tall.webp";
 import small from "@/public/art/hall/wide-1600.webp";

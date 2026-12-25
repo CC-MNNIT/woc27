@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { registerSection } from "../../data/site.ts";
-import type { EventId } from "../../data/types.ts";
+import { registerSection } from "../../content/registration.ts";
+import type { EventId } from "../../content/types.ts";
 import { emptyDraft, type Draft, type MemberDraft } from "./draft.ts";
 import { check, fill, nameKey, readPhone, readPsNumber, sameEntry, stepOf, stepsFor, teamId, type Entry } from "./rules.ts";
 

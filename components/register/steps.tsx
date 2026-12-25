@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ProblemTitle } from "./RegisterBook";
-import { events, registerSection } from "@/data/site";
-import type { EventId } from "@/data/types";
+import { events } from "@/content/events";
+import { registerSection } from "@/content/registration";
+import type { EventId } from "@/content/types";
 import { emptyMember, findEvent, type Draft, type MemberDraft } from "@/lib/registration/draft";
 import { fill, readPhone, readPsNumber, type Errors, type Step } from "@/lib/registration/rules";
 import { Field, FieldError, MemberFields } from "./fields";

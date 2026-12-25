@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFoundPage } from "@/data/site";
+import { notFoundPage } from "@/content/site";
 
 export const metadata: Metadata = { title: notFoundPage.meta.title };
 

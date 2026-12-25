@@ -2,8 +2,8 @@
 import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
-import { people } from "@/data/site";
-import type { IconName } from "@/data/types";
+import { people } from "@/content/team";
+import type { IconName } from "@/content/types";
 
 export type PersonLink = { site: IconName; label: string; href: string };
 type Props = { frame: string; name: string; photo?: string; links: PersonLink[] };

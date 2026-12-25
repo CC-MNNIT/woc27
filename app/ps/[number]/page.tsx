@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import Leaf from "@/components/Leaf";
 import PageTabs from "@/components/PageTabs";
-import { problems } from "@/data/problems";
-import { meta, psPage } from "@/data/site";
+import { problems } from "@/content/problems";
+import { psPage } from "@/content/problems-page";
+import { meta } from "@/content/site";
 import { openAt, psLabel, splitLinks } from "@/lib/ps";
 
 // Built once for each problem. Any other number is a real 404.

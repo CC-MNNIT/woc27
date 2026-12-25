@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { logIn } from "@/app/organisers/actions";
-import type { organisersPage } from "@/data/site";
+import type { organisersPage } from "@/content/organisers";
 
 // The text comes in as props, so this page's words stay out of the scripts that every visitor loads.
 export default function LoginForm({ text }: { text: typeof organisersPage.login }) {

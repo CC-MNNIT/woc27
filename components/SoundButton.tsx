@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 import Icon from "@/components/Icon";
-import { menu } from "@/data/site";
+import { menu } from "@/content/site";
 import { onSoundChange, resumeSound, setSound, soundIsOn } from "@/lib/sound";
 
 export default function SoundButton() {

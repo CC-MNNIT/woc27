@@ -1,4 +1,4 @@
-import type { EventId } from "../../data/types.ts";
+import type { EventId } from "../../content/types.ts";
 import { emptyDraft, isEventId, pickEvent, readDraft, type Draft } from "./draft.ts";
 import { check, stepOf, stepsFor, type Receipt, type Step } from "./rules.ts";
 

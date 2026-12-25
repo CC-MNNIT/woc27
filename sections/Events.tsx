@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
-import { events, eventsSection, rooms } from "@/data/site";
-import type { EventId } from "@/data/types";
+import { events, eventsSection, rooms } from "@/content/events";
+import type { EventId } from "@/content/types";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 const { labels, title } = eventsSection;

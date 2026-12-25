@@ -1,4 +1,4 @@
-import type { IconName } from "@/data/types";
+import type { IconName } from "@/content/types";
 
 const paths: Record<IconName, string> = {
   menu: "M3 8h18M3 16h18",

@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { findEvent } from "@/lib/registration/draft";
 import { focusStep, showDone } from "@/lib/registration/open";
 import type { Receipt } from "@/lib/registration/rules";

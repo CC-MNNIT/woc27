@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import MapWalk from "@/components/MapWalk";
-import { timeline, timelineSection } from "@/data/site";
+import { timeline, timelineSection } from "@/content/timeline";
 import { type Box, DRAWN, MAPS, PLACE, PLACE_SCALE, placeStops, type Shape, SHAPES, TIMES } from "@/lib/map/layout";
 
 // On a laptop the painted castle gets smaller and becomes the ink drawing beside the title. Then, as the page scrolls, the road,

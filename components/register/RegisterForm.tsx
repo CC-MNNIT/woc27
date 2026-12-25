@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { register } from "@/app/actions/register";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { findEvent, pickEvent, type Draft } from "@/lib/registration/draft";
 import { focusStep } from "@/lib/registration/open";
 import { check, fill, readPsNumber, stepOf, stepsFor, type Errors, type Step } from "@/lib/registration/rules";

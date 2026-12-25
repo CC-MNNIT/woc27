@@ -1,4 +1,4 @@
-import type { EventId } from "../../data/types.ts";
+import type { EventId } from "../../content/types.ts";
 import { isEventId } from "./draft.ts";
 
 // The castle at sunrise lights one of its great windows for each event this browser has registered a team for: the

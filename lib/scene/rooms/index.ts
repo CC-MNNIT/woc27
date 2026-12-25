@@ -1,4 +1,4 @@
-import type { EventId } from "@/data/types";
+import type { EventId } from "@/content/types";
 import type { Box, Room } from "./types";
 
 type Painted = {

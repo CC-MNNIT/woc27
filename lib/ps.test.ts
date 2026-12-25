@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { problems } from "../data/problems.ts";
+import { problems } from "../content/problems.ts";
 import { openAt, psLabel, splitLinks, swipe } from "./ps.ts";
 
 test("numbers have at least two digits", () => {

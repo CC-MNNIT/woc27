@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { castle, letter as text } from "@/data/site";
+import { castle } from "@/content/castle";
+import { letter as text } from "@/content/letter";
 import { isTall, toScreen, type Camera } from "@/lib/scene/castle/camera";
 import type { CastleScene } from "@/lib/scene/castle/scene";
 import { calm, flyIn } from "@/lib/scene/fly";

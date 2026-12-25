@@ -1,6 +1,6 @@
 // Which stop goes where on the two maps. The places themselves are measured in art/map, which saves map-layout.json.
 
-import type { TimelineStop } from "@/data/types";
+import type { TimelineStop } from "@/content/types";
 import measured from "@/public/art/map-layout.json";
 import { spotsFor } from "./road";
 

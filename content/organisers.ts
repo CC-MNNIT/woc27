@@ -1,0 +1,52 @@
+// The password-protected page for organisers. Nothing here may point to it from the public pages.
+// How to edit safely: README.md in this folder.
+export const organisersPage = {
+  title: "Registrations",
+  loading: "Loading…",
+  login: {
+    title: "Organisers",
+    password: "Password",
+    submit: "Log in",
+    checking: "Checking…",
+    wrong: "That password is not right.",
+    blocked: "Too many wrong passwords. Try again in {minutes} min.",
+    failed: "We couldn't check the password. Try again in a moment.",
+  },
+  logOut: "Log out",
+  needLogin: "Log in first, at /organisers.",
+  downloadExcel: "Download Excel, all events",
+  downloadCsv: "Download CSV, {event}",
+  events: "Events",
+  search: "Search",
+  searchHint: "Team name, team ID, member name, email or phone",
+  teams: { one: "1 team", many: "{count} teams" },
+  found: "{found} of {count} teams",
+  empty: "No teams have registered yet.",
+  noMatch: "No team in this event matches your search.",
+  leader: "Leader",
+  year: { 1: "1st year", 2: "2nd year" } as Record<number, string>,
+  codeforces: "Codeforces",
+  ps: "PS",
+  registered: "Registered",
+  // Download files
+  fileName: "woc-registrations",
+  sheet: {
+    // In the order of the columns
+    columns: {
+      teamId: "Team ID",
+      team: "Team name",
+      event: "Event",
+      leader: "Leader",
+      name: "Name",
+      collegeEmail: "College email",
+      personalEmail: "Personal email",
+      phone: "WhatsApp number",
+      year: "Year",
+      codeforces: "Codeforces handle",
+      psNumber: "PS number",
+      registered: "Registered (India time)",
+    },
+    yes: "Yes",
+    no: "No",
+  },
+};

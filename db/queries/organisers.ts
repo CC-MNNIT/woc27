@@ -1,5 +1,5 @@
 import "server-only";
-import type { EventId } from "@/data/types";
+import type { EventId } from "@/content/types";
 import { connectDB } from "@/db";
 import { LoginAttempt } from "@/db/models/loginAttempt";
 import { Team } from "@/db/models/team";

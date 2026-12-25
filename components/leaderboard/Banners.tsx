@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { leaderboardPage } from "@/data/site";
-import type { RankedTeam } from "@/data/types";
+import { leaderboardPage } from "@/content/leaderboard-page";
+import type { RankedTeam } from "@/content/types";
 import { topThree } from "@/lib/leaderboard";
 import first from "@/public/art/hall/first.webp";
 import second from "@/public/art/hall/second.webp";

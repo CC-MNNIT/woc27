@@ -1,4 +1,5 @@
 // The problem statements for Turing's Playground. The PS book builds itself from this list, whatever its length.
+// The words around them are in problems-page.ts. How to edit safely: README.md in this folder.
 //
 // These five are samples, only here to show every kind of page. Replace them all with the real ones, and keep the real
 // ones out of this public repo until the club agrees they can be seen.

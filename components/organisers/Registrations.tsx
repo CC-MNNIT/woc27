@@ -1,8 +1,8 @@
 "use client";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { logOut } from "@/app/organisers/actions";
-import type { organisersPage } from "@/data/site";
-import type { EventId } from "@/data/types";
+import type { organisersPage } from "@/content/organisers";
+import type { EventId } from "@/content/types";
 import type { ListedTeam } from "@/db/queries/organisers";
 import { matches } from "@/lib/organisers/search";
 

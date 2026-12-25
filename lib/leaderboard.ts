@@ -1,4 +1,4 @@
-import type { EventResults, RankedTeam } from "../data/types.ts";
+import type { EventResults, RankedTeam } from "../content/types.ts";
 
 /** An event with no teams has nothing to announce, even if somebody marked it published. */
 export const isPublished = ({ state, teams }: EventResults) => state === "published" && teams.length > 0;

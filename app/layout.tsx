@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, IM_Fell_English } from "next/font/google";
 import "./globals.css";
 import Menu from "@/components/Menu";
-import { menu, meta } from "@/data/site";
+import { menu, meta } from "@/content/site";
 
 const plain = Alegreya_Sans({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-alegreya" });
 const story = IM_Fell_English({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fell" });

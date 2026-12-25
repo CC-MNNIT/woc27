@@ -1,5 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
-import { events } from "@/data/site";
+import { events } from "@/content/events";
 
 // One document per registration, with its members inside. Rules: docs/03-features.md
 const memberSchema = new Schema(

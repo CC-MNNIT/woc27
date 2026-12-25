@@ -1,4 +1,4 @@
-import { events } from "@/data/site";
+import { events } from "@/content/events";
 import { readTeams } from "@/db/queries/organisers";
 import { organiserSession } from "@/lib/organisers/access";
 import { csvFile } from "@/lib/organisers/csv";

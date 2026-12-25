@@ -1,6 +1,6 @@
 import RegisterBook from "@/components/register/RegisterBook";
-import { problems } from "@/data/problems";
-import { registerSection } from "@/data/site";
+import { problems } from "@/content/problems";
+import { registerSection } from "@/content/registration";
 import { pretendTime } from "@/lib/registration/dates";
 
 export default function Register() {

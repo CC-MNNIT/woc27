@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Envelope from "@/components/Envelope";
 import OwlPost from "@/components/OwlPost";
-import { contacts, faqs, faqSection } from "@/data/site";
+import { contacts, faqs, faqSection } from "@/content/faq";
 
 const { last } = faqSection;
 

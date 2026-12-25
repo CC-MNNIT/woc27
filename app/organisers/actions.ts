@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { organisersPage } from "@/data/site";
+import { organisersPage } from "@/content/organisers";
 import { addToCount } from "@/db/queries/organisers";
 import { endSession, knownBrowser, organiserPassword, startSession } from "@/lib/organisers/access";
 import { type Scope, takeGuess, visitorAddress } from "@/lib/organisers/attempts";

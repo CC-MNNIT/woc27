@@ -1,5 +1,5 @@
 import Icon from "@/components/Icon";
-import { brand, socials } from "@/data/site";
+import { brand, socials } from "@/content/site";
 
 export default function SiteFooter() {
   return (

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { speaker as confirmed, team } from "../../data/site.ts";
-import type { Speaker } from "../../data/types.ts";
+import { speaker as confirmed } from "../../content/speaker.ts";
+import { team } from "../../content/team.ts";
+import type { Speaker } from "../../content/types.ts";
 
 const speaker: Speaker | null = confirmed;
 const missing = (files: string[]) => files.filter((file) => !existsSync(join(import.meta.dirname, "../../public/people", file)));

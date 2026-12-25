@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useRef } from "react";
-import { psPage } from "@/data/site";
+import { psPage } from "@/content/problems-page";
 import { swipe } from "@/lib/ps";
 import { play } from "@/lib/sound";
 

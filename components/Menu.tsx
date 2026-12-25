@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import Icon from "@/components/Icon";
 import SoundButton from "@/components/SoundButton";
-import { brand, menu } from "@/data/site";
+import { brand, menu } from "@/content/site";
 import logo from "@/public/woc-logo-gold.png";
 
 export default function Menu() {

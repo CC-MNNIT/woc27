@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import PortraitUpClose, { type PersonLink } from "@/components/PortraitUpClose";
-import { people, socials, team, teamSection } from "@/data/site";
-import type { IconName, TeamMember } from "@/data/types";
+import { socials } from "@/content/site";
+import { people, team, teamSection } from "@/content/team";
+import type { IconName, TeamMember } from "@/content/types";
 
 const FRAMES = [1, 2, 3, 4, 5, 2, 1, 4, 3, 5, 4, 2]; // no two alike side by side
 const HIGHER = [0, 52, 16, 74, 30]; // nobody hangs pictures quite level

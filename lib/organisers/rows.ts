@@ -1,6 +1,6 @@
 import type { Team } from "@/db/models/team";
-import type { EventInfo } from "@/data/types";
-import { organisersPage } from "../../data/site.ts";
+import type { EventInfo } from "@/content/types";
+import { organisersPage } from "../../content/organisers.ts";
 
 export type Row = (string | number)[];
 

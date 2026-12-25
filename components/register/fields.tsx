@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes } from "react";
-import { registerSection } from "@/data/site";
+import { registerSection } from "@/content/registration";
 import { memberFields, type MemberDraft } from "@/lib/registration/draft";
 import type { Errors } from "@/lib/registration/rules";
 

@@ -1,4 +1,4 @@
-import { organisersPage } from "@/data/site";
+import { organisersPage } from "@/content/organisers";
 import { indiaTime } from "./rows";
 
 // Both downloads answer with these. next.config.ts adds the headers against caching and search engines.

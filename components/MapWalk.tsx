@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { timeline, timelineSection } from "@/data/site";
+import { timeline, timelineSection } from "@/content/timeline";
 import { DRAWN, MAPS, placeStops, SHAPES, TIMES, type Shape } from "@/lib/map/layout";
 import { followPen } from "@/lib/map/pen";
 import { dayInIndia, momentOf, reachedAt, stepsAt } from "@/lib/map/road";

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
-import { people, speaker as confirmed, speakerSection } from "@/data/site";
-import type { Speaker as Person } from "@/data/types";
+import { speaker as confirmed, speakerSection } from "@/content/speaker";
+import { people } from "@/content/team";
+import type { Speaker as Person } from "@/content/types";
 import { STRIPS, strips } from "@/lib/scene/cloth";
 
 const unknown: Person = { name: speakerSection.unknown, role: "", about: [], photo: undefined, links: [] };

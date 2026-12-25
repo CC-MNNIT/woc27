@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { rooms } from "@/data/site";
-import type { EventId } from "@/data/types";
+import { rooms } from "@/content/events";
+import type { EventId } from "@/content/types";
 import { comeFromLibrary, HAS_ROOM } from "@/lib/scene/book/when";
 import { calm, flyOut, flyToBook } from "@/lib/scene/fly";
 import { boxOnScreen } from "@/lib/scene/rooms/camera";

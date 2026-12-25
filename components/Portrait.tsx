@@ -1,4 +1,4 @@
-import { people } from "@/data/site";
+import { people } from "@/content/team";
 
 type Props = { frame: string; name: string; photo?: string };
 

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Leaf from "@/components/Leaf";
-import { problems } from "@/data/problems";
-import { psPage } from "@/data/site";
+import { problems } from "@/content/problems";
+import { psPage } from "@/content/problems-page";
 import { psLabel } from "@/lib/ps";
 import tower from "@/public/book/tower.webp";
 

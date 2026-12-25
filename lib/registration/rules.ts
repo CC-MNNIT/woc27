@@ -1,5 +1,5 @@
-import { registerSection } from "../../data/site.ts";
-import type { EventId } from "../../data/types.ts";
+import { registerSection } from "../../content/registration.ts";
+import type { EventId } from "../../content/types.ts";
 import { findEvent, type Draft, type MemberDraft } from "./draft.ts";
 
 // The registration rules from docs/03-features.md. The browser and the server both use this file.
