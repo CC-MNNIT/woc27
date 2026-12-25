@@ -37,7 +37,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 4. The rest of the home page
 
-- [ ] Map with footprints
+- [ ] Map with footprints. Built. On an M2 MacBook, production build: 60 fps while scrolling through it, longest frame 21 ms with the processor slowed 4x. Checked in Chromium at 390, 1024, 1440 and 1920 wide, before, during and after the event. The painter is in `art/map/`. Tick after Safari and a real Android phone
 - [ ] FAQ. Built as owl post and checked in Chromium. The art is in `art/post/`. Tick after Safari and a phone
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
 - [ ] Speaker, team and sponsors, hidden until confirmed

@@ -120,6 +120,9 @@ The registration, development and final evaluation dates come from the calendar 
 | The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
+| On the map, a lantern marks today. Before 7 January it waits at the shut gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
+| Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
