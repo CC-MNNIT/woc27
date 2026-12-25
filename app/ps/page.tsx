@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import BookBack from "@/components/BookBack";
 import Leaf from "@/components/Leaf";
 import { problems } from "@/content/problems";
 import { psPage } from "@/content/problems-page";
@@ -18,6 +19,7 @@ export default function Contents() {
   const long = problems.length > 9;
   return (
     <Leaf>
+      <BookBack />
       <div className={`spread ${long ? "spread-long" : ""}`}>
         <header className="title-page">
           <h1>{psPage.title}</h1>

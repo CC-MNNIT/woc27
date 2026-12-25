@@ -9,6 +9,7 @@ A real 3D book on a desk in the library. It is only for reading.
 1. From the library, the camera moves in until the book fills the screen, and the room goes dark and soft behind it. From the menu or a shared link, it opens directly.
 2. **First time only:** the pages fly out, swirl once around the book and settle back in.
 3. The contents page lists every PS by number and title.
+   **Back**, or Escape, leaves the book: to the exact place people came from, or to the library if they opened the book directly.
 
 ### Reading a PS
 

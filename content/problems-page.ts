@@ -10,6 +10,7 @@ export const psPage = {
   story: "One of these pages is meant for you.", // draft
   note: "Pick a problem and remember its number. The registration form asks for it.",
   contents: "Contents",
+  back: { label: "Back", href: "/#turing" }, // goes to where people came from. `href` is for those who opened the book directly
   // Headings on a PS page, in reading order
   parts: { body: "The problem", output: "Expected output", data: "Data", constraints: "Constraints", judging: "Judging" },
   nav: { label: "Turn the page", previous: "Previous", next: "Next", close: "Close" },

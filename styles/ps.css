@@ -355,6 +355,15 @@ html:has(.desk:not([style*="none"])) { scroll-behavior: auto; }
   .tab-next, .tab-previous { top: 10rem; margin-top: 5.5rem; }
 }
 
+/* The way out of the book, pasted over the outer edge of the contents. It is no part of .tabs, which only a problem has. */
+.tab-back { z-index: 3; margin: 1.25rem 0 0 1rem; font-weight: 700; }
+.tab-back::before { background-image: url("/book/dab.webp"); } /* torn at both ends, because both lie on the page */
+.tab-back:hover::before { transform: translateX(3px); }
+
+@media (min-width: 68.001rem) {
+  .tab-back { position: absolute; top: 1.5rem; left: -3.6rem; margin: 0; }
+}
+
 /* ---- motion: only transform and opacity. A click or a key jumps to the end (components/PageTabs.tsx) ---- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -562,7 +571,7 @@ html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: non
 /* ---- on paper ---- */
 
 @media print {
-  .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
+  .menu, .skip-link, .tabs, .tab-back, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
   html, body, .desk, .leaf { background: none; color: #000; }
   .desk, .desk:has(.tabs:not([style*="none"])) { min-height: 0; padding: 0; }
   .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: auto; }
