@@ -54,7 +54,7 @@ export const castle = {
 };
 
 export const eventsSection = {
-  title: "Three rooms are lit",
+  title: "Three rooms are lit", // draft
   labels: { who: "Who can join", size: "Team size", dates: "Dates", register: "Register" },
 };
 
@@ -97,7 +97,7 @@ export const events: EventInfo[] = [
   },
 ];
 
-export const timelineSection = { title: "The road through January" };
+export const timelineSection = { title: "The road through January" }; // draft
 
 // `date` is the day in India (used to work out what has passed); `when` is what people read.
 export const timeline: TimelineStop[] = [
@@ -111,7 +111,7 @@ export const timeline: TimelineStop[] = [
   { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
 ];
 
-export const faqSection = { title: "Owl post" };
+export const faqSection = { title: "Owl post" }; // draft
 
 export const faqs: FaqItem[] = [
   {
@@ -169,7 +169,7 @@ export const faqs: FaqItem[] = [
 ];
 
 export const registerSection = {
-  title: "Sign the admission book",
+  title: "Sign the admission book", // draft
   notOpen: "Registration opens on 7 January 2027.",
   closes: "It closes on 13 January at 5 PM, for all three events.",
 };

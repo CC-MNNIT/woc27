@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, IM_Fell_English } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Alegreya_Sans, IM_Fell_English } from "next/font/google";
 import "./globals.css";
-import { meta } from "@/data/site";
+import Menu from "@/components/Menu";
+import { menu, meta } from "@/data/site";
 
-const serif = Cormorant_Garamond({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-cormorant" });
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-dm" });
-const display = IM_Fell_English({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fell" });
+const plain = Alegreya_Sans({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-alegreya" });
+const story = IM_Fell_English({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fell" });
 
 export const metadata: Metadata = {
   title: meta.title,
@@ -18,10 +18,18 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = { themeColor: "#1d2746" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${display.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${plain.variable} ${story.variable}`}>
+      <body>
+        <a className="skip-link" href="#content">
+          {menu.skipToContent}
+        </a>
+        <Menu />
+        <main id="content">{children}</main>
+      </body>
     </html>
   );
 }

@@ -1,9 +1,23 @@
-import { meta } from "@/data/site";
+import Castle from "@/sections/Castle";
+import Events from "@/sections/Events";
+import Faq from "@/sections/Faq";
+import Register from "@/sections/Register";
+import SiteFooter from "@/sections/SiteFooter";
+import Timeline from "@/sections/Timeline";
 
 export default function Home() {
   return (
-    <main>
-      <h1>{meta.ogTitle}</h1>
-    </main>
+    <>
+      <div className="sky">
+        <Castle />
+        <Events />
+        <Timeline />
+        <Faq />
+      </div>
+      <div className="sunrise">
+        <Register />
+        <SiteFooter />
+      </div>
+    </>
   );
 }

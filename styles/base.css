@@ -1,0 +1,121 @@
+/* Colours and type for the whole site. Meanings and rules: docs/01-design.md */
+@theme {
+  --color-ink: #16131d;
+  --color-night: #1d2746;
+  --color-slate: #3a5273;
+  --color-parchment: #e9dcc0;
+  --color-oxblood: #6b3433;
+  --color-dusk: #d8a777;
+  --color-candle: #ffce6b; /* only for things that are lit or clickable */
+
+  --font-story: var(--font-fell), Georgia, serif;
+  --font-plain: var(--font-alegreya), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background: var(--color-night);
+}
+
+body {
+  margin: 0;
+  color: var(--color-parchment);
+  font: 400 1.0625rem/1.55 var(--font-plain);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-story);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.75rem, 7vw, 6rem); }
+h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); }
+h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+
+a { text-underline-offset: 0.2em; }
+
+:focus-visible {
+  outline: 3px solid var(--color-candle);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-dusk);
+  color: var(--color-ink);
+}
+
+/* ---- page frame: the sky goes from dusk, through night, to sunrise ---- */
+
+.sky {
+  background: linear-gradient(var(--color-night), var(--color-ink) 45%, var(--color-night) 85%, var(--color-slate));
+}
+
+.place {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);
+}
+
+.place > h2 { margin-bottom: 2.5rem; }
+
+.sunrise {
+  background: linear-gradient(var(--color-slate), var(--color-dusk) 70%);
+  color: var(--color-ink);
+}
+
+/* Focus rings and links sit on light ground here, so candle yellow would vanish. */
+.sunrise :focus-visible,
+.parchment :focus-visible { outline-color: var(--color-ink); }
+
+.parchment {
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.story {
+  font-family: var(--font-story);
+  font-style: italic;
+  font-size: 1.35em;
+  line-height: 1.35;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.4rem;
+  background: var(--color-candle);
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+.button:hover { transform: translateY(-2px); }
+.button:active { transform: none; }
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+}
+
+.facts dt { font-weight: 700; }
+
+@media (max-width: 40rem) {
+  body { font-size: 1rem; }
+  .facts { grid-template-columns: 1fr; gap: 0; }
+  .facts dd { margin-bottom: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
