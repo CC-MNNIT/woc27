@@ -1,15 +1,11 @@
 import type { CSSProperties } from "react";
 import { registerSection } from "@/data/site";
-import type { Phase } from "@/lib/registration/dates";
-import { daysLeft } from "@/lib/registration/days-left";
 
-/** The candle has a ring in its wax for each of the last days. */
+/** The candle is drawn with this many rings of wax. All of them have burnt once registration has closed. */
 const RINGS = 14;
 
-/** Before registration opens and after it closes. `phase` and `days` are null in the built page, which can't know the date. */
-export default function ShutBook({ phase, days }: { phase: Phase | null; days: number | null }) {
-  const closed = phase === "closed";
-  const burning = closed ? 0 : Math.min(Math.max(days ?? RINGS, 0), RINGS);
+/** After registration closes, and in the built page, until the browser knows the date and shows the form. */
+export default function ShutBook({ closed }: { closed: boolean }) {
   return (
     <div className="shut-book">
       <div className="shut-picture" aria-hidden="true">
@@ -19,7 +15,7 @@ export default function ShutBook({ phase, days }: { phase: Phase | null; days: n
           <img className="shut-cover" src="/art/book-shut-wide.webp" alt="" loading="lazy" decoding="async" />
         </picture>
         <img className="shut-seal" src="/art/seal.webp" alt="" loading="lazy" decoding="async" />
-        <div className="hour-candle" style={{ "--burnt": RINGS - burning } as CSSProperties}>
+        <div className="hour-candle" style={{ "--burnt": closed ? RINGS : 0 } as CSSProperties}>
           <div className="hour-wax">
             <img src="/art/book-wax.webp" alt="" loading="lazy" decoding="async" />
           </div>
@@ -34,16 +30,7 @@ export default function ShutBook({ phase, days }: { phase: Phase | null; days: n
       </div>
       <div className="shut-label">
         <h2>{registerSection.title}</h2>
-        {closed ? (
-          <p className="notice">{registerSection.closed}</p>
-        ) : (
-          <>
-            {/* Its line is there from the start, so nothing moves when the browser fills it in. */}
-            <p className="days-left">{days !== null && daysLeft(days)}</p>
-            <p className="notice">{registerSection.notOpen}</p>
-            <p>{registerSection.closes}</p>
-          </>
-        )}
+        <p className="notice">{closed ? registerSection.closed : registerSection.closes}</p>
         <noscript>
           <p>{registerSection.noScript}</p>
         </noscript>

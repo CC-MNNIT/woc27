@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLOSES_AT, daysUntil, OPENS_AT, phaseAt, pretendTime, untilNextDay, untilNextPhase } from "./dates.ts";
+import { CLOSES_AT, daysUntil, phaseAt, pretendTime, untilClosed, untilNextDay } from "./dates.ts";
 
 const at = (time: string) => phaseAt(Date.parse(time));
 
-test("opens as 7 January starts in India", () => {
-  assert.equal(at("2027-01-06T23:59:59.999+05:30"), "before");
-  assert.equal(at("2027-01-07T00:00:00+05:30"), "open");
-  assert.equal(at("2027-01-06T18:29:59Z"), "before");
-  assert.equal(at("2027-01-06T18:30:00Z"), "open");
+test("is open already", () => {
+  assert.equal(at("2026-12-26T00:00:00+05:30"), "open");
 });
 
 test("closes on 13 January at 5 PM in India", () => {
@@ -17,10 +14,9 @@ test("closes on 13 January at 5 PM in India", () => {
   assert.equal(at("2027-01-13T11:30:00Z"), "closed");
 });
 
-test("knows how long until the next change", () => {
-  assert.equal(untilNextPhase(OPENS_AT - 5), 5);
-  assert.equal(untilNextPhase(OPENS_AT), CLOSES_AT - OPENS_AT);
-  assert.equal(untilNextPhase(CLOSES_AT), null);
+test("knows how long until it closes", () => {
+  assert.equal(untilClosed(CLOSES_AT - 5), 5);
+  assert.equal(untilClosed(CLOSES_AT), null);
 });
 
 test("the pretend time is ignored in production", () => {
@@ -32,7 +28,7 @@ test("the pretend time is ignored in production", () => {
 });
 
 test("counts days by the date in India", () => {
-  const left = (time: string) => daysUntil(Date.parse(time), OPENS_AT);
+  const left = (time: string) => daysUntil(Date.parse(time), Date.parse("2027-01-07T00:00:00+05:30"));
   assert.equal(left("2026-12-25T10:00:00+05:30"), 13);
   assert.equal(left("2027-01-02T00:00:00+05:30"), 5);
   assert.equal(left("2027-01-02T23:59:59.999+05:30"), 5);
@@ -43,7 +39,7 @@ test("counts days by the date in India", () => {
   assert.equal(left("2027-01-07T00:00:00+05:30"), 0);
 });
 
-test("still says today if registration opens later in the day", () => {
+test("still says today if the moment is later in the day", () => {
   const evening = Date.parse("2027-01-07T18:00:00+05:30");
   assert.equal(daysUntil(Date.parse("2027-01-07T09:00:00+05:30"), evening), 0);
   assert.equal(daysUntil(Date.parse("2027-01-06T23:00:00+05:30"), evening), 1);

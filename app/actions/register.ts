@@ -13,8 +13,7 @@ import { check, type Errors, type Receipt } from "@/lib/registration/rules";
 
 /** Saves a team. `input` is whatever the browser sent, so nothing in it is trusted. */
 export async function register(input: unknown): Promise<{ receipt: Receipt } | { errors: Errors }> {
-  const phase = phaseAt(pretendTime(process.env) ?? Date.now());
-  if (phase !== "open") return failed(phase === "before" ? registerSection.notOpen : registerSection.closed);
+  if (phaseAt(pretendTime(process.env) ?? Date.now()) === "closed") return failed(registerSection.closed);
 
   const checked = check(readDraft(input), problems.map((problem) => problem.number));
   if ("errors" in checked) return checked;

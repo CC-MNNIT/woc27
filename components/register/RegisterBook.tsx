@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useSyncExternalStore } from "react";
-import { CLOSES_AT, daysUntil, OPENS_AT, phaseAt, untilNextDay, untilNextPhase, type Phase } from "@/lib/registration/dates";
+import { CLOSES_AT, daysUntil, phaseAt, untilClosed, untilNextDay, type Phase } from "@/lib/registration/dates";
 import { isEventId } from "@/lib/registration/draft";
 import { getSaved, preselect, serverSaved, subscribe } from "@/lib/registration/saved";
 import Done from "./Done";
@@ -12,7 +12,7 @@ export type ProblemTitle = { number: number; title: string };
 
 /** Shows the form, or why there is no form. The page is built once for everyone, so only the browser knows the time. */
 export default function RegisterBook({ problems, pretendNow }: { problems: ProblemTitle[]; pretendNow: number | null }) {
-  const { phase, days, lastDay } = useClock(pretendNow);
+  const { phase, lastDay } = useClock(pretendNow);
   const { receipt } = useSyncExternalStore(subscribe, getSaved, serverSaved);
 
   const open = phase === "open";
@@ -24,16 +24,16 @@ export default function RegisterBook({ problems, pretendNow }: { problems: Probl
       </Suspense>
       {receipt && <Done receipt={receipt} canRegister={open} />}
       {!receipt && open && <RegisterForm problems={problems} lastDay={lastDay} />}
-      {!receipt && !open && <ShutBook phase={phase} days={days} />}
+      {!receipt && !open && <ShutBook closed={phase === "closed"} />}
     </>
   );
 }
 
-type Clock = { phase: Phase | null; days: number | null; lastDay: boolean };
+type Clock = { phase: Phase | null; lastDay: boolean };
 
 /**
- * The phase, and how many days are left before it opens. The built page has neither, because it is the same for everyone
- * and every day. Both change by themselves when the moment comes, at midnight in India at the latest.
+ * Whether registration is open, and whether this is its last day. The built page knows neither, because it is the same for
+ * everyone and every day. Both change by themselves when the moment comes.
  */
 function useClock(pretendNow: number | null): Clock {
   const now = useSyncExternalStore(
@@ -43,7 +43,7 @@ function useClock(pretendNow: number | null): Clock {
       const wait = () => {
         clearTimeout(timer);
         const time = Date.now();
-        timer = setTimeout(tick, Math.min(untilNextPhase(time) ?? Infinity, untilNextDay(time)));
+        timer = setTimeout(tick, Math.min(untilClosed(time) ?? Infinity, untilNextDay(time)));
       };
       const tick = () => (changed(), wait());
       wait();
@@ -57,14 +57,13 @@ function useClock(pretendNow: number | null): Clock {
     () => clockAt(pretendNow ?? Date.now()),
     () => null,
   );
-  const [phase, days] = now?.split(" ") ?? [];
-  return { phase: (phase as Phase) ?? null, days: days ? Number(days) : null, lastDay: phase === "open" && days === "0" };
+  return { phase: now === "last day" ? "open" : now, lastDay: now === "last day" };
 }
 
-/** As text, so React can see whether anything changed. The days are until it opens, and then until it closes. */
-const clockAt = (time: number) => {
+/** As text, so React can see whether anything changed. */
+const clockAt = (time: number): Phase | "last day" => {
   const phase = phaseAt(time);
-  return `${phase} ${daysUntil(time, phase === "before" ? OPENS_AT : CLOSES_AT)}`;
+  return phase === "open" && daysUntil(time, CLOSES_AT) === 0 ? "last day" : phase;
 };
 
 /** Selects the event in a link such as /?event=devjam#register, then takes it out of the address. */

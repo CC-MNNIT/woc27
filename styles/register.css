@@ -76,11 +76,9 @@
 }
 
 .shut-label h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
-.days-left { min-height: 1.25em; margin-top: 0.75rem; font: italic 1.9rem/1.25 var(--font-story); color: var(--color-oxblood); }
 .notice { margin-block: 0.75rem 0.35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
-@media (scripting: none) { .days-left { display: none; } }
 
-/* The candle: the wax stands behind the rim of its cup, one ring lower every day. */
+/* The candle: the wax stands behind the rim of its cup, and is gone once registration has closed. */
 .hour-candle {
   --c: calc(1.12 * var(--u));
   --down: calc(var(--burnt) * 21.14 * var(--c));
@@ -342,7 +340,6 @@
   .shut-seal { left: 69.5%; top: 15%; width: 26%; }
   .shut-label { width: 63%; margin: 9% 0 40% 11.5%; padding: 1.15rem 1rem 1rem; }
   .shut-label h2 { font-size: 1.7rem; }
-  .days-left { font-size: 1.5rem; margin-top: 0.5rem; }
   .notice { text-wrap: balance; margin-block: 0.5rem 0.25rem; font-size: 1.0625rem; }
   .hour-candle { --c: calc(0.68 * var(--u)); left: 69%; bottom: 19%; }
   .page-index nav, .page-index[data-started] { display: none; }

@@ -56,7 +56,7 @@ export default function MapWalk() {
     <>
       <p className="map-line">
         {before}
-        {after !== undefined && <span>{reached === 0 || now === null ? timeline[0].when : dayInIndia(now)}</span>}
+        {after !== undefined && <span>{dayInIndia(reached === 0 || now === null ? moments[0] : now)}</span>}
         {after}
       </p>
       <div ref={host} aria-hidden="true">
