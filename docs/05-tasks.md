@@ -22,11 +22,11 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [x] Paint the castle in layers. The painter is in `art/castle/`: serve `art/` with any static server and open `/castle/?scale=2`
 - [x] **Aryan approves the look before any other art starts**. The hall and the bridge were redrawn right after, to keep clear of the films
 - [ ] Broomstick cursor. Built and working in Chromium; tick after a check in Safari
-- [ ] Export the layers as images
-- [ ] Shader: wet edges, grain, lake, mist, window light
-- [ ] Letter, seal and ink splash
-- [ ] Skip, repeat visits, reduced motion, no WebGL
-- [ ] Phone version
+- [x] Export the layers as images. Run `node art/serve.mjs`, open `/castle/export.html` or `/letter/`; the files land in `public/art/` (all under 850 KB, and a screen loads only its own half)
+- [ ] Shader: wet edges, grain, lake, mist, window light. Built. Measured on an M2 MacBook, production build: 60 fps from the seal to the finished castle and after it, longest frame 17.8 ms, the same with the processor slowed 4x. Tick after Safari and opening and leaving ten times
+- [ ] Letter, seal and ink splash. Built, same measurement; about 11 seconds in all. Tick after Safari
+- [x] Skip, repeat visits, reduced motion, no WebGL. Also checked: a click anywhere during the opening, keyboard only, and no JavaScript
+- [ ] Phone version. Built and checked in Chromium at 390×844, 360×640, 844×390 and 768×1024. Tick after a real Android phone
 
 ## 3. Rooms
 

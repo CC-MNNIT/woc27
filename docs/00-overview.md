@@ -105,6 +105,8 @@ The registration, development and final evaluation dates come from the calendar 
 | Teams can't edit after submitting; they contact an organiser | Much simpler to build |
 | One fixed sharpness and a steady 60 fps, with one safety step | See `04-quality.md` |
 | The mouse cursor is a small broomstick, on laptops only | Asked for by Aryan. It is a plain CSS cursor, so it can't lag or cost frames |
+| The letter also shows the event name and the registration dates | A first visitor sees the facts at once, before breaking the seal |
+| With "reduce motion" on, the letter is skipped too | The finished castle shows straight away |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
