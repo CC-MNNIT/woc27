@@ -42,6 +42,14 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
 - [ ] Speaker, team and sponsors. Built, with placeholders while their lists in `data/site.ts` are empty. Replace the placeholders before launch. Tried with invented data in Chromium: 1 to 30 people, 1 to 10 sponsors, 60 fps with the processor slowed 4x. The painters are in `art/people/` and `art/village/`. Tick after the first real photo and logo, Safari and a phone
 
+## 4b. The journey (`06-journey.md`)
+
+- [ ] Climb from room to room, and one zoom out at the end
+- [ ] The castle becomes the map, and the map draws itself
+- [ ] Registration: sunrise, strap, candle, name in ink, a window for the team
+- [ ] Speaker under a cloth, and the lantern down the team's stairs
+- [ ] The lamplighter on the sponsors' street
+
 ## 5. Registration
 
 - [ ] `Team` model and indexes, tested on Azure Cosmos DB. Built and tested on local MongoDB. The `teams` collection must be empty when its unique indexes are first made, so submit a test team on Azure early

@@ -1,0 +1,67 @@
+# The journey down the home page
+
+Agreed with Aryan on 25 December 2026, after the first version of every section was built. **Each part has its own special move, and no move is used twice.** Where this differs from `02-sections.md`, this page wins.
+
+| Part | Its move |
+|---|---|
+| Opening | Ink spreads and the castle is painted. Built |
+| Into the castle | Zoom in through the workshop's window. Built |
+| Rooms | Climb up through the castle |
+| Out of the castle | Zoom out once, and the castle becomes a drawing on the map |
+| Map | The road and its stops draw themselves |
+| Speaker | A cloth comes off the painting |
+| Team | Your lantern lights the portraits, down the stairs |
+| Sponsors | A lamplighter's light brings the colour |
+| FAQ | Stays as it is: all the letters on one page |
+| Registration | Sunrise, and a window lights up for the team |
+
+## Rules for every part
+
+- Scrolling drives the moves. They stop when the visitor stops, and play backwards going up. Nothing takes over scrolling.
+- Text is always there to read, click and find. Links, the menu and the Tab key land on the finished state, never in the dark or half drawn.
+- Phones get a simpler version. With "reduce motion", without scroll-driven animations or without JavaScript, everything is simply finished.
+- Nothing is hidden while details are missing. Placeholders stay.
+- All of `04-quality.md` applies.
+
+## 1. Climb through the castle
+
+Laptop only. Zoom in through the workshop's window as now. Then there is no black screen and no zoom until the end:
+
+1. The workshop slides down out of the window. Its ceiling passes, then a thick stone floor with a short staircase and a burning lamp. The duelling hall comes down from above and stops in place.
+2. The same from the hall to the library, but through the curved tower wall with a narrow spiral stair, so it doesn't look like a copy.
+3. After the library, zoom out once through its tower window until the whole castle is seen.
+
+Each room stays still long enough to read its parchment. Clicking a window on the castle still zooms straight into that room.
+
+## 2. The castle becomes the map
+
+1. The zoom out continues: the whole castle gets smaller, as if you were rising into the sky.
+2. Its colours fade to ink, old paper appears around it, and it becomes the small castle at the start of the road.
+3. As you scroll, the road is inked, the footprints walk along it, and each stop is drawn with its date. A stop is finished before it reaches the middle of the screen.
+4. At the end the whole map is drawn, and it stays drawn.
+
+The paper, its border and the compass are there from the start. The menu's Timeline link opens the finished map. The lantern still marks today.
+
+## 3. Speaker: the covered painting
+
+The wall is almost dark, and a lantern's light finds one great frame. Until the speaker is confirmed, a heavy oxblood cloth covers it, with "To be announced" beside it. Once there is a speaker, scrolling makes the cloth slide off. The portrait appears as an ink sketch, then in watercolour, then as the real photo. A face is never changed.
+
+## 4. Team: down the portrait stairs
+
+The stairs lead **down** as you scroll. A portrait is dark until the lantern reaches it. Then it lights up with the name and stays lit. Pointing at one makes it lean forward, and a click brings it close with that person's links. At the bottom, a door opens to the street. It must work for 1 to 30 people.
+
+## 5. Sponsors: the lamplighter
+
+The street starts as a dark ink sketch. A lamplighter walks along it with a long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. At the end the lamps on the hill light up all the way to the castle. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
+
+## 6. Registration: sunrise and your window
+
+1. The night ends as you scroll here, and the sun rises over the lake.
+2. Before 7 January the book is shut with a strap and a seal. A candle beside it burns lower every day, with the number of days left.
+3. From 7 January the book opens. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
+4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
+5. Then one new window lights up in the castle above: that is their team.
+
+## Build order
+
+Climb and map, then registration, which has to be ready by 7 January, then speaker and team, then sponsors.
