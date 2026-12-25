@@ -18,12 +18,12 @@ vec3 pigment(vec3 c, float d){ return clamp(c-(c-c*c)*(d-1.), 0., 1.); }
 float bloom(vec2 p){ float f=fbm(p*.0052+fbm(p*.013)*.9)*5.; float k=fract(f); float some=smoothstep(.45,.65,noise(p*.004+17.)); return (smoothstep(.0,.3,k)*(1.-smoothstep(.3,.42,k))*.55-smoothstep(.36,.6,k)*(1.-smoothstep(.6,1.,k))*.4)*some; }
 `;
 
-const HEAD = `#version 300 es
+const head = ([w, h]) => `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 uv; out vec4 o;
 uniform vec4 uView; uniform float uGrain;
 #define P (uView.xy+vec2(uv.x, 1.-uv.y)*uView.zw)
-#define AT(p) vec2((p).x/${W}., 1.-(p).y/${H}.)
+#define AT(p) vec2((p).x/${w}., 1.-(p).y/${h}.)
 `;
 
 // One layer: washes in uColor, white-on-black pen lines in uInk. Out comes a transparent watercolour.
@@ -221,13 +221,13 @@ void main(){
   o=vec4(uMargin>.5 ? mix(paper, c, in_) : c, 1.);
 }`;
 
-/** Runs one shader pass over `view` (x, y, width, height in page units) and returns the result as a canvas. */
-export function pass(source, scale, textures, numbers = {}, { view = [0, 0, W, H], grain = 1 } = {}) {
+/** Runs one shader pass over `view` (x, y, width, height in units) of a picture of `size` units, and returns the result as a canvas. */
+export function pass(source, scale, textures, numbers = {}, { size = [W, H], view = [0, 0, ...size], grain = 1 } = {}) {
   const out = canvas(view[2] * scale, view[3] * scale);
   const gl = out.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
   const program = gl.createProgram();
   const vertex = "#version 300 es\nout vec2 uv; void main(){ uv=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(uv*2.-1.,0,1); }";
-  for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, HEAD + NOISE + source]]) {
+  for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, head(size) + NOISE + source]]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, text);
     gl.compileShader(shader);
@@ -270,7 +270,7 @@ void main(){ vec2 p=P; float g=grain(p), e=inside(p,g), a=1.-smoothstep(-1.4,1.6
 const PARTS = { both: 0, wash: 1, ink: 2 };
 
 export const paintLayer = (L, scale, { edge = 1.5, loose = 1, ink = 1, part = "both" } = {}, options) =>
-  pass(LAYER, scale, { uColor: [L.color, false], uInk: [L.ink, false] }, { uEdge: edge, uLoose: loose, uInkAmount: ink, uPart: PARTS[part] }, options);
+  pass(LAYER, scale, { uColor: [L.color, false], uInk: [L.ink, false] }, { uEdge: edge, uLoose: loose, uInkAmount: ink, uPart: PARTS[part] }, { size: L.size, ...options });
 
 export const paintBackdrop = (scale, hills, moon, options) => pass(BACKDROP, scale, { uHills: [hills, true] }, { uMoon: moon }, options);
 

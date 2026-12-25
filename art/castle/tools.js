@@ -34,9 +34,9 @@ export function canvas(w, h) {
   return c;
 }
 
-export function layer(scale, seed) {
-  const color = canvas(W * scale, H * scale);
-  const ink = canvas(W * scale, H * scale);
+export function layer(scale, seed, [w, h] = [W, H]) {
+  const color = canvas(w * scale, h * scale);
+  const ink = canvas(w * scale, h * scale);
   const C = color.getContext("2d");
   const I = ink.getContext("2d", { alpha: false });
   I.fillStyle = "#000";
@@ -45,7 +45,7 @@ export function layer(scale, seed) {
   I.scale(scale, scale);
   I.lineCap = I.lineJoin = C.lineJoin = "round";
   // `at` maps local units to the page, for windows drawn inside a moved group.
-  return { color, ink, C, I, R: rng(seed), at: (x, y) => [x, y, 1] };
+  return { color, ink, C, I, size: [w, h], R: rng(seed), at: (x, y) => [x, y, 1] };
 }
 
 /** Draw a group moved and scaled about (px, py). */
