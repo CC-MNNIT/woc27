@@ -59,8 +59,8 @@ export function showDone() {
 }
 
 const MENU = 64;
-/** The highest window a team can get, as a part of the picture's height. Measured in art/sunrise. */
-const HIGHEST_WINDOW = 0.51;
+/** The top of the biggest window a team can get, as a part of the picture's height. Measured in art/sunrise. */
+const HIGHEST_WINDOW = 0.46;
 
 /** A new form is shown at the top of the window again. */
 const forgetDone = () => document.getElementById("register")?.style.removeProperty("scroll-margin-top");

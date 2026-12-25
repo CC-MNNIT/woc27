@@ -9,7 +9,7 @@ const list = {
   "sunrise-night": [sunrise.paintNight, 1, 0.6],
   "sunrise-sun": [sunrise.paintSun, 1, 0.7],
   "sunrise-hole": [sunrise.paintSkyHole, 1, 0.5],
-  "sunrise-window": [desk.paintWindowLight, 2, 0.7],
+  ...Object.fromEntries([0, 1, 2].map((n) => [`sunrise-window-${n + 1}`, [(scale) => sunrise.paintTeamWindow(scale, n), 1.5, 0.7]])),
   "book-shut-wide": [desk.paintShutWide, 1.4, 0.68],
   "book-shut-tall": [desk.paintShutTall, 1.8, 0.64],
   "book-cover": [desk.paintCover, 1.2, 0.66],

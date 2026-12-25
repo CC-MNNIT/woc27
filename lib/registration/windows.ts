@@ -1,47 +1,31 @@
 import type { EventId } from "../../data/types.ts";
-import type { Receipt } from "./rules.ts";
+import { isEventId } from "./draft.ts";
 
-// The castle at sunrise lights a window for each team registered in this browser. Only the windows are remembered,
-// such as "devjam-2", and never who is in the team. Many teams share a window, so it says nothing about which one.
-
-/** How many windows each event has in the picture. They are measured in art/sunrise. */
-type Counts = Record<EventId, unknown[]>;
+// The castle at sunrise lights one of its great windows for each event this browser has registered a team for: the
+// biggest first. Only the events are remembered, such as ["devjam"], and never who is in the team.
 
 export type Lit = {
-  windows: string[];
-  /** Registered just now: this one stays dark until the name has been written in the book. */
-  waiting: string | null;
+  /** In the order they were registered: the first has the biggest window. */
+  events: EventId[];
+  /** Registered just now: its window stays dark until the name has been written in the book. */
+  waiting: EventId | null;
   /** The one that was lit during this visit. */
-  newest: string | null;
+  newest: EventId | null;
 };
 
 const KEY = "woc-windows";
-const none: Lit = { windows: [], waiting: null, newest: null };
+const none: Lit = { events: [], waiting: null, newest: null };
 const listeners = new Set<() => void>();
 let current: Lit | undefined;
 
 export const serverLit = () => none;
 
-export function windowFor({ event, teamId }: Receipt, counts: Counts): string {
-  const number = Number(/\d+$/.exec(teamId)?.[0] ?? 0);
-  return `${event}-${number % counts[event].length}`;
-}
-
-/** The place of a window in the picture, or undefined if there is no such window (any more). */
-export function placeOf<T>(name: string, places: Record<string, T[]>): T | undefined {
-  const [event, number] = name.split("-");
-  return Object.hasOwn(places, event) ? places[event][Number(number)] : undefined;
-}
-
-export function readWindows(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((name): name is string => typeof name === "string" && /^[a-z]+-\d+$/.test(name)))].slice(0, 9);
-}
+export const readEvents = (value: unknown): EventId[] => (Array.isArray(value) ? [...new Set(value.filter(isEventId))] : []);
 
 export function getLit(): Lit {
   if (current) return current;
   try {
-    current = { ...none, windows: readWindows(JSON.parse(localStorage.getItem(KEY) ?? "null")) };
+    current = { ...none, events: readEvents(JSON.parse(localStorage.getItem(KEY) ?? "null")) };
   } catch {
     current = none; // storage is blocked or damaged: the castle just stays dark next time
   }
@@ -54,11 +38,11 @@ function set(change: Partial<Lit>) {
 }
 
 /** Remembers the window at once, in case the visitor leaves. It is lit by `lightWindow`. */
-export function keepWindow(name: string) {
-  const windows = readWindows([...getLit().windows, name]);
-  set({ windows, waiting: name });
+export function keepWindow(event: EventId) {
+  const events = readEvents([...getLit().events, event]);
+  set({ events, waiting: event });
   try {
-    localStorage.setItem(KEY, JSON.stringify(windows));
+    localStorage.setItem(KEY, JSON.stringify(events));
   } catch {}
 }
 

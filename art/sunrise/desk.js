@@ -2,7 +2,6 @@
 // down to the opening day, the cover that swings open, the pen, and the light of a team's window. No words are painted.
 
 import { arc, canvas, hatch, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
-import { lancet } from "../castle/buildings.js";
 import { paintLayer } from "../castle/watercolour.js";
 
 const LEATHER = "#5a2c2d";
@@ -341,36 +340,4 @@ export function paintQuill(scale) {
   C.fill();
   pen(L, loop(nib), 1.6, { passes: 1, wob: 0.2, gap: 0 });
   return finish(L, scale, size, { loose: 0.3 });
-}
-
-// ---- a team's window --------------------------------------------------------------------------------
-
-/** The light of one window. The pane is 7 by 15 units in the middle of a 120 unit square. */
-export function paintWindowLight(scale) {
-  const out = canvas(120 * scale, 120 * scale);
-  const c = out.getContext("2d");
-  c.scale(scale, scale);
-  for (const [r, a] of [[60, 0.34], [30, 0.5], [14, 0.6]]) {
-    const g = c.createRadialGradient(60, 60, 0, 60, 60, r);
-    g.addColorStop(0, rgba(CANDLE, a));
-    g.addColorStop(0.4, rgba(CANDLE, a * 0.36));
-    g.addColorStop(1, rgba(CANDLE, 0));
-    c.fillStyle = g;
-    c.fillRect(0, 0, 120, 120);
-  }
-  const g = c.createLinearGradient(0, 68, 0, 52);
-  g.addColorStop(0, "#fff0c2");
-  g.addColorStop(1, "#ffc65c");
-  c.fillStyle = g;
-  lancet(c, 60, 67.5, 7.4, 15.4);
-  c.fill();
-  c.strokeStyle = "rgba(70,38,30,.75)";
-  c.lineWidth = 0.7;
-  c.beginPath();
-  c.moveTo(60, 52);
-  c.lineTo(60, 67.5);
-  c.moveTo(56.3, 61.5);
-  c.lineTo(63.7, 61.5);
-  c.stroke();
-  return out;
 }

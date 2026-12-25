@@ -63,20 +63,19 @@
 
 .dawn-window {
   position: absolute;
-  width: max(7.5%, 5.5rem); /* on a phone a little larger than the painted window, or nobody would find it */
   aspect-ratio: 1;
-  translate: -50% -50%;
-  background: url("/art/sunrise-window.webp") center / contain;
+  background: center / contain no-repeat;
 }
 
 .dawn-window[data-new="dark"] { opacity: 0; }
-.dawn-window[data-new="lit"] { animation: window-lights 1.5s ease-out; }
+.dawn-window[data-new="lit"] { animation: window-lights 1.6s ease-out; }
 
+/* It catches like a lamp: a flicker, a moment too bright, then steady. */
 @keyframes window-lights {
-  from { opacity: 0; scale: 0.3; }
-  12% { opacity: 0.7; scale: 0.7; }
-  20% { opacity: 0.35; scale: 0.6; }
-  45% { opacity: 1; scale: 2.1; }
+  from { opacity: 0; scale: 0.9; }
+  12% { opacity: 0.7; }
+  22% { opacity: 0.25; }
+  50% { opacity: 1; scale: 1.12; }
 }
 
 .dawn-note {
