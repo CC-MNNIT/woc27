@@ -412,6 +412,7 @@ html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: non
     --above: 7.6rem;
     --open: min(100% - 11rem, 76rem); /* width of the open pages */
     --tall: clamp(36rem, 100svh - 12.6rem, 46rem);
+    min-height: calc(100svh + 1px); /* always scrolls a little: on a page that can't, the menu would keep the bar it got while scrolled */
     padding-block: var(--above) 0;
     background: var(--color-ink);
   }
