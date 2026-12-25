@@ -49,6 +49,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Registration: sunrise, strap, candle, name in ink, a window for the team
 - [ ] Speaker under a cloth, and the lantern down the team's stairs
 - [ ] The lamplighter on the sponsors' street
+- [ ] The owl brings the FAQ letters, and one letter leads to a contact
 
 ## 5. Registration
 
