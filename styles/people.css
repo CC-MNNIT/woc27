@@ -176,15 +176,15 @@
 .team-text p { max-width: 24rem; margin-top: 0.75rem; text-wrap: balance; }
 
 /* Phones: one flight for every person, turning at each side. The portrait hangs over the deep end, the name over the high end. */
-.team-front ul { margin-top: 3rem; }
+.team-front > ul { margin-top: 3rem; }
 
-.team-front li {
+.team-front > ul > li {
   --start: 36vw; /* from the top of the row down to the first step */
   position: relative;
   height: 98vw;
 }
 
-.team-front li::before {
+.team-front > ul > li::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -194,22 +194,22 @@
   background: url("/art/people-stair.webp") 0 0 / 100% auto no-repeat;
 }
 
-.team-front li:nth-child(even)::before { scale: -1 1; }
+.team-front > ul > li:nth-child(even)::before { scale: -1 1; }
 
 .team-person { position: absolute; inset: 0 5vw auto; display: grid; grid-template-columns: 1fr 46vw; }
 .team-person .portrait { width: 46vw; }
 .team-person > :first-child { grid-area: 1 / 2; }
 .team-name { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; height: calc(var(--start) - 4vw); padding: 0 0.5rem; text-align: center; }
-.team-front li:nth-child(even) .team-person { grid-template-columns: 46vw 1fr; }
-.team-front li:nth-child(even) .team-person > :first-child { grid-area: 1 / 1; }
-.team-front li:nth-child(even) .team-name { grid-area: 1 / 2; }
+.team-front > ul > li:nth-child(even) .team-person { grid-template-columns: 46vw 1fr; }
+.team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: 1 / 1; }
+.team-front > ul > li:nth-child(even) .team-name { grid-area: 1 / 2; }
 
 .team-name h3 { font-size: 1.4rem; text-wrap: balance; overflow-wrap: anywhere; }
 .team-links { display: flex; }
 .team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
 
 .team-sconce { position: absolute; inset: -10vw auto auto 23.5vw; width: 7vw; aspect-ratio: 80 / 170; }
-.team-front li:nth-child(even) .team-sconce { left: 68vw; }
+.team-front > ul > li:nth-child(even) .team-sconce { left: 68vw; }
 .team-sconce img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .team-unlit { display: none; }
 
@@ -238,19 +238,19 @@
 /* Wide screens without the walk: four people on a flight. It leaves on the right where the next one comes in on the left. */
 @media (min-width: 48rem) {
   .team-text { position: absolute; left: 50vw; padding: 6rem 4rem 0 1rem; }
-  .team-front ul { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0; padding-top: 42vw; }
+  .team-front > ul { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0; padding-top: 42vw; }
 
-  .team-front li {
+  .team-front > ul > li {
     --along: calc((mod(var(--i), 4) + 0.5) / 4);
     --start: 0vw;
     height: 56vw;
   }
 
-  .team-front li::before { display: none; }
-  .team-front li:nth-child(4n + 1)::before { display: block; scale: none; }
+  .team-front > ul > li::before { display: none; }
+  .team-front > ul > li:nth-child(4n + 1)::before { display: block; scale: none; }
 
   .team-person,
-  .team-front li:nth-child(even) .team-person {
+  .team-front > ul > li:nth-child(even) .team-person {
     inset: auto 0 calc(56vw * (1 - var(--along)) + 6.4vw);
     grid-template-columns: 1fr;
     justify-items: center;
@@ -258,12 +258,12 @@
 
   .team-person .portrait { width: 18vw; }
   .team-person > :first-child,
-  .team-front li:nth-child(even) .team-person > :first-child { grid-area: auto; }
+  .team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: auto; }
   .team-name,
-  .team-front li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; }
+  .team-front > ul > li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; }
 
   .team-sconce,
-  .team-front li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -2.6vw; width: 5vw; }
+  .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -2.6vw; width: 5vw; }
   .team-pool { inset: auto auto calc(56vw * (1 - var(--along)) + 1vw) -4vw; width: 33vw; height: 36vw; }
 
   .team-end { height: calc(760 * var(--u)); --u: calc(100vw / 1500); }
@@ -276,6 +276,8 @@
 .portrait-hook .portrait { transform-origin: 50% 88%; transition: transform 0.18s ease-out; }
 .portrait-hook[data-away] .portrait { visibility: hidden; }
 .portrait-hook:focus-visible { outline-offset: 0; }
+.portrait-hook,
+.team-links a { scroll-margin-block: 6rem 24svh; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .portrait-hook:hover .portrait { transform: rotateX(-9deg) scale(1.045); }
@@ -293,7 +295,7 @@
   border: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  background: rgb(10 9 18 / 0.9);
+  background: rgb(10 9 18 / 0.94);
   color: var(--color-parchment);
 }
 
@@ -306,6 +308,7 @@
 }
 
 .portrait-close::backdrop { background: none; }
+.team-front .portrait-close .portrait-lit { animation: none; } /* held close, it is always lit */
 .portrait-near { position: relative; width: min(19rem, 100%, 42svh); }
 
 .portrait-near::before {
@@ -326,6 +329,9 @@
   color: var(--color-candle);
   text-decoration: underline;
 }
+
+/* Everything around the picture and the words puts it back. */
+.portrait-outside { position: absolute; z-index: -1; inset: 0; cursor: default !important; }
 
 .portrait-back {
   position: absolute;
@@ -391,18 +397,18 @@
     .speaker:not([data-covered]) .portrait-great .speaker-photo { animation-range: cover 48% cover 53%; }
 
     .team-front .portrait-dark { position: absolute; inset: 0; }
-    .team-front li { view-timeline: --person block 0px; }
+    .team-front > ul > li { view-timeline: --person block 0px; }
 
     .team-front :is(.portrait-lit, .team-lit, .team-pool, .team-name) {
       animation: people-light 1ms linear both;
       animation-timeline: --person;
-      animation-range: cover 22% cover 40%;
+      animation-range: cover 19% cover 35%;
     }
 
     .team-front .team-name { animation-name: people-name; }
 
     /* Whoever is reached with the Tab key stands in the light. */
-    .team-front li:focus-within :is(.portrait-lit, .team-lit, .team-pool, .team-name) { animation: none; }
+    .team-front > ul > li:focus-within :is(.portrait-lit, .team-lit, .team-pool, .team-name) { animation: none; }
   }
 }
 
@@ -439,7 +445,7 @@
       isolation: auto; /* the dark sheet belongs to the team, and lies over the speaker's wall too */
     }
 
-    :is(.speaker, .team)[data-covered] { --hold: 70svh; }
+    :is(.speaker, .team)[data-covered] { --hold: 85svh; }
 
     .speaker {
       --cw: min(42vw, 70svh);
@@ -535,14 +541,22 @@
       top: calc(var(--before) - 12 * var(--u));
       left: 0;
       width: var(--foot);
-      height: calc(254 * var(--u));
-      background: url("/art/people-floor.webp") 100% 0 / auto 100%;
+      height: calc(106 * var(--u));
+      background: url("/art/people-floor.webp") 100% 0 / auto calc(254 * var(--u));
+    }
+
+    .team-landing::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: calc(80 * var(--u));
+      background: linear-gradient(rgb(7 6 13 / 0.6), transparent);
     }
 
     .team-treads {
       display: block;
       position: absolute;
-      top: calc(var(--before) - 40 * var(--u));
+      top: calc(var(--before) - 14 * var(--u)); /* the piece starts with a corner of the step before it, which the first one doesn't have */
       left: var(--foot);
       width: var(--run);
       height: calc(var(--drop) + 300 * var(--u));
@@ -551,7 +565,7 @@
 
     .team-treads i {
       position: absolute;
-      top: calc(var(--k) * 960 * var(--fall) * var(--u));
+      top: calc((var(--k) * 960 * var(--fall) - 26) * var(--u));
       left: calc(var(--k) * 960 * var(--u));
       width: calc(960 * var(--u) + 1px);
       height: calc(759.6 * var(--u));
@@ -560,10 +574,10 @@
 
     .team-text { position: absolute; z-index: 2; top: 27svh; left: 56vw; width: 40vw; padding: 0; }
 
-    .team-front ul { display: block; margin: 0; padding: 0; }
+    .team-front > ul { display: block; margin: 0; padding: 0; }
 
     /* A person's place is a point on the stair, right under the portrait. */
-    .team-front li {
+    .team-front > ul > li {
       --at: calc((var(--i) + 0.75) * var(--step));
       position: absolute;
       top: calc(var(--before) + var(--at) * var(--fall));
@@ -571,14 +585,13 @@
       width: 0;
       height: 0;
       view-timeline: none;
-      scroll-margin-block: 30svh;
     }
 
-    .team-front li::before,
-    .team-front li:nth-child(4n + 1)::before { display: none; }
+    .team-front > ul > li::before,
+    .team-front > ul > li:nth-child(4n + 1)::before { display: none; }
 
     .team-person,
-    .team-front li:nth-child(even) .team-person {
+    .team-front > ul > li:nth-child(even) .team-person {
       inset: auto auto calc((92 + var(--higher) * 0.8) * var(--u)) calc(var(--step) / -2);
       width: var(--step);
       pointer-events: none;
@@ -587,14 +600,18 @@
     .team-person > *,
     .team-name > * { pointer-events: auto; }
 
+    /* The Tab key brings a portrait near the middle of the window. There it hangs over the lantern. */
+    .portrait-hook { scroll-margin-block: 24svh 34svh; }
+    .team-links a { scroll-margin-block: 48svh 34svh; }
+
     .team-name,
-    .team-front li:nth-child(even) .team-name { min-height: 0; }
+    .team-front > ul > li:nth-child(even) .team-name { min-height: 0; }
 
     .team-person .portrait { width: calc(236 * var(--u)); }
     .team-name { pointer-events: none; }
 
     .team-sconce,
-    .team-front li:nth-child(even) .team-sconce { inset: auto auto calc(270 * var(--u)) calc(-200 * var(--u)); width: calc(80 * var(--u)); }
+    .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(270 * var(--u)) calc(-200 * var(--u)); width: calc(80 * var(--u)); }
 
     /* The same wall as behind everything, but lit. It lies exactly on it. */
     .team-pool {
@@ -650,32 +667,41 @@
     .team-light {
       --r: calc(1000 * var(--u));
       position: absolute;
-      top: -110svh;
-      left: -100vw;
-      width: 200vw;
-      height: 220svh;
+      inset: -126svh auto auto -80vw; /* just enough to fill the window wherever the lantern goes */
+      width: 156vw;
+      height: 158svh;
+      transform-origin: 80vw 126svh; /* the flame */
       background:
-        radial-gradient(circle calc(400 * var(--u)), rgb(240 160 84 / 0.34), rgb(226 150 84 / 0.2) 24%, rgb(226 150 84 / 0.07) 60%, transparent),
-        radial-gradient(circle var(--r), rgb(11 10 20 / 0.06), rgb(11 10 20 / 0.16) 20%, rgb(11 10 20 / 0.4) 40%, rgb(11 10 20 / 0.66) 60%, rgb(11 10 20 / 0.82) 80%, rgb(11 10 20 / 0.88));
+        radial-gradient(circle calc(400 * var(--u)) at 80vw 126svh, rgb(240 160 84 / 0.34), rgb(226 150 84 / 0.2) 24%, rgb(226 150 84 / 0.07) 60%, transparent),
+        radial-gradient(circle var(--r) at 80vw 126svh, rgb(11 10 20 / 0.06), rgb(11 10 20 / 0.16) 20%, rgb(11 10 20 / 0.4) 40%, rgb(11 10 20 / 0.66) 60%, rgb(11 10 20 / 0.82) 80%, rgb(11 10 20 / 0.88));
     }
 
     .team-hand { grid-area: 1 / 1; position: sticky; z-index: 3; top: 0; height: 100svh; margin-top: var(--lead); overflow: clip; }
     .team-staff { position: absolute; top: 0; left: 0; }
 
+    /* First it finds the painting, then it goes on down the stair. Two boxes, one inside the other: two moves on one box would leave the
+       compositor. */
     .team-light,
     .team-staff {
-      animation: lantern-find 1ms linear both, lantern-leave 1ms linear forwards;
-      animation-timing-function: ease-out, ease-in-out;
+      animation: lantern-find 1ms ease-in-out both;
       animation-timeline: --carry;
-      animation-range:
-        cover 45svh cover calc(135svh + var(--lead)),
-        contain calc(var(--lead) + var(--hold) + 8svh) contain calc(var(--lead) + var(--hold) + 100svh);
+      animation-range: contain -12svh contain calc(var(--lead) + 44svh);
     }
 
-    .team-light { animation-name: light-find, light-leave; }
+    .team-light { animation-name: light-find; }
+
+    .team-onward {
+      position: absolute;
+      inset: 0;
+      animation: lantern-leave 1ms ease-in-out both;
+      animation-timeline: --carry;
+      animation-range: contain calc(var(--lead) + var(--hold) + 8svh) contain calc(var(--lead) + var(--hold) + 100svh);
+    }
+
+    .team-hole .team-onward { animation-name: light-leave; }
 
     /* At the street door there is light enough, and the lantern goes down. */
-    .team-hand > div { position: absolute; inset: 0; animation: lantern-down 1ms ease-in both; animation-timeline: --carry; animation-range: contain calc(100% - 26svh) contain 100%; }
+    .team-lower { position: absolute; inset: 0; animation: lantern-down 1ms ease-in both; animation-timeline: --carry; animation-range: contain calc(100% - 26svh) contain 100%; }
 
     .team-bob { animation: lantern-bob 1ms ease-in-out calc(var(--n) * 2 + 12) alternate both; animation-timeline: --carry; animation-range: cover; }
     .team-crook { position: absolute; top: calc(-182 * var(--u)); left: calc(-62 * var(--u)); width: calc(216 * var(--u)); max-width: none; }
@@ -695,10 +721,13 @@
 }
 
 @keyframes walk-down { to { transform: translateX(calc(var(--run) * -1)); } }
-@keyframes lantern-find { from { transform: translate(88vw, 98svh); } to { transform: translate(51vw, 78svh); } }
-@keyframes lantern-leave { from { transform: translate(51vw, 78svh); } to { transform: translate(29vw, 87svh); } }
-@keyframes light-find { from { transform: translate(88vw, 98svh) scale(1); } to { transform: translate(51vw, 78svh) scale(1.32); } }
-@keyframes light-leave { from { transform: translate(51vw, 78svh) scale(1.32); } to { transform: translate(29vw, 87svh) scale(1); } }
+@keyframes lantern-find { from { transform: translate(76vw, 122svh); } to { transform: translate(51vw, 78svh); } }
+@keyframes light-find { from { transform: translate(76vw, 122svh) scale(1); } to { transform: translate(51vw, 78svh) scale(1.32); } }
+@keyframes lantern-leave { to { transform: translate(-22vw, 9svh); } }
+@keyframes light-leave {
+  from { transform: translate(51vw, 78svh) scale(1) translate(-51vw, -78svh); }
+  to { transform: translate(29vw, 87svh) scale(0.7576) translate(-51vw, -78svh); }
+}
 @keyframes lantern-down { to { transform: translateY(56svh); } }
 @keyframes lantern-bob { to { transform: translateY(calc(9 * var(--u))); } }
 @keyframes lantern-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }

@@ -34,17 +34,21 @@ export default function Team({ members = team, covered = !speaker }: { members?:
           <div className="team-night">
             <div className="team-sheet">
               <div className="team-hole">
-                <div className="team-light" />
+                <div className="team-onward">
+                  <div className="team-light" />
+                </div>
               </div>
             </div>
           </div>
         </div>
         <div className="team-hand">
-          <div>
-            <div className="team-staff">
-              <div className="team-bob">
-                {art("people-staff", "team-crook")}
-                {art("people-lantern", "team-lantern")}
+          <div className="team-lower">
+            <div className="team-onward">
+              <div className="team-staff">
+                <div className="team-bob">
+                  {art("people-staff", "team-crook")}
+                  {art("people-lantern", "team-lantern")}
+                </div>
               </div>
             </div>
           </div>

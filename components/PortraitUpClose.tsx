@@ -71,14 +71,11 @@ export default function PortraitUpClose({ frame, name, photo, links }: Props) {
           void close();
         }}
         onClose={() => setAway(false)}
-        onClick={(event) => {
-          // everything that isn't the picture or the words is outside
-          if (!(event.target as Element).closest(".portrait-near, .portrait-words, button")) void close();
-        }}
       >
         <button type="button" className="portrait-back" aria-label={people.close} onClick={() => void close()}>
           <Icon name="close" size={26} />
         </button>
+        <button type="button" className="portrait-outside" tabIndex={-1} aria-hidden="true" onClick={() => void close()} />
         <div ref={near} className="portrait-near">
           {away && <Portrait frame={frame} name={name} photo={photo} />}
         </div>
