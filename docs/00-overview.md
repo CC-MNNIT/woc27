@@ -100,6 +100,9 @@ The registration, development and final evaluation dates come from the calendar 
 | All PS are public from launch | Teams need a PS number to register |
 | Registrations are stored in the repo's MongoDB | It is already set up |
 | Organisers download registrations as Excel or CSV from a password-protected page | Nothing about it shows on the site |
+| Organiser login lasts 4 hours, and changing the password logs everyone out | The cookie is signed with a key made from the password, so there is no second secret |
+| 10 wrong passwords per address and 100 in all, every 15 minutes | Blocks end on the quarter hour, even under attack. A browser that has logged in before has its own count, so strangers can't lock it out |
+| In the CSV, phone numbers have a space (98765 43210) | Without it, Excel turns them into numbers like 9.88E+09. The Excel file has plain digits |
 | Leaderboard is a content file | It is only filled in at the end, so it needs no admin panel |
 | No confirmation email for now; show a team ID instead | No email service is set up |
 | Teams can't edit after submitting; they contact an organiser | Much simpler to build |

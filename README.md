@@ -31,6 +31,7 @@ npm run dev                 # http://localhost:3000
 | `sections/` | One file per page section |
 | `components/` | Shared UI |
 | `lib/scene/` | The one WebGL renderer all scenes share (`stage.ts`), and its pacing rules |
+| `lib/organisers/` | Rules behind the organiser page: login, guess limit, downloads, search |
 | `data/site.ts` | **All text and content on the website** (see below) |
 | `data/types.ts` | Shared types for the content |
 | `styles/` | Theme CSS |
