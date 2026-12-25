@@ -19,6 +19,13 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 - Data modeling: embed data owned by one parent (team members in the team); reference shared or unbounded data by ID and use `populate()`. No foreign keys, so keep references valid in code.
 - Cosmos DB limits: sorts need an index; unique indexes must be defined with the model before data exists; multi-document transactions only within one collection.
 
+## Caching
+
+- Use `"use cache"` + `cacheTag` + `cacheLife("minutes")` only for public, read-heavy data. Never cache per-user data.
+- Put cached reads in `db/queries/`. Render them inside `<Suspense>` from a component that calls `await io()` (from `next/cache`) first, or `next build` will try to query the database and fail. Pattern in README "Caching".
+- After writes, invalidate: `updateTag(tag)` in Server Actions, `revalidateTag(tag, { expire: 0 })` in Route Handlers.
+- Don't add Redis or another cache layer.
+
 ## Before finishing
 
 Run `npm run lint && npm run typecheck && npm run build`. All three must pass.

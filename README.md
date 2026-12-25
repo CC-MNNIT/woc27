@@ -30,6 +30,7 @@ npm run dev                 # http://localhost:3000
 | `app/` | Pages, layouts, Route Handlers (Next.js App Router) |
 | `db/index.ts` | The database connection: `connectDB()` |
 | `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
+| `db/queries/` | Reusable (and optionally cached) read functions |
 | `public/` | Static files |
 
 ## Database
@@ -54,6 +55,50 @@ Production runs on Azure Cosmos DB for MongoDB, which supports most but not all 
 - Unique indexes (e.g. on email) only work if created before the collection has data. Add them with the model, not later.
 
 To reset your local database: `docker compose down -v && docker compose up -d`.
+
+## Caching
+
+Next.js caches with `"use cache"` (Cache Components are on). Cache public, read-heavy data, like event info, team counts or a leaderboard, to keep pages fast and save database throughput. Never cache anything per-user (a user's own registration, anything behind login).
+
+```ts
+// db/queries/teams.ts
+import { cacheLife, cacheTag } from "next/cache";
+import { connectDB } from "@/db";
+import { Team } from "@/db/models/team";
+
+export async function getTeamCount() {
+  "use cache";
+  cacheTag("teams");
+  cacheLife("minutes");
+  await connectDB();
+  return Team.countDocuments();
+}
+```
+
+Render cached DB reads inside `<Suspense>` and call `await io()` first. Otherwise `next build` runs the query and fails, because the build has no database:
+
+```tsx
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { getTeamCount } from "@/db/queries/teams";
+
+export default function Page() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <TeamCount />
+    </Suspense>
+  );
+}
+
+async function TeamCount() {
+  await io();
+  return <p>{await getTeamCount()} teams registered</p>;
+}
+```
+
+After a write, clear the tag: `updateTag("teams")` in a Server Action, or `revalidateTag("teams", { expire: 0 })` in a Route Handler.
+
+The cache is in memory, per server instance, and resets on every deploy. With more than one instance running, other instances keep their copy until `cacheLife` expires, so keep it short (`"minutes"`).
 
 ## Scripts
 
