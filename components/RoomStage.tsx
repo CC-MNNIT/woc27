@@ -11,6 +11,9 @@ import { ROOMS } from "@/lib/scene/rooms";
 import { stage } from "@/lib/scene/stage";
 import { takeTurns } from "@/lib/scene/turns";
 
+/** When scrolling climbs from room to room: the same as in styles/walk.css */
+const CLIMB = "(min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference)";
+
 type Spot = ReturnType<typeof boxOnScreen>;
 
 /** The moving painting of a room, over its finished picture. In the library, the book can be clicked. */
@@ -49,17 +52,31 @@ export default function RoomStage({ id }: { id: EventId }) {
     const follow = (event: PointerEvent) => {
       if (event.pointerType === "mouse") look?.((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
     };
+    // Pictures that wait outside the window for the climb count as hidden, so the browser would load them too late.
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        const after = room.nextElementSibling?.matches(".passage") ? room.nextElementSibling : null;
+        for (const part of [room, after]) part?.querySelectorAll("img").forEach((picture) => (picture.loading = "eager"));
+      },
+      { rootMargin: "100%" },
+    );
+    if (matchMedia(CLIMB).matches) near.observe(room);
+
     // Someone moving with the Tab key must see the room they are in, not the one still in front of it.
     const enter = (event: FocusEvent) => {
       if (event.target === room || !(event.target as Element).matches(":focus-visible")) return;
-      const { top, bottom } = room.querySelector(".room-here")!.getBoundingClientRect();
-      if (top > innerHeight / 2 || bottom < innerHeight / 2) room.scrollIntoView({ behavior: "instant" });
+      const { left, top, width, height } = (event.target as Element).getBoundingClientRect();
+      const front = document.elementFromPoint(left + width / 2, top + height / 2);
+      if (!front || !room.contains(front)) room.scrollIntoView({ behavior: "instant" });
     };
     room.addEventListener("pointermove", follow);
     room.addEventListener("focusin", enter);
     return () => {
       closed = true;
       stop();
+      near.disconnect();
       sizes.disconnect();
       room.removeEventListener("pointermove", follow);
       room.removeEventListener("focusin", enter);

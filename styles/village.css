@@ -1,86 +1,84 @@
-/* The sponsors' street. The pictures are painted in art/village/. A house picture is 480 units wide; --u is one unit. */
+/* The sponsors' street, painted in art/village/ and planned in lib/street.ts. Every picture is there twice: as an ink
+   sketch, and finished. The page shows the finished street; where scrolling can drive it, the finished pictures start
+   see-through and come in one after another as the lamplighter passes. Only opacity and transform move.
+   --u is one unit of the paintings, --at the time of something in hundredths of the window's height. */
 
 .village {
-  --house: 48cqw;
+  --dark: #1b2240; /* the hillside, and the top of the sky */
   position: relative;
   isolation: isolate;
   overflow: clip;
   container-type: inline-size;
-  padding-bottom: 3rem;
-  background: linear-gradient(transparent, #252e4b 22rem, #1b2240 calc(100% - 8rem), transparent); /* the dark hillside */
 }
 
-.village[data-few] { --house: 62cqw; }
+.village img { max-width: none; }
 
-/* The night sky melts into the page above it and into the street below. */
-.village-sky {
-  position: absolute;
-  z-index: -2;
-  inset: 9rem 0 auto;
-  width: 100%;
-  height: 25rem;
-  object-fit: cover;
-  object-position: 74% 100%;
-  mask-image: linear-gradient(transparent, #000 7rem, #000 75%, transparent);
-}
+/* The page above runs into the night, and the street into the page below. */
+.village::before,
+.village::after { content: ""; display: block; height: 7rem; background: linear-gradient(transparent, var(--dark)); }
+.village::after { background: linear-gradient(var(--dark), transparent); }
 
-.village-text { padding: 5rem clamp(1.25rem, 5vw, 4rem) 0; }
+.village-scene { --u: calc(100cqw / 1060); position: relative; background: var(--dark); }
+
+.village-sky,
+.village-hill,
+.village-lamps,
+.street-lane,
+.street-lamp,
+.lamplighter,
+.shop-row,
+.shop-house { pointer-events: none; }
+
+.village-text { position: relative; z-index: 9; }
 .village-text p { max-width: 24rem; margin-top: 0.75rem; }
 
-.lanes {
-  --u: calc(var(--house) / 480);
-  --row: calc(760 * var(--u)); /* one lane, from its roofs to its kerb */
-  position: relative;
-  margin-top: 19rem;
-}
+.village-sky { position: absolute; z-index: 0; overflow: clip; }
+.village-sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 100%; }
+.village-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dark), transparent 9rem); }
 
-/* The dim houses and the cobbles run on to both sides, once per row. */
-.lanes-painting { position: absolute; z-index: -1; inset: 0; content-visibility: auto; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+.village-hill { aspect-ratio: 1300 / 1050; }
+.village-hill > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-hill > .village-spark { inset: auto; width: 9.2%; height: auto; margin: -4.6%; }
 
-.lanes-painting::before {
-  content: "";
+/* ---- a house with its sign ---- */
+
+/* --hang is how far below the top of the house its sign hangs. */
+.shop { --w: 480; --h: 820; --sign: 1; --hang: 292; }
+.shop[data-main] { --w: 620; --h: 940; --sign: 1.27; --hang: 372; }
+
+.shop-house { position: absolute; bottom: calc(92 * var(--u)); left: 50%; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-left: calc(var(--w) * var(--u) / -2); }
+.shop-house img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.shop-front {
+  --s: calc(var(--sign) * var(--u));
   position: absolute;
-  inset: 0;
-  background: url("/art/village-lane.webp") 50% 0 / auto var(--row);
-}
-
-.lanes ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: calc(var(--house) * 2.05);
-  margin-inline: auto;
-}
-
-.lanes li {
-  position: relative;
-  width: var(--house);
-  height: var(--row);
-}
-
-.house {
-  position: absolute;
-  bottom: calc(35 * var(--u));
-  width: 100%;
-  max-width: none;
-  aspect-ratio: 480 / 820;
-}
-
-.shop {
-  position: absolute;
-  inset: calc(292 * var(--u)) 0 auto calc(24 * var(--u));
+  bottom: calc((92 + var(--h) - var(--hang)) * var(--u));
+  left: 50%;
   display: grid;
+  grid-template-columns: 100%; /* a long tier must not make the sign wider */
   justify-items: center;
-  width: calc(424 * var(--u));
+  width: calc(424 * var(--s));
+  margin-left: calc(-212 * var(--s));
   color: var(--color-candle);
   text-decoration: none;
+  transform: translateY(100%); /* hangs from here */
 }
 
-.sign { position: relative; display: block; width: 100%; }
-.sign > img:first-child { width: 100%; aspect-ratio: 400 / 252; }
+/* The whole house can be clicked. */
+a.shop-front::after {
+  content: "";
+  position: absolute;
+  top: calc((130 - var(--hang)) * var(--u)); /* below the top of the roof, where a sign of the lane behind may hang */
+  left: calc(50% - var(--w) * var(--u) / 2);
+  width: calc(var(--w) * var(--u));
+  height: calc((var(--h) - 130) * var(--u));
+}
 
-/* The logo itself is never touched: no filter, no blend, and it keeps its own shape. */
-.sign-logo {
+.shop-sign { position: relative; display: block; width: 100%; aspect-ratio: 400 / 252; }
+.shop-sign > img:not(.shop-logo) { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The logo itself is never touched: no filter, no blend, nothing in front of it, and it keeps its own shape. */
+.shop-logo {
   position: absolute;
   inset: 33% 12% 13%;
   width: 76%;
@@ -88,37 +86,204 @@
   object-fit: contain;
 }
 
-.sign-soon {
+.shop-soon {
   display: grid;
   place-items: center;
   color: var(--color-ink);
-  font: italic clamp(1.25rem, calc(46 * var(--u)), 2rem) / 1.1 var(--font-story);
+  font: italic clamp(1.125rem, calc(50 * var(--s)), 2.25rem) / 1.05 var(--font-story);
   text-align: center;
 }
 
-.sign-tier {
+.shop-tier {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
+  width: max-content;
   min-width: 64%;
-  margin-top: calc(-12 * var(--u));
-  padding: 0.95em 0.9em 0.45em;
-  background: url("/art/village-plank.webp") center / 100% 100%;
+  max-width: calc(540 * var(--s));
+  margin-top: calc(-12 * var(--s));
+  padding: 0.85em 0.6em 0.4em;
+  font-size: clamp(0.9375rem, calc(34 * var(--s)), 1.375rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: center;
 }
 
-.shop:hover .sign-tier { text-decoration: underline; }
+.shop-tier img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.shop-front:hover .shop-tier { text-decoration: underline; }
 
-@container (min-width: 40rem) {
-  .village-sky { top: 0; height: calc(20rem + 22cqw); }
-  .village-text { padding-top: 7rem; }
-  .lanes { --house: 27cqw; margin-top: calc(9rem + 14cqw); }
-  .lanes ul { max-width: calc(var(--house) * 3.1); }
+/* ---- lamps and the lamplighter. Their own point is the foot of the lamp, or the middle of his feet ---- */
+
+.street-lamp { position: absolute; bottom: calc(66 * var(--u)); width: 0; }
+.street-lamp img { position: absolute; bottom: 0; left: calc(-60 * var(--u)); width: calc(120 * var(--u)); height: calc(330 * var(--u)); }
+.street-lamp > .street-lamp-light { bottom: calc(-108 * var(--u)); left: calc(-360 * var(--u)); width: calc(720 * var(--u)); height: calc(620 * var(--u)); transform-origin: 50% 40.3%; }
+
+.lamplighter { position: absolute; bottom: calc(38 * var(--u)); width: 0; }
+.lamplighter-walks,
+.lamplighter-stands { position: absolute; bottom: 0; left: calc(-120 * var(--u)); width: calc(300 * var(--u)); height: calc(350 * var(--u)); overflow: clip; }
+.lamplighter img { position: absolute; inset: 0 auto; width: calc(2100 * var(--u)); height: 100%; }
+.lamplighter-stands img { left: calc(-1800 * var(--u)); }
+.lamplighter-walks { opacity: 0; }
+
+/* ---- small and tall screens: two houses in a row, the first one alone ---- */
+
+.village-scene { display: flex; flex-direction: column; }
+.street-lane, .village-lamps { display: none; }
+
+.village-sky { inset: 0 0 auto; height: calc(12.5rem + min(100cqw, 38rem) * 0.81); }
+.village-sky::before { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 9rem; background: linear-gradient(transparent, var(--dark)); }
+.village-text { padding: 1rem clamp(1.25rem, 5vw, 4rem) 0; }
+.village-hill { position: relative; order: 1; align-self: center; width: min(100cqw, 38rem); margin-top: -0.25rem; }
+
+.village-houses { order: 2; display: grid; grid-template-columns: 1fr 1fr; margin-top: calc(-120 * var(--u)); }
+
+.shop { position: relative; height: calc(845 * var(--u)); margin-top: calc(-20 * var(--u)); }
+.shop[data-main] { height: calc(1010 * var(--u)); }
+.shop[data-side="alone"] { grid-column: 1 / -1; }
+.shop[data-side="left"] .shop-house { transform: scaleX(-1); } /* the lamp is on its right */
+
+.shop-row { position: absolute; bottom: 0; left: 50%; width: 0; }
+.shop[data-side="left"] .shop-row { left: 100%; }
+.shop-row img { position: absolute; bottom: 0; left: calc(-650 * var(--u)); width: calc(780 * var(--u)); height: calc(820 * var(--u)); }
+.shop-row img:nth-child(even) { left: calc(-130 * var(--u)); }
+
+.shop .street-lamp,
+.shop .lamplighter { left: 100%; }
+.shop[data-side="alone"] :is(.street-lamp, .lamplighter) { left: calc(50% - (var(--w) / 2 + 34) * var(--u)); }
+.shop .lamplighter { margin-left: calc(-96 * var(--u)); }
+.shop:not([data-last]) .lamplighter { visibility: hidden; }
+
+/* From back to front. A sign hangs out over the street, so he walks behind it. */
+.village-scene { --z: 0; }
+.street-lane, .shop-row { z-index: calc(var(--z) + 1); }
+.shop-house { z-index: calc(var(--z) + 2); }
+.street-lamp-light { z-index: calc(var(--z) + 3); }
+.street-lamp :is(img:first-child, .street-lamp-lit), .lamplighter { z-index: calc(var(--z) + 4); }
+.shop-front { z-index: calc(var(--z) + 5); }
+
+/* ---- wide screens: the whole street in one picture ---- */
+
+@media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) {
+  .village-scene {
+    --unit: min(100cqw / (var(--wide) + 200), 53svh / 1000);
+    --u: var(--unit);
+    --z: 5;
+    --roofs: 850; /* where the hill goes down behind the houses */
+    display: block;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .village[data-lanes="2"] .village-scene { --unit: min(100cqw / (var(--wide) + 130), (100svh - 14rem) / 1495); --roofs: 860; --hill: 84%; }
+
+  .village-text { padding: 7rem clamp(1.25rem, 5vw, 4rem) 0; }
+  .village[data-lanes="2"] .village-text { padding-top: 6rem; }
+
+  .village-sky { inset: 0 0 calc(390 * var(--u)); height: auto; }
+  .village-sky::before { content: none; }
+  .village-hill { position: absolute; top: 4.75rem; left: var(--hill, 73%); width: auto; height: calc((100svh - 4.75rem - var(--roofs) * var(--u)) * 1050 / 800); margin: 0; transform: translateX(-50%); }
+
+  .street-lane,
+  .village-lamps { position: absolute; bottom: 0; left: 50%; display: block; width: 0; }
+
+  .village-houses { position: absolute; bottom: 0; left: 50%; display: block; width: 0; margin: 0; }
+  .shop, .shop[data-main] { position: absolute; bottom: 0; left: calc(var(--x) * var(--u)); width: 0; height: 0; margin: 0; }
+  .shop[data-side="left"] .shop-house { transform: none; }
+  .shop > :is(.shop-row, .street-lamp, .lamplighter) { display: none; }
+
+  /* The lane behind is a little smaller, and so high up that its signs hang over the roofs in front. */
+  .village-scene [data-back] { --u: calc(var(--unit) * 0.85); --z: 0; bottom: clamp(720 * var(--unit), 100svh - 14rem - 775 * var(--unit), 810 * var(--unit)); }
+
+  .street-lane img { position: absolute; bottom: 0; left: calc((var(--x) - 390) * var(--u)); width: calc(780 * var(--u)); height: calc(820 * var(--u)); }
+
+  .village-lamps .street-lamp { left: calc(var(--x) * var(--u)); }
+  .village-lamps .lamplighter { left: 0; transform: translateX(calc(var(--x) * var(--u))); }
+  .village-lamps[data-gone] .lamplighter { opacity: 0; }
 }
 
-@container (min-width: 64rem) {
-  .lanes { --house: 17.5cqw; }
-  .village[data-few] .lanes { --house: 21cqw; }
-  .lanes ul { max-width: calc(var(--house) * (var(--wide) + 0.05)); }
+/* ---- the light comes with the scrolling ---- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Everything that comes in: `--at` when it starts, plus `--after`, and `--takes` how long. */
+    .village :is(.village-colour, .village-windows, .village-spark, .street-stretch, .street-lamp-lit, .street-lamp-light, .shop-near, .shop-mid, .shop-whole, .shop-windows, .shop-lit) {
+      animation: street-in 1ms linear backwards;
+      animation-timeline: var(--line);
+      animation-range: var(--part) calc((var(--at) + var(--after, 0)) * 1svh) var(--part) calc((var(--at) + var(--after, 0) + var(--takes, 4)) * 1svh);
+    }
+
+    .village .street-lamp-light { animation-name: street-glow; --takes: 7; }
+    .shop-near { --takes: 4; }
+    .shop-mid { --after: 3; --takes: 5; }
+    .shop-whole { --after: 6; --takes: 5; }
+    .shop-windows { --after: 9; --takes: 5; }
+    .shop-lit { --after: 4; --takes: 5; }
+    .street-stretch { --takes: 6; }
+
+    .lamplighter,
+    .lamplighter-walks,
+    .lamplighter-stands,
+    .lamplighter-walks img {
+      /* not in one line: the CSS build drops an `animation` that has no name */
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: var(--line);
+    }
+
+    .lamplighter-walks,
+    .lamplighter-stands { animation-timing-function: step-end; }
+
+    /* His poses pass at the speed of his feet. */
+    .lamplighter-walks img { animation-name: street-poses; animation-timing-function: steps(6); animation-iteration-count: var(--strides); }
+
+    /* Small screens: every row, and the hill, lights up as it comes in from below. The times count from there. The lamps on
+       the hill go down from the castle to the street, because that is the way the page goes. */
+    .village { --part: cover; --line: --row; }
+    .village-sky, .village-hill, .shop { view-timeline: --row block 0px; } /* without the 0, the page's scroll padding shifts it */
+    .village-sky > * { --at: 30; --takes: 36; }
+    .village-hill > * { --at: 24; --takes: 14; }
+    .village-hill > .village-windows { --at: 28; --takes: 6; }
+    .village-hill > .village-spark { --at: calc(52 - var(--i) * 3); --takes: 4; }
+    .shop > * { --at: 39; }
+    .village .shop .lamplighter { visibility: visible; --strides: 19; }
+    .shop :is(.lamplighter, .lamplighter-walks, .lamplighter-stands, .lamplighter-walks img) { animation-range: cover 20svh cover 71.25svh; }
+    .shop .lamplighter { animation-name: row-walk; }
+    .shop .lamplighter-walks { animation-name: row-steps; }
+    .shop .lamplighter-stands { animation-name: row-stands; }
+
+    /* A sign that has the keyboard is lit, wherever the lamplighter is. */
+    .village .shop:has(.shop-front:focus-visible) img { animation: none; }
+  }
+
+  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    .village { --part: contain; --line: --street; scroll-margin-top: calc(-12rem - (var(--stay) - 6) * 1svh); } /* links arrive in the finished street */
+    .village-walk { height: calc(100svh + var(--stay) * 1svh); view-timeline: --street block 0px; } /* without the 0, the page's scroll padding shifts it */
+    .village-scene { position: sticky; top: 0; }
+
+    .village-sky > * { --at: calc(var(--stay) * 0.2); --takes: calc(var(--stay) * 0.6); }
+    .village-hill > * { --at: inherit; --takes: 30; }
+    .village-hill > .village-windows { --at: var(--castle); --takes: 7; }
+    .village-hill > .village-spark { --at: var(--turn); }
+    .shop > * { --at: inherit; }
+
+    .village-lamps .lamplighter { animation-name: var(--walk), var(--seen); animation-range: contain; }
+    .village-lamps .lamplighter-walks { animation-name: var(--steps); animation-range: contain; }
+    .village-lamps .lamplighter-stands { animation-name: var(--stands); animation-range: contain; }
+    .village-lamps .lamplighter-walks img { animation-range: contain calc(var(--from) * 1svh) contain calc(var(--to) * 1svh); }
+  }
 }
+
+@keyframes street-in { from { opacity: 0; } }
+@keyframes street-glow { from { opacity: 0; transform: scale(0.2); } }
+@keyframes street-poses { from { transform: translateX(0px); } to { transform: translateX(calc(-1800 * var(--u))); } }
+
+/* In from the left, up to the lamp, and on to the right. */
+@keyframes row-walk {
+  from { transform: translateX(calc(-700 * var(--u))); }
+  34.1%, 43.9% { transform: translateX(0px); }
+  to { transform: translateX(calc(1150 * var(--u))); }
+}
+@keyframes row-steps { from, 43.9% { opacity: 1; } 34.1% { opacity: 0; } to { opacity: 1; } }
+@keyframes row-stands { from, 43.9% { opacity: 0; } 34.1% { opacity: 1; } to { opacity: 0; } }
