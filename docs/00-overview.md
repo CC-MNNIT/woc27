@@ -104,6 +104,7 @@ The registration, development and final evaluation dates come from the calendar 
 | No confirmation email for now; show a team ID instead | No email service is set up |
 | Teams can't edit after submitting; they contact an organiser | Much simpler to build |
 | One fixed sharpness and a steady 60 fps, with one safety step | See `04-quality.md` |
+| The mouse cursor is a small broomstick, on laptops only | Asked for by Aryan. It is a plain CSS cursor, so it can't lag or cost frames |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions

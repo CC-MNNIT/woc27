@@ -50,6 +50,24 @@ a { text-underline-offset: 0.2em; }
   color: var(--color-ink);
 }
 
+/* ---- the broomstick cursor: a real CSS cursor, so it never lags. Drawn in art/cursor ---- */
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor: url("/cursor/broom.png") 2 2, auto;
+    cursor: image-set(url("/cursor/broom.png") 1x, url("/cursor/broom-2x.png") 2x) 2 2, auto;
+  }
+
+  /* Its tip lights up over anything that can be clicked. */
+  :is(a, button, summary, label, select, [role="button"]):not(:disabled) {
+    cursor: url("/cursor/broom-lit.png") 2 2, pointer;
+    cursor: image-set(url("/cursor/broom-lit.png") 1x, url("/cursor/broom-lit-2x.png") 2x) 2 2, pointer;
+  }
+
+  /* Typing needs the thin text cursor. */
+  :is(input:not([type="checkbox"], [type="radio"], [type="submit"]), textarea) { cursor: text; }
+}
+
 /* ---- page frame: the sky goes from dusk, through night, to sunrise ---- */
 
 .sky {

@@ -7,7 +7,7 @@ export default function Faq() {
       <div className="max-w-2xl">
         {faqs.map((faq) => (
           <details key={faq.question} className="py-2">
-            <summary className="cursor-pointer py-2 text-xl">{faq.question}</summary>
+            <summary className="py-2 text-xl">{faq.question}</summary>
             <p className="pb-4">{faq.answer}</p>
           </details>
         ))}

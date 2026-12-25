@@ -62,6 +62,13 @@ The sky moves from dusk to deep night to sunrise down the page. Text must stay r
 - The full opening plays on the first visit only. Later visits go straight to the castle.
 - With "reduce motion" on, skip the opening, the flying and the drifting. Show the finished pictures.
 
+## Cursor
+
+- On laptops the mouse cursor is a broomstick flying handle first. The tip of the handle is the click point.
+- Over anything that can be clicked, the tip lights up candle yellow.
+- In text fields it is the normal text cursor. Phones have no cursor.
+- It is a CSS cursor image, 32 pixels, never an element that follows the mouse. Drawn in `art/cursor/`.
+
 ## Sound
 
 - **Background:** soft wind and candle crackle, slightly different in each room.
@@ -101,6 +108,6 @@ Most students will probably open the link from WhatsApp, so the phone version ma
 
 The site is public, so:
 
-- No Harry Potter names, characters, houses, crests, fonts, film images or music. The castle must not copy Hogwarts.
+- No Harry Potter names, characters, houses, crests, fonts, film images or music. The castle must not copy Hogwarts: no long hall with a row of matching tall windows, and no stone viaduct.
 - The current site uses "The Room of Requirement", "The Restricted Section" and "The Sorting Hall". They go. Ours are the **workshop**, the **duelling hall** and the **library**.
 - Sponsor logos are shown as supplied, never redrawn or recoloured.

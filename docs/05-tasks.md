@@ -19,8 +19,9 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 2. Castle (sets the style for everything else)
 
-- [ ] Paint the castle in layers. A first, untested painter is on Aryan's laptop in `woc-castle-sample/paint.js`
-- [ ] **Aryan approves the look before any other art starts**
+- [x] Paint the castle in layers. The painter is in `art/castle/`: serve `art/` with any static server and open `/castle/?scale=2`
+- [x] **Aryan approves the look before any other art starts**. The hall and the bridge were redrawn right after, to keep clear of the films
+- [ ] Broomstick cursor. Built and working in Chromium; tick after a check in Safari
 - [ ] Export the layers as images
 - [ ] Shader: wet edges, grain, lake, mist, window light
 - [ ] Letter, seal and ink splash
