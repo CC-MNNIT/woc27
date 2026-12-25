@@ -11,11 +11,16 @@ const PLACES: Record<Place, { wind: number; tone: number; fire: number; storm: n
 };
 
 const LOUDNESS = 0.5;
+// Background music: quiet, and it dips under every sound effect so they never collide.
+const MUSIC = { src: "/audio/theme.mp3", loud: 0.18, ducked: 0.04 };
+// How long each effect keeps the music down, in seconds
+const DUCK: Record<Sound, number> = { seal: 0.5, ink: 1.6, page: 0.5, owl: 1.6 };
 const random = (from: number, to: number) => from + Math.random() * (to - from);
 
 export class Mixer {
   private out: GainNode;
   private wind: { gain: GainNode; tone: BiquadFilterNode };
+  private music: GainNode;
   private noise: AudioBuffer;
   private place: Place = "castle";
   private awake = false;
@@ -41,6 +46,10 @@ export class Mixer {
     source.start();
     this.wind = { gain, tone };
 
+    this.music = new GainNode(context, { gain: 0 });
+    this.music.connect(this.out);
+    void this.loadMusic();
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) void context.suspend();
       else if (this.awake) void context.resume();
@@ -52,6 +61,7 @@ export class Mixer {
     void this.context.resume();
     // At once, or the seal cracks unheard. The wind fades in by itself.
     this.fade(this.out.gain, LOUDNESS, 0.02);
+    this.fade(this.music.gain, MUSIC.loud, 2);
     this.go(place);
   }
 
@@ -61,6 +71,7 @@ export class Mixer {
     clearTimeout(this.storm);
     this.fade(this.out.gain, 0, 0.15);
     this.fade(this.wind.gain.gain, 0, 0.15);
+    this.fade(this.music.gain, 0, 0.15);
     setTimeout(() => this.awake || void this.context.suspend(), 700);
   }
 
@@ -77,6 +88,7 @@ export class Mixer {
 
   play(sound: Sound) {
     const at = this.context.currentTime + 0.02;
+    this.duck(DUCK[sound]);
     if (sound === "seal") {
       // wax: a dry snap, then smaller ones as it splits
       this.burst(at, { length: 0.05, tone: 2600, q: 1.2, gain: 1.1 });
@@ -124,6 +136,28 @@ export class Mixer {
       this.burst(this.context.currentTime + 0.01, { length: random(3, 5), tone: 95, to: 48, q: 0.5, gain: storm, attack: 0.9 });
       this.thunder();
     }, random(9000, 22000));
+  }
+
+  /** Loads the music after sound is turned on, so visitors who never turn it on never download it. */
+  private async loadMusic() {
+    try {
+      const response = await fetch(MUSIC.src);
+      const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
+      const source = new AudioBufferSourceNode(this.context, { buffer, loop: true });
+      source.connect(this.music);
+      source.start();
+    } catch {
+      // No music, but the effects and wind still work.
+    }
+  }
+
+  private duck(seconds: number) {
+    if (!this.awake) return;
+    const now = this.context.currentTime;
+    const gain = this.music.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(MUSIC.ducked, now, 0.04);
+    gain.setTargetAtTime(MUSIC.loud, now + seconds, 0.5);
   }
 
   /** A short piece of noise through a filter */
