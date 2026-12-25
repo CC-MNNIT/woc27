@@ -77,7 +77,7 @@
     .passage-scene,
     .passage-view,
     .passage-towers,
-    .passage-near { animation: 1ms linear; animation-timeline: --walk; }
+    .passage-near { animation-duration: 1ms; animation-timing-function: linear; animation-timeline: --walk; } /* the build drops "animation: 1ms linear" */
 
     /* It lies over the part before it until its turn. */
     .room-scene,
