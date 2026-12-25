@@ -15,7 +15,11 @@ export default function BookStage() {
     const now = (director.current = new Director(host.current!, spread.current!));
     return () => now.close();
   }, []);
-  useLayoutEffect(() => director.current?.show(path), [path]);
+  useLayoutEffect(() => {
+    // Next.js leaves the page scrolled a little if its top is in sight, so coming from far down it would open at its end.
+    if (window.scrollY < 130) window.scrollTo({ top: 0, behavior: "instant" });
+    director.current?.show(path);
+  }, [path]);
 
   return (
     <div className="desk-scene" aria-hidden="true">

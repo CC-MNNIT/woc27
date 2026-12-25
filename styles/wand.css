@@ -45,8 +45,9 @@
       background: url("/art/wand-sparks.webp") 0 0 / 100% 100%;
     }
 
-    /* Not over the letter */
-    [data-opening] .wand-bar { display: none; }
+    /* Not over the letter, nor on a page that scrolls only a few lines */
+    [data-opening] .wand-bar,
+    .wand-bar[hidden] { display: none; }
   }
 }
 
