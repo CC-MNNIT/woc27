@@ -1,6 +1,6 @@
 // The land itself, drawn the way old maps do it: hills as little mounds with hachures, water as lines that follow the shore.
 
-import { arc, bounds, densify, group, hatch, mix, pen, puddle, quad, rgba, stones, TAU, trace, wash } from "../castle/tools.js";
+import { arc, bounds, canvas, densify, group, hatch, mix, pen, puddle, quad, rgba, stones, TAU, trace, wash } from "../castle/tools.js";
 import { chimney, crenels, gable, lancet, pine, rock, tower, wall, win } from "../castle/buildings.js";
 
 const NEAR = "#5a5f78";
@@ -526,22 +526,38 @@ export function compass(L, x, y, r) {
   I.fill();
 }
 
+/** Nothing of the land may stick out over the border. */
+export function trim(L, inset) {
+  const { C, I, w, h } = L;
+  for (const c of [I, C]) {
+    // The border was painted first, so it is kept aside and put back.
+    const kept = L.border.get(c);
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const k = c.canvas.width / w;
+    c.beginPath();
+    c.rect(0, 0, c.canvas.width, c.canvas.height);
+    c.rect(inset * k, inset * k, (w - inset * 2) * k, (h - inset * 2) * k);
+    c.clip("evenodd");
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.drawImage(kept, 0, 0);
+    c.restore();
+  }
+}
+
 /** The ruled border, chequered like the edge of a surveyor's map. */
 export function frame(L, inset, step, thick) {
   const { C, I, R, w, h } = L;
   const box = (d) => [[d, d], [w - d, d], [w - d, h - d], [d, h - d]];
   const rule = (d, t) => box(d).forEach((p, i) => pen(L, [p, box(d)[(i + 1) % 4]], t, { passes: 1, wob: 0.6, gap: 0.015, over: 3 }));
-  // nothing of the land may stick out
-  for (const [c, how] of [[I, "source-over"], [C, "destination-out"]]) {
-    c.save();
-    c.globalCompositeOperation = how;
-    c.fillStyle = "#000";
-    c.beginPath();
-    c.rect(0, 0, w, h);
-    c.rect(inset, inset, w - inset * 2, h - inset * 2);
-    c.fill("evenodd");
-    c.restore();
-  }
+  // no tint may run over the border
+  C.save();
+  C.globalCompositeOperation = "destination-out";
+  C.beginPath();
+  C.rect(0, 0, w, h);
+  C.rect(inset, inset, w - inset * 2, h - inset * 2);
+  C.fill("evenodd");
+  C.restore();
   const along = (x0, y0, x1, y1) => {
     const len = Math.hypot(x1 - x0, y1 - y0);
     const n = Math.round(len / step / 2) * 2 + 1;
@@ -563,6 +579,11 @@ export function frame(L, inset, step, thick) {
   along(d, h - d, d, d);
   rule(d - 1, 1.4);
   rule(inset - 1, 2.2);
+  L.border = new Map([I, C].map((c) => {
+    const kept = canvas(c.canvas.width, c.canvas.height);
+    kept.getContext("2d").drawImage(c.canvas, 0, 0);
+    return [c, kept];
+  }));
 }
 
 export function bird(L, x, y, s) {

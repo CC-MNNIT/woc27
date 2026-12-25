@@ -12,7 +12,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Speaker | A cloth comes off the painting |
 | Team | Your lantern lights the portraits, down the stairs |
 | Sponsors | A lamplighter's light brings the colour |
-| FAQ | Stays as it is: all the letters on one page |
+| FAQ | The owl brings the letters |
 | Registration | Sunrise, and a window lights up for the team |
 
 ## Rules for every part
@@ -61,6 +61,15 @@ The street starts as a dark ink sketch. A lamplighter walks along it with a long
 3. From 7 January the book opens. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
 5. Then one new window lights up in the castle above: that is their team.
+
+## 7. FAQ: the owl brings the letters
+
+All the letters stay on one page, and no question is hidden.
+
+1. As you scroll in, the owl flies in and the letters drop one after another, each a little crooked. After that they lie still.
+2. The owl blinks, its eyes follow the mouse, and it turns its head to the letter that is clicked.
+3. The seal cracks, the flap lifts, and the paper unfolds with the answer, in under half a second. The seal stays broken, so read letters can be told apart.
+4. One last letter, "Didn't find your answer?", opens the WhatsApp group or an organiser's contact. Until there is one, it says that the contact is coming soon.
 
 ## Build order
 

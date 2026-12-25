@@ -1,9 +1,11 @@
-// Four crooked houses for the sponsors' signs, the darker row behind them with the cobbled lane, and the sign itself.
-// A house is 480 x 820 with its doorstep at y 800. The sign hangs over y 390 to 680, so nothing there needs to be seen.
+// Five crooked houses for the sponsors' signs, the darker row behind them with the cobbled lane, and the sign itself.
+// A house is 480 x 820 with its doorstep at y 800, the main sponsor's is 620 x 940 with its doorstep at y 920.
+// The sign hangs over the middle, so nothing there needs to be seen. Each picture also comes as an ink sketch, exactly
+// under the finished one: see tools.js here.
 
 import { arc, canvas, hatch, layer, mix, pen, puddle, quad, rgba, rng, stones, TAU, trace, wash } from "../castle/tools.js";
 import { chimney } from "../castle/buildings.js";
-import { paintLayer } from "../castle/watercolour.js";
+import { finished, reached, sketch, warmed } from "./tools.js";
 
 const loop = (p) => [...p, p[0]];
 const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -12,6 +14,8 @@ export const ring = (x, y, rx, ry = rx, n = 40, from = 0, to = TAU) =>
 
 const WOOD = "#3b2c30";
 export const HOUSE = { w: 480, h: 820 };
+export const MAIN = { w: 620, h: 940 };
+export const PAPER = "#4a546c"; // the houses as a sketch, by moonlight
 
 /** A beam from a to b, `w` thick. */
 export function beam(L, a, b, w, col = WOOD) {
@@ -228,15 +232,60 @@ function bell(L) {
   pen(L, [[238, 36], [240, 8]], 2.8, { passes: 1, wob: 0.3 });
 }
 
+/** The main sponsor's: broad, with a clock turret on the roof and two gables in it. */
+function guild(L) {
+  chimney(L, 92, 236, 40, 150, "#5b4147", -6);
+  chimney(L, 540, 226, 36, 128, "#5b4147", 7);
+  const floor = [[52, 504], [566, 500], [560, 920], [56, 920]];
+  stoneFloor(L, floor, "#54505f");
+  door(L, 470, 920, 96, 150, "#6b3433");
+  pane(L, [[90, 796], [372, 794], [372, 884], [90, 886]], 8, 2);
+  const up = [[36, 338], [584, 330], [588, 500], [30, 506]];
+  framed(L, up, "#75695f", 7);
+  for (const u of [0.165, 0.31, 0.455, 0.595, 0.74]) pane(L, between(up, u, 0.17, u + 0.1, 0.7), 2, 3);
+  roof(L, quad([6, 356], [70, 268], [112, 132], 14), quad([616, 346], [554, 260], [510, 126], 14), "#6b3433", 12);
+  const ridge = quad([106, 132], [310, 150], [516, 125], 16);
+  L.C.strokeStyle = "#7d4a44";
+  L.C.lineWidth = 12;
+  L.C.beginPath();
+  ridge.forEach((q, i) => (i ? L.C.lineTo(...q) : L.C.moveTo(...q)));
+  L.C.stroke();
+  pen(L, ridge.map(([x, y]) => [x, y - 6]), 2.5, { over: 6 });
+  pen(L, ridge.map(([x, y]) => [x, y + 6]), 1.5, { passes: 1 });
+  for (const [x, y] of [[176, 318], [440, 312]]) {
+    const face = [[x - 48, y - 82], [x + 48, y - 84], [x + 50, y + 6], [x - 50, y + 8]];
+    wash(L, face, "#75695f", { blots: 5 });
+    pen(L, loop(face), 1.9);
+    pane(L, [[x - 27, y - 66], [x + 27, y - 67], [x + 27, y - 8], [x - 27, y - 7]], 2, 2);
+    const cap = [...quad([x - 72, y - 66], [x - 26, y - 108], [x, y - 168], 10), ...quad([x, y - 168], [x + 28, y - 110], [x + 72, y - 69], 10), [x + 54, y - 64], [x, y - 124], [x - 54, y - 62]];
+    wash(L, cap, "#40325a", { blots: 6, lit: 0.5 });
+    hatch(L, cap, 0.58, 5, 0.5);
+    pen(L, loop(cap), 2.2);
+  }
+  // the clock turret
+  const x = 308;
+  const shaft = [[x - 36, 74], [x + 36, 73], [x + 40, 158], [x - 40, 160]];
+  wash(L, shaft, "#5f5a66", { blots: 6, lit: 0.45, dark: 0.55 });
+  pen(L, loop(shaft), 2);
+  const face = ring(x, 114, 24, 24, 26);
+  wash(L, face, "#1a1826", { blots: 0 });
+  pen(L, loop(face), 2.1, { wob: 0.4 });
+  L.lit.push({ p: face, bars: [[[x, 114], [x - 1, 97]], [[x, 114], [x + 12, 121]]] });
+  const hat = [...quad([x - 54, 82], [x - 20, 52], [x - 2, -2 + 8], 12), ...quad([x - 2, 6], [x + 22, 50], [x + 54, 79], 12)];
+  wash(L, hat, "#29404f", { blots: 6, lit: 0.5, dark: 0.6 });
+  hatch(L, hat, 0.56, 4, 0.5);
+  pen(L, loop(hat), 2.2);
+}
+
 // ---- light in the windows -------------------------------------------------------------------------
 
 /** Lays the light into every window of a finished picture: gold low down, amber near the top, bars left dark. */
-export function light(picture, scale, lit, k = 1, dx = 0, dy = 0) {
+export function light(picture, scale, lit, k = 1, dx = 0, dy = 0, around = true) {
   const c = picture.getContext("2d");
   c.save();
   c.scale(scale, scale);
   c.translate(dx, dy);
-  for (const { p } of lit) {
+  for (const { p } of around ? lit : []) {
     const xs = p.map((q) => q[0]);
     const ys = p.map((q) => q[1]);
     const [x, y] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
@@ -275,28 +324,61 @@ export function light(picture, scale, lit, k = 1, dx = 0, dy = 0) {
   return picture;
 }
 
-const copy = (picture) => {
-  const out = canvas(picture.width, picture.height);
-  out.getContext("2d").drawImage(picture, 0, 0);
-  return out;
-};
+const HOUSES = [guild, gabled, saddle, turret, bell];
+const LAMP = [-22, 262]; // the street lamp by its left wall: x, and height above the doorstep
 
-const HOUSES = [gabled, saddle, turret, bell];
-export const paintHouse = (k) => (scale) => {
-  const L = layer(Math.max(1.4, scale), 501 + k * 11);
+/** One house in the pictures the page needs. The light comes from the lamp, so the colour does too: first `near`, then
+    `mid`, then the whole house, and last the windows. */
+export const paintHouse = (k, part) => (scale) => {
+  const { w, h } = k ? HOUSE : MAIN;
+  const L = layer(Math.max(1.4, scale), 490 + k * 11);
   L.lit = [];
   HOUSES[k](L);
   // a dark, damp line where the wall meets the ground
-  for (let x = 60; x < 420; x += 9) puddle(L, x, 801, 14, 5, "#0b0c18", 0.5, 4);
-  const painted = paintLayer(L, scale, { edge: 1.2, loose: 0.6 }, { view: [0, 0, HOUSE.w, HOUSE.h], grain: 0.7 });
-  return light(copy(painted), scale, L.lit);
+  for (let x = 60; x < w - 60; x += 9) puddle(L, x, h - 19, 14, 5, "#0b0c18", 0.5, 4);
+  const look = [scale, { edge: 1.2, loose: 0.6 }, { view: [0, 0, w, h], grain: 0.7 }];
+  if (part === "ink") return sketch(L, PAPER, ...look);
+  const lamp = [LAMP[0], h - 20 - LAMP[1]];
+  if (part === "windows") {
+    return onlyLight(finished(L, ...look), scale, L.lit);
+  }
+  const painted = warmed(finished(L, ...look), scale, lamp, 520, 0.5);
+  if (part === "near") return reached(painted, scale, lamp, w * 0.62, k);
+  if (part === "mid") return reached(painted, scale, lamp, w * 1.15, k + 9);
+  return painted;
 };
+
+/** The light of the windows without the house. */
+function onlyLight(picture, scale, lit) {
+  const out = canvas(picture.width, picture.height);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  for (const { p } of lit) {
+    const xs = p.map((q) => q[0]);
+    const ys = p.map((q) => q[1]);
+    const [x, y] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    const r = Math.max(Math.max(...xs) - x, Math.max(...ys) - y) + 46;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(240,168,84,.42)");
+    g.addColorStop(1, "rgba(240,168,84,0)");
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // not beyond the walls
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-in";
+  c.drawImage(picture, 0, 0);
+  c.globalCompositeOperation = "source-over";
+  return light(out, scale, lit, 1, 0, 0, false);
+}
 
 // ---- the lane: a dim row of houses further back, and cobbles. It repeats to both sides ---------------
 
-export const LANE = { w: 1600, top: 40, h: 760 };
+export const LANE = { w: 1560, top: 40, h: 820, step: 520 };
 
-export function paintLane(scale) {
+/** One of the three stretches the lane is made of, `k` from 0. It comes with soft ends, so that the light of one lamp runs
+    into the next. */
+export const paintLane = (k, part) => (scale) => {
   const L = layer(Math.max(1, scale), 611);
   L.lit = [];
   const { C } = L;
@@ -305,7 +387,7 @@ export function paintLane(scale) {
     L.R = rng(613);
     const lit = [];
     let x = 0;
-    const widths = [210, 170, 240, 190, 150, 230, 180, 230];
+    const widths = [205, 165, 235, 185, 145, 225, 175, 225];
     widths.forEach((w, k) => {
       const h = R.r(210, 330);
       const base = 716;
@@ -343,11 +425,11 @@ export function paintLane(scale) {
       x += w;
     });
     // the lane
-    const ground = [[dx - 4, 706], [dx + LANE.w + 4, 706], [dx + LANE.w + 4, 792], [dx - 4, 792]];
+    const ground = [[dx - 4, 706], [dx + LANE.w + 4, 706], [dx + LANE.w + 4, 870], [dx - 4, 870]];
     wash(L, ground, "#2d3047", { blots: 0, lit: 0.0, dark: 0.0 });
-    for (let k = 0; k < 40; k++) puddle(L, dx + L.R.r(60, LANE.w - 60), L.R.r(716, 786), L.R.r(30, 90), L.R.r(6, 16), L.R.pick(["#4a4456", "#1b1e33", "#5a4a4a", "#23294a"]), 0.4);
+    for (let k = 0; k < 70; k++) puddle(L, dx + L.R.r(60, LANE.w - 60), L.R.r(716, 860), L.R.r(30, 90), L.R.r(6, 16), L.R.pick(["#4a4456", "#1b1e33", "#5a4a4a", "#23294a"]), 0.4);
     let y = 712;
-    for (let r = 0; r < 6; r++) {
+    for (let r = 0; r < 8; r++) {
       const size = 17 + r * 4.4;
       const n = Math.round(LANE.w / (size * 1.8));
       for (let k = 0; k < n; k++) {
@@ -362,23 +444,73 @@ export function paintLane(scale) {
       }
       y += size * 0.6;
     }
-    pen(L, [[dx, 791], [dx + LANE.w, 791]], 2.4, { wob: 1 });
     return lit;
   };
   once(-LANE.w);
   once(LANE.w);
   const lit = once(0);
-  const painted = paintLayer(L, scale, { edge: 1, loose: 0.7, ink: 0.8 }, { view: [0, LANE.top, LANE.w, LANE.h], grain: 0.7 });
-  const out = copy(painted);
-  // mist between the two rows
+  const look = [scale, { edge: 1, loose: 0.7, ink: 0.8 }, { view: [0, LANE.top, LANE.w + SOFT, LANE.h], grain: 0.7 }];
+  const out = part === "ink" ? sketch(L, "#343e5a", ...look) : finished(L, ...look);
   const c = out.getContext("2d");
-  c.globalCompositeOperation = "source-atop";
-  const g = c.createLinearGradient(0, 220 * scale, 0, 676 * scale);
-  g.addColorStop(0, "rgba(38,50,84,.3)");
-  g.addColorStop(1, "rgba(70,84,118,.42)");
+  c.scale(scale, scale);
+  c.translate(0, -LANE.top);
+  if (part !== "ink") {
+    // mist between the two rows
+    c.globalCompositeOperation = "source-atop";
+    const g = c.createLinearGradient(0, 260, 0, 716);
+    g.addColorStop(0, "rgba(38,50,84,.3)");
+    g.addColorStop(1, "rgba(70,84,118,.42)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, LANE.w + SOFT, 704);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    light(out, scale, lit, 0.4, 0, -LANE.top);
+    c.scale(scale, scale);
+    c.translate(0, -LANE.top);
+  }
+  // the cobbles are lost in the dark at the front
+  c.globalCompositeOperation = "destination-out";
+  const dark = c.createLinearGradient(0, 806, 0, 858);
+  dark.addColorStop(0, "rgba(0,0,0,0)");
+  dark.addColorStop(1, "#000");
+  c.fillStyle = dark;
+  c.fillRect(0, 806, LANE.w + SOFT, 60);
+  return stretch(joined(out, scale), scale, k);
+};
+
+const SOFT = 130;
+
+/** The paint runs differently at both ends of the lane: the extra piece on the right goes softly over the left end. */
+function joined(picture, scale) {
+  const w = Math.round(SOFT * scale);
+  const over = canvas(w, picture.height);
+  const c = over.getContext("2d");
+  c.drawImage(picture, -(picture.width - w), 0);
+  c.globalCompositeOperation = "destination-in";
+  const g = c.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, "#000");
+  g.addColorStop(1, "rgba(0,0,0,0)");
   c.fillStyle = g;
-  c.fillRect(0, 0, out.width, 664 * scale);
-  return light(out, scale, lit, 0.4, 0, -LANE.top);
+  c.fillRect(0, 0, w, over.height);
+  const out = canvas(picture.width - w, picture.height);
+  out.getContext("2d").drawImage(picture, 0, 0);
+  out.getContext("2d").drawImage(over, 0, 0);
+  return out;
+}
+
+/** One of the three stretches, with the ends of its neighbours faded out. */
+function stretch(picture, scale, k) {
+  const w = LANE.step + SOFT * 2;
+  const out = canvas(w * scale, LANE.h * scale);
+  const c = out.getContext("2d");
+  const x = (k * LANE.step - SOFT) * scale;
+  for (const turn of [-1, 0, 1]) c.drawImage(picture, Math.round(turn * picture.width - x), 0);
+  c.globalCompositeOperation = "destination-in";
+  const g = c.createLinearGradient(0, 0, out.width, 0);
+  const soft = SOFT / w;
+  for (const [t, a] of [[0, 0], [soft * 0.5, 0.4], [soft, 1], [1 - soft, 1], [1 - soft * 0.5, 0.4], [1, 0]]) g.addColorStop(t, `rgba(0,0,0,${a})`);
+  c.fillStyle = g;
+  c.fillRect(0, 0, out.width, out.height);
+  return out;
 }
 
 // ---- the sign -------------------------------------------------------------------------------------
@@ -386,7 +518,7 @@ export function paintLane(scale) {
 export const SIGN = { w: 400, h: 252 };
 
 /** An iron arm, two chains and a board of plain parchment, where the logo goes. The plain part is x 38 to 362, y 78 to 226. */
-export function paintSign(scale) {
+export const paintSign = (part) => (scale) => {
   const L = layer(Math.max(1.5, scale), 701);
   const { C } = L;
   const IRON = "#4a4754";
@@ -419,7 +551,7 @@ export function paintSign(scale) {
   wash(L, board, "#4a3634", { blots: 9, warm: 0.7, lit: 0.45, dark: 0.45 });
   pen(L, loop(board), 2.6, { over: 5 });
   const face = [[37, 78], [363, 75], [361, 226], [39, 227]];
-  C.fillStyle = "#e9dcc0";
+  C.fillStyle = part === "ink" ? "#b3b5bd" : "#efe1c0"; // the same paper, by moonlight and by lamplight
   trace(C, face);
   C.fill();
   L.I.fillStyle = "#000";
@@ -428,20 +560,23 @@ export function paintSign(scale) {
   L.C.save();
   trace(L.C, face);
   L.C.clip();
-  for (const [x, y] of [[40, 80], [360, 80], [44, 226], [356, 226]]) puddle(L, x, y, 46, 20, "#c9ae86", 0.25, 8);
+  for (const [x, y] of [[40, 80], [360, 80], [44, 226], [356, 226]]) puddle(L, x, y, 46, 20, part === "ink" ? "#8d92a3" : "#c9ae86", 0.25, 8);
   L.C.restore();
   pen(L, loop(face), 1.8, { wob: 0.6 });
   for (const [x, y] of [[30, 70], [370, 68], [31, 234], [369, 233]]) pen(L, ring(x, y, 3, 3, 9), 1.5, { passes: 1, wob: 0.2 });
-  return paintLayer(L, scale, { edge: 0.9, loose: 0.5 }, { view: [0, 0, SIGN.w, SIGN.h], grain: 0.5 });
-}
+  const look = [scale, { edge: 0.9, loose: 0.5 }, { view: [0, 0, SIGN.w, SIGN.h], grain: 0.5 }];
+  if (part !== "ink") return warmed(finished(L, ...look), scale, [-10, 330], 420, 0.34);
+  return sketch(L, "#3a4460", ...look, face);
+};
 
 /** The small plank under it, for the tier. It is stretched to fit its words. */
-export function paintPlank(scale) {
+export const paintPlank = (part) => (scale) => {
   const L = layer(Math.max(1.5, scale), 711);
   for (const x of [60, 240]) for (let k = 0; k < 2; k++) pen(L, ring(x, 7 + k * 9, k ? 2.4 : 4.4, 6, 12), 2, { passes: 1, wob: 0.2 });
   const p = [[8, 22], [292, 19], [294, 74], [10, 77]];
   wash(L, p, "#4a3634", { blots: 9, warm: 0.7, lit: 0.3, dark: 0.35 });
   for (const y of [34, 48, 62]) pen(L, [[16, y], [286, y - 2]], 0.9, { passes: 1, a: 0.45, gap: 0.2 });
   pen(L, loop(p), 2.4, { over: 5 });
-  return paintLayer(L, scale, { edge: 1, loose: 0.5 }, { view: [0, 0, 302, 82], grain: 0.6 });
-}
+  const look = [scale, { edge: 1, loose: 0.5 }, { view: [0, 0, 302, 82], grain: 0.6 }];
+  return part === "ink" ? sketch(L, "#2b3350", ...look) : finished(L, ...look);
+};

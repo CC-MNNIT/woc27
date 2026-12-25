@@ -189,17 +189,33 @@ export const sponsorsSection = {
   soon: "Coming soon", // on the empty shop signs
 };
 
-// HOW TO ADD A SPONSOR: one line each, the biggest first.
+// HOW TO ADD A SPONSOR: one line each, the biggest first. The first one gets the biggest house. Up to 10 look good.
 //   { name: "Company Name", tier: "Gold sponsor", logo: "company-name.svg", href: "https://..." },
 // Logo: put the file the sponsor sent in public/sponsors/. SVG is best; otherwise a PNG or WebP about 600 pixels wide,
-// under 40 KB. It hangs on a light board, so ask for the version made for light backgrounds. Never redraw or recolour it.
+// under 40 KB. It hangs on a light board (grey at first, then cream when its lamp is lit), so ask for the
+// version made for light backgrounds. A wide logo fills the board best. Never redraw or recolour it.
 // Tier: keep it under about 20 letters. Add this year's sponsors only.
 export const sponsors: Sponsor[] = [];
 
 export const faqSection = {
   title: "Owl post", // draft
   intro: "Answers to common questions. Break a seal to read one.", // draft
+  // The last letter. It shows `answer` and the links from `contacts` below, or `soon` while `contacts` is empty.
+  last: {
+    question: "Didn't find your answer?",
+    answer: "Ask us, and an organiser will reply.", // draft
+    soon: "Soon you will be able to ask an organiser. The contact is coming, and it will be in this letter.", // draft
+  },
 };
+
+// HOW TO ADD A CONTACT FOR QUESTIONS: one line each, between the square brackets. One is enough.
+//   { label: "WhatsApp group", href: "https://chat.whatsapp.com/..." },
+//   { label: "Email the organisers", href: "mailto:name@example.com" },
+//   { label: "Message an organiser", href: "https://wa.me/91..." },
+// `label` is what people read and click. `href` is where it goes: for one person's WhatsApp, write 91 and then the
+// 10-digit number, with no spaces.
+// This repo and the site are public. Add someone's number or email only if they agree to it.
+export const contacts: { label: string; href: string }[] = [];
 
 export const faqs: FaqItem[] = [
   {

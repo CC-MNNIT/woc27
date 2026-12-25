@@ -1,80 +1,100 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import { events, eventsSection, rooms } from "@/data/site";
+import type { EventId } from "@/data/types";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 const { labels, title } = eventsSection;
 
-// One room after another down the page. On a laptop scrolling flies in and out of them: styles/walk.css. The arrows and links such as /#devjam only scroll, so this works without JavaScript.
+// What the climb passes on its way up into a room, drawn in art/climb: the stairwell behind, and the wall it is cut into.
+const climbs: Partial<Record<EventId, readonly [name: string, back: string, front: string]>> = {
+  codestart: ["climb-floor", "stairwell", "floor"],
+  turing: ["climb-tower", "spiral", "tower"],
+};
+
+// One room after another down the page. On a laptop scrolling climbs from one up to the next: styles/walk.css. The arrows and links such as /#devjam only scroll, so this works without JavaScript.
 // Flying in from the castle is added on top: lib/scene/fly.ts
 export default function Events() {
   return (
-    <section id="events" className="rooms" aria-label={title}>
+    <section id="events" className="rooms" aria-label={title} style={windowOf("turing", "out")}>
       {events.map((event, i) => {
         const before = events[i - 1];
         const after = events[i + 1];
+        const climb = climbs[event.id];
         return (
-          <Fragment key={event.id}>
-            {before && (
-              <div className="passage" aria-hidden="true" style={{ ...windowOf(before.id, "out"), ...windowOf(event.id, "in") }}>
-                <div className="passage-scene">
-                  <div className="passage-view">
+          <article key={event.id} id={event.id} className="room" tabIndex={-1} aria-labelledby={`${event.id}-name`}>
+            <div className="room-here" aria-hidden="true" />
+            <div className="room-scene">
+              <div className="room-painting">
+                <div className="room-view">
+                  {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                  <img src={`/art/room-${event.id}.webp`} alt="" loading="lazy" decoding="async" />
+                  <RoomStage id={event.id} />
+                </div>
+                {climb && (
+                  <div className={`climb ${climb[0]}`} aria-hidden="true">
+                    <div className="climb-well">
+                      {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                      <img className="climb-back" src={`/art/climb-${climb[1]}.webp`} alt="" loading="lazy" decoding="async" />
+                    </div>
                     {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-                    <img className="castle-picture" src="/art/castle-wide.webp" alt="" loading="lazy" decoding="async" />
+                    <img className="climb-front" src={`/art/climb-${climb[2]}.webp`} alt="" loading="lazy" decoding="async" />
                   </div>
-                </div>
+                )}
               </div>
-            )}
-            <article id={event.id} className="room" tabIndex={-1} aria-labelledby={`${event.id}-name`}>
-              <div className="room-here" aria-hidden="true" />
-              <div className="room-scene">
-                <div className="room-painting">
-                  <div className="room-view">
-                    {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-                    <img src={`/art/room-${event.id}.webp`} alt="" loading="lazy" decoding="async" />
-                    <RoomStage id={event.id} />
-                  </div>
-                </div>
-                <div className="room-sheet">
-                  <p className="story">{event.room}</p>
-                  <h2 id={`${event.id}-name`}>{event.name}</h2>
-                  <p>{event.description}</p>
-                  <dl className="facts">
-                    <dt>{labels.who}</dt>
-                    <dd>{event.who}</dd>
-                    <dt>{labels.size}</dt>
-                    <dd>{event.size}</dd>
-                    <dt>{labels.dates}</dt>
-                    <dd>{event.dates}</dd>
-                  </dl>
-                  <p className="room-actions">
-                    <Link className="button" href={`/?event=${event.id}#register`} aria-label={`${labels.register}: ${event.name}`}>
-                      {labels.register}
-                    </Link>
-                    {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
-                  </p>
-                  <nav className="room-ways" aria-label={rooms.label}>
-                    <BackToCastle />
-                    {before && (
-                      <a href={`#${before.id}`} rel="prev">
-                        <span aria-hidden="true">← </span>
-                        {before.room}
-                      </a>
-                    )}
-                    {after && (
-                      <a href={`#${after.id}`} rel="next">
-                        {after.room}
-                        <span aria-hidden="true"> →</span>
-                      </a>
-                    )}
-                  </nav>
-                </div>
+              <div className="room-sheet">
+                <p className="story">{event.room}</p>
+                <h2 id={`${event.id}-name`}>{event.name}</h2>
+                <p>{event.description}</p>
+                <dl className="facts">
+                  <dt>{labels.who}</dt>
+                  <dd>{event.who}</dd>
+                  <dt>{labels.size}</dt>
+                  <dd>{event.size}</dd>
+                  <dt>{labels.dates}</dt>
+                  <dd>{event.dates}</dd>
+                </dl>
+                <p className="room-actions">
+                  <Link className="button" href={`/?event=${event.id}#register`} aria-label={`${labels.register}: ${event.name}`}>
+                    {labels.register}
+                  </Link>
+                  {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
+                </p>
+                <nav className="room-ways" aria-label={rooms.label}>
+                  <BackToCastle />
+                  {before && (
+                    <a href={`#${before.id}`} rel="prev">
+                      <span aria-hidden="true">← </span>
+                      {before.room}
+                    </a>
+                  )}
+                  {after && (
+                    <a href={`#${after.id}`} rel="next">
+                      {after.room}
+                      <span aria-hidden="true"> →</span>
+                    </a>
+                  )}
+                </nav>
               </div>
-            </article>
-          </Fragment>
+            </div>
+          </article>
         );
       })}
+      <div className="passage passage-out" aria-hidden="true">
+        <div className="passage-scene">
+          <div className="passage-view">
+            {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+            <img className="castle-picture" src="/art/castle-wide.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+          <img className="passage-towers" src="/art/climb-towers.webp" alt="" loading="lazy" decoding="async" />
+          {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+          <img className="passage-near" src="/art/climb-window.webp" alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div className="rooms-frame" aria-hidden="true">
+        <div />
+      </div>
     </section>
   );
 }

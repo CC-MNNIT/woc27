@@ -1,20 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { timeline, timelineSection } from "@/data/site";
-import { MAPS, placeStops, SHAPES, type Shape } from "@/lib/map/layout";
+import { DRAWN, MAPS, placeStops, SHAPES, TIMES, type Shape } from "@/lib/map/layout";
+import { followPen } from "@/lib/map/pen";
 import { dayInIndia, momentOf, reachedAt, stepsAt } from "@/lib/map/road";
 
 const moments = timeline.map((stop) => momentOf(stop.date));
 const spots = placeStops(timeline).placed.map(({ spot }) => spot);
 const APART = { wide: 13, tall: 18 };
-const PACE_MS = 70;
-const LONGEST_MS = 1600;
-/** The page scrolls past invisible mileposts, and each one lets the footprints walk a bit further. */
-const POSTS = 48;
 
 /** Footprints from the edge of the map to today's place, and the lantern that stands there. */
 export default function MapWalk() {
   const host = useRef<HTMLDivElement>(null);
+  const pen = useRef<HTMLSpanElement>(null);
   // Unknown until the browser says what day it is. Until then, and without JavaScript, the whole road is walked.
   const [now, setNow] = useState<number | null>(null);
 
@@ -43,8 +41,9 @@ export default function MapWalk() {
 
   useEffect(() => {
     if (now === null) return;
-    const stops = SHAPES.map((shape) => walk(host.current!.querySelector<HTMLElement>(`.map-prints-${shape}`)!, shape));
-    return () => stops.forEach((stop) => stop());
+    const walks = SHAPES.map((shape) => walk(host.current!.querySelector<HTMLElement>(`.map-prints-${shape}`)!, shape));
+    const stop = followPen(host.current!.closest<HTMLElement>(".map-section")!, pen.current!, (at) => walks.forEach((walk) => walk(at)));
+    return stop;
     // The time itself doesn't matter, only how far the footprints go.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [now === null, wide, tall]);
@@ -61,6 +60,7 @@ export default function MapWalk() {
         {after}
       </p>
       <div ref={host} aria-hidden="true">
+        <span ref={pen} className="map-pen" />
         {SHAPES.map((shape) => {
           const map = MAPS[shape];
           const count = shape === "wide" ? wide : tall;
@@ -92,58 +92,22 @@ export default function MapWalk() {
   );
 }
 
-/** Lets the footprints in `box` appear one after another, as far as the page has been scrolled. Returns a stop function. */
+/** Shows the footprints in `box` one after another. The returned function takes how far the pen is, and they follow a little behind it. */
 function walk(box: HTMLElement, shape: Shape) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const map = MAPS[shape];
   const prints = [...box.children] as HTMLElement[];
-  // A print may appear once the page has reached it. The road also runs sideways, so those further along wait a little longer.
-  const [first, last] = [map.spots[0].at[1], map.spots[9].at[1]];
+  const end = map.prints.length;
   let due = 0;
   const dues = prints.map((_, i) => {
-    const y = map.prints[Math.min(i, map.prints.length - 1)][1];
-    due = Math.max(due, y, first + ((last - first) * i) / map.prints.length);
-    return due / map.h;
+    const at = shape === "wide" ? (i + 1) / end : map.prints[Math.min(i, end - 1)][1] / map.h;
+    due = Math.max(due, at + TIMES.prints[shape]);
+    return due;
   });
-
-  let shown = 0;
-  let goal = 0;
-  let timer = 0;
-  let pace = PACE_MS;
-  const step = () => {
-    timer = 0;
-    if (shown >= goal) return;
-    prints[shown++].dataset.on = "";
-    timer = window.setTimeout(step, pace);
-  };
-
-  const posts = Array.from({ length: POSTS }, (_, i) => {
-    const post = document.createElement("s");
-    post.style.top = `${((i + 1) / POSTS) * 100}%`;
-    return post;
-  });
-  const passed = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        // above the line, or already gone out at the top
-        if (!entry.rootBounds || !entry.boundingClientRect.height || entry.boundingClientRect.top > entry.rootBounds.bottom) continue;
-        const reach = (posts.indexOf(entry.target as HTMLElement) + 1) / POSTS;
-        goal = Math.max(goal, dues.filter((at) => at <= reach).length);
-      }
-      pace = Math.min(PACE_MS, LONGEST_MS / Math.max(1, goal - shown));
-      if (!timer) step();
-    },
-    { rootMargin: "0px 0px -22% 0px" },
-  );
-  box.append(...posts);
-  box.dataset.walking = "";
-  for (const post of posts) passed.observe(post);
-
-  return () => {
-    clearTimeout(timer);
-    passed.disconnect();
-    for (const post of posts) post.remove();
-    delete box.dataset.walking;
-    for (const print of prints) delete print.dataset.on;
+  let shown = prints.length;
+  return (at: number) => {
+    const pen = at * DRAWN[shape];
+    const goal = at >= 1 ? prints.length : dues.filter((due) => due <= pen).length;
+    for (; shown < goal; shown++) delete prints[shown].dataset.off;
+    while (shown > goal) prints[--shown].dataset.off = "";
   };
 }
