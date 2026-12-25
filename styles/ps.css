@@ -1,7 +1,8 @@
-/* The PS book, flat. All pictures in public/book are painted by art/book. */
+/* The PS book, flat. All pictures in public/book are painted by art/book.
+   Next.js keeps pages someone has left in the document, with style="display: none". Hence the :not([style*="none"]). */
 
 /* A new page starts at its top at once, without scrolling there. */
-html:has(.desk) { scroll-behavior: auto; }
+html:has(.desk:not([style*="none"])) { scroll-behavior: auto; }
 
 .desk {
   --u: 1px; /* one unit of the painted frames; smaller on phones */
@@ -24,7 +25,7 @@ html:has(.desk) { scroll-behavior: auto; }
 
 /* The menu is clear over the desk too, even on a page too short to scroll. */
 @supports (animation-timeline: scroll()) {
-  body:has(.desk) .menu::before { opacity: 0; animation-name: menu-over-desk; }
+  body:has(.desk:not([style*="none"])) .menu::before { opacity: 0; animation-name: menu-over-desk; }
 }
 
 @keyframes menu-over-desk {
@@ -37,7 +38,7 @@ html:has(.desk) { scroll-behavior: auto; }
 
 @media (min-width: 68.001rem) {
   .desk { --beside: calc((100% - 76rem) / 4); }
-  .desk:has(.tabs) { --beside: calc((100% - 67rem) / 4); }
+  .desk:has(.tabs:not([style*="none"])) { --beside: calc((100% - 67rem) / 4); }
 
   .desk-candle, .desk-quill {
     display: block;
@@ -67,7 +68,7 @@ html:has(.desk) { scroll-behavior: auto; }
 }
 
 .ps-book { width: min(100% - 7rem, 76rem); }
-.ps-book:has(.tabs) { width: min(100% - 16.5rem, 67rem); }
+.ps-book:has(.tabs:not([style*="none"])) { width: min(100% - 16.5rem, 67rem); }
 
 .leaf {
   position: relative;
@@ -105,7 +106,7 @@ html:has(.desk) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
-.ps-book:has(.tabs) .leaf::after {
+.ps-book:has(.tabs:not([style*="none"])) .leaf::after {
   left: 0;
   width: calc(130 * var(--u));
   margin-left: 0;
@@ -364,8 +365,8 @@ html:has(.desk) { scroll-behavior: auto; }
 ::view-transition { pointer-events: none; }
 
 /* Only the page moves. The desk and the boards are simply there. */
-html:has(.desk)::view-transition-old(root),
-html:has(.desk)::view-transition-new(root) { animation: none; }
+html:has(.desk:not([style*="none"]))::view-transition-old(root),
+html:has(.desk:not([style*="none"]))::view-transition-new(root) { animation: none; }
 
 ::view-transition-group(.leaf-under),
 ::view-transition-group(.leaf-return),
@@ -402,8 +403,8 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- narrower screens: the tabs move to the bottom, in reach of a thumb ---- */
 
 @media (max-width: 68rem) {
-  .desk:has(.tabs) { padding-bottom: 7.5rem; }
-  .ps-book, .ps-book:has(.tabs) { width: calc(100% - 2.5rem); }
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 7.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 2.5rem); }
 
   .tabs {
     position: fixed;
@@ -425,7 +426,7 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 /* ---- too narrow for two pages side by side, or for headings in the margin ---- */
 
 @media (max-width: 60rem) {
-  .ps-book:not(:has(.tabs)) .leaf::after { display: none; }
+  .ps-book:not(:has(.tabs:not([style*="none"]))) .leaf::after { display: none; }
   .spread { columns: auto; }
   .index, .spread-long .index { max-width: 36rem; margin: 2.5rem auto 0; }
 
@@ -437,8 +438,8 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 
 @media (max-width: 48rem) {
   .desk { --u: 0.5px; padding: 5.25rem 0 2.5rem; }
-  .desk:has(.tabs) { padding-bottom: 6.5rem; }
-  .ps-book, .ps-book:has(.tabs) { width: calc(100% - 1.75rem); }
+  .desk:has(.tabs:not([style*="none"])) { padding-bottom: 6.5rem; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: calc(100% - 1.75rem); }
   .leaf { font-size: 1.0625rem; min-height: calc(100svh - 11rem); }
   .leaf h1 { font-size: 2.35rem; }
 
@@ -491,8 +492,8 @@ html:has(.desk)::view-transition-new(root) { animation: none; }
 @media print {
   .menu, .skip-link, .tabs, .leaf::before, .leaf::after, .ps-book::before, .desk::before, .desk-candle, .desk-quill, .title-picture { display: none; }
   html, body, .desk, .leaf { background: none; color: #000; }
-  .desk, .desk:has(.tabs) { min-height: 0; padding: 0; }
-  .ps-book, .ps-book:has(.tabs) { width: auto; }
+  .desk, .desk:has(.tabs:not([style*="none"])) { min-height: 0; padding: 0; }
+  .ps-book, .ps-book:has(.tabs:not([style*="none"])) { width: auto; }
   .leaf { min-height: 0; font-size: 11pt; }
   .spread { columns: auto; padding: 0; }
   .ps { padding: 0; }
