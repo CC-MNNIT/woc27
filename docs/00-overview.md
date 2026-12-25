@@ -116,6 +116,10 @@ The registration, development and final evaluation dates come from the calendar 
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
 | The three rooms are a strip of full-screen paintings right under the castle; flying in is added on top | Swiping, links such as `/#devjam`, search and no JavaScript all keep working, and nobody misses the event details |
 | PS numbers are set in Alegreya Sans, and only the exact address works (`/ps/3`, not `/ps/03`) | In Fell the 0 looks like the letter o. A wrong address shows a page that links to the contents |
+| Sounds are made in code while the page is open, with no sound files | Nothing to download, and nothing to license |
+| The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |
+| On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
+| An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
@@ -130,4 +134,5 @@ The registration, development and final evaluation dates come from the calendar 
 | Who is on this year's team, with photos? | Hide the section. The list in `data/site.ts` is last year's |
 | What are the WhatsApp group links? | Hide the link on the success screen |
 | How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
+| Do CodeStart's results come out before 24 January, since its contest is on the 13th? | The waiting page gives the final evaluation dates for all three events |
 | Who adds the organiser password in Azure? | Must be done before launch |

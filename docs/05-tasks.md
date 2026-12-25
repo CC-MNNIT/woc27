@@ -30,15 +30,15 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 3. Rooms
 
-- [ ] Fly in and out, arrows, links to each room
-- [ ] Workshop
-- [ ] Duelling hall
-- [ ] Library
+- [ ] Fly in and out, arrows, links to each room. Built. On an M2 MacBook, production build: 60 fps while flying and changing rooms, longest frame 17.7 ms, the same with the processor slowed 4x. Ten visits keep the same 5 textures. Checked in Chromium at 1440, 1920, 1280, 1024, 768, 390 and 844×390. Tick this and the three rooms after Safari and a real Android phone
+- [ ] Workshop. Painted and moving, in the measurement above. The painter is in `art/rooms/devjam/`
+- [ ] Duelling hall. Painted and moving, in the measurement above. The painter is in `art/rooms/codestart/`
+- [ ] Library. Painted and moving, in the measurement above. The painter is in `art/rooms/turing/`
 
 ## 4. The rest of the home page
 
 - [ ] Map with footprints
-- [ ] FAQ
+- [ ] FAQ. Built as owl post and checked in Chromium. The art is in `art/post/`. Tick after Safari and a phone
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
 - [ ] Speaker, team and sponsors, hidden until confirmed
 
@@ -60,12 +60,12 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 7. Leaderboard
 
-- [ ] Waiting state
-- [ ] Published state, tested with dummy results
+- [ ] Waiting state. Built and checked in Chromium from 320 to 1920 wide. The hall is in `art/hall/`. Tick after Safari and a phone
+- [ ] Published state. Tested with dummy results in Chromium, ties and long names too. Tick after Safari and a phone
 
 ## 8. Finish
 
-- [ ] Sound, mute button and `docs/credits.md`
+- [ ] Sound, mute button and `docs/credits.md`. Built: silent before the seal breaks, never above a quarter of full volume, and the choice is remembered. Measured in Chromium. Tick after someone listens to it, in Safari too
 - [ ] Link preview picture and text for WhatsApp. Built: the picture is `app/opengraph-image.jpg`, drawn by `art/preview/`. The address in `meta.url` (`data/site.ts`) must be the real one. Tick after sending the live link in WhatsApp
 - [ ] Full quality check on a laptop and a real phone
 - [ ] `ORGANISER_PASSWORD` set in Azure
