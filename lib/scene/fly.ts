@@ -83,11 +83,14 @@ export function flyToBook(view: HTMLElement, spot: HTMLElement, go: () => Promis
       const large = Math.min((room.width * 0.7) / book.width, (room.height * 0.8) / book.height);
       const words = view.closest(".room")!.querySelector(".room-sheet")!;
       return [
-        words.animate({ opacity: [1, 0] }, { duration: IN_MS / 2.5, fill: "forwards" }),
-        view.animate({ transform: ["none", `${middle} scale(${large})`] }, { duration: IN_MS, easing: "cubic-bezier(.5,0,.8,.7)", fill: "forwards" }),
+        words.animate({ opacity: 0 }, { duration: IN_MS / 2.5, fill: "forwards" }),
+        view.animate({ transform: `${middle} scale(${large})` }, { duration: IN_MS, easing: "cubic-bezier(.5,0,.8,.7)", fill: "forwards" }),
       ];
     },
-    go,
+    async () => {
+      await go();
+      view.style.transformOrigin = ""; // the room's own moves are around its middle
+    },
     () => [],
   );
 }
