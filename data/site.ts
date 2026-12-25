@@ -434,6 +434,9 @@ export const organisersPage = {
     },
     yes: "Yes",
     no: "No",
+  },
+};
+
 // The PS book. The problems themselves are in data/problems.ts.
 export const psPage = {
   title: "Problem Statements",
