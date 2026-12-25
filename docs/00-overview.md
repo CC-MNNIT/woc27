@@ -135,6 +135,9 @@ The registration, development and final evaluation dates come from the calendar 
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
 | Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
+| The sky turns from night to sunrise as the form comes near, and the shut admission book waits there until registration opens. It counts the days in words, in India time, and its candle burns down one ring a day | The bottom of the page has something to look at before 7 January |
+| After registering, a window lights in the castle by the form. Windows are shared by several teams, and only that browser remembers which one is lit | No team's details are sent to other visitors |
+| Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
