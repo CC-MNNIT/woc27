@@ -1,5 +1,6 @@
 import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
+import { hero } from "@/data/site";
 
 export default function Hero() {
   return (
@@ -23,42 +24,42 @@ export default function Hero() {
       <Logo width={190} className="hero-logo relative z-10" priority />
       <div className="hero-copy">
         <p className="hero-kicker">
-          <Icon name="star" size={11} /> COMPUTER CODING CLUB PRESENTS{" "}
+          <Icon name="star" size={11} /> {hero.kicker}{" "}
           <Icon name="star" size={11} />
         </p>
         <p className="hero-edition">
-          THE WIZARDING EDITION <span>·</span> 2027
+          {hero.edition} <span>·</span> {hero.year}
         </p>
         <h1>
-          WEEKEND
+          {hero.titleTop}
           <br />
-          <em>OF CODE</em>
+          <em>{hero.titleBottom}</em>
         </h1>
         <div className="hero-rule">
           <span />
-          <b>10.0</b>
+          <b>{hero.version}</b>
           <span />
         </div>
         <p className="hero-tagline">
-          A little curiosity. A lot of courage.
+          {hero.taglineLine1}
           <br />
-          <strong>And a world of things to create.</strong>
+          <strong>{hero.taglineStrong}</strong>
         </p>
         <div className="hero-actions">
-          <a className="button button-gold" href="#register">
-            Enter the great hall <Icon name="arrowUp" size={15} />
+          <a className="button button-gold" href={hero.primaryCta.href}>
+            {hero.primaryCta.label} <Icon name="arrowUp" size={15} />
           </a>
-          <a className="text-link" href="#story">
-            Discover the story <Icon name="arrowDown" size={15} />
+          <a className="text-link" href={hero.secondaryCta.href}>
+            {hero.secondaryCta.label} <Icon name="arrowDown" size={15} />
           </a>
         </div>
       </div>
       <div className="hero-bottom">
-        <span>ALL GREAT THINGS BEGIN WITH A QUESTION</span>
-        <a className="coords" href="https://www.google.com/maps?q=25.493553,81.862371" target="_blank" rel="noreferrer">25.493553° N, 81.862371° E</a>
+        <span>{hero.bottomNote}</span>
+        <a className="coords" href={hero.coordinates.href} target="_blank" rel="noreferrer">{hero.coordinates.label}</a>
       </div>
       <div className="hero-side-note">
-        MNNIT ALLAHABAD <i /> INDIA
+        {hero.sideNotePlace} <i /> {hero.sideNoteCountry}
       </div>
     </section>
   );

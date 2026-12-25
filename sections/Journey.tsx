@@ -1,19 +1,19 @@
 import Icon from "@/components/Icon";
 import SectionHeading from "@/components/SectionHeading";
-import { journey } from "@/data/site";
+import { journey, journeySection } from "@/data/site";
 export default function Journey() {
   return (
     <section className="journey section-pad" id="journey">
       <SectionHeading
-        eyebrow="THE PROPHECY"
+        eyebrow={journeySection.eyebrow}
         title={
           <>
-            Every legend has
+            {journeySection.title}
             <br />
-            <em>a beginning.</em>
+            <em>{journeySection.emphasis}</em>
           </>
         }
-        description="Your journey through WOC 10.0, from the first invitation to the final reveal."
+        description={journeySection.description}
       />
       <div className="journey-track">
         {journey.map((item) => (
@@ -32,8 +32,8 @@ export default function Journey() {
       <div className="journey-note">
         <Icon name="feather" size={24} />
         <p>
-          The calendar is being written. <b>Follow our official channels</b> for
-          confirmed dates and announcements.
+          {journeySection.noteBefore} <b>{journeySection.noteBold}</b>{" "}
+          {journeySection.noteAfter}
         </p>
       </div>
     </section>

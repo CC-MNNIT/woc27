@@ -1,19 +1,14 @@
 "use client";
-import type { IconName } from "@/data/types";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Icon from "@/components/Icon";
 import SectionHeading from "@/components/SectionHeading";
+import { trial } from "@/data/site";
 
 type Phase = "idle" | "watch" | "cast" | "over";
 
-const RUNES: { name: string; icon: IconName; color: string; tone: number }[] = [
-  { name: "Flame", icon: "cauldron", color: "#c4553f", tone: 262 },
-  { name: "Quill", icon: "feather", color: "#c7a56a", tone: 330 },
-  { name: "Vision", icon: "orb", color: "#9a8bb8", tone: 392 },
-  { name: "Wisdom", icon: "book", color: "#7f9b83", tone: 523 },
-];
-const RANKS: [number, string][] = [[0, "Novice"], [3, "Apprentice"], [6, "Spellcaster"], [10, "Archmage"]];
+const RUNES = trial.runes;
+const RANKS = trial.ranks;
 const BEST_KEY = "woc27-trial-best";
 
 const NUMERALS = ["I", "II", "III", "IV"];
@@ -97,16 +92,11 @@ export default function SpellTrial() {
     nextRound();
   };
 
-  const status = {
-    idle: "Watch the runes glow, then repeat the spell.",
-    watch: "Watch closely…",
-    cast: "Your turn. Cast the spell.",
-    over: `The spell broke. You earned the rank of ${rankFor(score)}.`,
-  }[phase];
+  const status = phase === "over" ? trial.status.over.replace("{rank}", rankFor(score)) : trial.status[phase];
 
   return (
     <section className="trial section-pad" id="trial">
-      <SectionHeading eyebrow="THE MEMORY DUEL" title={<>Test your<br /><em>spellcraft.</em></>} description="Each round adds one rune. How long can you hold the spell?" />
+      <SectionHeading eyebrow={trial.eyebrow} title={<>{trial.title}<br /><em>{trial.emphasis}</em></>} description={trial.description} />
       <div className="trial-board">
         <output className="trial-status">{status}</output>
         <div className="trial-runes">
@@ -120,12 +110,12 @@ export default function SpellTrial() {
           ))}
         </div>
         <dl className="trial-score">
-          {[["Round", score], ["Best", best], ["Rank", rankFor(best)]].map(([label, value]) => (
+          {[[trial.scoreLabels.round, score], [trial.scoreLabels.best, best], [trial.scoreLabels.rank, rankFor(best)]].map(([label, value]) => (
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
         {(phase === "idle" || phase === "over") && (
-          <button className="button button-gold" onClick={start}>{phase === "over" ? "Try again" : "Begin the duel"}</button>
+          <button className="button button-gold" onClick={start}>{phase === "over" ? trial.retryButton : trial.startButton}</button>
         )}
       </div>
     </section>
