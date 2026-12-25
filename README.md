@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WOC '27
 
-## Getting Started
+Website for WOC '27. Next.js 16 (App Router, TypeScript, Tailwind) with MongoDB via Mongoose (Azure Cosmos DB for MongoDB in production). Deployed to Azure Container Apps.
 
-First, run the development server:
+## Getting started
+
+You need Node 24, Docker, and Git.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone git@github.com:CC-MNNIT/woc27.git
+cd woc27
+npm install
+docker compose up -d        # local MongoDB on localhost:27017
+cp .env.example .env        # points the app at local MongoDB
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How we work
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Never push to `main`.** Every push to `main` deploys to production.
+- **Branch for everything.** `git switch -c feat/team-registration` (or `fix/...`, `chore/...`), push it, open a pull request, get a review, merge.
+- **One change per commit.** Each commit does one thing and has a short message that says what, e.g. `Add team registration form`. Don't mix a feature, a refactor and a formatting pass in one commit.
+- **Small PRs.** Easier to review, easier to revert.
+- **Before you push:** `npm run lint && npm run typecheck && npm run build`. CI runs lint and typecheck on every push to `main`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project layout
 
-## Learn More
+| Path | What it is |
+|---|---|
+| `app/` | Pages, layouts, Route Handlers (Next.js App Router) |
+| `db/index.ts` | The database connection: `connectDB()` |
+| `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
+| `public/` | Static files |
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`db/index.ts` exports `connectDB()`. Call it before using a model. Use the database only in server code (Server Components, Route Handlers, Server Actions), never in a `"use client"` file.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```ts
+import { connectDB } from "@/db";
+import { Team } from "@/db/models/team";
 
-## Deploy on Vercel
+await connectDB();
+const teams = await Team.find().lean();
+await Team.create({ name: "Team Rocket", members: [{ name: "Jessie", email: "j@x.com" }] });
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Adding a model: copy the template in `db/models/README.md` into `db/models/<name>.ts`. No migrations; MongoDB creates collections on first write.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Production runs on Azure Cosmos DB for MongoDB, which supports most but not all MongoDB features:
+
+- Store things that belong together in one document (a team with its members), since there are no joins.
+- Sorting on a field needs an index on it (`schema.index({ createdAt: -1 })`).
+- Unique indexes (e.g. on email) only work if created before the collection has data. Add them with the model, not later.
+
+To reset your local database: `docker compose down -v && docker compose up -d`.
+
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run lint` | Oxlint |
+| `npm run typecheck` | Generate Next.js types, then `tsc` |
+
+## Deployment
+
+Merging to `main` builds a Docker image and deploys it to Azure Container Apps (`.github/workflows/deploy.yml`). It takes about 2 minutes. Production secrets (like `DATABASE_URL`) live in Azure, not in the repo; never commit a `.env` file.

@@ -1,3 +1,27 @@
+# Agent instructions
+
+Read `README.md` first: setup, layout, and the database workflow are there.
+
+## Git rules (strict)
+
+- Never commit or push to `main`. Every push to `main` deploys to production. Before any commit, check `git branch --show-current`; if it says `main`, create a branch first: `git switch -c <type>/<short-name>` (`feat/`, `fix/`, `chore/`).
+- One logical change per commit. Don't bundle unrelated edits, refactors or formatting into a commit. Commit message: short imperative summary, e.g. `Add team registration form`.
+- Never force-push, rewrite history, or merge pull requests. Open a PR and leave merging to a human.
+- Do not add `Co-Authored-By` trailers or "Generated with ..." lines to commits or PRs.
+- Never commit `.env` or any secret. Only `.env.example` is committed.
+
+## Database
+
+- MongoDB via Mongoose. Production is Azure Cosmos DB for MongoDB.
+- The connection is `db/index.ts`: `await connectDB()` before using any model. Don't call `mongoose.connect` anywhere else.
+- Models live in `db/models/`, one per file, following `db/models/README.md` (keep the `models.X ||` guard).
+- Use the database only in server code (Server Components, Route Handlers, Server Actions), never in `"use client"` files.
+- Cosmos DB limits: no joins (embed related data), sorts need an index, unique indexes must be defined with the model before data exists.
+
+## Before finishing
+
+Run `npm run lint && npm run typecheck && npm run build`. All three must pass.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
