@@ -1,174 +1,185 @@
-import type { IconName } from "./types";
+import type { EventInfo, FaqItem, IconName, TimelineStop } from "./types";
 
 // ALL text and content shown on the website lives in this file: edit here, not in components.
-// Headings are split as { title, emphasis }: `emphasis` is the italic second line.
-// Dates, registration URLs, prizes and 2027-specific rules are intentionally marked TBA
-// until the organisers publish the official details.
+// The one exception, planned in docs/03-features.md, is long lists: the problem statements and the results.
+// Lines marked "draft" are suggestions the club can change.
 
 export const meta = {
-  title: "Weekend of Code 10.0 | The Wizarding Edition",
+  title: "Weekend of Code 10.0 | Computer Coding Club, MNNIT Allahabad",
   description:
-    "A new chapter of Weekend of Code by Computer Coding Club, MNNIT Allahabad. Enter the arena, build boldly, and make a little magic.",
-  keywords: ["Weekend of Code", "WOC", "MNNIT", "hackathon", "coding", "Computer Coding Club"],
+    "Three events for first and second-year students of MNNIT Allahabad: DevJam, CodeStart and Turing's Playground. Registration is open from 7 to 13 January 2027.",
+  keywords: ["Weekend of Code", "WOC", "WOC 10.0", "MNNIT", "Computer Coding Club", "DevJam", "CodeStart", "Turing's Playground"],
   ogTitle: "Weekend of Code 10.0",
-  ogDescription: "The Wizarding Edition — your next chapter begins here.",
+  ogDescription: "Some spells compile. Registration is open from 7 to 13 January 2027.",
 };
 
 export const brand = {
   name: "Weekend of Code",
-  navShort: "WOC",
-  navTagline: "10.0 · MNNIT",
-  navCta: "Get the invitation",
+  short: "WOC 10.0",
+  tagline: "Some spells compile.",
+  club: "Computer Coding Club",
+  place: "MNNIT Allahabad",
+};
+
+export const menu = {
+  links: [
+    { label: "Events", href: "/#events" },
+    { label: "Timeline", href: "/#timeline" },
+    { label: "Problem Statements", href: "/ps" },
+    { label: "Leaderboard", href: "/leaderboard" },
+  ],
+  register: { label: "Register", href: "/#register" },
   // Screen-reader labels
-  navLabel: "Main navigation",
-  menuOpen: "Open menu",
-  menuClose: "Close menu",
+  label: "Main menu",
+  open: "Open menu",
+  close: "Close menu",
+  skipToContent: "Skip to content",
 };
 
-export const hero = {
-  kicker: "COMPUTER CODING CLUB PRESENTS",
-  edition: "THE WIZARDING EDITION",
-  year: "2027",
-  titleTop: "WEEKEND",
-  titleBottom: "OF CODE",
-  version: "10.0",
-  taglineLine1: "A little curiosity. A lot of courage.",
-  taglineStrong: "And a world of things to create.",
-  primaryCta: { label: "Enter the great hall", href: "#register" },
-  secondaryCta: { label: "Discover the story", href: "#story" },
-  bottomNote: "ALL GREAT THINGS BEGIN WITH A QUESTION",
-  coordinates: { label: "25.493553° N, 81.862371° E", href: "https://www.google.com/maps?q=25.493553,81.862371" },
-  sideNotePlace: "MNNIT ALLAHABAD",
-  sideNoteCountry: "INDIA",
+// Draft
+export const letter = {
+  greeting: "Dear coder,",
+  lines: ["The castle opens its doors on the seventh of January.", "Come with an idea, or come to find one."],
+  prompt: "Break the seal",
+  skip: "Skip",
 };
 
-export const story = {
-  eyebrow: "A NOTE FROM THE HEADMASTER",
-  title: "The magic is",
-  emphasis: "in the making.",
-  lead: "Every great journey begins with a blank page — and the courage to write the first line.",
-  body: "Weekend of Code is a celebration of the makers, thinkers, and tinkerers who believe technology can shape a better tomorrow. Across challenges in code, product building, and intelligent systems, WOC invites you to learn deeply, build fearlessly, and discover what you are capable of.",
-  signatureMark: "W",
-  signatureName: "Computer Coding Club",
-  signaturePlace: "MNNIT Allahabad",
-  bookTitle: "ARS",
-  bookTitleItalic: "CREANDI",
-  bookSubtitle: "THE ART OF MAKING",
-  artCaptionLeft: "VOL. X",
-  artCaptionRight: "THE ART OF POSSIBILITY",
-  pillars: [
-    {
-      icon: "book",
-      title: "Learn by doing",
-      text: "Go beyond tutorials. Explore unfamiliar ideas, make mistakes, and leave with skills you can carry forward.",
-    },
-    {
-      icon: "compass",
-      title: "Find your people",
-      text: "Meet fellow builders, problem-solvers, and curious minds who make the journey worth taking.",
-    },
-    {
-      icon: "feather",
-      title: "Make it matter",
-      text: "Turn imagination into something tangible. The best ideas are the ones you bring to life.",
-    },
-  ] as { icon: IconName; title: string; text: string }[],
+export const castle = {
+  title: "Weekend of Code",
+  edition: "10.0",
+  tagline: brand.tagline,
+  dates: "Registration 7 to 13 January, closes 5 PM",
+  place: "MNNIT Allahabad",
+  register: { label: "Register", href: "/#register" },
 };
 
-export const challengesSection = {
-  eyebrow: "CHOOSE YOUR QUEST",
-  title: "Three paths.",
-  emphasis: "One extraordinary journey.",
-  description: "Different disciplines. Different ways to shine. Find the challenge that calls to you.",
-  cardLabel: "CHALLENGE",
-  footnote: "DevJam is for first-years; CodeStart and Turing’s Playground are for first- and second-years.",
+export const eventsSection = {
+  title: "Three rooms are lit",
+  labels: { who: "Who can join", size: "Team size", dates: "Dates", register: "Register" },
 };
 
-export const journeySection = {
-  eyebrow: "THE PROPHECY",
-  title: "Every legend has",
-  emphasis: "a beginning.",
-  description: "Your journey through WOC 10.0, from the first invitation to the final reveal.",
-  noteBefore: "The calendar is being written.",
-  noteBold: "Follow our official channels",
-  noteAfter: "for confirmed dates and announcements.",
-};
-
-export const trial = {
-  eyebrow: "THE MEMORY DUEL",
-  title: "Test your",
-  emphasis: "spellcraft.",
-  description: "Each round adds one rune. How long can you hold the spell?",
-  status: {
-    idle: "Watch the runes glow, then repeat the spell.",
-    watch: "Watch closely…",
-    cast: "Your turn. Cast the spell.",
-    // {rank} is replaced with the player's rank.
-    over: "The spell broke. You earned the rank of {rank}.",
+export const events: EventInfo[] = [
+  {
+    id: "devjam",
+    name: "DevJam",
+    room: "The workshop",
+    description:
+      "A development-focused event exclusively for first-year students. Channel your creativity to build impactful projects and learn new technologies.",
+    years: [1],
+    who: "1st year only",
+    team: { min: 2, max: 4 },
+    size: "2 to 4",
+    dates: "Development from 14 January, 9 AM, to 23 January. Final evaluation on 24 and 25 January.",
   },
-  scoreLabels: { round: "Round", best: "Best", rank: "Rank" },
-  startButton: "Begin the duel",
-  retryButton: "Try again",
-  runes: [
-    { name: "Flame", icon: "cauldron", color: "#c4553f", tone: 262 },
-    { name: "Quill", icon: "feather", color: "#c7a56a", tone: 330 },
-    { name: "Vision", icon: "orb", color: "#9a8bb8", tone: 392 },
-    { name: "Wisdom", icon: "book", color: "#7f9b83", tone: 523 },
-  ] as { name: string; icon: IconName; color: string; tone: number }[],
-  // [minimum score, rank name]
-  ranks: [[0, "Novice"], [3, "Apprentice"], [6, "Spellcaster"], [10, "Archmage"]] as [number, string][],
-};
+  {
+    id: "codestart",
+    name: "CodeStart",
+    room: "The duelling hall",
+    description:
+      "A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.",
+    years: [1, 2],
+    who: "1st and 2nd year",
+    team: { min: 1, max: 3 },
+    size: "1 to 3",
+    dates: "Contest on Codeforces, 13 January, 8 PM.",
+  },
+  {
+    id: "turing",
+    name: "Turing's Playground",
+    room: "The library",
+    description:
+      "An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.",
+    years: [1, 2],
+    who: "1st and 2nd year",
+    team: { min: 2, max: 4 },
+    size: "2 to 4",
+    dates: "Development from 14 January, 9 AM, to 23 January. Final evaluation on 24 and 25 January.",
+  },
+];
 
-export const teamSection = {
-  eyebrow: "THE FACULTY",
-  title: "The people",
-  emphasis: "behind the magic.",
-  description: "The organisers who keep the candles lit.",
-};
+export const timelineSection = { title: "The road through January" };
 
-export const rulesSection = {
-  eyebrow: "THE HOUSE RULES",
-  title: "Read this",
-  emphasis: "before you enter.",
-  rules: [
-    { icon: "book", title: "Enrolled students", text: "DevJam is for first years. CodeStart and Turing’s Playground are for first and second years." },
-    { icon: "star", title: "Free to enter", text: "There is no fee, but registration on the official platform is mandatory." },
-    { icon: "duel", title: "Enter more than one", text: "Join every challenge you are eligible for, and plan your time across them." },
-    { icon: "compass", title: "Finals on campus", text: "The opening ceremony is online. Final evaluations and prizes are at MNNIT Allahabad." },
-  ] as { icon: IconName; title: string; text: string }[],
-};
+// `date` is the day in India (used to work out what has passed); `when` is what people read.
+export const timeline: TimelineStop[] = [
+  { date: "2027-01-07", when: "7 January", title: "Registration opens" },
+  { date: "2027-01-12", when: "12 January, 7 PM, online", title: "Inaugural ceremony" },
+  { date: "2027-01-13", when: "13 January, 5 PM", title: "Registration closes", note: true },
+  { date: "2027-01-13", when: "13 January, 8 PM", title: "CodeStart contest" },
+  { date: "2027-01-14", when: "14 January, 9 AM", title: "Development period starts" },
+  { date: "2027-01-17", when: "17 January", title: "Mentors announced" },
+  { date: "2027-01-19", when: "19 January", title: "Mid evaluation" },
+  { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
+];
 
-export const patrons = {
-  eyebrow: "HONOURED GUESTS",
-  title: "Seats at",
-  emphasis: "the high table.",
-  description: "Our speaker and sponsors will be revealed soon.",
-  slots: ["Guest speaker", "Title patron", "Platform partner"],
-  slotStatus: "To be announced",
-};
+export const faqSection = { title: "Owl post" };
 
-export const faqSection = {
-  eyebrow: "A FEW THINGS TO KNOW",
-  title: "Curious minds",
-  emphasis: "ask good questions.",
-  description: "A quick guide before you step through the door.",
-};
+export const faqs: FaqItem[] = [
+  {
+    question: "What is Weekend of Code?",
+    answer:
+      "Weekend of Code is MNNIT Allahabad's flagship coding event, run by the Computer Coding Club. It has three events: DevJam (development), CodeStart (competitive programming) and Turing's Playground (AI/ML).",
+  },
+  {
+    question: "Who can participate?",
+    answer:
+      "Only students of MNNIT Allahabad. DevJam is for 1st years. CodeStart and Turing's Playground are for 1st and 2nd years. You register with your college email.",
+  },
+  {
+    question: "How big can a team be?",
+    answer: "DevJam: 2 to 4 members. CodeStart: 1 to 3. Turing's Playground: 2 to 4. The leader counts as a member.",
+  },
+  {
+    question: "Is there a registration fee?",
+    answer: "No, it is free. You still have to register, before 13 January, 5 PM.",
+  },
+  {
+    question: "Can I join more than one event?",
+    answer: "Yes, every event your year can join. You can only be in one team for each event.",
+  },
+  {
+    question: "Is it online or on campus?",
+    answer:
+      "Both. The inaugural ceremony is online. The final evaluation is on campus, on 24 and 25 January.",
+  },
+  {
+    question: "Where is the CodeStart contest held?",
+    answer: "On Codeforces, on 13 January at 8 PM. Every member needs a Codeforces handle to register.",
+  },
+  {
+    question: "Where are the problem statements?",
+    answer:
+      "On the Problem Statements page. They are only for Turing's Playground. Choose one before you register, because the form asks for its number.",
+  },
+  {
+    question: "Will there be mentors?",
+    answer: "Yes, for DevJam and Turing's Playground. They are announced on 17 January.",
+  },
+  {
+    question: "What are the prizes?",
+    answer: "Prizes, certificates and recognition for the winners. The organisers will announce the details.",
+  },
+  {
+    question: "I made a mistake in my registration. How do I fix it?",
+    answer: "Contact an organiser and tell them your team ID. You can't edit a registration yourself.",
+  },
+  {
+    question: "How do I stay updated?",
+    answer: "Follow us on LinkedIn, Instagram and Discord. The links are at the bottom of this page.",
+  },
+];
 
-export const invitation = {
-  eyebrow: "THE OWL POST",
-  title: "Your next chapter",
-  emphasis: "is waiting.",
-  text: "Registrations and the official WOC 10.0 rulebook will be announced soon. Keep an eye on the skies.",
-  button: "Registration opens soon",
+export const registerSection = {
+  title: "Sign the admission book",
+  notOpen: "Registration opens on 7 January 2027.",
+  closes: "It closes on 13 January at 5 PM, for all three events.",
 };
 
 export const footer = {
-  brandName: "WEEKEND OF CODE",
-  brandTagline: "10.0 · THE WIZARDING EDITION",
-  creditLine1: "Made with curiosity & a little bit of magic",
-  creditLine2: "by Computer Coding Club, MNNIT Allahabad.",
-  copyright: "© 2027 COMPUTER CODING CLUB, MNNIT",
-  backToTop: "BACK TO THE TOP ↑",
+  links: [
+    { label: "Problem Statements", href: "/ps" },
+    { label: "Leaderboard", href: "/leaderboard" },
+  ],
+  label: "Footer",
 };
 
 export const socials: { label: string; href: string; icon: IconName }[] = [
@@ -177,125 +188,8 @@ export const socials: { label: string; href: string; icon: IconName }[] = [
   { label: "GitHub", href: "https://github.com/CC-MNNIT/", icon: "github" },
   { label: "Discord", href: "https://discord.com/invite/kdmEqqGjgC", icon: "discord" },
 ];
-export const navigation = [
-  { label: "The Story", href: "#story" },
-  { label: "Challenges", href: "#challenges" },
-  { label: "The Journey", href: "#journey" },
-  { label: "The Duel", href: "#trial" },
-  { label: "Team", href: "#team" },
-  { label: "FAQ", href: "#faq" },
-];
 
-export const challenges: { number: string; name: string; house: string; type: string; description: string; detail: string; accent: string; icon: IconName }[] = [
-  {
-    number: "01",
-    name: "CodeStart",
-    house: "The Sorting Hall",
-    type: "Competitive programming",
-    description:
-      "Sharpen your logic, master the clock, and turn difficult problems into elegant solutions.",
-    detail: "1st & 2nd year · Current students",
-    accent: "#c69a55",
-    icon: "duel",
-  },
-  {
-    number: "02",
-    name: "DevJam",
-    house: "The Room of Requirement",
-    type: "Product & development",
-    description:
-      "Find a problem worth solving. Design, build, and present something people would love to use.",
-    detail: "1st year only · Current students",
-    accent: "#7f9b83",
-    icon: "cauldron",
-  },
-  {
-    number: "03",
-    name: "Turing's Playground",
-    house: "The Restricted Section",
-    type: "AI & machine learning",
-    description:
-      "Experiment with intelligent systems, explore the unknown, and bring ambitious ideas to life.",
-    detail: "1st & 2nd year · Current students",
-    accent: "#9a8bb8",
-    icon: "orb",
-  },
-];
-
-export const journey = [
-  {
-    step: "I",
-    title: "The Invitation",
-    description: "Registration opens and the call goes out to curious minds.",
-    date: "Date to be announced",
-  },
-  {
-    step: "II",
-    title: "The First Trial",
-    description:
-      "Kick off the season with the opening ceremony and the first challenge.",
-    date: "Date to be announced",
-  },
-  {
-    step: "III",
-    title: "The Making",
-    description:
-      "Teams learn, experiment, build, and turn early sparks into working ideas.",
-    date: "Date to be announced",
-  },
-  {
-    step: "IV",
-    title: "The Final Chapter",
-    description:
-      "Present your work, celebrate the craft, and meet the people behind the magic.",
-    date: "Date to be announced",
-  },
-];
-
-export const faqs = [
-  {
-    question: "What is Weekend of Code?",
-    answer:
-      "Weekend of Code is MNNIT Allahabad's flagship coding event, hosted by the Computer Coding Club. It features three challenges: DevJam (development for first-year students), CodeStart (competitive programming), and Turing's Playground (AI/ML).",
-  },
-  {
-    question: "Who can participate?",
-    answer:
-      "DevJam is exclusively for first-year students. CodeStart and Turing's Playground are open to first- and second-year students. All participants must be currently enrolled in an educational institution.",
-  },
-  {
-    question: "Is there a registration fee?",
-    answer:
-      "No. Participation in Weekend of Code is completely free. Registration is mandatory through the official registration platform.",
-  },
-  {
-    question: "Can I participate in more than one challenge?",
-    answer:
-      "Yes. You can register for multiple challenges — CodeStart, DevJam and Turing's Playground — based on your eligibility. Make sure you can manage the timelines effectively.",
-  },
-  {
-    question: "Will the event be online or offline?",
-    answer:
-      "Weekend of Code includes both online and offline components. The inaugural ceremony will be online, while final evaluations and prize distribution will be conducted offline at MNNIT Allahabad.",
-  },
-  {
-    question: "What are the prizes?",
-    answer:
-      "Winners will receive prizes, certificates and recognition. Detailed prize information will be announced by the organisers. Top performers may also receive mentorship opportunities.",
-  },
-  {
-    question: "Will mentorship be available?",
-    answer:
-      "Yes. Experienced mentors will guide participants throughout the development period for DevJam and Turing's Playground. Mentor details will be announced separately.",
-  },
-  {
-    question: "How do I stay updated?",
-    answer:
-      "Follow Weekend of Code and the Computer Coding Club on LinkedIn, Instagram and Discord. Important announcements and deadlines will also be shared on this website.",
-  },
-];
-
-// Carried over from the WOC26 repo. Update to this year's team before launch.
+// Last year's list. The team section stays hidden until this year's list and photos are confirmed.
 export const team: { name: string; linkedin?: string; instagram?: string }[] = [
   {
     "name": "Shourya Mishra",
