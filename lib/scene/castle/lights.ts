@@ -43,7 +43,7 @@ export class Lights {
   private always: number;
   private lit = 0;
 
-  /** `panes` starts with the rooms and lamps, then the ordinary windows in the order teams light them. */
+  /** `panes` starts with the rooms and lamps, then the ordinary windows in the order they light up. */
   constructor(private panes: Pane[], [x, y, width, height]: number[]) {
     this.canvas.width = Math.round(width * SCALE);
     this.canvas.height = Math.round(height * SCALE);
@@ -54,9 +54,9 @@ export class Lights {
     for (; this.lit < this.always; this.lit++) this.light(panes[this.lit]);
   }
 
-  /** Lights windows until `teams` of them are on. Returns true if the picture changed. */
-  show(teams: number) {
-    const target = Math.min(this.always + Math.floor(teams), this.panes.length);
+  /** Lights this part of the ordinary windows, from 0 to 1. Returns true if the picture changed. */
+  show(part: number) {
+    const target = this.always + Math.floor(part * (this.panes.length - this.always));
     if (target <= this.lit) return false;
     for (; this.lit < target; this.lit++) this.light(this.panes[this.lit]);
     return true;

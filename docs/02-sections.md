@@ -27,8 +27,7 @@ Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long 
 
 - **Text:** Weekend of Code 10.0. "Some spells compile." Registration closes on 13 January at 5 PM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
-- **Windows:** the castle starts nearly dark. **Every team that registers lights one window.** The browser only ever receives the number of teams, never their details.
-- If there are more teams than windows, the castle is simply full.
+- **Windows:** every window is lit, for everyone. A team lights its own window in the castle at the end of the page.
 - **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
 
 Three places are always lit, and can be clicked:

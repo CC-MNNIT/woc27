@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { registerSection } from "@/data/site";
-import { getLit, placeOf, serverLit, subscribeLit } from "@/lib/registration/windows";
+import { getLit, serverLit, subscribeLit } from "@/lib/registration/windows";
 import places from "@/public/art/sunrise-windows.json";
 
 /**
@@ -23,28 +23,26 @@ export default function Sunrise() {
   );
 }
 
-/** The windows of the teams registered in this browser. They are lit only here: nobody else sees which ones they are. */
+/** The windows of the teams registered in this browser. They are lit only here: nobody else sees them. */
 function TeamWindows() {
-  const { windows, waiting, newest } = useSyncExternalStore(subscribeLit, getLit, serverLit);
-  const lit = windows.filter((name) => name !== waiting && placeOf(name, places));
-  if (!lit.length) return null;
+  const { events, waiting, newest } = useSyncExternalStore(subscribeLit, getLit, serverLit);
+  const lit = events.filter((event) => event !== waiting).length;
   return (
     <>
-      {lit.map((name) => (
-        <WindowLight key={name} at={placeOf(name, places)!} isNew={name === newest} />
-      ))}
-      <p className="dawn-note">{lit.length > 1 ? registerSection.castleNote.many : registerSection.castleNote.one}</p>
+      {events.map((event, i) => places[i] && <WindowLight key={event} number={i + 1} at={places[i]} state={event === waiting ? "waiting" : event === newest ? "new" : "lit"} />)}
+      {lit > 0 && <p className="dawn-note">{lit > 1 ? registerSection.castleNote.many : registerSection.castleNote.one}</p>}
     </>
   );
 }
 
-function WindowLight({ at: [x, y], isNew }: { at: number[]; isNew: boolean }) {
+/** The light is on the page, unseen, while it waits, so that its picture is ready in time. */
+function WindowLight({ number, at: [left, top, width], state }: { number: number; at: number[]; state: "waiting" | "new" | "lit" }) {
   const light = useRef<HTMLSpanElement>(null);
 
   // A new window waits until it can be seen, so nobody misses it.
   useEffect(() => {
     const element = light.current!;
-    if (!isNew) return;
+    if (state !== "new") return;
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       element.dataset.new = "lit";
@@ -52,7 +50,14 @@ function WindowLight({ at: [x, y], isNew }: { at: number[]; isNew: boolean }) {
     });
     seen.observe(element);
     return () => seen.disconnect();
-  }, [isNew]);
+  }, [state]);
 
-  return <span ref={light} className="dawn-window" data-new={isNew ? "dark" : undefined} style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />;
+  return (
+    <span
+      ref={light}
+      className="dawn-window"
+      data-new={state === "lit" ? undefined : "dark"}
+      style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${width * 100}%`, backgroundImage: `url("/art/sunrise-window-${number}.webp")` }}
+    />
+  );
 }

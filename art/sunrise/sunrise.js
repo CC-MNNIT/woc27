@@ -102,7 +102,7 @@ vec3 land(vec2 p, float g){
   float low=smoothstep(720.,806.,p.y+(fbm(p*vec2(.006,.02)+30.)-.5)*70.)*smoothstep(.38,.66,fbm(p*vec2(.0042,.02)+2.));
   c=mix(c, uNight>.5 ? vec3(.26,.30,.42) : vec3(.90,.76,.70), low*.55);
   if(uNight>.5){
-    // the rooms and the lamps are still burning
+    // every window is still lit
     vec3 glow=texture(uGlow, AT(p)).rgb*smoothstep(.02,.16,dot(c,vec3(.33)));
     c=1.-(1.-c)*(1.-clamp(glow*CANDLE,0.,1.));
     vec4 l=texture(uLit, AT(p));
@@ -170,7 +170,7 @@ function paint(source, scale, night, view) {
   if (!layers) {
     const castle = paintLayer(paintCastle(1.5), 1.5, { edge: 1.1, loose: 0.55 }, { grain: 0 });
     const hills = paintLayer(paintHills(1.5), 1.5, { edge: 0.7, loose: 1.5, ink: 0.5 }, { grain: 0 });
-    const { lit, glow } = paintLights(1, 0);
+    const { lit, glow } = paintLights(1);
     layers = { uHills: [hills, true], uCastle: [castle, true], uLit: [lit, false], uGlow: [glow, false] };
   }
   return pass(source, scale, layers, { uNight: night }, { view, grain: 0.6 });
@@ -181,14 +181,34 @@ export const paintNight = (scale) => paint(SUNRISE, scale, 1, VIEW);
 export const paintSun = (scale) => paint(DISC, scale, 0, [SUN[0] - SUN_BOX / 2, SUN[1] - SUN_BOX / 2, SUN_BOX, SUN_BOX]);
 export const paintSkyHole = (scale) => paint(HOLE, scale, 0, SKY_HOLE);
 
-/**
- * The windows a team can light, for each event: x and y of the middle of the pane, as a part of the picture's width and height.
- * They are low in the castle, so the visitor sees them above the book, and the groups never overlap.
- */
+// One lit window with its glow, to lay over the morning picture. The same colours as at night.
+const LIT = COMMON + `
+void main(){
+  vec2 p=P; vec4 l=texture(uLit, AT(p)); float glow=texture(uGlow, AT(p)).r;
+  vec3 c=mix(vec3(.95,.58,.22), vec3(1.,.89,.56), smoothstep(.2,.75,fbm(p*.09)+(l.r-.5)*.4));
+  float a=max(l.a, min(glow*1.25,.8));
+  o=vec4(mix(CANDLE, c, l.a)*a, a);
+}`;
+
+/** The three great windows of the hall, the biggest first */
+const great = () => windows.filter((one) => one.room === "hall").sort((a, b) => b.w * b.h - a.w * a.h);
+const HALO = 2.4;
+const around = (one) => {
+  const far = Math.ceil(Math.sqrt(one.w * one.h) * HALO + 12);
+  return [Math.round(one.x) - far, Math.round(one.y - one.h / 2) - far, far * 2, far * 2];
+};
+
+export function paintTeamWindow(scale, n) {
+  paint(HOLE, 0.1, 0, SKY_HOLE); // makes sure that the castle, and so its windows, exist
+  const { lit, glow } = paintLights(2, [great()[n]]);
+  return pass(LIT, scale, { uLit: [lit, false], uGlow: [glow, false] }, {}, { view: around(great()[n]), grain: 0 });
+}
+
+/** Where those pictures go: left, top and width, as parts of the whole picture. They are square. */
 export function teamWindows() {
   const [x, y, w, h] = VIEW;
-  const across = { codestart: [1000, 1110], turing: [1340, 1460], devjam: [1465, 1550] };
-  const inside = ([from, to]) => windows.filter((one) => !one.room && one.y > 540 && one.x > from && one.x < to);
-  const place = (one) => [(one.x - x) / w, (one.y - one.h / 2 - y) / h].map((v) => Number(v.toFixed(5)));
-  return Object.fromEntries(Object.entries(across).map(([event, range]) => [event, inside(range).map(place)]));
+  return great().map((one) => {
+    const [left, top, width] = around(one);
+    return [(left - x) / w, (top - y) / h, width / w].map((v) => Number(v.toFixed(5)));
+  });
 }

@@ -1,6 +1,5 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { connectDB } from "@/db";
 import { tooManyTries } from "@/db/limit-tries";
@@ -26,7 +25,6 @@ export async function register(input: unknown): Promise<{ receipt: Receipt } | {
     }
     const saved = await registerTeam(entry);
     if ("errors" in saved) return saved;
-    updateTag("teams"); // the castle lights a window for it
     return { receipt: { teamId: saved.teamId, team: entry.name, event: entry.event } };
   } catch (error) {
     // Database errors can quote what was being saved, so log only what kind of error it was.

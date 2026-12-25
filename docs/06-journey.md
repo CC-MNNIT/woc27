@@ -60,7 +60,7 @@ The street starts as a dark ink sketch. A lamplighter walks along it with a long
 2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 13 January, 5 PM, the seal can't be broken any more and the candle beside it has burnt down.
 3. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
-5. Then one new window lights up in the castle above: that is their team.
+5. Then a great window lights up in the castle above: that is their team.
 
 ## 7. FAQ: the owl brings the letters
 

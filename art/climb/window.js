@@ -17,7 +17,7 @@ function closer({ view, scale }, painted) {
   const hills = paintLayer(paintHills(1.5), 1.5, { edge: 0.7, loose: 1.5, ink: 0.6 });
   const castle = paintLayer(paintCastle(painted), painted, { edge: 1.1, loose: 0.55 });
   windows.length = windows.filter((w) => w.room !== "lamp").length;
-  const { lit, glow } = paintLights(painted, 0);
+  const { lit, glow } = paintLights(painted);
   const spots = { moon: [956, 232], smoke: [smoke.x, smoke.y], boat: [640, 919], lantern: [0, 0] };
   return { lit, picture: paintPicture(scale, { hills, castle, front: layer(0.5, 1).color, lit, glow }, spots, 0, { view }) };
 }

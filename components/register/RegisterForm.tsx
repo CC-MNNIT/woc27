@@ -5,8 +5,7 @@ import { registerSection } from "@/data/site";
 import { findEvent, pickEvent, type Draft } from "@/lib/registration/draft";
 import { focusStep } from "@/lib/registration/open";
 import { check, fill, readPsNumber, stepOf, stepsFor, type Errors, type Step } from "@/lib/registration/rules";
-import { keepWindow, windowFor } from "@/lib/registration/windows";
-import windows from "@/public/art/sunrise-windows.json";
+import { keepWindow } from "@/lib/registration/windows";
 import { clearDraft, getSaved, serverSaved, setSaved, subscribe } from "@/lib/registration/saved";
 import type { ProblemTitle } from "./RegisterBook";
 import { turnPage } from "./turn";
@@ -81,7 +80,7 @@ export default function RegisterForm({ problems, lastDay }: { problems: ProblemT
     startSending(async () => {
       const result = await register(draft).catch(() => ({ errors: { form: text.errors.offline } as Errors }));
       if ("receipt" in result) {
-        keepWindow(windowFor(result.receipt, windows));
+        keepWindow(result.receipt.event);
         clearDraft(result.receipt); // shows the team ID
         return;
       }
