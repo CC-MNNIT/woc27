@@ -134,7 +134,8 @@ The registration, development and final evaluation dates come from the calendar 
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
 | Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
-| Registration is open already, and the site gives only the closing date: 13 January, 5 PM. The admission book is shut only after that | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
+| Registration is open already, and the site gives only the closing date: 13 January, 5 PM. After that the book stays shut | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
+| The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
 | The sky turns from night to sunrise as the form comes near | The form is where the night ends |
 | After registering, a window lights in the castle by the form. Windows are shared by several teams, and only that browser remembers which one is lit | No team's details are sent to other visitors |
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |

@@ -57,7 +57,7 @@ The street starts as a dark ink sketch. A lamplighter walks along it with a long
 ## 6. Registration: sunrise and your window
 
 1. The night ends as you scroll here, and the sun rises over the lake.
-2. The book is open until 13 January, 5 PM. After that it is shut with a strap and a seal, and the candle beside it has burnt down.
+2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 13 January, 5 PM, the seal can't be broken any more and the candle beside it has burnt down.
 3. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
 5. Then one new window lights up in the castle above: that is their team.
