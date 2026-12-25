@@ -1,6 +1,12 @@
-/* Owl post: two piles of old envelopes. The papers, wax and owl are painted in art/post. */
+/* Owl post: two piles of old envelopes. The papers, wax and owl are painted in art/post. How they arrive and
+   how the owl looks about: lib/post. */
 
 .place > .post-intro { margin-top: -1.75rem; }
+
+/* A falling letter may swing past the edge of a small screen: that must not make the page wider. */
+@media (max-width: 82rem) {
+  #faq { overflow-x: clip; }
+}
 
 .post {
   --tuck: 3.6rem; /* how far each envelope reaches under the one above it */
@@ -17,15 +23,40 @@
 .post-pile > li { position: relative; }
 .post-pile > li + li { margin-top: calc(var(--tuck) * -1); }
 
-/* The owl stands on the top envelope. */
+/* The owl stands on the top envelope. It is put together from parts: components/Owl.tsx */
 .post-owl {
   position: absolute;
-  z-index: 40;
+  z-index: 40; /* over every letter, also one in the air */
   right: 9%;
   bottom: calc(100% - 2.1rem);
   width: clamp(6.5rem, 12vw, 10.5rem);
-  height: auto;
+  aspect-ratio: 330 / 490;
+  transform-origin: 51.5% 83%; /* its feet */
   pointer-events: none;
+}
+
+.post-owl img { position: absolute; max-width: none; }
+.owl-turn, .owl-look, .owl-hand { position: absolute; inset: 0; }
+.owl-turn { transform-origin: 50% 42%; } /* its neck */
+.owl-look { transform-origin: 50% 30%; }
+
+/* An open wing is hung by its shoulder, and its hand by the wrist. */
+.owl-open { position: absolute; top: 24.9%; width: 109.1%; aspect-ratio: 360 / 270; opacity: 0; }
+.owl-open-left { right: 66.06%; transform-origin: 91.7% 31.1%; }
+.owl-open-left .owl-hand { transform-origin: 48.9% 21.5%; }
+.owl-open-right { left: 58.18%; transform-origin: 8.3% 31.1%; }
+.owl-open-right .owl-hand { transform-origin: 51.1% 21.5%; }
+.owl-shut, .owl-bundle { opacity: 0; }
+
+/* Before it comes, and in the air. The place of a letter never moves, so it can always be clicked. */
+.post:not([data-post]) .owl-open { display: none; }
+
+@media screen {
+  .post[data-post="waiting"] .post-owl { visibility: hidden; }
+  .post-pile > li[data-air] .post-item { will-change: transform, opacity; }
+  .post-pile > li[data-air]:not([data-air="tuck"]) { z-index: auto !important; }
+  .post-pile > li[data-air]:not([data-air="tuck"]) .post-item { z-index: var(--air, 0); pointer-events: none; }
+  .post-pile > li[data-air="wait"] .post-item { opacity: 0; }
 }
 
 .post-item { position: relative; isolation: isolate; }

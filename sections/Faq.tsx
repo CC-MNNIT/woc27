@@ -1,8 +1,7 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import Envelope from "@/components/Envelope";
+import OwlPost from "@/components/OwlPost";
 import { contacts, faqs, faqSection } from "@/data/site";
-import owl from "@/public/art/post/owl.webp";
 
 const { last } = faqSection;
 
@@ -36,8 +35,7 @@ export default function Faq() {
     <section id="faq" className="place">
       <h2>{faqSection.title}</h2>
       <p className="post-intro">{faqSection.intro}</p>
-      <div className="post">
-        <Image className="post-owl" src={owl} alt="" unoptimized />
+      <OwlPost>
         {piles.map((pile, p) => (
           <ul key={p} className="post-pile">
             {pile.map(({ question, answer }, i) => (
@@ -50,7 +48,7 @@ export default function Faq() {
             ))}
           </ul>
         ))}
-      </div>
+      </OwlPost>
     </section>
   );
 }
