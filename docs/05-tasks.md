@@ -44,12 +44,12 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 ## 4b. The journey (`06-journey.md`)
 
-- [ ] Climb from room to room, and one zoom out at the end
-- [ ] The castle becomes the map, and the map draws itself
+- [ ] Climb from room to room, and one zoom out at the end. Built. On an M2 MacBook, production build, scrolling the whole page: 60 fps, longest frame 33 ms, and 59 fps, longest 50 ms, with the processor slowed 4x. The painter is in `art/climb/`. Tick after Safari
+- [ ] The castle becomes the map, and the map draws itself. Built, same measurement. Repaint with `/map/` on the art server, then `node art/map/pack.mjs`. Tick after Safari and a real Android phone
 - [ ] Registration: sunrise, strap, candle, name in ink, a window for the team
 - [ ] Speaker under a cloth, and the lantern down the team's stairs
 - [ ] The lamplighter on the sponsors' street
-- [ ] The owl brings the FAQ letters, and one letter leads to a contact
+- [ ] The owl brings the FAQ letters, and one letter leads to a contact. Built: 60 fps, longest frame 34 ms with the processor slowed 4x. All 13 letters open by mouse, keyboard and touch in Chromium. Needs a contact. Tick after Safari and a real Android phone
 
 ## 5. Registration
 

@@ -114,7 +114,12 @@ The registration, development and final evaluation dates come from the calendar 
 | Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
 | Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
-| On a laptop, scrolling flies in through a room's window, back out until the whole castle is seen, and in through the next window. Scrolling up plays it backwards | Asked for by Aryan: the same zoom as clicking a window. Nobody misses an event, and everyone sees where each room is in the castle. The arrows, the menu and links such as `/#devjam` land in the open room. Phones, reduced motion and browsers without scroll animations get the rooms one below the other |
+| On a laptop, scrolling flies in through the workshop's window, climbs to the hall and the library, and flies out once through the tower window. Scrolling up plays it backwards | It matches the painting: the library is in the highest tower. The arrows, the menu and links such as `/#devjam` land in the open room. Phones, reduced motion and browsers without scroll animations get the rooms one below the other |
+| A room's parchment moves as the nearest layer: it leaves first and arrives last | It gives the climb depth |
+| The castle shrinks into the map's title picture, a small ink drawing. The last stop stays the big castle in colour | The two castles can't be mixed up |
+| The map draws itself while scrolling. The Timeline link, searching the page and printing show it finished, and once finished it stays so until the page is reloaded | The dates are never hidden from someone looking for them |
+| The FAQ letters arrive once, in time and not by scrolling | A letter hanging in the air looks broken |
+| `contacts` in `data/site.ts` is a list, shown in the last FAQ letter. Empty means "coming soon" | A group and a person can both be added |
 | The 3D PS book shows with a mouse, a window wider than 68rem, WebGL and no reduced motion. Everyone else gets the flat book | Phones stay light, and nobody is locked out |
 | The words in the 3D book are always the page's own HTML, lying exactly on the 3D paper. Next and Previous turn the HTML page | The text stays sharp and can be copied, and the browser's back button and links work |
 | The loose pages swirl once per browser, on the contents page only. The flame stops while a PS is read | Reading stays calm, and a laptop can rest |

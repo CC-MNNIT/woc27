@@ -43,7 +43,7 @@ The flicker must be slow and gentle: never more than three flashes in a second.
 
 ## 3. Three rooms
 
-Click a lit window and you fly inside, or scroll down from the castle. On a laptop, scrolling flies in through the workshop's window, back out over the whole castle, into the duelling hall, out again, and into the library's tower. Then comes the map. On phones the rooms follow each other down the page. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
+Click a lit window and you fly inside, or scroll down from the castle. On a laptop, scrolling flies in through the workshop's window, climbs up to the duelling hall and the library, and flies out through the tower window. Then the castle shrinks into the map. On phones the rooms follow each other down the page. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
 
 Each room has **one parchment** with everything: what the event is, who can join, team size, dates and **Register**. Register opens the form with that event already selected. Arrows lead to the next room or back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
 
