@@ -138,6 +138,48 @@ export function paintFloor(scale) {
   return joinEnds(sheet, scale, w, h, extra);
 }
 
+// ---- the ground floor: the same flagstones on the rock the castle stands on, which melts into the night ----
+
+export const GROUND = { h: 420 };
+
+export function paintGround(scale) {
+  const { w, above, deep } = FLOOR;
+  const { h } = GROUND;
+  const extra = 90;
+  const L = layer(Math.max(1.3, scale), 53);
+  const { R } = L;
+  const top = above + deep - 6;
+  // rough rock, in uneven courses that get bigger and paler on the way down
+  const rows = [[top, 74], [top + 66, 96], [top + 152, 118]];
+  rows.forEach(([y, tall], r) => {
+    const joints = [[0, 118, 330, 402, 566, 760, 838], [0, 190, 262, 470, 640, 700, 884], [0, 96, 288, 512, 596, 802, 900]][r];
+    const n7 = joints.length;
+    for (let k = -1; k <= n7; k++) {
+      const i = (k + n7) % n7;
+      L.R = rng(4000 + r * 97 + i * 13);
+      const x = joints[i] + Math.floor(k / n7) * w;
+      const n = (joints[i + 1] ?? w) - joints[i] + 14;
+      const j = (a) => L.R.r(-a, a);
+      const p = [[x + j(5), y + 12 + j(12)], [x + n * (0.3 + j(0.12)), y + j(12)], [x + n * (0.72 + j(0.1)), y + 4 + j(12)], [x + n + j(5), y + 14 + j(12)], [x + n + j(8), y + tall * (0.6 + j(0.2))], [x + n * (0.8 + j(0.1)), y + tall + 10 + j(12)], [x + n * (0.25 + j(0.12)), y + tall + 6 + j(14)], [x + j(8), y + tall * (0.65 + j(0.2))]];
+      wash(L, p, mix("#2c3350", L.R.pick(["#3d3a50", "#26304c", "#3a4258"]), L.R.r(0.2, 0.9)), { blots: 7, lit: 0.2, dark: 0.4 });
+      hatch(L, p, 0.55, 7, 0.4);
+      pen(L, loop(p), 2, { wob: 1.3, gap: 0.06, a: 0.9 - r * 0.2 });
+      pen(L, [[x + n * 0.3, y + tall * 0.4], [x + n * 0.5, y + tall * 0.55], [x + n * 0.46, y + tall * 0.8]], 1.1, { passes: 1, a: 0.6 });
+    }
+  });
+  L.R = R;
+  const rock = joinEnds(paintLayer(L, scale, { edge: 1.1, loose: 0.9 }, { view: [0, 0, w + extra, h], grain: 0.8 }), scale, w, h, extra);
+  const c = rock.getContext("2d");
+  c.globalCompositeOperation = "destination-in";
+  const fade = c.createLinearGradient(0, top * scale, 0, (h - 20) * scale);
+  for (const [t, a] of [[0, 1], [0.25, 0.92], [0.6, 0.45], [0.85, 0.12], [1, 0]]) fade.addColorStop(t, `rgba(0,0,0,${a})`);
+  c.fillStyle = fade;
+  c.fillRect(0, 0, rock.width, rock.height);
+  c.globalCompositeOperation = "source-over";
+  c.drawImage(paintFloor(scale), 0, 0);
+  return rock;
+}
+
 // ---- the door -------------------------------------------------------------------------------------
 
 export const DOOR = { w: 700, h: 760, floor: 716 };

@@ -21,6 +21,7 @@ const list = {
   "people-wall": [wall.paintWall, 0.9, 62],
   "people-stair": [stair.paintStair, 1.4, 70],
   "people-floor": [stair.paintFloor, 1.4, 70],
+  "people-ground": [stair.paintGround, 1.4, 68],
   "people-door": [stair.paintDoor, 1.4, 72],
   "people-staff": [wall.paintStaff, 1.5, 72],
   "people-lantern": [wall.paintHandLantern, 1.5, 74],

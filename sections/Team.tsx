@@ -40,10 +40,12 @@ export default function Team({ members = team, covered = !speaker }: { members?:
           </div>
         </div>
         <div className="team-hand">
-          <div className="team-staff">
-            <div className="team-bob">
-              {art("people-staff", "team-crook")}
-              {art("people-lantern", "team-lantern")}
+          <div>
+            <div className="team-staff">
+              <div className="team-bob">
+                {art("people-staff", "team-crook")}
+                {art("people-lantern", "team-lantern")}
+              </div>
             </div>
           </div>
         </div>

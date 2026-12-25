@@ -258,17 +258,27 @@ export const paintFrame = (k) => (scale) => {
   return lift(paintLayer(L, scale, { edge: 1.25, loose: 0.6 }, { view: [0, 0, FRAME.w, FRAME.h], grain: 0.7 }), scale);
 };
 
+// what lies behind each opening: left, top, width, height, and how round its corners are
+const OPENING = [
+  [108, 142, 230, 316, 0],
+  [96, 144, 250, 336, 125],
+  [108, 142, 232, 326, 0],
+  [98, 132, 244, 336, [120, 120, 0, 0]],
+  [102, 154, 238, 314, 0],
+];
+
 /** The same frame before the light reaches it: only a cold gleam on its edges, and nothing to see in the opening. */
 export const paintDark = (k) => (scale) => {
   const frame = paintFrame(k)(scale);
   const out = canvas(frame.width, frame.height);
   const c = out.getContext("2d");
-  // the opening is the one hole in the middle of the picture
   c.fillStyle = "#0c0b14";
+  c.scale(scale, scale);
+  const [x, y, w, h, round] = OPENING[k];
   c.beginPath();
-  c.ellipse(out.width / 2, out.height * 0.55, out.width * 0.3, out.height * 0.3, 0, 0, TAU);
+  c.roundRect(x, y, w, h, round);
   c.fill();
-  c.fillRect(out.width * 0.3, out.height * 0.36, out.width * 0.4, out.height * 0.4);
+  c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(frame, 0, 0);
   c.globalCompositeOperation = "source-atop";
   c.fillStyle = "rgba(13,12,24,.8)";
