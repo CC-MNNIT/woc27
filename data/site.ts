@@ -152,7 +152,7 @@ export const people = {
 
 export const speakerSection = {
   label: "Our speaker", // draft
-  soon: { name: "To be announced", line: "The frame is ready. The name comes soon." }, // draft
+  unknown: "To be announced", // the name while `speaker` below is null
 };
 
 // HOW TO ADD THE SPEAKER: replace `null` with
@@ -164,7 +164,7 @@ export const speakerSection = {
 //     links: [{ label: "LinkedIn", href: "https://..." }],
 //   }
 // Photo: only if the speaker agrees to it being public. See "HOW TO ADD A PHOTO" below. No photo? Leave the line out.
-// While this is `null`, a cloth covers the frame. With a speaker here, it slides off as people scroll.
+// A cloth slides off the frame as people scroll. While this is `null`, or without a photo, a painted candle hangs behind it.
 // Links: only the ones they gave you. No links? Write `links: []`.
 export const speaker: Speaker | null = null;
 

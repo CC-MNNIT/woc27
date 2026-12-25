@@ -119,7 +119,6 @@
 
 /* The cloth: upright strips of one picture. How they fall: lib/scene/cloth.ts */
 .speaker-cloth { position: absolute; inset: 0; display: none; pointer-events: none; }
-.speaker[data-covered] .speaker-cloth { display: block; content-visibility: auto; }
 
 .speaker-cloth i {
   position: absolute;
@@ -128,13 +127,6 @@
   background: url("/art/speaker-cloth.webp") calc(var(--i) * var(--cw) / var(--strips) * -1) 0 / var(--cw) auto no-repeat;
   transform-origin: 0 0;
 }
-
-/* A draught moves the hem. It rests when the painting is off the screen: content-visibility above. */
-@media (prefers-reduced-motion: no-preference) {
-  .speaker[data-covered] .speaker-cloth i { animation: cloth-stir 3.8s ease-in-out calc(var(--i) * -0.62s) infinite alternate; }
-}
-
-@keyframes cloth-stir { to { transform: scaleY(1.0075); } }
 
 @media (min-width: 48rem) {
   .speaker { --cw: min(44vw, 40rem); grid-template-columns: var(--cw) minmax(0, 30rem); padding-inline: 4rem; }
@@ -389,17 +381,17 @@
       animation-range: cover 12% cover 27%;
     }
 
-    .speaker:not([data-covered]) .speaker-cloth { display: block; }
+    .speaker .speaker-cloth { display: block; }
 
-    .speaker:not([data-covered]) .portrait-great :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) {
+    .speaker .portrait-great :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) {
       animation: people-light 1ms linear both;
       animation-timeline: --painting;
     }
 
-    .speaker:not([data-covered]) .portrait-great .speaker-cloth i { animation-name: cloth-fall; animation-range: cover 27% cover 43%; }
-    .speaker:not([data-covered]) .portrait-great .speaker-ink { animation-range: cover 34% cover 41%; }
-    .speaker:not([data-covered]) .portrait-great .speaker-wash { animation-range: cover 42% cover 47%; }
-    .speaker:not([data-covered]) .portrait-great .speaker-photo { animation-range: cover 48% cover 53%; }
+    .speaker .portrait-great .speaker-cloth i { animation-name: cloth-fall; animation-range: cover 27% cover 43%; }
+    .speaker .portrait-great img.speaker-ink { animation-range: cover 34% cover 41%; }
+    .speaker .portrait-great img.speaker-wash { animation-range: cover 42% cover 47%; }
+    .speaker .portrait-great img.speaker-photo { animation-range: cover 48% cover 53%; }
 
     .team-front .portrait-dark { position: absolute; inset: 0; }
     .team-front > ul > li { view-timeline: --person block 0px; }
@@ -450,7 +442,6 @@
       isolation: auto; /* the dark sheet belongs to the team, and lies over the speaker's wall too */
     }
 
-    :is(.speaker, .team)[data-covered] { --hold: 85svh; }
 
     .speaker {
       --cw: min(42vw, 70svh);
@@ -492,11 +483,11 @@
     .portrait-great::before,
     .portrait-great::after { display: none; } /* the walk has its own dark and its own light */
 
-    .speaker:not([data-covered]) .portrait-great :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) { animation-timeline: --speaker; }
-    .speaker:not([data-covered]) .portrait-great .speaker-cloth i { animation-range: contain 52svh contain 118svh; }
-    .speaker:not([data-covered]) .portrait-great .speaker-ink { animation-range: contain 84svh contain 116svh; }
-    .speaker:not([data-covered]) .portrait-great .speaker-wash { animation-range: contain 120svh contain 148svh; }
-    .speaker:not([data-covered]) .portrait-great .speaker-photo { animation-range: contain 156svh contain 184svh; }
+    .speaker .portrait-great :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) { animation-timeline: --speaker; }
+    .speaker .portrait-great .speaker-cloth i { animation-range: contain 52svh contain 118svh; }
+    .speaker .portrait-great img.speaker-ink { animation-range: contain 84svh contain 116svh; }
+    .speaker .portrait-great img.speaker-wash { animation-range: contain 120svh contain 148svh; }
+    .speaker .portrait-great img.speaker-photo { animation-range: contain 156svh contain 184svh; }
 
     /* ---- the stair ---- */
 

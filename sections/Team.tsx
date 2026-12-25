@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import PortraitUpClose, { type PersonLink } from "@/components/PortraitUpClose";
-import { people, speaker, team, teamSection } from "@/data/site";
+import { people, team, teamSection } from "@/data/site";
 import type { TeamMember } from "@/data/types";
 
 const FRAMES = [1, 2, 3, 4, 5, 2, 1, 4, 3, 5, 4, 2]; // no two alike side by side
@@ -22,12 +22,12 @@ const art = (name: string, className: string) => <img className={className} src=
 // The way down from the speaker's wall to the street. On a laptop you walk down one long stair with a lantern, and it lights the portraits
 // one by one. Everywhere else the stair winds down the page: styles/people.css
 // Until `team` is filled in, a candle waits in every frame.
-export default function Team({ members = team, covered = !speaker }: { members?: TeamMember[]; covered?: boolean }) {
+export default function Team({ members = team }: { members?: TeamMember[] }) {
   const waiting = members.length === 0;
   const hung: TeamMember[] = waiting ? Array.from({ length: EMPTY }, () => ({ name: "" })) : members;
   const pieces = Math.ceil((hung.length + 1) / PER_PIECE);
   return (
-    <section id="team" className="team" data-covered={covered || undefined} style={vars({ "--n": hung.length })} aria-labelledby="team-title">
+    <section id="team" className="team" style={vars({ "--n": hung.length })} aria-labelledby="team-title">
       {/* The lantern is carried from the speaker's painting all the way down, so its box begins up there. */}
       <div className="team-carry" aria-hidden="true">
         <div className="team-dark">

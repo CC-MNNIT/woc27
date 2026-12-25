@@ -3,19 +3,18 @@ import { people, speaker as confirmed, speakerSection } from "@/data/site";
 import type { Speaker as Person } from "@/data/types";
 import { STRIPS, strips } from "@/lib/scene/cloth";
 
-const { name, line } = speakerSection.soon;
-const soon: Person = { name, role: "", about: [line], photo: undefined, links: [] };
+const unknown: Person = { name: speakerSection.unknown, role: "", about: [], photo: undefined, links: [] };
 
 // oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed
 const art = (src: string, className?: string, alt = "") => <img className={className} src={src} alt={alt} loading="lazy" decoding="async" />;
 
-// A lantern finds one great painting. Until `speaker` is filled in it stays under its cloth. After that, scrolling pulls the cloth off, and the
-// portrait is drawn, painted, and then real. The light itself belongs to the team's stair, where the walk goes on: styles/people.css
+// A lantern finds one great painting, and scrolling pulls the cloth off it. The portrait is drawn, painted, and then real. Until `speaker` is
+// filled in, or without a photo, a painted candle hangs there. The light itself belongs to the team's stair, where the walk goes on: styles/people.css
 export default function Speaker({ speaker: person = confirmed }: { speaker?: Person | null }) {
-  const speaker = person ?? soon;
+  const speaker = person ?? unknown;
   const still = (kind: string) => `/people/${speaker.photo?.replace(/\.webp$/, `-${kind}.webp`)}`; // made by art/people/photo.mjs
   return (
-    <section id="speaker" className="speaker" data-covered={!person || undefined} aria-labelledby="speaker-name">
+    <section id="speaker" className="speaker" aria-labelledby="speaker-name">
       <div className="speaker-scene">
         <div className="speaker-wall" />
         <div className="portrait portrait-great">
