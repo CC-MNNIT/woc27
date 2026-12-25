@@ -7,7 +7,7 @@ Lines marked *draft* are suggestions the club can change. All final text goes in
 A sheet of parchment fills the screen, with the club's wax seal on it.
 
 > *Draft:* Dear coder,
-> The castle has opened its doors.
+> The candles are lit and the castle gate is open.
 > Come with an idea, or come to find one.
 
 Prompt under the seal: *Break the seal.* **Skip** is in the corner.
