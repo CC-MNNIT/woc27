@@ -123,6 +123,8 @@ The registration, development and final evaluation dates come from the calendar 
 | On the map, a lantern marks today. Before 7 January it waits at the shut gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
 | Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
+| The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
+| Speaker, team and sponsors show as soon as their list in `data/site.ts` has an entry. How to add one, and a photo, is written above each list | Nobody has to touch the code |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 
 ## Open questions
@@ -134,7 +136,7 @@ The registration, development and final evaluation dates come from the calendar 
 | Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
 | Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
 | Who are the speaker and sponsors? | Hide those sections until confirmed |
-| Who is on this year's team, with photos? | Hide the section. The list in `data/site.ts` is last year's |
+| Who is on this year's team, with photos? | Hide the section. Last year's list was removed; it is still in the git history |
 | What are the WhatsApp group links? | Hide the link on the success screen |
 | How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
 | Do CodeStart's results come out before 24 January, since its contest is on the 13th? | The waiting page gives the final evaluation dates for all three events |
