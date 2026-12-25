@@ -82,7 +82,7 @@ If they came from a room, the event is already selected. If the chosen year can'
 - Errors appear next to the field in plain words, such as "Riya is already in a CodeStart team."
 - Keep what they typed in the browser tab, so opening the PS book and coming back loses nothing. Clear it after submitting.
 - Pressing Submit twice must not create two teams.
-- Before 7 January, show when registration opens. After it closes, show that it has closed.
+- Registration is open until 13 January, 5 PM. After that, show that it has closed.
 - Say above the Submit button what the details are used for: running WOC, and contacting the team.
 
 ### Storage

@@ -79,7 +79,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Full quality check on a laptop and a real phone
 - [ ] `ORGANISER_PASSWORD` set in Azure
 - [ ] Remove test registrations
-- [ ] Pull request to `main`, reviewed and merged before 7 January
+- [ ] Pull request to `main`, reviewed and merged. Registration opens for everyone when it is live
 
 ## If time runs short
 

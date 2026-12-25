@@ -7,7 +7,7 @@ Lines marked *draft* are suggestions the club can change. All final text goes in
 A sheet of parchment fills the screen, with the club's wax seal on it.
 
 > *Draft:* Dear coder,
-> The castle opens its doors on the seventh of January.
+> The castle has opened its doors.
 > Come with an idea, or come to find one.
 
 Prompt under the seal: *Break the seal.* **Skip** is in the corner.
@@ -25,7 +25,7 @@ What happens on click:
 
 Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
-- **Text:** Weekend of Code 10.0. "Some spells compile." Registration 7 to 13 January, closes 5 PM. MNNIT Allahabad.
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration closes on 13 January at 5 PM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
 - **Windows:** the castle starts nearly dark. **Every team that registers lights one window.** The browser only ever receives the number of teams, never their details.
 - If there are more teams than windows, the castle is simply full.
@@ -65,15 +65,14 @@ In the library, clicking the book opens `/ps`.
 
 An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
 
-1. Registration opens, 7 Jan
-2. Inaugural ceremony, 12 Jan, 7 PM, online
-3. CodeStart contest, 13 Jan, 8 PM
-4. Development period starts, 14 Jan, 9 AM
-5. Mentors announced, 17 Jan
-6. Mid evaluation, 19 Jan
-7. Final evaluation, 24 and 25 Jan
+1. Inaugural ceremony, 12 Jan, 7 PM, online
+2. CodeStart contest, 13 Jan, 8 PM
+3. Development period starts, 14 Jan, 9 AM
+4. Mentors announced, 17 Jan
+5. Mid evaluation, 19 Jan
+6. Final evaluation, 24 and 25 Jan
 
-"Registration closes, 13 Jan, 5 PM" is written along the path before stop 3. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
+"Registration closes, 13 Jan, 5 PM" is written along the path before stop 2. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
 
 ## 5. Speaker
 
@@ -105,4 +104,4 @@ Start from the FAQ in `data/site.ts`, with these changes:
 
 The sky turns to sunrise over the castle, and the registration form sits here as an open admission book. See `03-features.md`.
 
-After it, a quiet footer: club name, LinkedIn, Instagram, GitHub, Discord, and links to the PS and the leaderboard.
+After it, a quiet footer: club name, LinkedIn, Instagram, GitHub and Discord.

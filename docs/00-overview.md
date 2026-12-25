@@ -42,7 +42,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | `/leaderboard` | Results |
 | `/organisers` | Password-protected list of registrations. Not linked from anywhere |
 
-**Menu:** Events, Timeline, Problem Statements, Leaderboard, Register, and a sound on/off button.
+**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, Register, and a sound on/off button. The problem statements are opened from the rooms and the form.
 
 ## Home page order
 
@@ -73,7 +73,6 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Date | What happens |
 |---|---|
-| Thu 7 | Registration opens |
 | Tue 12, 7:00 PM | Inaugural ceremony (online) |
 | Wed 13, 5:00 PM | Registration closes for all three events |
 | Wed 13, 8:00 PM | CodeStart contest |
@@ -85,7 +84,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan confirmed the 5 PM closing time. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
 
-**Everything launches together, before registration opens on 7 January.** The leaderboard launches in its "waiting" state.
+**Everything launches together, and registration is open from the moment the site is live.** The leaderboard launches in its "waiting" state.
 
 ## Decisions
 
@@ -130,12 +129,13 @@ The registration, development and final evaluation dates come from the calendar 
 | The owl calls once per visit, at the first FAQ letter opened. After that a letter only makes the sound of wax or paper | The same call every time gets annoying |
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
-| On the map, a lantern marks today. Before 7 January it waits at the shut gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
 | Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
 | Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
-| The sky turns from night to sunrise as the form comes near, and the shut admission book waits there until registration opens. It counts the days in words, in India time, and its candle burns down one ring a day | The bottom of the page has something to look at before 7 January |
+| Registration is open already, and the site gives only the closing date: 13 January, 5 PM. The admission book is shut only after that | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
+| The sky turns from night to sunrise as the form comes near | The form is where the night ends |
 | After registering, a window lights in the castle by the form. Windows are shared by several teams, and only that browser remembers which one is lit | No team's details are sent to other visitors |
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
@@ -146,7 +146,6 @@ The registration, development and final evaluation dates come from the calendar 
 | Question | What we do until it is answered |
 |---|---|
 | How many PS are there, and what is the text? | Use dummy PS. The book works with any number |
-| What time does registration open on 7 Jan? | Show only the date. The form opens as the day starts in India: `OPENS_AT` in `lib/registration/dates.ts`. Last year's site said 11:59 PM |
 | Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
 | Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
 | Who are the speaker and sponsors? | The sections show "To be announced" and "Coming soon" |
