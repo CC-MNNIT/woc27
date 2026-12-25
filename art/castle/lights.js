@@ -1,13 +1,10 @@
 // The lit windows, on their own so that lighting one never means repainting the castle.
 
 import { bars, lancet, windows } from "./buildings.js";
-import { canvas, H, rng, W } from "./tools.js";
+import { canvas, H, W } from "./tools.js";
 
-/** `teams` is how many ordinary windows are lit. The three rooms and the lamps are always lit. */
-export function paintLights(scale, teams) {
-  const R = rng(5);
-  const order = windows.filter((w) => !w.room).map((w) => [R(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  const on = [...windows.filter((w) => w.room), ...order.slice(0, teams)];
+/** Every window of the castle is lit, or only those in `on`. */
+export function paintLights(scale, on = windows) {
 
   const lit = canvas(W * scale, H * scale);
   const c = lit.getContext("2d");
@@ -51,5 +48,5 @@ export function paintLights(scale, teams) {
       g.fillRect(w.x - r, y - r, r * 2, r * 2);
     }
   }
-  return { lit, glow, total: order.length };
+  return { lit, glow };
 }

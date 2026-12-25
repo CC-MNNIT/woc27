@@ -1,9 +1,6 @@
-import { io } from "next/cache";
 import Link from "next/link";
-import { Suspense } from "react";
-import CastleStage, { TeamLights } from "@/components/CastleStage";
+import CastleStage from "@/components/CastleStage";
 import { castle, letter } from "@/data/site";
-import { getTeamCount } from "@/db/queries/teams";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 // Runs before the first paint: a first visit starts with the letter, unless the link goes to a section
@@ -36,9 +33,6 @@ export default function Castle() {
             </>
           }
         />
-        <Suspense>
-          <Teams />
-        </Suspense>
         <div className="castle-text">
           <h1>
             {castle.title} <span className="castle-edition">{castle.edition}</span>
@@ -56,11 +50,4 @@ export default function Castle() {
       </div>
     </section>
   );
-}
-
-async function Teams() {
-  await io();
-  // Without the database the castle just stays dark. The page must still open.
-  const teams = await getTeamCount().catch(() => 0);
-  return <TeamLights teams={teams} />;
 }

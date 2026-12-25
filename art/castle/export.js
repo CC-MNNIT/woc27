@@ -31,7 +31,7 @@ for (const [name, tall, back, view, scale, moon] of [
   await save(`castle-${name}-wash`, paintLayer(L, scale, { ...CASTLE, part: "wash" }, { view, grain: 0 }), 0.7);
   await save(`castle-${name}-ink`, paintLayer(L, scale, { ...CASTLE, part: "ink" }, { view, grain: 0 }), 0.6);
 
-  // Windows in the order teams light them. The rooms and lamps come first and are always lit.
+  // The rooms and lamps come first. The others light up in this order in the opening.
   const R = rng(5);
   const plain = windows.filter((w) => !w.room).map((w) => [R(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   places[name] = {
@@ -60,7 +60,7 @@ for (const [name, tall] of [["wide", false], ["tall", true]]) {
   const shore = tall ? layer(1.5, 9) : paintFront(1.5);
   windows.length = windows.filter((w) => w.room !== "lamp" || w.y < 800).length;
   const lamp = paintBoat(shore, ...at);
-  const { lit, glow } = paintLights(1.5, 0);
+  const { lit, glow } = paintLights(1.5);
   const layers = { hills, castle, front: paintLayer(shore, 1.5, { edge: 1.2, loose: 0.6 }), lit, glow };
   const spots = { moon: places[name].moon, smoke: places[name].smoke, boat: [at[0], at[1] + 11], lantern: lamp };
   const view = tall ? [990, -330, 760, 1650] : [0, 0, 1920, 1080];

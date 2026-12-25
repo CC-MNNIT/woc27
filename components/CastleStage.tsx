@@ -11,20 +11,6 @@ import { takeTurns } from "@/lib/scene/turns";
 const root = () => document.documentElement;
 const CRACK_MS = 700;
 
-// There is one castle. The number of teams arrives later than the page, so it is kept here for the scene to pick up.
-let teamCount = 0;
-let liveScene: CastleScene | null = null;
-
-/** Lights one window for every team. */
-export function TeamLights({ teams }: { teams: number }) {
-  useEffect(() => {
-    teamCount = teams;
-    liveScene?.setTeams(teams);
-    stage.wake();
-  }, [teams]);
-  return null;
-}
-
 /** While the letter is open, the page around it can't be reached. */
 function hold(section: HTMLElement) {
   const around = [document.querySelector("header"), section.querySelector(".castle-text"), ...document.querySelectorAll("#content section:not(#castle), #content footer")];
@@ -74,14 +60,13 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
       const { CastleScene } = await import("@/lib/scene/castle/scene");
       if (closed) return false;
       const next = new CastleScene({
-        teams: teamCount,
         opening: root().dataset.opening !== undefined,
         lake: () => words.offsetHeight + 44,
         onCamera: (camera) => setView({ ...camera }),
         onTitle: () => (root().dataset.opening = "title"),
         onEnd: settle,
       });
-      scene.current = liveScene = next;
+      scene.current = next;
       const shown = await stage.open(next, box);
       if (shown) section.dataset.live = "";
       return shown;
@@ -128,7 +113,6 @@ export default function CastleStage({ picture, letter }: { picture: ReactNode; l
       section.removeEventListener("focusin", enter);
       delete section.dataset.live;
       stop();
-      liveScene = null;
       release();
       // Left the page in the middle of the opening
       queueMicrotask(() => section.isConnected || delete root().dataset.opening);

@@ -101,7 +101,7 @@ export const paintHill = (part) => (scale) => {
   const stone = paintCastle(1.5);
   const look = [1.5, { edge: 1.1, loose: 0.55 }];
   const castle = part === "ink" ? sketch(stone, "#3a4566", ...look) : finished(stone, ...look);
-  const { lit } = paintLights(1.5, 40);
+  const { lit } = paintLights(1.5);
   o.save();
   o.beginPath();
   o.rect(cx + 962 * s, 0, 900 * s, H); // not the bridge

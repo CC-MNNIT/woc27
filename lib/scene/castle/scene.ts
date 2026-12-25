@@ -18,7 +18,6 @@ const END = 10.4;
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 export type CastleOptions = {
-  teams: number;
   /** Start as a blank sheet and wait for `play()`, instead of showing the finished castle. */
   opening: boolean;
   /** Height of the text that lies on the lake on tall screens, in CSS pixels */
@@ -79,7 +78,7 @@ export class CastleScene implements Scene {
     gl.uniform1i(this.at.uNoise, 5);
     if (this.tall) gl.uniform1i(this.at.uFront, 0);
     gl.activeTexture(gl.TEXTURE6);
-    if (this.clock >= END) this.lights.show(this.options.teams);
+    if (this.clock >= END) this.lights.show(1);
     this.lightsTexture = createTexture(gl, this.lights.canvas, { mips: true });
     gl.uniform1i(this.at.uLights, 6);
 
@@ -108,10 +107,6 @@ export class CastleScene implements Scene {
   finish() {
     this.clock = Math.max(this.clock, END);
     this.playing = true;
-  }
-
-  setTeams(teams: number) {
-    this.options.teams = teams;
   }
 
   /** Where the mouse is, from -1 to 1 each way */
@@ -145,8 +140,7 @@ export class CastleScene implements Scene {
     const t = this.time;
     const part = ([from, to]: readonly [number, number]) => ease(Math.min(1, Math.max(0, (this.clock - from) / (to - from))));
 
-    const lit = this.clock >= END ? options.teams : options.teams * part(OPENING.windows);
-    if (this.lights.show(lit)) {
+    if (this.lights.show(part(OPENING.windows))) {
       gl.activeTexture(gl.TEXTURE6);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.lights.canvas);
       gl.generateMipmap(gl.TEXTURE_2D);
