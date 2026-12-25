@@ -48,7 +48,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Form steps and server checks
 - [ ] Success screen with team ID
 - [ ] Team count lights the castle windows
-- [ ] Organiser page with Excel and CSV
+- [x] Organiser page with Excel and CSV. Checked on the production build with invented teams: tampered and expired cookies, bursts of guesses, both files, 500 teams. Still to try: a login and a block on Cosmos DB, and the files in real Excel
 - [ ] Automated tests for the form rules, repeats and closing time
 
 ## 6. PS book
