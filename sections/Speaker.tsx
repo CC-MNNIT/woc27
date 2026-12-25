@@ -1,9 +1,12 @@
 import Portrait from "@/components/Portrait";
 import { people, speaker as confirmed, speakerSection } from "@/data/site";
 
-// Hidden until `speaker` is filled in.
-export default function Speaker({ speaker = confirmed }) {
-  if (!speaker) return null;
+const { name, line } = speakerSection.soon;
+const soon = { name, role: "", about: [line], photo: undefined, links: [] };
+
+// Until `speaker` is filled in, a candle burns in the frame.
+export default function Speaker() {
+  const speaker = confirmed ?? soon;
   return (
     <section id="speaker" className="speaker" aria-labelledby="speaker-name">
       <div className="wall" />
@@ -13,7 +16,7 @@ export default function Speaker({ speaker = confirmed }) {
         <img className="speaker-lantern" src="/art/speaker-lantern.webp" alt="" loading="lazy" decoding="async" />
         <p className="story">{speakerSection.label}</p>
         <h2 id="speaker-name">{speaker.name}</h2>
-        <p className="speaker-role">{speaker.role}</p>
+        {speaker.role && <p className="speaker-role">{speaker.role}</p>}
         {speaker.about.map((line) => (
           <p key={line}>{line}</p>
         ))}

@@ -66,7 +66,7 @@
   aspect-ratio: 480 / 820;
 }
 
-.lanes a {
+.shop {
   position: absolute;
   inset: calc(292 * var(--u)) 0 auto calc(24 * var(--u));
   display: grid;
@@ -88,6 +88,14 @@
   object-fit: contain;
 }
 
+.sign-soon {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  font: italic clamp(1.25rem, calc(46 * var(--u)), 2rem) / 1.1 var(--font-story);
+  text-align: center;
+}
+
 .sign-tier {
   display: grid;
   place-items: center;
@@ -100,7 +108,7 @@
   text-align: center;
 }
 
-.lanes a:hover .sign-tier { text-decoration: underline; }
+.shop:hover .sign-tier { text-decoration: underline; }
 
 @container (min-width: 40rem) {
   .village-sky { top: 0; height: calc(20rem + 22cqw); }

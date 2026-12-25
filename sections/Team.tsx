@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import { people, team, teamSection } from "@/data/site";
+import type { TeamMember } from "@/data/types";
 
 const FRAMES = [1, 2, 3, 4, 5, 2, 1, 4, 3, 5, 4, 2]; // no two alike side by side or, mostly, one above the other
 const SITES = ["linkedin", "instagram", "github"] as const;
@@ -12,23 +13,28 @@ function perFlight(count: number) {
   return gaps(4) < gaps(5) ? 4 : 5;
 }
 
-// Hidden until `team` is filled in. The stair winds up past the wall, one flight per row: styles/people.css
-export default function Team({ members = team }) {
-  if (members.length === 0) return null;
+const EMPTY = 8; // frames on the wall while `team` is empty: two flights on a laptop
+
+// Until `team` is filled in, a candle burns in every frame. The stair winds up past the wall, one flight per row:
+// styles/people.css
+export default function Team() {
+  const waiting = team.length === 0;
+  const members: TeamMember[] = waiting ? Array.from({ length: EMPTY }, () => ({ name: "" })) : team;
   return (
     <section id="team" className="team" style={{ "--wide": perFlight(members.length) } as CSSProperties} aria-labelledby="team-title">
       <div className="wall" />
       <div className="team-text">
         <h2 id="team-title">{teamSection.title}</h2>
         <p>{teamSection.intro}</p>
+        {waiting && <p>{teamSection.soon}</p>}
       </div>
       <div className="stair">
         <div className="stair-painting" />
-        <ul>
+        <ul aria-hidden={waiting || undefined}>
           {members.map((member, i) => (
-            <li key={member.name} style={{ "--i": i } as CSSProperties}>
+            <li key={member.name || i} style={{ "--i": i } as CSSProperties}>
               <Portrait frame={String(FRAMES[i % FRAMES.length])} name={member.name} photo={member.photo} />
-              <h3>{member.name}</h3>
+              {member.name && <h3>{member.name}</h3>}
               <div className="team-links">
                 {SITES.map((site) => {
                   const href = member[site];

@@ -136,7 +136,7 @@ export const timeline: TimelineStop[] = [
 ];
 
 // ---- Speaker, team and sponsors ----
-// Each of these sections stays off the site until its list is filled in. Add only what the club has confirmed.
+// Until a list is filled in, its section shows the `soon` words. Add only what the club has confirmed.
 
 // The words around the names. {name} and {site} are filled in by the page. Draft
 export const people = {
@@ -145,7 +145,10 @@ export const people = {
   sites: { linkedin: "LinkedIn", instagram: "Instagram", github: "GitHub" },
 };
 
-export const speakerSection = { label: "Our speaker" }; // draft
+export const speakerSection = {
+  label: "Our speaker", // draft
+  soon: { name: "To be announced", line: "The frame is ready. The name comes soon." }, // draft
+};
 
 // HOW TO ADD THE SPEAKER: replace `null` with
 //   {
@@ -162,6 +165,7 @@ export const speaker: Speaker | null = null;
 export const teamSection = {
   title: "The portrait stair", // draft
   intro: "The Computer Coding Club members who run Weekend of Code 10.0.", // draft
+  soon: "Their portraits will hang here soon.", // draft
 };
 
 // HOW TO ADD THE TEAM: one line per person, in the order they should hang.
@@ -179,6 +183,7 @@ export const team: TeamMember[] = [];
 export const sponsorsSection = {
   title: "The lamplit street", // draft
   intro: "The sponsors who keep the lamps burning.", // draft
+  soon: "Coming soon", // on the empty shop signs
 };
 
 // HOW TO ADD A SPONSOR: one line each, the biggest first.
