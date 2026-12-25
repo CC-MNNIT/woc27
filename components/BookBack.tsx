@@ -15,6 +15,15 @@ function stepsOut() {
   return before ? now - before.index : 0;
 }
 
+let restoringInstantly = false;
+
+/** Going back, the browser restores the old scroll position. Under the site's smooth scrolling it would glide past every room on the way. */
+function instantRestore() {
+  const html = document.documentElement;
+  html.style.scrollBehavior = "auto";
+  setTimeout(() => (html.style.scrollBehavior = ""), 1500);
+}
+
 /** The way out of the book: to the exact place people came from, or else to the room the book lies in. Also Escape. */
 export default function BookBack() {
   const link = useRef<HTMLAnchorElement>(null);
@@ -24,6 +33,9 @@ export default function BookBack() {
       if (event.key !== "Escape" || event.defaultPrevented || event.repeat || document.querySelector("dialog:modal")) return;
       link.current?.click();
     };
+    // Never removed: Next.js unmounts the book inside its own popstate listener, before this one would run.
+    if (!restoringInstantly) window.addEventListener("popstate", instantRestore);
+    restoringInstantly = true;
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
