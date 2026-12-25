@@ -1,8 +1,5 @@
 /* The registration form, as the castle's admission book. The code is in components/register */
 
-/* Links to the form stop just above the book, not at the top of the sky around it. */
-#register { scroll-margin-top: calc(-1 * clamp(2.5rem, 7vw, 6rem)); }
-
 .book {
   --rule: color-mix(in srgb, var(--color-ink) 28%, transparent);
   --page-pad: clamp(1.5rem, 3.6vw, 3.25rem);

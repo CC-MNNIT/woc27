@@ -16,7 +16,7 @@ export default function Events() {
           <article key={event.id} id={event.id} className="room" tabIndex={-1} aria-labelledby={`${event.id}-name`}>
             <div className="room-painting">
               <div className="room-view">
-                {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+                {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
                 <img src={`/art/room-${event.id}.webp`} alt="" loading="lazy" decoding="async" />
                 <RoomStage id={event.id} />
               </div>

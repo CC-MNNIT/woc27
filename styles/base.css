@@ -73,7 +73,7 @@ a { text-underline-offset: 0.2em; }
 /* ---- page frame: the sky goes from dusk, through night, to sunrise ---- */
 
 .sky {
-  background: linear-gradient(var(--color-night), var(--color-ink) 45%, var(--color-night) 85%, var(--color-slate));
+  background: linear-gradient(var(--color-night), var(--color-ink) 45%, var(--color-night) 90%);
 }
 
 .place {
@@ -84,13 +84,8 @@ a { text-underline-offset: 0.2em; }
 
 .place > h2 { margin-bottom: 2.5rem; }
 
-.sunrise {
-  background: linear-gradient(var(--color-slate), var(--color-dusk) 70%);
-  color: var(--color-ink);
-}
-
-/* Focus rings and links sit on light ground here, so candle yellow would vanish. */
-.sunrise :focus-visible,
+/* On light ground a candle yellow focus ring would vanish. */
+.book :focus-visible,
 .parchment :focus-visible { outline-color: var(--color-ink); }
 
 .parchment {

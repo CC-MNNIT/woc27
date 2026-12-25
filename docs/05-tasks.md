@@ -39,7 +39,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 
 - [ ] Map with footprints
 - [ ] FAQ
-- [ ] Sunrise and footer
+- [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
 - [ ] Speaker, team and sponsors, hidden until confirmed
 
 ## 5. Registration
@@ -47,7 +47,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] `Team` model and indexes, tested on Azure Cosmos DB. Built and tested on local MongoDB. The `teams` collection must be empty when its unique indexes are first made, so submit a test team on Azure early
 - [x] Form steps and server checks. All three events sent on laptop and phone sizes in Chromium, by keyboard too
 - [x] Success screen with team ID
-- [ ] Team count lights the castle windows
+- [ ] Team count lights the castle windows. Built; if the database is down the castle stays dark and the page still opens. Tick after trying it with real entries
 - [x] Organiser page with Excel and CSV. Checked on the production build with invented teams: tampered and expired cookies, bursts of guesses, both files, 500 teams. Still to try: a login and a block on Cosmos DB, and the files in real Excel
 - [x] Automated tests for the form rules and closing time. Repeats were tested with simultaneous requests against a production build and local MongoDB
 

@@ -1,0 +1,53 @@
+/* The end of the page: sunrise over the castle, the form as a book on the lake, and the footer on the near shore.
+   The painting starts in the page's night colour and ends in the lake's (slate), and fades out at both edges,
+   so no seam shows however tall the form is. */
+.sunrise {
+  --vista: 56vw; /* how much of the painting shows above the book */
+  position: relative;
+  background: linear-gradient(var(--color-night) 10rem, var(--color-slate) 28rem calc(100% - 38rem), var(--color-night) calc(100% - 8rem));
+}
+
+.sunrise-picture {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(transparent, #000 5% 78%, transparent);
+}
+
+.sunrise > .place { position: relative; }
+
+#register {
+  padding-top: var(--vista);
+  padding-bottom: 2rem;
+  scroll-margin-top: calc(-1 * var(--vista) + 1rem);
+}
+
+.site-footer {
+  position: relative;
+  padding-top: clamp(6rem, 14vw, 13rem);
+  background: url("/art/castle-front.webp") bottom / max(100%, 64rem) auto no-repeat;
+  color: var(--color-parchment);
+}
+
+.site-footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 2.5rem;
+  padding: 0 1.25rem clamp(2.5rem, 5vw, 4rem);
+}
+
+.site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.site-footer nav a { text-decoration: underline; }
+.site-footer ul { display: flex; gap: 0.5rem; }
+.site-footer li a { justify-content: center; min-width: 2.75rem; }
+.sunrise .site-footer :focus-visible { outline-color: var(--color-candle); }
+
+@media (max-width: 48rem) {
+  .sunrise { --vista: 27rem; }
+  .sunrise-picture { height: 34rem; object-fit: cover; object-position: 64% 0; }
+  .site-footer > div { flex-direction: column; }
+}

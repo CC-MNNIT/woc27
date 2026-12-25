@@ -15,6 +15,8 @@ export default function Home() {
         <Faq />
       </div>
       <div className="sunrise">
+        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+        <img className="sunrise-picture" src="/art/sunrise.webp" alt="" width={1920} height={1330} loading="lazy" decoding="async" />
         <Register />
         <SiteFooter />
       </div>
