@@ -42,6 +42,12 @@ export async function loadBitmap(url: string, signal: AbortSignal) {
   return createImageBitmap(await response.blob(), { premultiplyAlpha: "premultiply" });
 }
 
+/** Waits for the next frame, so sending several large pictures doesn't freeze the page in one long one. */
+export async function nextFrame(signal: AbortSignal) {
+  await new Promise(requestAnimationFrame);
+  signal.throwIfAborted();
+}
+
 export function createTexture(gl: WebGL2RenderingContext, image: TexImageSource, { repeat = false, mips = false } = {}) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -98,10 +104,13 @@ export function noiseTile() {
   return data;
 }
 
+// Every scene uses the same tile, so it is worked out once.
+let tile: Uint8ClampedArray | null = null;
+
 export function noiseTexture(gl: WebGL2RenderingContext) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIZE, SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseTile());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIZE, SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, (tile ??= noiseTile()));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   return texture;

@@ -1,4 +1,4 @@
-import { buildProgram, createTexture, loadBitmap, noiseTexture, uniformsOf } from "../gl";
+import { buildProgram, createTexture, loadBitmap, nextFrame, noiseTexture, uniformsOf } from "../gl";
 import type { Scene, Surface } from "../stage";
 import { roomView } from "./camera";
 import type { LayerName, Pose, Room } from "./types";
@@ -66,11 +66,13 @@ export class RoomScene implements Scene {
     this.program = buildProgram(gl, PAINT, CORNERS);
     this.at = uniformsOf(gl, this.program);
     gl.useProgram(this.program);
-    bitmaps.forEach((bitmap, unit) => {
+    for (const [unit, bitmap] of bitmaps.entries()) {
+      await nextFrame(signal);
       gl.activeTexture(gl.TEXTURE0 + unit);
       this.textures.push(createTexture(gl, bitmap));
       bitmap.close();
-    });
+    }
+    await nextFrame(signal);
     gl.activeTexture(gl.TEXTURE4);
     this.textures.push(noiseTexture(gl));
     gl.uniform1i(this.at.uNoise, 4);

@@ -1,5 +1,5 @@
 import places from "@/public/art/castle.json";
-import { buildProgram, createTexture, loadBitmap, noiseTexture, uniformsOf } from "../gl";
+import { buildProgram, createTexture, loadBitmap, nextFrame, noiseTexture, uniformsOf } from "../gl";
 import type { Scene, Surface } from "../stage";
 import { camera, isTall, type Camera } from "./camera";
 import { Lights, type Pane } from "./lights";
@@ -66,12 +66,14 @@ export class CastleScene implements Scene {
     gl.useProgram(this.program);
 
     const names = [...Object.keys(PICTURES), "uBoatPic", ...(this.tall ? [] : ["uFront"])];
-    names.forEach((uniform, unit) => {
+    for (const [unit, uniform] of names.entries()) {
+      await nextFrame(signal);
       gl.activeTexture(gl.TEXTURE0 + unit);
       this.textures.push(createTexture(gl, bitmaps[unit], { mips: uniform === "uWash" }));
       gl.uniform1i(this.at[uniform], unit);
       bitmaps[unit].close();
-    });
+    }
+    await nextFrame(signal);
     gl.activeTexture(gl.TEXTURE5);
     this.textures.push(noiseTexture(gl));
     gl.uniform1i(this.at.uNoise, 5);
