@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, IM_Fell_English } from "next/font/google";
 import "./globals.css";
 import Menu from "@/components/Menu";
+import Wand from "@/components/Wand";
 import { menu, meta } from "@/data/site";
 
 const plain = Alegreya_Sans({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-alegreya" });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Menu />
         <main id="content">{children}</main>
+        <Wand />
       </body>
     </html>
   );
