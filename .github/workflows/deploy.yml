@@ -1,0 +1,30 @@
+name: Deploy to Azure Container Apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # Builds the Dockerfile in ACR and rolls out a new revision; min replicas stays as set on the app.
+      - uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}
+          acrName: woc27acr5b45ae
+          containerAppName: woc27
+          resourceGroup: woc27-rg
+          targetPort: 3000
+          imageToBuild: woc27acr5b45ae.azurecr.io/woc27:${{ github.sha }}
