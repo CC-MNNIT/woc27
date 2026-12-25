@@ -330,7 +330,9 @@ function workshop(L) {
   pen(L, [...plank, plank[0]], 1.4);
 }
 
-export function paintCastle(scale) {
+/** `tall` is the phone version: the workshop tucks in closer, so the castle can be bigger on a narrow screen. */
+export function paintCastle(scale, tall = false) {
+  const near = tall ? -128 : 0;
   windows.length = 0;
   const L = layer(scale, 2027);
   const { C, R } = L;
@@ -343,14 +345,14 @@ export function paintCastle(scale) {
   rock(L, [[1000, 640], [1022, 625], [1070, 612], [1150, 606], [1240, 610], [1330, 618], [1420, 625], [1500, 626], [1580, 632], [1628, 640], [1650, 672], [1662, 706], [1690, 732], [1716, 770], [1732, 800]], WATER + 4, ROCK, { blots: 70 });
   rock(L, [[968, 800], [980, 752], [1002, 716], [1020, 700], [1046, 742], [1070, 800]], WATER + 4, mix(ROCK, "#20263b", 0.4), { blots: 12 });
   // the ledge under the workshop
-  rock(L, [[1530, 802], [1544, 782], [1572, 776], [1640, 774], [1722, 774], [1790, 778], [1806, 792], [1818, 803]], WATER + 4, mix(ROCK, "#20263b", 0.3), { blots: 14 });
+  rock(L, [[1530, 802], [1544, 782], [1572, 776], [1640, 774], [1722, 774], [1790, 778], [1806, 792], [1818, 803]].map(([x, y]) => [x + near, y]), WATER + 4, mix(ROCK, "#20263b", 0.3), { blots: 14 });
   // the headland where the bridge begins
   rock(L, [[-20, 566], [60, 580], [140, 604], [230, 618], [310, 634], [384, 640], [408, 676], [424, 726], [452, 770], [476, 802]], WATER + 4, mix(ROCK, "#20263b", 0.45), { blots: 60 });
 
   // steps cut from the workshop up to the castle wall
-  let px = 1560;
+  let px = 1560 + near;
   let py = 774;
-  for (const [qx, qy] of [[1512, 750], [1532, 726], [1478, 702], [1500, 678], [1462, 654], [1474, 628]]) {
+  for (const [qx, qy] of [[1512, 750], [1532, 726], [1478, 702], [1500, 678], [1462, 654], [1474, 628]].map(([x, y]) => [x + near, y])) {
     const m = Math.ceil(Math.abs(qx - px) / 6);
     const p = [[px, py]];
     for (let k = 1; k <= m; k++) p.push([px + ((qx - px) * k) / m, py + ((qy - py) * (k - 1)) / m], [px + ((qx - px) * k) / m, py + ((qy - py) * k) / m]);
@@ -363,9 +365,9 @@ export function paintCastle(scale) {
     px = qx;
     py = qy;
   }
-  group(L, { px: 0, py: 0, s: 1.26, dx: 1694, dy: 764 }, () => workshop(L));
+  group(L, { px: 0, py: 0, s: 1.26, dx: 1694 + near, dy: 764 }, () => workshop(L));
 
-  for (const [x, y, h] of [[1636, 648, 40], [1052, 624, 30], [1040, 628, 40]]) pine(L, x, y, h, PINE);
+  for (const [x, y, h] of [[1636, 648, 40], ...(tall ? [[1690, 742, 46], [1704, 758, 36]] : []), [1052, 624, 30], [1040, 628, 40]]) pine(L, x, y, h, PINE);
   for (let k = 0; k < 64; k++) {
     const x = R.r(-14, 366);
     pine(L, x, 574 + x * 0.17 + R.r(0, 24), R.r(48, 122) * (1 - x / 720), PINE);

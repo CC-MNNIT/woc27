@@ -11,7 +11,7 @@ float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<6;i++){ s+=a*noise(p); p=mat2
 // Cold-pressed paper: 0 in the pits, 1 on the bumps.
 float grain(vec2 p){ // each octave turned, so no weave shows
   mat2 a=mat2(.80,.60,-.60,.80), b=mat2(.34,.94,-.94,.34), c=mat2(.96,-.28,.28,.96);
-  return clamp(.5+(noise(a*p*.57)*.42+noise(b*p*.93+9.)*.36+noise(c*p*.23+3.)*.34-.56)*1.55, 0., 1.); }
+  return mix(.5, clamp(.5+(noise(a*p*.57)*.42+noise(b*p*.93+9.)*.36+noise(c*p*.23+3.)*.34-.56)*1.55, 0., 1.), uGrain); }
 // More or less pigment of the same colour: above 1 is darker and richer, below 1 thinner.
 vec3 pigment(vec3 c, float d){ return clamp(c-(c-c*c)*(d-1.), 0., 1.); }
 // Backruns: where a wash crept into a drying one it leaves a crinkled dark line with a pale side.
@@ -21,13 +21,14 @@ float bloom(vec2 p){ float f=fbm(p*.0052+fbm(p*.013)*.9)*5.; float k=fract(f); f
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 uv; out vec4 o;
-#define P vec2(uv.x*${W}., (1.-uv.y)*${H}.)
+uniform vec4 uView; uniform float uGrain;
+#define P (uView.xy+vec2(uv.x, 1.-uv.y)*uView.zw)
 #define AT(p) vec2((p).x/${W}., 1.-(p).y/${H}.)
 `;
 
 // One layer: washes in uColor, white-on-black pen lines in uInk. Out comes a transparent watercolour.
 const LAYER = `
-uniform sampler2D uColor, uInk; uniform float uEdge, uLoose, uInkAmount;
+uniform sampler2D uColor, uInk; uniform float uEdge, uLoose, uInkAmount, uPart;
 vec4 tap(vec2 p){ vec4 c=texture(uColor, AT(p)); return vec4(c.rgb*c.a, c.a); }
 void main(){
   vec2 p=P;
@@ -52,16 +53,17 @@ void main(){
   float soft=0.; for(int i=0;i<8;i++){ float t=float(i)*.785; soft+=texture(uInk, AT(p+vec2(cos(t),sin(t))*1.7)).r; } soft/=8.;
   float ink=clamp(line*(1.12-g*.5)+soft*.28*fbm(p*.03), 0., 1.)*uInkAmount*(.68+.5*fbm(p*.013+70.));
   ink=clamp(ink,0.,.96);
+  if(uPart>1.5){ o=vec4(vec3(ink),1.); return; } // the lines alone, white on black
+  if(uPart>.5) ink=0.; // the washes alone
   vec3 INK=vec3(.075,.065,.115);
   float A=a+ink*(1.-a);
   o=vec4(mix(col*a, INK*A, ink), A);
 }`;
 
-const PICTURE = `
-uniform sampler2D uHills, uCastle, uFront, uLit, uGlow;
-uniform vec2 uSmoke, uBoat, uLantern; uniform float uMargin;
+// Sky and mountains
+const BEHIND = `
+uniform sampler2D uHills; uniform vec2 uMoon;
 const vec3 NIGHT=vec3(.105,.145,.285), SLATE=vec3(.225,.33,.475), ROSE=vec3(.60,.42,.47), DUSK=vec3(.90,.665,.44), CANDLE=vec3(1.,.81,.42);
-const vec2 MOON=vec2(956.,232.);
 
 vec3 sky(vec2 p){
   float w=fbm(p*vec2(.0021,.0042))-.5;
@@ -83,7 +85,7 @@ vec3 sky(vec2 p){
   d+=(fbm(vec2(p.x*.003+fbm(p*.01), p.y*.035))-.5)*.3;
   c=pigment(c, d);
   // the moon is bare paper, left dry
-  vec2 m=p-MOON; float r=length(m)+(fbm(p*.02)-.5)*9.+8.;
+  vec2 m=p-uMoon; float r=length(m)+(fbm(p*.02)-.5)*9.+8.;
   float halo=exp(-max(r-60.,0.)/95.);
   c=mix(c, mix(SLATE*1.7, vec3(.93,.86,.74), .35), halo*.36);
   float rim=noise(vec2(atan(m.y,m.x)*1.6+4., 2.));
@@ -99,6 +101,29 @@ vec3 sky(vec2 p){
 }
 
 vec4 over(vec3 below, vec4 l){ return vec4(l.rgb+below*(1.-l.a), 1.); }
+
+vec3 behind(vec2 p){
+  vec3 c=sky(p);
+  c=over(c, texture(uHills, AT(p))).rgb;
+  // mist lying on the far shore, lifted out with a damp brush
+  float m=smoothstep(690.,800.,p.y+(fbm(p*vec2(.004,.012))-.5)*90.)*smoothstep(.3,.62,fbm(p*vec2(.0032,.014)+9.));
+  return mix(c, vec3(.64,.66,.73), m*.5);
+}`;
+
+const EDGE = `
+uniform float uMargin;
+// Distance inside the ragged edge of the painted area
+float inside(vec2 p, float g){
+  vec2 h=vec2(${W}.,${H}.)*.5, k=abs(p-h)-(h-uMargin-46.);
+  float e=46.-length(max(k,0.))-min(max(k.x,k.y),0.);
+  vec2 side=k.x>k.y ? vec2(.05,.011) : vec2(.011,.05);
+  return e+(fbm(p*.0045)-.5)*uMargin*1.5+(noise(p*side)-.5)*10.+(noise(p*.1)-.5)*3.5+(g-.5)*4.;
+}
+vec3 sheet(vec2 p, float g){ return vec3(.914,.863,.753)*(1.-(.5-g)*.1)*(1.-.09*fbm(p*.006)); }`;
+
+const PICTURE = BEHIND + EDGE + `
+uniform sampler2D uCastle, uFront, uLit, uGlow;
+uniform vec2 uSmoke, uBoat, uLantern;
 
 vec3 smokeAt(vec3 c, vec2 p){
   // coloured smoke, drifting up and to the right as it cools
@@ -116,12 +141,7 @@ vec3 smokeAt(vec3 c, vec2 p){
 
 // Everything above the water, at one point
 vec3 land(vec2 p){
-  vec3 c=sky(p);
-  c=over(c, texture(uHills, AT(p))).rgb;
-  // mist lying on the far shore, lifted out with a damp brush
-  float m=smoothstep(690.,800.,p.y+(fbm(p*vec2(.004,.012))-.5)*90.)*smoothstep(.3,.62,fbm(p*vec2(.0032,.014)+9.));
-  c=mix(c, vec3(.64,.66,.73), m*.5);
-  c=smokeAt(c, p);
+  vec3 c=smokeAt(behind(p), p);
   c=over(c, texture(uCastle, AT(p))).rgb;
   float low=smoothstep(735.,808.,p.y+(fbm(p*vec2(.006,.02)+30.)-.5)*70.)*smoothstep(.42,.7,fbm(p*vec2(.0042,.02)+2.));
   c=mix(c, vec3(.58,.60,.68), low*.36);
@@ -165,7 +185,7 @@ void main(){
       float cell=130.+u*230.+fk*70., cx=p.x/cell+hash(vec2(row,fk+2.))*9., id=floor(cx);
       float h=hash(vec2(id+row*7.3,fk+row)), len=.26+.22*hash(vec2(id,row+4.));
       float mid=(id+.5-hash(vec2(row,fk+2.))*9.)*cell;
-      float near=exp(-pow((mid-MOON.x)/(70.+u*110.),2.));
+      float near=exp(-pow((mid-uMoon.x)/(70.+u*110.),2.));
       float t=abs(fract(cx)-.5+(h-.5)*.2)/len;
       float bow=across+(noise(vec2(p.x*.02,row))-.5)*.35;
       float thick=(.10+.24*hash(vec2(row,id)))*(1.-t*t)*(.5+near*.8);
@@ -192,11 +212,8 @@ void main(){
   if(p.y>shore) c=light(c, p, 1.);
 
   // The sheet. The painting stops at a ragged, pooled edge, with parchment around it.
-  vec3 paper=vec3(.914,.863,.753)*(1.-(.5-g)*.1)*(1.-.09*fbm(p*.006));
-  vec2 h=vec2(${W}.,${H}.)*.5, k=abs(p-h)-(h-uMargin-46.);
-  float e=46.-length(max(k,0.))-min(max(k.x,k.y),0.);
-  vec2 side=k.x>k.y ? vec2(.05,.011) : vec2(.011,.05);
-  e+=(fbm(p*.0045)-.5)*uMargin*1.5+(noise(p*side)-.5)*10.+(noise(p*.1)-.5)*3.5+(g-.5)*4.;
+  vec3 paper=sheet(p,g);
+  float e=inside(p,g);
   float in_=smoothstep(-1.4,1.6,e);
   c=pigment(c, 1.+.35*exp(-max(e,0.)/4.)*step(.5,uMargin));
   c*=mix(vec3(1), paper/vec3(.914,.863,.753), .9);
@@ -204,9 +221,9 @@ void main(){
   o=vec4(uMargin>.5 ? mix(paper, c, in_) : c, 1.);
 }`;
 
-/** Runs one full-size shader pass and returns the result as a canvas. */
-export function pass(source, scale, textures, numbers = {}) {
-  const out = canvas(W * scale, H * scale);
+/** Runs one shader pass over `view` (x, y, width, height in page units) and returns the result as a canvas. */
+export function pass(source, scale, textures, numbers = {}, { view = [0, 0, W, H], grain = 1 } = {}) {
+  const out = canvas(view[2] * scale, view[3] * scale);
   const gl = out.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
   const program = gl.createProgram();
   const vertex = "#version 300 es\nout vec2 uv; void main(){ uv=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(uv*2.-1.,0,1); }";
@@ -229,6 +246,8 @@ export function pass(source, scale, textures, numbers = {}) {
     for (const f of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE);
     gl.uniform1i(gl.getUniformLocation(program, name), i);
   });
+  gl.uniform4f(gl.getUniformLocation(program, "uView"), ...view);
+  gl.uniform1f(gl.getUniformLocation(program, "uGrain"), grain);
   for (const [name, v] of Object.entries(numbers)) {
     const at = gl.getUniformLocation(program, name);
     if (Array.isArray(v)) gl.uniform2f(at, ...v);
@@ -239,10 +258,25 @@ export function pass(source, scale, textures, numbers = {}) {
   return out;
 }
 
-export const paintLayer = (L, scale, { edge = 1.5, loose = 1, ink = 1 } = {}) =>
-  pass(LAYER, scale, { uColor: [L.color, false], uInk: [L.ink, false] }, { uEdge: edge, uLoose: loose, uInkAmount: ink });
+const BACKDROP = BEHIND + `
+void main(){ o=vec4(behind(P), 1.); }`;
 
-export const paintPicture = (scale, layers, spots, margin) =>
+// Only the parchment around the painting, with a hole where the painting goes
+const FRAME = EDGE + `
+void main(){ vec2 p=P; float g=grain(p), e=inside(p,g), a=1.-smoothstep(-1.4,1.6,e);
+  float pool=.4*exp(-max(e,0.)/5.)*(1.-a);
+  o=vec4(sheet(p,g)*a+vec3(.05,.045,.09)*pool, a+pool); }`;
+
+const PARTS = { both: 0, wash: 1, ink: 2 };
+
+export const paintLayer = (L, scale, { edge = 1.5, loose = 1, ink = 1, part = "both" } = {}, options) =>
+  pass(LAYER, scale, { uColor: [L.color, false], uInk: [L.ink, false] }, { uEdge: edge, uLoose: loose, uInkAmount: ink, uPart: PARTS[part] }, options);
+
+export const paintBackdrop = (scale, hills, moon, options) => pass(BACKDROP, scale, { uHills: [hills, true] }, { uMoon: moon }, options);
+
+export const paintFrame = (scale, margin) => pass(FRAME, scale, {}, { uMargin: margin });
+
+export const paintPicture = (scale, layers, spots, margin, options) =>
   pass(
     PICTURE,
     scale,
@@ -253,5 +287,6 @@ export const paintPicture = (scale, layers, spots, margin) =>
       uLit: [layers.lit, false],
       uGlow: [layers.glow, false],
     },
-    { uSmoke: spots.smoke, uBoat: spots.boat, uLantern: spots.lantern, uMargin: margin },
+    { uMoon: spots.moon, uSmoke: spots.smoke, uBoat: spots.boat, uLantern: spots.lantern, uMargin: margin },
+    options,
   );
