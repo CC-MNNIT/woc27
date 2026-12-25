@@ -1,0 +1,227 @@
+/* The registration form, as the castle's admission book. The code is in components/register */
+
+/* Links to the form stop just above the book, not at the top of the sky around it. */
+#register { scroll-margin-top: calc(-1 * clamp(2.5rem, 7vw, 6rem)); }
+
+.book {
+  --rule: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --page-pad: clamp(1.5rem, 3.6vw, 3.25rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  min-height: 36rem;
+  color: var(--color-ink);
+  font-variant-numeric: lining-nums; /* phone numbers and IDs are easier to read this way */
+  /* Old paper: browner towards the edges, with a shadow where the pages meet the spine. */
+  background:
+    linear-gradient(90deg, transparent calc(41.667% - 3.5rem), rgb(22 19 29 / 0.2) 41.667%, transparent calc(41.667% + 3rem)),
+    linear-gradient(90deg, rgb(107 52 51 / 0.16), transparent 5rem calc(100% - 5rem), rgb(107 52 51 / 0.16)),
+    linear-gradient(rgb(107 52 51 / 0.1), transparent 4rem calc(100% - 4rem), rgb(107 52 51 / 0.14)),
+    var(--color-parchment);
+  /* The edges of the pages below, then the leather cover. */
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 3px 0 0 #d3c3a2,
+    0 4px 0 1px var(--rule),
+    0 7px 0 0 #d3c3a2,
+    0 8px 0 1px var(--rule),
+    0 5px 0 0.8rem #4d2526,
+    0 5px 0 calc(0.8rem + 2px) var(--color-ink);
+}
+
+.book a:not(.button) { font-weight: 700; text-decoration: underline; }
+
+/* The line where the two pages meet */
+.book:not(.book-shut)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 41.667%;
+  border-left: 1px solid rgb(22 19 29 / 0.45);
+}
+
+.page { min-width: 0; padding: var(--page-pad); }
+
+.book h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+.book h3 { font-size: clamp(1.75rem, 2.6vw, 2.35rem); }
+.book h4 { font: 400 1.35rem/1.2 var(--font-story); }
+.book h2 + p { margin-top: 0.9rem; }
+#register:focus-visible, #register-step:focus-visible { outline: none; }
+
+/* ---- no form: too early, or too late ---- */
+
+.book-shut {
+  display: block;
+  min-height: 0;
+  padding: calc(var(--page-pad) * 1.3) var(--page-pad);
+  background:
+    linear-gradient(90deg, rgb(107 52 51 / 0.16), transparent 5rem calc(100% - 5rem), rgb(107 52 51 / 0.16)),
+    linear-gradient(rgb(107 52 51 / 0.1), transparent 4rem calc(100% - 4rem), rgb(107 52 51 / 0.14)),
+    var(--color-parchment);
+}
+
+.notice { margin-bottom: 0.35rem; font-size: 1.35rem; font-weight: 700; line-height: 1.35; }
+.book-message { font: 1.5rem/1.35 var(--font-story); margin-top: 1rem; }
+
+/* ---- left page: what is written so far ---- */
+
+.page-index ol { margin-top: 2.5rem; border-top: 1px solid var(--rule); }
+
+.page-index li {
+  display: grid;
+  align-content: center;
+  min-height: 4.25rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.page-index li > .text-button { justify-self: start; min-height: 1.75rem; }
+.page-index li[aria-current] > span:first-child { font-weight: 700; }
+.page-index li[aria-current] { border-bottom: 2px solid var(--color-ink); }
+
+.written {
+  overflow-wrap: anywhere;
+  font: italic 1.3rem/1.25 var(--font-story);
+  color: var(--color-oxblood);
+}
+
+/* ---- right page: one step ---- */
+
+.progress { display: block; margin-bottom: 0.35rem; font: 400 1.0625rem/1.4 var(--font-plain); }
+.book form > h3 { margin-bottom: 1rem; }
+.book form > p + .fields, .book form > .field { margin-top: 1.5rem; }
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem 1.75rem;
+}
+
+.field { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; align-content: start; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label, .field legend, .teammate legend, .book fieldset > legend { font-weight: 700; }
+.hint { font-size: 1rem; }
+
+/* A ruled line to write on, on slightly cleaner paper */
+.field input:not([type="radio"]) {
+  width: 100%;
+  min-height: 2.9rem;
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-bottom: 2px solid var(--color-ink);
+  background: rgb(255 252 242 / 0.6);
+  color: var(--color-ink);
+  font: 400 1.1875rem/1.4 var(--font-plain);
+  font-variant-numeric: lining-nums;
+}
+
+.field [data-wrong]:not([type="radio"]) { border-bottom: 4px solid var(--color-oxblood); }
+
+.error {
+  width: 100%;
+  margin-top: 0.35rem;
+  color: var(--color-oxblood);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ps-number { max-width: 14rem; }
+.ps-title { min-height: 2rem; margin-top: 0.75rem; font-size: 1.25rem; font-weight: 700; }
+
+/* ---- choices ---- */
+
+.years { display: flex; gap: 1.5rem; width: 100%; margin-top: 0.3rem; }
+
+.choice { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; font-weight: 400 !important; }
+
+.choice input {
+  appearance: none;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-candle);
+}
+
+.choice input:checked { background: radial-gradient(var(--color-ink) 0 0.36rem, var(--color-candle) 0.4rem); }
+.choice input:disabled { border-style: dashed; background: none; }
+
+.event-choice {
+  display: flex;
+  gap: 1.1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.event-name { display: block; font: 1.65rem/1.25 var(--font-story); }
+
+/* ---- teammates ---- */
+
+.teammate { position: relative; margin-top: 2.25rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+.teammate > legend { float: left; margin-bottom: 0.9rem; font: 400 1.5rem/1.3 var(--font-story) !important; }
+.teammate > .text-button { float: right; min-height: 2.2rem; }
+.teammate > .fields { clear: both; }
+#register-add { margin-top: 1.5rem; }
+
+/* ---- buttons ---- */
+
+.text-button {
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.text-button[aria-disabled="true"] { opacity: 0.55; text-decoration: none; }
+.button[aria-disabled="true"] { background: none; box-shadow: inset 0 0 0 2px; }
+
+.book-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; margin-top: 2rem; }
+
+/* ---- the last step ---- */
+
+.part { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: 1rem; border-top: 1px solid var(--rule); }
+.part-body { grid-column: 1 / -1; display: grid; gap: 1rem; }
+.member { display: grid; grid-template-columns: 2fr 3fr; gap: 0 1.5rem; overflow-wrap: anywhere; }
+.privacy { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+
+/* ---- after submitting ---- */
+
+.book-done { min-height: 26rem; }
+.book-done .page { align-self: center; }
+
+.team-id {
+  display: block;
+  margin-block: 0.25rem 1.25rem;
+  font: 700 clamp(4.75rem, 9.5vw, 8rem)/1.1 var(--font-plain); /* plain, so 0 and O look different */
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+/* ---- phone: one step on the screen, without the left page ---- */
+
+@media (max-width: 54rem) {
+  .book {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    margin-inline: -0.35rem;
+    background:
+      linear-gradient(90deg, rgb(107 52 51 / 0.14), transparent 2rem calc(100% - 2rem), rgb(107 52 51 / 0.14)),
+      var(--color-parchment);
+  }
+
+  .book:not(.book-shut)::before { display: none; }
+  .page { padding: 1.5rem 1.25rem; }
+  .page-index { padding-bottom: 0; }
+  .page-index nav, .page-index[data-started] { display: none; }
+  .progress { font-size: 1rem; }
+  .book-done .page:first-child { padding-bottom: 0; }
+  form.page { min-height: 70svh; display: flex; flex-direction: column; }
+  form.page > .book-actions { margin-top: auto; padding-top: 2rem; }
+}
+
+@media (max-width: 40rem) {
+  .fields, .member { grid-template-columns: 1fr; }
+}
