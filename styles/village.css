@@ -1,0 +1,116 @@
+/* The sponsors' street. The pictures are painted in art/village/. A house picture is 480 units wide; --u is one unit. */
+
+.village {
+  --house: 48cqw;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  padding-bottom: 3rem;
+  background: linear-gradient(transparent, #252e4b 22rem, #1b2240 calc(100% - 8rem), transparent); /* the dark hillside */
+}
+
+.village[data-few] { --house: 62cqw; }
+
+/* The night sky melts into the page above it and into the street below. */
+.village-sky {
+  position: absolute;
+  z-index: -2;
+  inset: 9rem 0 auto;
+  width: 100%;
+  height: 25rem;
+  object-fit: cover;
+  object-position: 74% 100%;
+  mask-image: linear-gradient(transparent, #000 7rem, #000 75%, transparent);
+}
+
+.village-text { padding: 5rem clamp(1.25rem, 5vw, 4rem) 0; }
+.village-text p { max-width: 24rem; margin-top: 0.75rem; }
+
+.lanes {
+  --u: calc(var(--house) / 480);
+  --row: calc(760 * var(--u)); /* one lane, from its roofs to its kerb */
+  position: relative;
+  margin-top: 19rem;
+}
+
+/* The dim houses and the cobbles run on to both sides, once per row. */
+.lanes-painting { position: absolute; z-index: -1; inset: 0; content-visibility: auto; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+
+.lanes-painting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/art/village-lane.webp") 50% 0 / auto var(--row);
+}
+
+.lanes ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(var(--house) * 2.05);
+  margin-inline: auto;
+}
+
+.lanes li {
+  position: relative;
+  width: var(--house);
+  height: var(--row);
+}
+
+.house {
+  position: absolute;
+  bottom: calc(35 * var(--u));
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 480 / 820;
+}
+
+.lanes a {
+  position: absolute;
+  inset: calc(292 * var(--u)) 0 auto calc(24 * var(--u));
+  display: grid;
+  justify-items: center;
+  width: calc(424 * var(--u));
+  color: var(--color-candle);
+  text-decoration: none;
+}
+
+.sign { position: relative; display: block; width: 100%; }
+.sign > img:first-child { width: 100%; aspect-ratio: 400 / 252; }
+
+/* The logo itself is never touched: no filter, no blend, and it keeps its own shape. */
+.sign-logo {
+  position: absolute;
+  inset: 33% 12% 13%;
+  width: 76%;
+  height: 54%;
+  object-fit: contain;
+}
+
+.sign-tier {
+  display: grid;
+  place-items: center;
+  min-width: 64%;
+  margin-top: calc(-12 * var(--u));
+  padding: 0.95em 0.9em 0.45em;
+  background: url("/art/village-plank.webp") center / 100% 100%;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.lanes a:hover .sign-tier { text-decoration: underline; }
+
+@container (min-width: 40rem) {
+  .village-sky { top: 0; height: calc(20rem + 22cqw); }
+  .village-text { padding-top: 7rem; }
+  .lanes { --house: 27cqw; margin-top: calc(9rem + 14cqw); }
+  .lanes ul { max-width: calc(var(--house) * 3.1); }
+}
+
+@container (min-width: 64rem) {
+  .lanes { --house: 17.5cqw; }
+  .village[data-few] .lanes { --house: 21cqw; }
+  .lanes ul { max-width: calc(var(--house) * (var(--wide) + 0.05)); }
+}
