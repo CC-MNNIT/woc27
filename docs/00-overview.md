@@ -132,7 +132,10 @@ The registration, development and final evaluation dates come from the calendar 
 | On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
 | Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `data/site.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
-| The team's stair is a zigzag of flights down the page, each climbing left to right | A stair that climbs as you scroll would have to take over scrolling, which is hard with a keyboard or on a phone |
+| On a laptop the team hangs along one long stair that moves sideways in step with normal scrolling. On phones each person has their own flight | Nothing takes over the scroll, so the keyboard works too |
+| A portrait is dark until the lantern reaches it. The lantern lights a small candle beside it, so it stays lit | The light has a reason to stay |
+| A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |
+| The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
 | Speaker, team and sponsors are never hidden. They show placeholders until their list in `data/site.ts` has an entry; how to add one, and a photo, is written above each list | Asked for by Aryan: the details come later, and then nobody has to touch the code |
 | Registration is open already, and the site gives only the closing date: 13 January, 5 PM. After that the book stays shut | Asked for by Aryan on 26 December. It replaces the plan to open on 7 January |
 | The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
