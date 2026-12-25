@@ -26,7 +26,10 @@ export const menu = {
   links: [
     { label: "Events", href: "/#events" },
     { label: "Timeline", href: "/#timeline" },
-    { label: "Problem Statements", href: "/ps" },
+    { label: "Speaker", href: "/#speaker" },
+    { label: "Team", href: "/#team" },
+    { label: "Sponsors", href: "/#sponsors" },
+    { label: "FAQ", href: "/#faq" },
     { label: "Leaderboard", href: "/leaderboard" },
   ],
   register: { label: "Register", href: "/#register" },
@@ -385,14 +388,6 @@ export const registerSection = {
     busy: "We could not save your team just now. Wait a minute, then press Submit again.",
     offline: "We could not reach the server. Check your internet, then press Submit again. It will not make two teams.",
   },
-};
-
-export const footer = {
-  links: [
-    { label: "Problem Statements", href: "/ps" },
-    { label: "Leaderboard", href: "/leaderboard" },
-  ],
-  label: "Footer",
 };
 
 export const socials: { label: string; href: string; icon: IconName }[] = [
