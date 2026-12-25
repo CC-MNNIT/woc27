@@ -30,12 +30,21 @@ npm run dev                 # http://localhost:3000
 | `app/` | Routes and global styles (Next.js App Router) |
 | `sections/` | One file per page section |
 | `components/` | Shared UI and effects |
-| `data/` | Editable content (dates, FAQ, team) |
+| `data/site.ts` | **All text and content on the website** (see below) |
+| `data/types.ts` | Shared types for the content |
 | `styles/` | Theme CSS |
 | `db/index.ts` | The database connection: `connectDB()` |
 | `db/models/` | One Mongoose model per file (template in `db/models/README.md`) |
 | `db/queries/` | Reusable (and optionally cached) read functions |
 | `public/` | Static files |
+
+## Website content
+
+**Every piece of text on the website lives in one file: `data/site.ts`.** Headings, paragraphs, buttons, links, dates, FAQ, rules, the team list, social links and page metadata are all there. Components in `sections/` and `components/` only display it.
+
+- To change wording, a date, a link or a team member, edit `data/site.ts`. You never need to open a component for that.
+- Adding a new section? Put its text in `data/site.ts` first and import it. Don't type text directly into a `.tsx` file.
+- Headings are split into `title` and `emphasis` (the italic second line).
 
 ## Database
 
