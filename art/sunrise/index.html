@@ -3,18 +3,8 @@
   <meta charset="utf-8" />
   <title>Sunrise</title>
   <link rel="icon" href="data:," />
-  <style>body { margin: 0; background: #1d2746; } canvas { display: block; width: 100%; }</style>
+  <style>body { margin: 0; background: #1d2746; color: #e9dcc0; } canvas { display: block; max-width: 100%; margin-bottom: 8px; }</style>
   <body>
-    <script type="module">
-      // Shows the painting. Add ?save to write it to public/art
-      import { paintSunrise } from "./sunrise.js";
-      const picture = document.body.appendChild(paintSunrise(1));
-      if (location.search === "?save") {
-        const blob = await new Promise((done) => picture.toBlob(done, "image/webp", 0.68));
-        await fetch("/sunrise.webp", { method: "PUT", body: blob });
-        console.log(`sunrise.webp ${Math.round(blob.size / 1024)} KB`);
-      }
-      document.title = "Done";
-    </script>
+    <script type="module" src="export.js"></script>
   </body>
 </html>
