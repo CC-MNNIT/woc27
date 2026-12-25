@@ -197,7 +197,22 @@ export const sponsors: Sponsor[] = [];
 export const faqSection = {
   title: "Owl post", // draft
   intro: "Answers to common questions. Break a seal to read one.", // draft
+  // The last letter. It shows `answer` and the links from `contacts` below, or `soon` while `contacts` is empty.
+  last: {
+    question: "Didn't find your answer?",
+    answer: "Ask us, and an organiser will reply.", // draft
+    soon: "Soon you will be able to ask an organiser. The contact is coming, and it will be in this letter.", // draft
+  },
 };
+
+// HOW TO ADD A CONTACT FOR QUESTIONS: one line each, between the square brackets. One is enough.
+//   { label: "WhatsApp group", href: "https://chat.whatsapp.com/..." },
+//   { label: "Email the organisers", href: "mailto:name@example.com" },
+//   { label: "Message an organiser", href: "https://wa.me/91..." },
+// `label` is what people read and click. `href` is where it goes: for one person's WhatsApp, write 91 and then the
+// 10-digit number, with no spaces.
+// This repo and the site are public. Add someone's number or email only if they agree to it.
+export const contacts: { label: string; href: string }[] = [];
 
 export const faqs: FaqItem[] = [
   {
