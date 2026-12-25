@@ -2,7 +2,7 @@
 import Logo from "@/components/Logo";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
-import { navigation } from "@/data/site";
+import { brand, navigation } from "@/data/site";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -16,12 +16,12 @@ export default function Navbar() {
 
   return (
     <header className="site-nav-wrap">
-      <nav className="site-nav" aria-label="Main navigation">
+      <nav className="site-nav" aria-label={brand.navLabel}>
         <a className="brand" href="#home" onClick={close}>
           <Logo width={62} className="nav-logo" />
           <span>
-            <b>WOC</b>
-            <small>10.0 · MNNIT</small>
+            <b>{brand.navShort}</b>
+            <small>{brand.navTagline}</small>
           </span>
         </a>
         <div className="nav-links">
@@ -32,12 +32,12 @@ export default function Navbar() {
           ))}
         </div>
         <a className="nav-cta" href="#register">
-          Get the invitation
+          {brand.navCta}
         </a>
         <button
           className="mobile-menu-btn"
           onClick={() => setOpen(!open)}
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? brand.menuClose : brand.menuOpen}
           aria-expanded={open}
         >
           <Icon name={open ? "close" : "menu"} size={24} />
@@ -47,7 +47,7 @@ export default function Navbar() {
         <div className="mobile-menu">
           {[
             ...navigation,
-            { label: "Get the invitation", href: "#register" },
+            { label: brand.navCta, href: "#register" },
           ].map((item) => (
             <a key={item.href} href={item.href} onClick={close}>
               {item.label}

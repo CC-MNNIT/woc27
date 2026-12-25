@@ -1,21 +1,21 @@
 import type { CSSProperties } from "react";
 import SectionHeading from "@/components/SectionHeading";
-import { challenges } from "@/data/site";
+import { challenges, challengesSection } from "@/data/site";
 import Icon from "@/components/Icon";
 
 export default function Challenges() {
   return (
     <section className="challenges section-pad" id="challenges">
       <SectionHeading
-        eyebrow="CHOOSE YOUR QUEST"
+        eyebrow={challengesSection.eyebrow}
         title={
           <>
-            Three paths.
+            {challengesSection.title}
             <br />
-            <em>One extraordinary journey.</em>
+            <em>{challengesSection.emphasis}</em>
           </>
         }
-        description="Different disciplines. Different ways to shine. Find the challenge that calls to you."
+        description={challengesSection.description}
       />
       <div className="challenge-grid">
         {challenges.map((item, i) => (
@@ -25,7 +25,7 @@ export default function Challenges() {
             style={{ "--accent": item.accent, "--delay": `${i * 100}ms` } as CSSProperties}
           >
             <div className="card-top">
-              <span>{item.number} / CHALLENGE</span>
+              <span>{item.number} / {challengesSection.cardLabel}</span>
             </div>
             <div className="card-emblem">
               <span>
@@ -42,10 +42,7 @@ export default function Challenges() {
           </article>
         ))}
       </div>
-      <p className="section-footnote">
-        DevJam is for first-years; CodeStart and Turing’s Playground are for
-        first- and second-years.
-      </p>
+      <p className="section-footnote">{challengesSection.footnote}</p>
     </section>
   );
 }

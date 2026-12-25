@@ -1,24 +1,7 @@
-import type { IconName } from "@/data/types";
 import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
-const socials: { label: string; href: string; icon: IconName }[] = [
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/company/computer-coding-club-mnnit/",
-    icon: "linkedin",
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/weekend.of.code.mnnit/",
-    icon: "instagram",
-  },
-  { label: "GitHub", href: "https://github.com/CC-MNNIT/", icon: "github" },
-  {
-    label: "Discord",
-    href: "https://discord.com/invite/kdmEqqGjgC",
-    icon: "discord",
-  },
-];
+import { footer, invitation, socials } from "@/data/site";
+
 export default function Invitation() {
   return (
     <>
@@ -26,18 +9,15 @@ export default function Invitation() {
         <div className="invitation-frame">
           <Icon name="feather" size={34} className="invitation-mark" />
           <span className="eyebrow">
-            <i /> THE OWL POST <i />
+            <i /> {invitation.eyebrow} <i />
           </span>
           <h2>
-            Your next chapter
+            {invitation.title}
             <br />
-            <em>is waiting.</em>
+            <em>{invitation.emphasis}</em>
           </h2>
-          <p>
-            Registrations and the official WOC 10.0 rulebook will be announced
-            soon. Keep an eye on the skies.
-          </p>
-          <p className="button button-disabled">Registration opens soon</p>
+          <p>{invitation.text}</p>
+          <p className="button button-disabled">{invitation.button}</p>
         </div>
       </section>
       <footer className="footer">
@@ -45,14 +25,14 @@ export default function Invitation() {
           <a href="#home" className="footer-brand">
             <Logo width={62} className="nav-logo" />
             <span>
-              <b>WEEKEND OF CODE</b>
-              <small>10.0 · THE WIZARDING EDITION</small>
+              <b>{footer.brandName}</b>
+              <small>{footer.brandTagline}</small>
             </span>
           </a>
           <p>
-            Made with curiosity & a little bit of magic
+            {footer.creditLine1}
             <br />
-            by Computer Coding Club, MNNIT Allahabad.
+            {footer.creditLine2}
           </p>
           <div className="social-links">
             {socials.map(({ label, href, icon }) => (
@@ -69,8 +49,8 @@ export default function Invitation() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2027 COMPUTER CODING CLUB, MNNIT</span>
-          <a href="#home">BACK TO THE TOP ↑</a>
+          <span>{footer.copyright}</span>
+          <a href="#home">{footer.backToTop}</a>
         </div>
       </footer>
     </>

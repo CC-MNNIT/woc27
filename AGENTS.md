@@ -10,6 +10,11 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 - Do not add `Co-Authored-By` trailers or "Generated with ..." lines to commits or PRs.
 - Never commit `.env` or any secret. Only `.env.example` is committed.
 
+## Website content
+
+- All user-visible text and content (headings, copy, buttons, links, dates, FAQ, team, socials, metadata, aria labels) lives in `data/site.ts`. Never hard-code text in components; add it to `data/site.ts` and import it.
+- Content changes should only touch `data/site.ts`.
+
 ## Database
 
 - MongoDB via Mongoose. Production is Azure Cosmos DB for MongoDB.

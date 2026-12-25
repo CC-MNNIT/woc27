@@ -1,19 +1,19 @@
 import SectionHeading from "@/components/SectionHeading";
-import { faqs } from "@/data/site";
+import { faqSection, faqs } from "@/data/site";
 
 export default function FAQ() {
   return (
     <section className="faq section-pad" id="faq">
       <SectionHeading
-        eyebrow="A FEW THINGS TO KNOW"
+        eyebrow={faqSection.eyebrow}
         title={
           <>
-            Curious minds
+            {faqSection.title}
             <br />
-            <em>ask good questions.</em>
+            <em>{faqSection.emphasis}</em>
           </>
         }
-        description="A quick guide before you step through the door."
+        description={faqSection.description}
       />
       <div className="faq-list">
         {faqs.map((item, i) => (
