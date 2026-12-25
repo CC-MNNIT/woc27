@@ -445,6 +445,14 @@ export const psPage = {
   },
 };
 
+// Any address that doesn't exist
+export const notFoundPage = {
+  meta: { title: "Page not found | Weekend of Code 10.0" },
+  title: "There is no room here", // draft
+  text: "This page doesn't exist, or it has moved.",
+  link: "Back to the castle",
+};
+
 export const leaderboardPage = {
   meta: {
     title: "Leaderboard | Weekend of Code 10.0",

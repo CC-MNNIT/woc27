@@ -82,6 +82,21 @@ a { text-underline-offset: 0.2em; }
   padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);
 }
 
+/* Page not found */
+.lost {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100svh;
+  padding: 6rem 1.5rem;
+  background: var(--color-night);
+  text-align: center;
+}
+
+.lost h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.lost .button { margin-top: 0.75rem; }
+
 .place > h2 { margin-bottom: 2.5rem; }
 
 /* On light ground a candle yellow focus ring would vanish. */
