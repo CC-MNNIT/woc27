@@ -10,7 +10,7 @@ import SiteFooter from "@/sections/SiteFooter";
 
 const { title, description } = leaderboardPage.meta;
 
-export const metadata: Metadata = { title, description, openGraph: { title, description, type: "website" } };
+export const metadata: Metadata = { title, description, openGraph: { title, description, type: "website", images: "/opengraph-image.jpg" } };
 
 export default function LeaderboardPage() {
   // An event that isn't published sends no team names to the browser, even if the list is already filled in.
