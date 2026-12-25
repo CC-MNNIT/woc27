@@ -4,8 +4,13 @@
   min-height: 34rem;
   overflow: clip;
   background: var(--color-night);
+  scroll-margin-top: -5rem;
 }
 
+.castle:focus { outline: none; }
+
+/* This moves when flying in through a window. */
+.castle-view,
 .castle-picture,
 .castle-canvas {
   position: absolute;

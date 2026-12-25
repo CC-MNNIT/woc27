@@ -1,0 +1,133 @@
+/* The three rooms: paintings side by side. Swiping snaps from one to the next. */
+.rooms {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scroll-margin-top: -5rem; /* undo the page's scroll padding: a room fills the window, menu and all */
+  scrollbar-width: none;
+}
+
+.rooms::-webkit-scrollbar { display: none; }
+
+.room {
+  --across: 0.6; /* read by components/RoomStage.tsx too */
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: max(100svh, 34rem);
+  overflow: clip;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: -5rem;
+}
+
+.room:focus { outline: none; }
+
+.room-painting {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-ink);
+}
+
+.room-view,
+.room-view > img,
+.room-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.room-view > img { object-fit: cover; object-position: calc(var(--across) * 100%) 50%; }
+.room-canvas canvas { animation: castle-in 0.4s; }
+
+/* The parchment with everything about the event */
+.room-sheet {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.9rem;
+  width: min(35rem, 42vw);
+  margin: 5.5rem 0 3.5rem clamp(2.5rem, 5vw, 7rem);
+  padding: clamp(1.75rem, 3vw, 3rem);
+  background: var(--color-parchment) url("/art/parchment.webp") center / 100% 100%;
+  color: var(--color-ink);
+  box-shadow: 0 0.5rem 2rem rgb(22 19 29 / 0.55);
+}
+
+.room-sheet .story { color: var(--color-oxblood); }
+.room-sheet :focus-visible { outline-color: var(--color-ink); }
+.room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.5rem; }
+
+.room-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(22 19 29 / 0.35);
+}
+
+.room-ways a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 2.75rem; text-decoration: underline; }
+
+.room-actions > a:not(.button) { text-decoration: underline; }
+.room-spot { position: absolute; z-index: 1; }
+
+.room-spot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.25rem);
+  width: max-content;
+  padding: 0.3rem 0.8rem;
+  background: var(--color-ink);
+  color: var(--color-candle);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.room-spot:is(:hover, :focus-visible) span { opacity: 1; }
+
+/* The painting has the same ragged edge as the castle. */
+.room-painting::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  border: solid transparent;
+  border-width: var(--edge);
+  border-image: url("/art/paper-edge.webp") 58 / 1 / 0 stretch;
+}
+
+/* Phones and tablets: the painting on top, the parchment under it */
+@media (max-aspect-ratio: 105/100) {
+  .rooms { scroll-margin-top: -1rem; }
+  .room {
+    --across: 0.95;
+    scroll-margin-top: -1rem; /* only the menu's height stays free */
+    align-items: start;
+    align-content: start;
+    background: var(--color-parchment) url("/art/parchment.webp") center / 100% 100%;
+  }
+  .room-painting { position: relative; height: min(92vw, 52svh); }
+  .room-sheet { width: auto; margin: 0; padding: 1rem clamp(1.5rem, 6vw, 4rem) 2.5rem; background: none; box-shadow: none; }
+}
+
+/* Phones held sideways */
+@media (max-height: 30rem) and (min-aspect-ratio: 105/100) {
+  .room-sheet { width: 50vw; margin-block: 4.5rem 2rem; padding: 1.25rem; }
+}
+
+.fly-ink {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: 0;
+}

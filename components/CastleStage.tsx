@@ -1,13 +1,28 @@
 "use client";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { castle, letter as text } from "@/data/site";
 import { isTall, toScreen, type Camera } from "@/lib/scene/castle/camera";
 import type { CastleScene } from "@/lib/scene/castle/scene";
+import { calm, flyIn } from "@/lib/scene/fly";
 import { stage } from "@/lib/scene/stage";
+import { takeTurns } from "@/lib/scene/turns";
 
 const root = () => document.documentElement;
 const CRACK_MS = 700;
+
+// There is one castle. The number of teams arrives later than the page, so it is kept here for the scene to pick up.
+let teamCount = 0;
+let liveScene: CastleScene | null = null;
+
+/** Lights one window for every team. */
+export function TeamLights({ teams }: { teams: number }) {
+  useEffect(() => {
+    teamCount = teams;
+    liveScene?.setTeams(teams);
+    stage.wake();
+  }, [teams]);
+  return null;
+}
 
 /** While the letter is open, the page around it can't be reached. */
 function hold(section: HTMLElement) {
@@ -25,13 +40,12 @@ function release() {
   });
 }
 
-/** The moving castle, the letter that opens it, and the lit places that can be clicked. */
-export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; teams?: number }) {
+/** The moving castle over its finished picture, the letter that opens it, and the lit places that can be clicked. */
+export default function CastleStage({ picture, letter }: { picture: ReactNode; letter: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const sealButton = useRef<HTMLButtonElement>(null);
   const scene = useRef<CastleScene | null>(null);
   const ready = useRef<Promise<boolean> | null>(null);
-  const latestTeams = useRef(teams);
   const [view, setView] = useState<Camera | null>(null);
 
   const settle = useCallback(() => {
@@ -59,14 +73,14 @@ export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; 
       const { CastleScene } = await import("@/lib/scene/castle/scene");
       if (closed) return false;
       const next = new CastleScene({
-        teams: latestTeams.current,
+        teams: teamCount,
         opening: root().dataset.opening !== undefined,
         lake: () => words.offsetHeight + 44,
         onCamera: (camera) => setView({ ...camera }),
         onTitle: () => (root().dataset.opening = "title"),
         onEnd: settle,
       });
-      scene.current = next;
+      scene.current = liveScene = next;
       const shown = await stage.open(next, box);
       if (shown) section.dataset.live = "";
       return shown;
@@ -78,7 +92,9 @@ export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; 
         return false;
       });
     };
-    start();
+    // The letter covers the castle, so it can get ready at once. Later it takes turns with the rooms.
+    if (root().dataset.opening) start();
+    const stop = takeTurns(section, box, start);
 
     // Turning a phone sideways needs the other painting.
     let tall = isTall(box.clientWidth, box.clientHeight);
@@ -87,7 +103,7 @@ export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; 
       const now = isTall(box.clientWidth, box.clientHeight);
       if (now === tall) return;
       tall = now;
-      start();
+      if (stage.host === box) start();
     });
     sizes.observe(box);
     sizes.observe(words);
@@ -103,18 +119,13 @@ export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; 
       sizes.disconnect();
       section.removeEventListener("pointermove", look);
       delete section.dataset.live;
-      stage.close();
+      stop();
+      liveScene = null;
       release();
       // Left the page in the middle of the opening
       queueMicrotask(() => section.isConnected || delete root().dataset.opening);
     };
   }, [settle]);
-
-  useEffect(() => {
-    latestTeams.current = teams;
-    scene.current?.setTeams(teams);
-    stage.wake();
-  }, [teams]);
 
   const finish = useCallback(() => {
     scene.current?.finish();
@@ -135,18 +146,34 @@ export default function CastleStage({ letter, teams = 0 }: { letter: ReactNode; 
     stage.wake();
   };
 
+  const visit = (event: MouseEvent, id: string, at: readonly [number, number]) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || calm()) return;
+    event.preventDefault();
+    void flyIn(host.current!.closest<HTMLElement>(".castle-view")!, at, id);
+  };
+
   return (
     <>
-      <div ref={host} className="castle-canvas" />
+      <div className="castle-view">
+        {picture}
+        <div ref={host} className="castle-canvas" />
+      </div>
       <nav className="castle-places" aria-label={castle.placesLabel}>
         {view &&
           castle.places.map((place) => {
             const [x, y, width, height] = place.at[view.tall ? "tall" : "wide"];
             const [left, top] = toScreen(view, x, y);
+            const style = { left, top, width: width * view.scale, height: height * view.scale };
             return (
-              <Link key={place.href} href={place.href} aria-label={place.label} style={{ left, top, width: width * view.scale, height: height * view.scale }}>
+              <a
+                key={place.room}
+                href={`#${place.room}`}
+                aria-label={place.label}
+                style={style}
+                onClick={(event) => visit(event, place.room, [left + style.width / 2, top + style.height / 2])}
+              >
                 <span>{place.label}</span>
-              </Link>
+              </a>
             );
           })}
       </nav>

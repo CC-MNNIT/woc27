@@ -1,6 +1,9 @@
+import { io } from "next/cache";
 import Link from "next/link";
-import CastleStage from "@/components/CastleStage";
+import { Suspense } from "react";
+import CastleStage, { TeamLights } from "@/components/CastleStage";
 import { castle, letter } from "@/data/site";
+import { getTeamCount } from "@/db/queries/teams";
 
 // Runs before the first paint: a first visit starts with the letter, unless the link goes to a section
 // or the visitor asked for less motion. Without JavaScript the finished castle shows.
@@ -8,13 +11,15 @@ const firstVisit = `try{if(!localStorage.getItem("woc-seal")&&!location.hash&&!m
 
 export default function Castle() {
   return (
-    <section className="castle">
+    <section id="castle" className="castle" tabIndex={-1} aria-label={castle.title}>
       <script dangerouslySetInnerHTML={{ __html: firstVisit }} />
-      <picture>
-        <source media="(max-aspect-ratio: 105/100)" srcSet="/art/castle-tall.webp" />
-        <img className="castle-picture" src="/art/castle-wide.webp" alt="" fetchPriority="high" />
-      </picture>
       <CastleStage
+        picture={
+          <picture>
+            <source media="(max-aspect-ratio: 105/100)" srcSet="/art/castle-tall.webp" />
+            <img className="castle-picture" src="/art/castle-wide.webp" alt="" fetchPriority="high" />
+          </picture>
+        }
         letter={
           <>
             <p className="letter-heading">
@@ -28,6 +33,9 @@ export default function Castle() {
           </>
         }
       />
+      <Suspense>
+        <Teams />
+      </Suspense>
       <div className="castle-text">
         <h1>
           {castle.title} <span className="castle-edition">{castle.edition}</span>
@@ -44,4 +52,11 @@ export default function Castle() {
       </div>
     </section>
   );
+}
+
+async function Teams() {
+  await io();
+  // Without the database the castle just stays dark. The page must still open.
+  const teams = await getTeamCount().catch(() => 0);
+  return <TeamLights teams={teams} />;
 }
