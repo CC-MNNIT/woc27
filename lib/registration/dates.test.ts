@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLOSES_AT, OPENS_AT, phaseAt, pretendTime, untilNextPhase } from "./dates.ts";
+import { CLOSES_AT, daysUntil, OPENS_AT, phaseAt, pretendTime, untilNextDay, untilNextPhase } from "./dates.ts";
 
 const at = (time: string) => phaseAt(Date.parse(time));
 
@@ -29,4 +29,34 @@ test("the pretend time is ignored in production", () => {
   assert.equal(pretendTime({ NODE_ENV: "production", REGISTRATION_NOW }), null);
   assert.equal(pretendTime({ NODE_ENV: "development" }), null);
   assert.equal(pretendTime({ NODE_ENV: "development", REGISTRATION_NOW: "tomorrow" }), null);
+});
+
+test("counts days by the date in India", () => {
+  const left = (time: string) => daysUntil(Date.parse(time), OPENS_AT);
+  assert.equal(left("2026-12-25T10:00:00+05:30"), 13);
+  assert.equal(left("2027-01-02T00:00:00+05:30"), 5);
+  assert.equal(left("2027-01-02T23:59:59.999+05:30"), 5);
+  // One second later it is the next day in India, though not in London
+  assert.equal(left("2027-01-02T18:30:00Z"), 4);
+  assert.equal(left("2027-01-06T00:00:00+05:30"), 1);
+  assert.equal(left("2027-01-06T23:59:59.999+05:30"), 1);
+  assert.equal(left("2027-01-07T00:00:00+05:30"), 0);
+});
+
+test("still says today if registration opens later in the day", () => {
+  const evening = Date.parse("2027-01-07T18:00:00+05:30");
+  assert.equal(daysUntil(Date.parse("2027-01-07T09:00:00+05:30"), evening), 0);
+  assert.equal(daysUntil(Date.parse("2027-01-06T23:00:00+05:30"), evening), 1);
+});
+
+test("knows the last day", () => {
+  assert.equal(daysUntil(Date.parse("2027-01-12T23:59:59+05:30"), CLOSES_AT), 1);
+  assert.equal(daysUntil(Date.parse("2027-01-13T00:00:00+05:30"), CLOSES_AT), 0);
+  assert.equal(daysUntil(CLOSES_AT - 1, CLOSES_AT), 0);
+});
+
+test("knows when the date changes in India", () => {
+  assert.equal(untilNextDay(Date.parse("2027-01-02T23:59:59+05:30")), 1000);
+  assert.equal(untilNextDay(Date.parse("2027-01-02T00:00:00+05:30")), 24 * 60 * 60_000);
+  assert.equal(untilNextDay(Date.parse("2027-01-06T18:00:00Z")), 30 * 60_000);
 });

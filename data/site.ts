@@ -258,7 +258,15 @@ export const faqs: FaqItem[] = [
 export const registerSection = {
   title: "Sign the admission book", // draft
   notOpen: "Registration opens on 7 January 2027.",
+  // Days are written as words up to the end of this list, which starts at two, and then as numbers.
+  opens: {
+    days: "Opens in {days} days",
+    tomorrow: "Opens tomorrow",
+    today: "Opens today",
+    words: "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" "),
+  },
   closes: "It closes on 13 January at 5\u00a0PM, for all three events.",
+  closesToday: "It closes today at 5\u00a0PM, for all three events.",
   closed: "Registration is closed. It ended on 13 January 2027 at 5\u00a0PM.",
   noScript: "The form needs JavaScript. Turn it on and reload this page.",
 
@@ -319,12 +327,16 @@ export const registerSection = {
   done: {
     title: "You are in the book", // draft
     idLabel: "Your team ID",
-    team: "{team}, {event}",
     note: "Take a screenshot of this page. You need the team ID if you contact an organiser.",
+    window: "A new window is lit in the castle. That is your team.", // draft
+    seeWindow: "See your window",
     whatsapp: "Join the WhatsApp group",
     // Empty links are not shown. Add them when we have them.
     whatsappLinks: { devjam: "", codestart: "", turing: "" } as Record<EventId, string>,
   },
+
+  // Written under the castle at sunrise, for someone who registered in this browser
+  castleNote: { one: "The lit window is your team.", many: "The lit windows are your teams." }, // draft
 
   errors: {
     name: "Type the full name.",
