@@ -12,6 +12,7 @@ export const WIDE = {
   w: 1600,
   h: 1300,
   frame: 40,
+  view: [70, 54, 344, 193.5],
   road: [
     [42, 486], [104, 446], [178, 424], [260, 432], [336, 446], [420, 402], [500, 384], [580, 398], [680, 438], [770, 420], [850, 396], [940, 410], [1026, 444], [1100, 408],
     [1200, 384], [1330, 388], [1448, 440], [1500, 536], [1444, 634], [1310, 676], [1220, 656], [1150, 640], [1030, 668], [960, 706], [880, 700], [790, 660], [700, 638],
@@ -30,6 +31,24 @@ export const WIDE = {
     { foot: [262, 962], at: [180, 962], words: [358, 846, 200, "left"] },
     { at: [880, 1054], words: [1350, 956, 204, "left"] },
   ],
+  // The road is inked in stretches: x, y, width, height, which way the pen goes, and where on the road it starts and stops.
+  strokes: [
+    { box: [30, 350, 1370, 130], way: "right", ends: [[42, 486], [1400, 416]] },
+    { box: [1400, 370, 130, 285], way: "down", ends: [[1400, 416], [1400, 650]] },
+    { box: [146, 600, 1254, 145], way: "left", ends: [[1400, 650], [146, 738]] },
+    { box: [60, 700, 86, 262], way: "down", ends: [[146, 738], [146, 932]] },
+    { box: [146, 890, 254, 190], way: "right", ends: [[146, 932], [400, 1058]] },
+  ],
+  bridge: { box: [330, 880, 546, 380], way: "right", ends: [[400, 1058], [876, 1054]] },
+  keep: [876, 660, 574, 600],
+  // The country is drawn a piece at a time, when the pen comes by: x, y, width, height, and the point of the road it waits for.
+  // Together they cover the sheet, and no line between two of them runs through a drawing.
+  land: [
+    [0, 0, 440, 415, 300, 440], [440, 0, 320, 415, 600, 402], [760, 0, 670, 283, 850, 396], [760, 283, 230, 132, 850, 396], [990, 283, 250, 132, 990, 430], [1430, 0, 170, 283, 1330, 388], [1240, 283, 360, 132, 1330, 388],
+    [1480, 415, 120, 325, 1480, 480], [1120, 415, 360, 240, 1444, 634], [850, 415, 270, 240, 1030, 668], [560, 415, 290, 240, 700, 638], [300, 415, 260, 240, 480, 676], [0, 415, 300, 320, 250, 694],
+    [1285, 740, 315, 185, 1310, 676], [1285, 655, 195, 85, 1310, 676], [920, 655, 365, 245, 960, 706], [540, 655, 380, 245, 560, 678], [300, 655, 240, 245, 400, 648], [0, 735, 300, 165, 140, 742],
+    [0, 900, 340, 400, 138, 926], [340, 900, 945, 400, 250, 1012], [1285, 925, 315, 375, 250, 1012],
+  ],
 };
 
 const left = (y) => ({ foot: [150, y], at: [292, y - 60], words: [340, y - 150, 350, "left"], along: [340, y - 130, 350] });
@@ -43,6 +62,7 @@ export const TALL = {
   w: 750,
   h: 3960,
   frame: 26,
+  view: [246, 312, 416, 234],
   road: [
     [28, 742], [90, 736], [200, 728], [292, 742], [340, 800], [430, 862],
     ...BENDS.flatMap((y, i) => (i % 2 ? [[300, y - 130], [290, y - 60], [298, y + 6], [352, y + 78]] : [[450, y - 130], [460, y - 60], [450, y + 6], [392, y + 78]])),
@@ -52,6 +72,17 @@ export const TALL = {
     { foot: [170, 700], at: [186, 728], words: [340, 560, 350, "left"] },
     ...BENDS.map((y, i) => (i % 2 ? left(y) : right(y))),
     { at: [300, 3479], words: [60, 3684, 340, "left"] },
+  ],
+  strokes: [
+    { box: [20, 680, 340, 110], way: "right" },
+    { box: [40, 790, 470, 2680], way: "down" },
+  ],
+  bridge: { box: [40, 3250, 215, 510], way: "right", ends: [[116, 3420], [250, 3482]] },
+  keep: [255, 3120, 495, 640],
+  land: [
+    [0, 0, 750, 640], [0, 640, 375, 255], [375, 640, 375, 255],
+    ...BENDS.flatMap((y, i) => [[0, y - 135, 375, i < 7 ? 285 : 335], [375, y - 135, 375, i < 7 ? 285 : 335]]),
+    [0, 3225, 750, 735],
   ],
 };
 
@@ -92,6 +123,13 @@ export function footprints(map) {
     prints.push([x - Math.sin(turn) * side + R.r(-1, 1), y + Math.cos(turn) * side + R.r(-1, 1), (turn * 180) / Math.PI + 90 + side * 0.9 + R.r(-4, 4)].map(Math.round));
   }
   return prints;
+}
+
+/** How far along the road a point is, from 0 to 1. */
+export function along(map, [x, y]) {
+  const line = smooth(map.road);
+  const far = line.map((p) => Math.hypot(p[0] - x, p[1] - y));
+  return far.indexOf(Math.min(...far)) / (line.length - 1);
 }
 
 /** How many footprints it takes to reach a point of the road. */
