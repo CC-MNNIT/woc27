@@ -38,11 +38,11 @@
 
 .dawn-sun { position: absolute; left: 9.375%; top: 4.286%; width: 81.25%; height: auto; }
 
-/* Without scroll-driven animations it is simply morning, and the browser never loads the night. */
+/* Without scroll-driven animations or JavaScript it is simply morning, and the browser never loads the night. */
 .dawn-night { display: none; }
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* It starts when the lake comes into the window, and the sun is up well before the book is at the top. */
     .dawn { --from: 60svh; --to: calc(100svh + 17vw); view-timeline: --dawn block 0px; }
 

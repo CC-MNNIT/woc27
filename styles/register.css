@@ -78,6 +78,7 @@
 .shut-label h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
 .days-left { min-height: 1.25em; margin-top: 0.75rem; font: italic 1.9rem/1.25 var(--font-story); color: var(--color-oxblood); }
 .notice { margin-block: 0.75rem 0.35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+@media (scripting: none) { .days-left { display: none; } }
 
 /* The candle: the wax stands behind the rim of its cup, one ring lower every day. */
 .hour-candle {
@@ -238,7 +239,7 @@
 .book-cover { display: none; }
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .book { view-timeline: --book block 0px; }
 
     /* Scrolling opens it, before the book is half-way up the window. It never catches a click. */
