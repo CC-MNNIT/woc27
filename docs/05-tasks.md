@@ -48,7 +48,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] The castle becomes the map, and the map draws itself. Built, same measurement. Repaint with `/map/` on the art server, then `node art/map/pack.mjs`. Tick after Safari and a real Android phone
 - [ ] Registration: sunrise, strap, candle, name in ink, a window for the team
 - [ ] Speaker under a cloth, and the lantern down the team's stairs
-- [ ] The lamplighter on the sponsors' street
+- [ ] The lamplighter on the sponsors' street. Built. On an M2 MacBook, production build: 60 fps, longest frame 33 ms with 10 sponsors and the processor slowed 4x; on a phone's size 50 ms. Tried with 0 to 10 invented sponsors. The pictures are packed with `art/village/pack.mjs`. Tick after Safari and a real Android phone
 - [ ] The owl brings the FAQ letters, and one letter leads to a contact. Built: 60 fps, longest frame 34 ms with the processor slowed 4x. All 13 letters open by mouse, keyboard and touch in Chromium. Needs a contact. Tick after Safari and a real Android phone
 
 ## 5. Registration

@@ -118,6 +118,7 @@ The registration, development and final evaluation dates come from the calendar 
 | A room's parchment moves as the nearest layer: it leaves first and arrives last | It gives the climb depth |
 | The castle shrinks into the map's title picture, a small ink drawing. The last stop stays the big castle in colour | The two castles can't be mixed up |
 | The map draws itself while scrolling. The Timeline link, searching the page and printing show it finished, and once finished it stays so until the page is reloaded | The dates are never hidden from someone looking for them |
+| Sponsors: one lane for up to 5, two lanes for 6 to 10. A sign is grey before the lamplighter comes and cream after, and its logo is never recoloured. A link to `#sponsors` arrives at the lit street | The names can be read and clicked at any moment |
 | The FAQ letters arrive once, in time and not by scrolling | A letter hanging in the air looks broken |
 | `contacts` in `data/site.ts` is a list, shown in the last FAQ letter. Empty means "coming soon" | A group and a person can both be added |
 | The 3D PS book shows with a mouse, a window wider than 68rem, WebGL and no reduced motion. Everyone else gets the flat book | Phones stay light, and nobody is locked out |
