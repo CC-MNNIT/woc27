@@ -1,6 +1,7 @@
-// The wall itself, the stair that climbs across it, and the lights: a lantern, and a candle for people without a photo.
+// The wall itself, and the lights: the visitor's lantern, the candles beside the portraits, and the candle that stands in
+// for a missing photo.
 
-import { canvas, hatch, layer, mix, pen, puddle, quad, rgba, rng, stones, trace, wash } from "../castle/tools.js";
+import { canvas, hatch, layer, pen, puddle, quad, rgba, rng, trace, wash } from "../castle/tools.js";
 import { paintLayer, pass } from "../castle/watercolour.js";
 import { lift, ring } from "./frames.js";
 
@@ -40,7 +41,7 @@ const LIME = `
 void main(){
   vec2 p=P;
   float s=(fbm(p*.011+3.)-.5)*.75 + (fbm(p*.045+30.)-.5)*.6 + (.5-grain(p))*.4 + (fbm(vec2(p.x*.03+fbm(p*.02),p.y*.005)+50.)-.5)*.55;
-  o=vec4(pigment(vec3(.195,.180,.240), 1.-s*.6), 1.);
+  o=vec4(pigment(vec3(.47,.375,.31), 1.-s*.8), 1.);
 }`;
 
 export function paintWall(scale) {
@@ -88,8 +89,8 @@ export function paintWall(scale) {
 
 // ---- light -----------------------------------------------------------------------------------
 
-/** Warms the paint near a flame. The light on the wall itself is a gradient in styles/people.css, which stays smooth. */
-function shine(c, x, y, r, a) {
+/** Warms the paint near a flame. */
+export function shine(c, x, y, r, a) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   for (const [t, k] of [[0, 1], [0.18, 0.62], [0.42, 0.27], [0.7, 0.08], [1, 0]]) g.addColorStop(t, `rgba(226,150,84,${a * k})`);
   c.fillStyle = g;
@@ -117,84 +118,6 @@ export function lantern(L, x, y, s) {
   pen(L, ring(...p(0, -92), 9 * s, 9 * s, 16), 1.8, { wob: 0.3 });
   return p(0, -32);
 }
-
-// ---- the stair ---------------------------------------------------------------------------------
-
-/**
- * One flight, from the bottom left to the top right of a tile `w` wide and `h` high. Tiles stack: a flight leaves
- * at the right edge at the height where the one above comes in at the left, like a stair winding up a tower.
- */
-const flight = ({ w, h, steps, deep, seed, lamps }) => (scale) => {
-  const L = layer(Math.max(1.3, scale), seed);
-  const over = 70;
-  const run = w / steps;
-  const rise = h / steps;
-  const flames = [];
-  const one = (dy) => {
-    L.R = rng(seed); // each copy is drawn exactly alike, so the tiles meet
-    const { C, R } = L;
-    const top = (x) => dy + h - (x / w) * h;
-    // the shadow under the stair
-    for (let k = 0; k < 7; k++) {
-      C.fillStyle = "rgba(7,6,13,.13)";
-      const d = deep + 6 + k * 9;
-      trace(C, [[-20, top(-20)], [w + 20, top(w + 20)], [w + 20, top(w + 20) + d], [-20, top(-20) + d]]);
-      C.fill();
-    }
-    // the steps
-    for (let k = -1; k <= steps; k++) {
-      const x = k * run;
-      const y = top(x);
-      const face = [[x, y - rise], [x + run, y - rise + R.r(-1, 1)], [x + run, y + 6], [x, y + 8]];
-      wash(L, face, mix("#5a5a72", R.pick(["#6a6472", "#4c5068", "#66585c"]), 0.5), { blots: 3, lit: 0.36, dark: 0.3 });
-      stones(L, x + 6, y - rise + 9, x + run - 14, y - 2, rise > 20 ? 2 : 1, 0.6);
-      pen(L, [[x, y + 4], [x, y - rise]], 1.7, { passes: 1, wob: 0.4 });
-      // a worn slab, with its front edge sticking out over the riser
-      const dip = R.r(1, 3);
-      const slab = [[x - 7, y - rise - 1], ...quad([x - 6, y - rise - 8], [x + run / 2, y - rise - 8 + dip * 2], [x + run + 2, y - rise - 8], 6), [x + run + 2, y - rise + 1]];
-      wash(L, slab, mix("#9a9092", "#77738a", R.r(0.1, 0.8)), { blots: 2, warm: 0.6, lit: 0.5, dark: 0.3 });
-      pen(L, slab, 1.9, { wob: 0.5 });
-      pen(L, [slab[0], slab[slab.length - 1]], 1.3, { passes: 1, wob: 0.5 });
-    }
-    // the string: one long dressed-stone band that runs under the steps
-    for (let k = -1; k <= steps / 4; k++) {
-      const a = k * run * 4 + R.r(-9, 9);
-      const b = a + run * 4;
-      const block = [[a, top(a) + 3], [b, top(b) + 3], [b, top(b) + deep + R.r(-2, 3)], [a, top(a) + deep + R.r(-2, 3)]];
-      wash(L, block, mix("#33364f", R.pick(["#23263a", "#4b4048", "#3a4058"]), R.r(0.2, 0.8)), { blots: 7, lit: 0.2, dark: 0.3 });
-      hatch(L, block, 0.5, 5, 0.42);
-      pen(L, [block[1], block[2]], 1.5, { passes: 1, over: 3 });
-    }
-    const edge = (d) => [[-20, top(-20) + d], [w * 0.5, top(w * 0.5) + d + 1], [w + 20, top(w + 20) + d]];
-    pen(L, edge(3), 2.2);
-    pen(L, edge(13), 1.1, { passes: 1, a: 0.8 });
-    pen(L, edge(deep - 9), 1.1, { passes: 1, a: 0.7 });
-    pen(L, edge(deep), 2.4);
-    for (const [u, s] of lamps) {
-      const k = Math.round(u * steps);
-      flames.push([...lantern(L, (k + 0.45) * run, top(k * run) - rise - 5, s), s]);
-    }
-  };
-  for (const k of [2, 1, 0, -1]) one(k * h - h);
-  const painted = paintLayer(L, scale, { edge: 1.15, loose: 0.7 }, { view: [0, 0, w, h + over], grain: 0.7 });
-
-  const sheet = canvas(w * scale, (h + over) * scale);
-  const c = sheet.getContext("2d");
-  c.scale(scale, scale);
-  c.drawImage(painted, 0, 0, w, h + over);
-  c.globalCompositeOperation = "source-atop";
-  for (const [x, y, s] of flames) shine(c, x, y, 170 * s, 0.42);
-  return tile(sheet, scale, w, h, 0, over);
-};
-
-export const paintStairWide = flight({
-  w: 1920, h: 680, steps: 40, deep: 74, seed: 41,
-  lamps: [[0.225, 0.8], [0.775, 0.8]],
-});
-export const paintStairTall = flight({
-  w: 900, h: 880, steps: 18, deep: 96, seed: 43,
-  lamps: [[0.52, 1.1]],
-});
 
 // ---- the lantern beside the speaker, on an iron arm -------------------------------------------
 
@@ -229,6 +152,107 @@ export function paintLantern(scale) {
   shine(c, fx, fy, 170, 0.5);
   return out;
 }
+
+// ---- the lantern the visitor carries, on a crooked staff. Two pictures, so the lantern can swing ----
+
+const WOOD = "#8a6448";
+
+/** The staff. It comes up from below the screen, and the lantern's ring goes over the tip of the crook at (70, 62). */
+export function paintStaff(scale) {
+  const L = layer(Math.max(1.4, scale), 63);
+  const { C, R } = L;
+  const spine = [...quad([70, 62], [74, 14], [128, 16], 14), ...quad([128, 16], [180, 20], [176, 92], 14), ...quad([176, 92], [172, 220], [196, 560], 22)];
+  const side = (d) => spine.map(([x, y], i) => {
+    const [a, b] = [spine[Math.max(0, i - 1)], spine[Math.min(spine.length - 1, i + 1)]];
+    const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const w = (5 + 6 * Math.min(1, i / 26) + Math.sin(i * 0.9) * 0.9) * d;
+    return [x - ((b[1] - a[1]) / n) * w, y + ((b[0] - a[0]) / n) * w];
+  });
+  const shape = [...side(1), ...side(-1).reverse()];
+  wash(L, shape, WOOD, { blots: 22, warm: 0.8, lit: 0.5, dark: 0.5, size: 0.3 });
+  hatch(L, [...side(-0.1), ...side(-1).reverse()], 0, 6, 0.4);
+  for (const d of [0.4, -0.2]) pen(L, side(d).slice(8), 0.9, { passes: 1, a: 0.6, gap: 0.12 });
+  for (const [x, y] of [[176, 150], [182, 330]]) {
+    pen(L, ring(x, y, 5, 8, 12), 1.2, { passes: 1, wob: 0.4 });
+    puddle(L, x, y, 5, 8, "#2c1f22", 0.7, 4);
+  }
+  // a leather grip, wound round
+  for (let k = 0; k < 9; k++) {
+    const y = 392 + k * 13;
+    const x = 183 + k * 0.9;
+    const turn = [[x - 14, y], [x + 13, y - 7], [x + 14, y + 5], [x - 13, y + 12]];
+    wash(L, turn, R.pick(["#4a2a2c", "#5a3432", "#3c2329"]), { blots: 1, lit: 0.5 });
+    pen(L, loop(turn), 1.3, { passes: 1, wob: 0.3 });
+  }
+  pen(L, side(1), 2.2);
+  pen(L, side(-1), 2.2);
+  const painted = paintLayer(L, scale, { edge: 1.2, loose: 0.5 }, { view: [0, 0, 240, 560], grain: 0.6 });
+  const out = canvas(painted.width, painted.height);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  c.drawImage(painted, 0, 0, 240, 560);
+  c.globalCompositeOperation = "source-atop";
+  shine(c, 78, 190, 190, 0.62);
+  return out;
+}
+
+/** The lantern. Its ring is at the top middle, (90, 14). */
+export function paintHandLantern(scale) {
+  const L = layer(Math.max(1.6, scale), 65);
+  const [x, y] = lantern(L, 90, 226, 2.12);
+  const painted = paintLayer(L, scale, { edge: 1.2, loose: 0.45 }, { view: [0, 0, 180, 236], grain: 0.6 });
+  const out = canvas(painted.width, painted.height);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  c.drawImage(painted, 0, 0, 180, 236);
+  c.globalCompositeOperation = "source-atop";
+  shine(c, x, y, 130, 0.5);
+  return out;
+}
+
+// ---- the small candle beside every portrait. The lantern lights it on the way past --------------------
+
+export const paintSconce = (lit) => (scale) => {
+  const L = layer(Math.max(1.8, scale), 67);
+  const { C } = L;
+  const [w, h] = [80, 170];
+  const plate = [[32, 74], [40, 60], [48, 74], [50, 132], [40, 150], [30, 132]];
+  wash(L, plate, IRON, { blots: 2, lit: 0.6 });
+  pen(L, loop(plate), 1.6, { wob: 0.4 });
+  const arm = quad([40, 128], [38, 146], [40, 116], 8);
+  C.strokeStyle = IRON;
+  C.lineWidth = 5;
+  C.beginPath();
+  arm.forEach((p, i) => (i ? C.lineTo(...p) : C.moveTo(...p)));
+  C.stroke();
+  const candle = [[33, 104], [33, 62], [36, 58], [44, 58], [47, 62], [47, 104]];
+  wash(L, candle, lit ? "#e2cb9c" : "#a99c90", { blots: 2, warm: 0.9, lit: 0.2, dark: 0.4 });
+  pen(L, loop(candle), 1.6, { wob: 0.4 });
+  pen(L, [[37, 60], [36, 80]], 1, { passes: 1 });
+  const dish = [...quad([20, 104], [40, 112], [60, 103], 10), ...quad([54, 114], [40, 121], [26, 115], 8)];
+  wash(L, dish, "#6e5b44", { blots: 2, lit: 0.6, warm: 0.7 });
+  pen(L, loop(dish), 1.7, { wob: 0.4 });
+  pen(L, [[40, 58], [40.6, 49]], 2.1, { passes: 1, wob: 0.1, gap: 0 });
+  if (lit) {
+    puddle(L, 40, 38, 15, 20, "#d8913f", 0.4, 7);
+    const flame = [...quad([34, 45], [31, 30], [41, 12], 10), ...quad([41, 12], [51, 32], [46, 46], 10), ...quad([46, 46], [40, 52], [34, 45], 6)];
+    C.fillStyle = CANDLE;
+    trace(C, flame);
+    C.fill();
+    puddle(L, 40, 40, 4, 8, "#fff3cf", 1, 6);
+    pen(L, loop(flame), 1.1, { passes: 1, a: 0.6 });
+  }
+  const painted = lift(paintLayer(L, scale, { edge: 1.2, loose: 0.35 }, { view: [0, 0, w, h], grain: 0.6 }), scale, 6, 5);
+  const out = canvas(painted.width, painted.height);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  c.drawImage(painted, 0, 0, w, h);
+  if (lit) {
+    c.globalCompositeOperation = "source-atop";
+    shine(c, 40, 42, 90, 0.5);
+  }
+  return out;
+};
 
 // ---- the candle that stands in for a missing photo ----------------------------------------------
 

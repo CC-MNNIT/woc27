@@ -258,6 +258,24 @@ export const paintFrame = (k) => (scale) => {
   return lift(paintLayer(L, scale, { edge: 1.25, loose: 0.6 }, { view: [0, 0, FRAME.w, FRAME.h], grain: 0.7 }), scale);
 };
 
+/** The same frame before the light reaches it: only a cold gleam on its edges, and nothing to see in the opening. */
+export const paintDark = (k) => (scale) => {
+  const frame = paintFrame(k)(scale);
+  const out = canvas(frame.width, frame.height);
+  const c = out.getContext("2d");
+  // the opening is the one hole in the middle of the picture
+  c.fillStyle = "#0c0b14";
+  c.beginPath();
+  c.ellipse(out.width / 2, out.height * 0.55, out.width * 0.3, out.height * 0.3, 0, 0, TAU);
+  c.fill();
+  c.fillRect(out.width * 0.3, out.height * 0.36, out.width * 0.4, out.height * 0.4);
+  c.drawImage(frame, 0, 0);
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = "rgba(13,12,24,.8)";
+  c.fillRect(0, 0, out.width, out.height);
+  return out;
+};
+
 // ---- the speaker's ---------------------------------------------------------------------------
 
 export const GREAT = { w: 900, h: 1080 };
