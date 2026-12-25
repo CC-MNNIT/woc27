@@ -152,7 +152,7 @@ export const people = {
 
 export const speakerSection = {
   label: "Our speaker", // draft
-  soon: { name: "To be announced", line: "The frame is ready. The name comes soon." }, // draft
+  unknown: "To be announced", // the name while `speaker` below is null
 };
 
 // HOW TO ADD THE SPEAKER: replace `null` with
@@ -164,18 +164,19 @@ export const speakerSection = {
 //     links: [{ label: "LinkedIn", href: "https://..." }],
 //   }
 // Photo: only if the speaker agrees to it being public. See "HOW TO ADD A PHOTO" below. No photo? Leave the line out.
-// While this is `null`, a cloth covers the frame. With a speaker here, it slides off as people scroll.
+// A cloth slides off the frame as people scroll. While this is `null`, or without a photo, a painted candle hangs behind it.
 // Links: only the ones they gave you. No links? Write `links: []`.
 export const speaker: Speaker | null = null;
 
 export const teamSection = {
   title: "The portrait stair", // draft
   intro: "The Computer Coding Club members who run Weekend of Code 10.0.", // draft
-  soon: "Their portraits will hang here soon.", // draft
+  placeholder: "Team member", // under every frame while the list below is empty, with the club's own LinkedIn and Instagram
 };
 
 // HOW TO ADD THE TEAM: one line per person, in the order they should hang.
 //   { name: "Full Name", photo: "full-name.webp", linkedin: "https://...", instagram: "https://...", github: "https://..." },
+// The placeholder frames disappear as soon as the first person is here.
 // Only `name` is needed. Leave out every link a person has not given you; don't look it up for them.
 //
 // HOW TO ADD A PHOTO
