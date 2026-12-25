@@ -35,5 +35,5 @@ export function hallPicture(scale, name) {
   const { L, ...spots } = paintHall(scale, name);
   const room = paintLayer(L, scale, { edge: 1.1, loose: 0.55 });
   const { lit, glow, moon } = paintHallLights(scale, name, spots);
-  return pass(PICTURE(size[1]), scale, { uRoom: [room, true], uLit: [lit, false], uGlow: [glow, false], uMoon: [moon, false] }, {}, size);
+  return pass(PICTURE(size[1]), scale, { uRoom: [room, true], uLit: [lit, false], uGlow: [glow, false], uMoon: [moon, false] }, {}, { size });
 }
