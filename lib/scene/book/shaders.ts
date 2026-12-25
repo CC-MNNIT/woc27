@@ -251,6 +251,9 @@ void main(){
   vKind=vec2(floor(seed.y*3.99), seed.z);
   // Asleep in the book: nothing to draw
   gl_Position=away<=0. ? vec4(2.,2.,2.,1.) : seen(vPos);
+  // Each page is as deep as its middle all over, so pages pass in front of each other and never cut through.
+  vec4 middle=seen(at+vec3(uBook.xy,0.));
+  gl_Position.z=away<=0. ? 2. : middle.z/middle.w*gl_Position.w;
 }`;
 
 export const LOOSE_F = `${HEAD}${PAINT}${PAPER}
