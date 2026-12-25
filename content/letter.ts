@@ -3,8 +3,8 @@
 // Draft
 export const letter = {
   greeting: "Dear coder,",
-  lines: ["The candles are lit and the castle gate is open.", "Come with an idea, or come to find one."],
+  lines: ["The candles are lit and the castle gate is open.", "Come with an idea, or come to find one.", "Say the words below, and it will let you in."],
   facts: "Registration closes on 13 January at 5\u00a0PM. MNNIT Allahabad.",
-  prompt: "Break the seal",
+  prompt: "I solemnly swear that I am up to no good",
   skip: "Skip",
 };
