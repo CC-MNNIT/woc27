@@ -23,7 +23,7 @@ What happens on click:
 
 ## 2. Castle
 
-Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
+Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
 - **Text:** Weekend of Code 10.0. "Some spells compile." Registration 7 to 13 January, closes 5 PM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
@@ -36,7 +36,7 @@ Three places are always lit, and can be clicked:
 | Place | Where in the castle | How you notice it |
 |---|---|---|
 | Workshop (DevJam) | At the foot of the cliff | Coloured smoke from its chimney |
-| Duelling hall (CodeStart) | In the middle | Tall windows that flicker softly now and then |
+| Duelling hall (CodeStart) | In the middle, with a stepped gable | Three tall windows, no two alike, that flicker softly now and then |
 | Library (Turing's Playground) | In the highest tower | One steady gold light |
 
 The flicker must be slow and gentle: never more than three flashes in a second.
