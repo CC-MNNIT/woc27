@@ -1,4 +1,4 @@
-import { CLOSES_AT, pretendTime } from "../registration/dates.ts";
+import { CLOSES_AT, OPENS_AT, phaseAt, pretendTime, type Phase } from "../registration/dates.ts";
 
 // Dates read from environment variables for team management and abstract submission.
 
@@ -16,12 +16,22 @@ export function currentTime(env: Record<string, string | undefined> = process.en
 }
 
 /**
- * Deadline after which creating, editing, or deleting teams is locked.
+ * Deadline after which creating, editing, verifying, declining, or deleting teams is locked.
  * Reads TEAM_EDIT_DEADLINE from env; falls back to CLOSES_AT if unset or invalid.
  */
 export function teamEditDeadline(env: Record<string, string | undefined> = process.env): number {
   return parseEnvDate(env.TEAM_EDIT_DEADLINE) ?? CLOSES_AT;
 }
+
+/**
+ * Current registration phase using OPENS_AT (7 January 2027) and TEAM_EDIT_DEADLINE.
+ * Shared by both the home page admission book and the /dashboard portal.
+ */
+export function teamPhase(now: number, env: Record<string, string | undefined> = process.env): Phase {
+  return phaseAt(now, teamEditDeadline(env));
+}
+
+export { OPENS_AT };
 
 /**
  * Moment when project abstract submission opens.
@@ -32,7 +42,7 @@ export function abstractSubmissionStart(env: Record<string, string | undefined> 
 }
 
 export function canEditTeam(now: number, env: Record<string, string | undefined> = process.env): boolean {
-  return now < teamEditDeadline(env);
+  return teamPhase(now, env) === "open";
 }
 
 export function canSubmitAbstract(now: number, env: Record<string, string | undefined> = process.env): boolean {

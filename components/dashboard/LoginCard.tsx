@@ -8,7 +8,11 @@ type Props = {
 
 export default function LoginCard({ configured, errorCode }: Props) {
   const text = dashboardPage.login;
-  const errorMessage = errorCode ? (text.errors[errorCode] ?? text.errors.unknown) : null;
+  const errorMessage = errorCode
+    ? Object.hasOwn(text.errors, errorCode)
+      ? text.errors[errorCode]
+      : text.errors.unknown
+    : null;
 
   return (
     <div className="dash-login">

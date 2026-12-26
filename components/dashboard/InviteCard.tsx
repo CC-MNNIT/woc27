@@ -9,10 +9,11 @@ import { type Errors, fill, validateMemberSelfUpdate } from "@/lib/teams/rules";
 type Props = {
   team: TeamDTO;
   member: MemberDTO;
+  canEdit: boolean;
   onUpdated: (team: TeamDTO, notice: string) => void;
 };
 
-export default function InviteCard({ team, member, onUpdated }: Props) {
+export default function InviteCard({ team, member, canEdit, onUpdated }: Props) {
   const text = dashboardPage.invites;
   const fields = dashboardPage.create.fields;
   const eventName = dashboardPage.eventNames[team.event];
@@ -35,7 +36,7 @@ export default function InviteCard({ team, member, onUpdated }: Props) {
     setBusy("verify");
     setErrors({});
     try {
-      const result = await verifyMemberAction(team.teamId, team.event, payload);
+      const result = await verifyMemberAction(team.teamId, payload);
       if ("errors" in result) {
         setErrors(result.errors);
       } else {
@@ -128,19 +129,23 @@ export default function InviteCard({ team, member, onUpdated }: Props) {
           )}
         </div>
 
-        <div className="dash-card-actions">
-          <button type="submit" className="button" disabled={busy !== null}>
-            {busy === "verify" ? text.verifying : text.verifyButton}
-          </button>
-          <button
-            type="button"
-            className="dash-btn-plain dash-btn-danger"
-            onClick={handleDecline}
-            disabled={busy !== null}
-          >
-            {busy === "decline" ? text.declining : text.declineButton}
-          </button>
-        </div>
+        {canEdit ? (
+          <div className="dash-card-actions">
+            <button type="submit" className="button" disabled={busy !== null}>
+              {busy === "verify" ? text.verifying : text.verifyButton}
+            </button>
+            <button
+              type="button"
+              className="dash-btn-plain dash-btn-danger"
+              onClick={handleDecline}
+              disabled={busy !== null}
+            >
+              {busy === "decline" ? text.declining : text.declineButton}
+            </button>
+          </div>
+        ) : (
+          <p className="dash-field-hint">{text.closedHint}</p>
+        )}
       </form>
     </div>
   );

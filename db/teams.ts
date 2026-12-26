@@ -9,12 +9,15 @@ import {
   computeTeamStatus,
   fill,
   findEvent,
+  isMemberVerified,
   isProjectEvent,
+  resolveTeamStatus,
+  shouldKeepMemberVerified,
   type Errors,
   type TeamStatus,
   type ValidatedAbstract,
-  type ValidatedMemberSelfUpdate,
   type ValidatedTeam,
+  validateMemberSelfUpdate,
 } from "@/lib/teams/rules";
 
 export type MemberDTO = {
@@ -53,30 +56,38 @@ export type TeamDTO = {
 const WAIT_MS = 8_000;
 const STALE_MS = 60_000;
 const MUST_SAVE_MS = 30_000;
+const MAX_CONCURRENCY_RETRIES = 6;
 const text = dashboardPage.errors;
 
+type VersionedTeam = Team & { __v?: number };
+
 const isDuplicate = (error: unknown) => (error as { code?: number } | null)?.code === 11000;
+
+function versionFilter(teamIdValue: string, version: number | undefined): Record<string, unknown> {
+  if (typeof version === "number" && version > 0) {
+    return { teamId: teamIdValue, __v: version };
+  }
+  return { teamId: teamIdValue, $or: [{ __v: 0 }, { __v: { $exists: false } }] };
+}
 
 function leaderOf(team: { leaderEmail?: string | null; members: { collegeEmail: string }[] }): string {
   return (team.leaderEmail || team.members[0]?.collegeEmail || "").toLowerCase();
 }
 
 export function toTeamDTO(team: Team): TeamDTO {
-  const members: MemberDTO[] = team.members.map((m, i) => ({
+  const members: MemberDTO[] = team.members.map((m) => ({
     name: m.name,
     collegeEmail: m.collegeEmail,
     personalEmail: m.personalEmail,
     phone: m.phone,
     year: m.year as 1 | 2,
     ...(m.codeforces ? { codeforces: m.codeforces } : {}),
-    // Legacy documents created before verification existed are treated as verified.
-    verified: m.verified ?? (team.status === undefined ? true : i === 0),
+    verified: isMemberVerified(m, team.status),
     ...(m.verifiedAt ? { verifiedAt: new Date(m.verifiedAt).toISOString() } : {}),
     declined: m.declined ?? false,
   }));
 
-  const status: TeamStatus =
-    team.status === "pending" || team.status === "confirmed" ? team.status : computeTeamStatus(members);
+  const status: TeamStatus = resolveTeamStatus(team);
 
   const abstract: AbstractDTO | undefined = team.abstract
     ? {
@@ -231,109 +242,141 @@ export async function createPortalTeam(
   return giveUp({ form: text.busy });
 }
 
-/** Updates a team owned by `leaderEmail`. Preserves verification for unchanged members and resets new ones. */
+/**
+ * Updates a team owned by `leaderEmail`.
+ * - Preserves verification only when a member was already verified (including legacy teams) AND none of their details changed.
+ * - Uses optimistic concurrency (`__v`) with retries so simultaneous member verifies/declines are never silently lost.
+ */
 export async function updatePortalTeam(
   id: string,
   leaderEmail: string,
   input: ValidatedTeam,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
-  const existing = await Team.findOne({ teamId: id }).lean<Team>();
-  if (!existing) return { errors: { form: text.teamNotFound } };
-  if (leaderOf(existing) !== leaderEmail.toLowerCase()) return { errors: { form: text.notLeader } };
-  if (existing.event !== input.event) return { errors: { event: text.busy } };
-
-  const conflict = await conflictsFor(input, id);
-  if (conflict) return { errors: conflict };
-
-  const prevByEmail = new Map(existing.members.map((m) => [m.collegeEmail.toLowerCase(), m]));
-  const nextEmails = new Set(input.members.map((m) => m.collegeEmail));
-
-  // Active emails previously held by this team
-  const prevHeldEmails = new Set(
-    existing.members
-      .filter((m) => m.declined !== true)
-      .map((m) => m.collegeEmail.toLowerCase()),
-  );
-
-  const toAcquire = input.members
-    .map((m) => m.collegeEmail)
-    .filter((email) => !prevHeldEmails.has(email))
-    .sort();
-  const toRelease = [...prevHeldEmails].filter((email) => !nextEmails.has(email));
-
   const request = randomUUID();
+  const acquiredEmails = new Set<string>();
   const start = Date.now();
-  const giveUp = async (errors: Errors) => {
-    await Signup.deleteMany({ request });
-    return { errors };
+  const releaseAcquired = async () => {
+    if (acquiredEmails.size > 0) {
+      await Signup.deleteMany({ request });
+      acquiredEmails.clear();
+    }
   };
 
-  for (const email of toAcquire) {
-    while (!(await holdPlace(`${input.event}:${email}`, request, () => isActiveInTeam(input.event, email, id)))) {
-      const clash = await conflictsFor(input, id);
-      if (clash) return giveUp(clash);
-      if (Date.now() - start > WAIT_MS) return giveUp({ form: text.busy });
-      await new Promise((resolve) => setTimeout(resolve, 150));
+  for (let attempt = 0; attempt < MAX_CONCURRENCY_RETRIES; attempt++) {
+    const existing = await Team.findOne({ teamId: id }).lean<VersionedTeam>();
+    if (!existing) {
+      await releaseAcquired();
+      return { errors: { form: text.teamNotFound } };
     }
-  }
+    if (leaderOf(existing) !== leaderEmail.toLowerCase()) {
+      await releaseAcquired();
+      return { errors: { form: text.notLeader } };
+    }
+    if (existing.event !== input.event) {
+      await releaseAcquired();
+      return { errors: { event: text.eventImmutable } };
+    }
 
-  const now = new Date();
-  const updatedMembers = input.members.map((member, i) => {
-    const prev = prevByEmail.get(member.collegeEmail);
-    if (i === 0) {
+    const conflict = await conflictsFor(input, id);
+    if (conflict) {
+      await releaseAcquired();
+      return { errors: conflict };
+    }
+
+    const prevByEmail = new Map(existing.members.map((m) => [m.collegeEmail.toLowerCase(), m]));
+    const nextEmails = new Set(input.members.map((m) => m.collegeEmail));
+
+    const prevHeldEmails = new Set(
+      existing.members
+        .filter((m) => m.declined !== true)
+        .map((m) => m.collegeEmail.toLowerCase()),
+    );
+
+    const toAcquire = input.members
+      .map((m) => m.collegeEmail)
+      .filter((email) => !prevHeldEmails.has(email) && !acquiredEmails.has(email))
+      .sort();
+    const toRelease = [...prevHeldEmails].filter((email) => !nextEmails.has(email));
+
+    for (const email of toAcquire) {
+      while (!(await holdPlace(`${input.event}:${email}`, request, () => isActiveInTeam(input.event, email, id)))) {
+        const clash = await conflictsFor(input, id);
+        if (clash) {
+          await releaseAcquired();
+          return { errors: clash };
+        }
+        if (Date.now() - start > WAIT_MS) {
+          await releaseAcquired();
+          return { errors: { form: text.busy } };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      acquiredEmails.add(email);
+    }
+
+    const now = new Date();
+    const updatedMembers = input.members.map((member, i) => {
+      const prev = prevByEmail.get(member.collegeEmail);
+      if (i === 0) {
+        return {
+          ...member,
+          verified: true,
+          verifiedAt: prev?.verifiedAt ?? now,
+          declined: false,
+        };
+      }
+      const keepVerified = shouldKeepMemberVerified(prev, member, input.event, existing.status);
       return {
         ...member,
-        verified: true,
-        verifiedAt: prev?.verifiedAt ?? now,
+        verified: keepVerified,
+        ...(keepVerified && prev?.verifiedAt ? { verifiedAt: prev.verifiedAt } : {}),
         declined: false,
       };
-    }
-    // Keep verification if this exact member was already in the team and had not declined.
-    // Re-adding a previously declined member resets them to pending so they must verify again.
-    const keepVerified = Boolean(prev && prev.declined !== true && prev.verified === true);
-    return {
-      ...member,
-      verified: keepVerified,
-      ...(keepVerified && prev?.verifiedAt ? { verifiedAt: prev.verifiedAt } : {}),
-      declined: false,
-    };
-  });
+    });
 
-  const status = computeTeamStatus(updatedMembers);
+    const status = computeTeamStatus(updatedMembers);
 
-  try {
-    const updated = await Team.findOneAndUpdate(
-      { teamId: id },
-      {
-        $set: {
-          name: input.name,
-          nameKey: input.nameKey,
-          status,
-          members: updatedMembers,
-          ...(input.event === "turing" ? { psNumber: input.psNumber } : {}),
+    try {
+      const updated = await Team.findOneAndUpdate(
+        versionFilter(id, existing.__v),
+        {
+          $set: {
+            name: input.name,
+            nameKey: input.nameKey,
+            status,
+            members: updatedMembers,
+            ...(input.event === "turing" ? { psNumber: input.psNumber } : {}),
+          },
+          $inc: { __v: 1 },
+          ...(input.event !== "turing" ? { $unset: { psNumber: 1 } } : {}),
         },
-        ...(input.event !== "turing" ? { $unset: { psNumber: 1 } } : {}),
-      },
-      { returnDocument: "after" },
-    ).lean<Team>();
+        { returnDocument: "after" },
+      ).lean<Team>();
 
-    if (!updated) return giveUp({ form: text.teamNotFound });
+      if (!updated) {
+        // Another writer updated this team concurrently; retry from fresh state.
+        continue;
+      }
 
-    if (toRelease.length > 0) {
-      await Signup.deleteMany({
-        _id: { $in: toRelease.map((email) => `${input.event}:${email}`) },
-      });
+      if (toRelease.length > 0) {
+        await Signup.deleteMany({
+          _id: { $in: toRelease.map((email) => `${input.event}:${email}`) },
+        });
+      }
+      return { team: toTeamDTO(updated) };
+    } catch (error) {
+      if (isDuplicate(error)) {
+        await releaseAcquired();
+        const clash = await conflictsFor(input, id);
+        return { errors: clash ?? { name: fill(text.teamNameTaken, { event: findEvent(input.event)?.name ?? input.event }) } };
+      }
+      await releaseAcquired();
+      throw error;
     }
-
-    return { team: toTeamDTO(updated) };
-  } catch (error) {
-    if (isDuplicate(error)) {
-      const clash = await conflictsFor(input, id);
-      return giveUp(clash ?? { name: fill(text.teamNameTaken, { event: findEvent(input.event)?.name ?? input.event }) });
-    }
-    await Signup.deleteMany({ request });
-    throw error;
   }
+
+  await releaseAcquired();
+  return { errors: { form: text.busy } };
 }
 
 /** Deletes a team owned by `leaderEmail` and releases all member Signup slots. */
@@ -356,108 +399,153 @@ export async function deletePortalTeam(
   return { ok: true };
 }
 
-/** Marks a member as verified (and optionally updates their own phone/personalEmail/codeforces). */
+/**
+ * Validates against the team's stored `team.event` (never trusting a client-supplied event ID),
+ * marks the member as verified, and updates status using optimistic concurrency retries.
+ */
 export async function verifyPortalMember(
   id: string,
   memberEmail: string,
-  update: ValidatedMemberSelfUpdate,
+  rawInput: unknown,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const normalized = memberEmail.toLowerCase();
-  const team = await Team.findOne({ teamId: id }).lean<Team>();
-  if (!team) return { errors: { form: text.teamNotFound } };
+  let acquiredSlot = false;
+  const request = randomUUID();
 
-  const index = team.members.findIndex((m) => m.collegeEmail.toLowerCase() === normalized);
-  if (index === -1) return { errors: { form: text.notMember } };
+  for (let attempt = 0; attempt < MAX_CONCURRENCY_RETRIES; attempt++) {
+    const team = await Team.findOne({ teamId: id }).lean<VersionedTeam>();
+    if (!team) {
+      if (acquiredSlot) await Signup.deleteMany({ request });
+      return { errors: { form: text.teamNotFound } };
+    }
 
-  // Ensure no duplicate personalEmail / phone / codeforces against other members
-  const errors: Errors = {};
-  team.members.forEach((other, i) => {
-    if (i === index) return;
-    if (other.personalEmail.toLowerCase() === update.personalEmail) {
-      errors.personalEmail = text.repeatedEmail;
+    const index = team.members.findIndex((m) => m.collegeEmail.toLowerCase() === normalized);
+    if (index === -1) {
+      if (acquiredSlot) await Signup.deleteMany({ request });
+      return { errors: { form: text.notMember } };
     }
-    if (other.phone === update.phone) {
-      errors.phone = text.repeatedPhone;
-    }
-    if (
-      team.event === "codestart" &&
-      update.codeforces &&
-      (other.codeforces ?? "").toLowerCase() === update.codeforces.toLowerCase()
-    ) {
-      errors.codeforces = text.repeatedHandle;
-    }
-  });
-  if (Object.keys(errors).length > 0) return { errors };
 
-  // If this member had previously declined, re-acquire their Signup slot first.
-  const wasDeclined = team.members[index].declined === true;
-  if (wasDeclined) {
-    const request = randomUUID();
-    const acquired = await holdPlace(`${team.event}:${normalized}`, request, () =>
-      isActiveInTeam(team.event as EventId, normalized, id),
+    const event = team.event as EventId;
+    const checked = validateMemberSelfUpdate(rawInput, normalized, event);
+    if ("errors" in checked) {
+      if (acquiredSlot) await Signup.deleteMany({ request });
+      return checked;
+    }
+    const { update } = checked;
+
+    const errors: Errors = {};
+    team.members.forEach((other, i) => {
+      if (i === index) return;
+      if (other.personalEmail.toLowerCase() === update.personalEmail) {
+        errors.personalEmail = text.repeatedEmail;
+      }
+      if (other.phone === update.phone) {
+        errors.phone = text.repeatedPhone;
+      }
+      if (
+        event === "codestart" &&
+        update.codeforces &&
+        (other.codeforces ?? "").toLowerCase() === update.codeforces.toLowerCase()
+      ) {
+        errors.codeforces = text.repeatedHandle;
+      }
+    });
+    if (Object.keys(errors).length > 0) {
+      if (acquiredSlot) await Signup.deleteMany({ request });
+      return { errors };
+    }
+
+    // If this member had previously declined, re-acquire their Signup slot first.
+    const wasDeclined = team.members[index].declined === true;
+    if (wasDeclined && !acquiredSlot) {
+      const acquired = await holdPlace(`${event}:${normalized}`, request, () =>
+        isActiveInTeam(event, normalized, id),
+      );
+      if (!acquired) {
+        const eventName = findEvent(event)?.name ?? event;
+        return {
+          errors: {
+            form: fill(text.memberTaken, { name: team.members[index].name.split(" ")[0], event: eventName }),
+          },
+        };
+      }
+      acquiredSlot = true;
+    }
+
+    const now = new Date();
+    const nextMembers = team.members.map((member, i) =>
+      i === index
+        ? {
+            ...member,
+            personalEmail: update.personalEmail,
+            phone: update.phone,
+            ...(event === "codestart" ? { codeforces: update.codeforces } : {}),
+            verified: true,
+            verifiedAt: now,
+            declined: false,
+          }
+        : {
+            ...member,
+            verified: isMemberVerified(member, team.status),
+            declined: member.declined ?? false,
+          },
     );
-    if (!acquired) {
-      const eventName = findEvent(team.event as EventId)?.name ?? team.event;
-      return {
-        errors: {
-          form: fill(text.memberTaken, { name: team.members[index].name.split(" ")[0], event: eventName }),
-        },
-      };
-    }
+    const status = computeTeamStatus(nextMembers);
+
+    const updated = await Team.findOneAndUpdate(
+      versionFilter(id, team.__v),
+      { $set: { members: nextMembers, status }, $inc: { __v: 1 } },
+      { returnDocument: "after" },
+    ).lean<Team>();
+
+    if (updated) return { team: toTeamDTO(updated) };
   }
 
-  const now = new Date();
-  const nextMembers = team.members.map((member, i) =>
-    i === index
-      ? {
-          ...member,
-          personalEmail: update.personalEmail,
-          phone: update.phone,
-          ...(team.event === "codestart" ? { codeforces: update.codeforces } : {}),
-          verified: true,
-          verifiedAt: now,
-          declined: false,
-        }
-      : member,
-  );
-  const status = computeTeamStatus(nextMembers);
-
-  const updated = await Team.findOneAndUpdate(
-    { teamId: id },
-    { $set: { members: nextMembers, status } },
-    { returnDocument: "after" },
-  ).lean<Team>();
-
-  if (!updated) return { errors: { form: text.teamNotFound } };
-  return { team: toTeamDTO(updated) };
+  if (acquiredSlot) await Signup.deleteMany({ request });
+  return { errors: { form: text.busy } };
 }
 
-/** Declines a teammate invitation and releases their Signup slot so they can join another team. */
+/**
+ * Declines a teammate invitation and releases their Signup slot so they can join another team.
+ * Uses optimistic concurrency retries so concurrent edits/verifies are never silently lost.
+ */
 export async function declinePortalInvite(
   id: string,
   memberEmail: string,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const normalized = memberEmail.toLowerCase();
-  const team = await Team.findOne({ teamId: id }).lean<Team>();
-  if (!team) return { errors: { form: text.teamNotFound } };
 
-  const index = team.members.findIndex((m) => m.collegeEmail.toLowerCase() === normalized);
-  if (index === -1) return { errors: { form: text.notMember } };
-  if (leaderOf(team) === normalized) return { errors: { form: text.leaderCannotDecline } };
+  for (let attempt = 0; attempt < MAX_CONCURRENCY_RETRIES; attempt++) {
+    const team = await Team.findOne({ teamId: id }).lean<VersionedTeam>();
+    if (!team) return { errors: { form: text.teamNotFound } };
 
-  const nextMembers = team.members.map((member, i) =>
-    i === index ? { ...member, verified: false, declined: true } : member,
-  );
-  const updated = await Team.findOneAndUpdate(
-    { teamId: id },
-    { $set: { members: nextMembers, status: "pending" } },
-    { returnDocument: "after" },
-  ).lean<Team>();
+    const index = team.members.findIndex((m) => m.collegeEmail.toLowerCase() === normalized);
+    if (index === -1) return { errors: { form: text.notMember } };
+    if (leaderOf(team) === normalized) return { errors: { form: text.leaderCannotDecline } };
 
-  if (!updated) return { errors: { form: text.teamNotFound } };
+    const nextMembers = team.members.map((member, i) =>
+      i === index
+        ? { ...member, verified: false, declined: true }
+        : {
+            ...member,
+            verified: isMemberVerified(member, team.status),
+            declined: member.declined ?? false,
+          },
+    );
 
-  await Signup.deleteOne({ _id: `${team.event}:${normalized}` });
-  return { team: toTeamDTO(updated) };
+    const updated = await Team.findOneAndUpdate(
+      versionFilter(id, team.__v),
+      { $set: { members: nextMembers, status: "pending" }, $inc: { __v: 1 } },
+      { returnDocument: "after" },
+    ).lean<Team>();
+
+    if (!updated) continue;
+
+    await Signup.deleteOne({ _id: `${team.event}:${normalized}` });
+    return { team: toTeamDTO(updated) };
+  }
+
+  return { errors: { form: text.busy } };
 }
 
 /** Saves or updates the project abstract for a confirmed DevJam or Turing's Playground team (leader only). */
@@ -471,8 +559,7 @@ export async function saveTeamAbstract(
   if (leaderOf(team) !== leaderEmail.toLowerCase()) return { errors: { form: text.notLeader } };
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
-  const status = team.status ?? computeTeamStatus(team.members);
-  if (status !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
+  if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
 
   const now = new Date();
   const updated = await Team.findOneAndUpdate(
@@ -487,6 +574,7 @@ export async function saveTeamAbstract(
           updatedAt: now,
         },
       },
+      $inc: { __v: 1 },
     },
     { returnDocument: "after" },
   ).lean<Team>();

@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { dashboardPage } from "../../content/dashboard.ts";
 import {
   computeTeamStatus,
+  isMemberVerified,
   readHttpUrl,
+  resolveTeamStatus,
+  shouldKeepMemberVerified,
   validateAbstract,
   validateMemberSelfUpdate,
   validateTeamInput,
@@ -110,6 +113,37 @@ test("computes team status based on verification", () => {
   assert.equal(computeTeamStatus([{ verified: true }]), "confirmed");
   assert.equal(computeTeamStatus([{ verified: true }, { verified: false }]), "pending");
   assert.equal(computeTeamStatus([{ verified: true }, { verified: true }]), "confirmed");
+});
+
+test("treats legacy teams without status or verified flags as confirmed consistently", () => {
+  const legacyTeam = { members: [{}, {}] };
+  assert.equal(isMemberVerified({}, undefined), true);
+  assert.equal(isMemberVerified({ declined: true }, undefined), false);
+  assert.equal(resolveTeamStatus(legacyTeam), "confirmed");
+  assert.equal(isMemberVerified({}, "pending"), false);
+  assert.equal(resolveTeamStatus({ status: "pending", members: [{ verified: true }, {}] }), "pending");
+});
+
+test("resets teammate verification if leader changes any verified member detail", () => {
+  const prev = {
+    name: "Riya Sharma",
+    personalEmail: "riya@example.com",
+    phone: "9876543210",
+    codeforces: "riya_cf",
+    verified: true,
+    declined: false,
+  };
+  assert.equal(shouldKeepMemberVerified(prev, prev, "codestart", "confirmed"), true);
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, name: "Riya S" }, "codestart", "confirmed"), false);
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, personalEmail: "other@example.com" }, "codestart", "confirmed"), false);
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, phone: "9876543211" }, "codestart", "confirmed"), false);
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, codeforces: "new_cf" }, "codestart", "confirmed"), false);
+  // Legacy verified member with unchanged details stays verified when editing
+  const legacyPrev = { name: "Riya Sharma", personalEmail: "riya@example.com", phone: "9876543210" };
+  assert.equal(shouldKeepMemberVerified(legacyPrev, legacyPrev, "devjam", undefined), true);
+  assert.equal(shouldKeepMemberVerified(legacyPrev, { ...legacyPrev, phone: "9876543211" }, "devjam", undefined), false);
+  // Declined member always resets to pending
+  assert.equal(shouldKeepMemberVerified({ ...prev, declined: true }, prev, "codestart", "pending"), false);
 });
 
 test("validates member self-update during verification", () => {

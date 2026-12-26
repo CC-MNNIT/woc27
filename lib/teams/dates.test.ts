@@ -7,6 +7,7 @@ import {
   canSubmitAbstract,
   formatIndiaDateTime,
   teamEditDeadline,
+  teamPhase,
 } from "./dates.ts";
 
 test("reads team edit deadline from env with fallback to CLOSES_AT", () => {
@@ -14,7 +15,11 @@ test("reads team edit deadline from env with fallback to CLOSES_AT", () => {
   assert.equal(teamEditDeadline({ TEAM_EDIT_DEADLINE: "not-a-date" }), CLOSES_AT);
   const custom = "2027-01-15T18:00:00+05:30";
   assert.equal(teamEditDeadline({ TEAM_EDIT_DEADLINE: custom }), Date.parse(custom));
+  assert.equal(teamPhase(Date.parse("2027-01-06T23:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), "before");
+  assert.equal(canEditTeam(Date.parse("2027-01-06T23:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), false);
+  assert.equal(teamPhase(Date.parse("2027-01-07T00:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), "open");
   assert.equal(canEditTeam(Date.parse("2027-01-15T17:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), true);
+  assert.equal(teamPhase(Date.parse("2027-01-15T18:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), "closed");
   assert.equal(canEditTeam(Date.parse("2027-01-15T18:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), false);
 });
 

@@ -106,7 +106,7 @@ export default function AbstractForm({ team, isLeader, canSubmit, startTimestamp
                 type="url"
                 value={pptUrl}
                 onChange={(e) => setPptUrl(e.target.value)}
-                placeholder="https://docs.google.com/presentation/..."
+                placeholder={text.pptPlaceholder}
                 aria-invalid={Boolean(errors.pptUrl)}
               />
               <span className="dash-field-hint">{text.pptHint}</span>
@@ -120,7 +120,7 @@ export default function AbstractForm({ team, isLeader, canSubmit, startTimestamp
                 type="url"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
-                placeholder="https://your-project.example.com"
+                placeholder={text.livePlaceholder}
                 aria-invalid={Boolean(errors.liveUrl)}
               />
               <span className="dash-field-hint">{text.liveHint}</span>

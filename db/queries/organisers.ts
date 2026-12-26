@@ -6,6 +6,7 @@ import { Team } from "@/db/models/team";
 import { organiserSession } from "@/lib/organisers/access";
 import type { AddToCount } from "@/lib/organisers/attempts";
 import { indiaTime } from "@/lib/organisers/rows";
+import { isMemberVerified, resolveTeamStatus } from "@/lib/teams/rules";
 
 // Student details. Never add "use cache" here.
 
@@ -47,7 +48,7 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
   return (await readTeams(event)).map((team) => ({
     teamId: team.teamId,
     name: team.name,
-    status: team.status === "pending" || team.status === "confirmed" ? team.status : "confirmed",
+    status: resolveTeamStatus(team),
     psNumber: team.psNumber,
     ...(team.abstract
       ? {
@@ -67,7 +68,7 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
       phone,
       year,
       codeforces,
-      verified: verified ?? true,
+      verified: isMemberVerified({ verified, declined }, team.status),
       declined: declined ?? false,
     })),
   }));

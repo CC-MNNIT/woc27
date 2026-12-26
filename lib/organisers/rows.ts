@@ -1,6 +1,7 @@
 import type { Team } from "@/db/models/team";
 import type { EventInfo } from "@/content/types";
 import { organisersPage } from "../../content/organisers.ts";
+import { isMemberVerified, resolveTeamStatus } from "../teams/rules.ts";
 
 export type Row = (string | number)[];
 
@@ -23,8 +24,8 @@ function clean(text: string) {
 export function teamRows(teams: Team[], event: Pick<EventInfo, "name">): Row[] {
   return teams.flatMap((team) =>
     team.members.map((member, i) => {
-      const teamStatus = team.status === "pending" || team.status === "confirmed" ? team.status : "confirmed";
-      const memberVerified = member.declined ? declined : (member.verified ?? true) ? yes : no;
+      const teamStatus = resolveTeamStatus(team);
+      const memberVerified = member.declined ? declined : isMemberVerified(member, team.status) ? yes : no;
       const row: Record<keyof typeof columns, string | number> = {
         teamId: team.teamId,
         team: team.name,
