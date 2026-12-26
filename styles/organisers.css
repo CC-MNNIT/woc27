@@ -158,3 +158,5 @@
 .organisers-dates input { font: inherit; font-weight: 400; padding: 0.5rem; border: 1px solid; background: #f6eedc; }
 .organisers-dates button { justify-self: start; }
 .organisers-dates output { grid-column: 1 / -1; min-height: 1.55em; font-weight: 700; }
+.organisers-login > a.button { justify-self: stretch; text-align: center; }
+.organisers-or { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgb(22 19 29 / 0.2); justify-self: stretch; font-weight: 700; }
