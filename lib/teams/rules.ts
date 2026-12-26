@@ -31,8 +31,24 @@ export type ValidatedTeam = {
   name: string;
   nameKey: string;
   psNumber?: number;
+  stack?: Stack;
   members: ValidatedMember[];
 };
+
+/** What a DevJam team builds with. Mentors list the same tags, so teams can be matched to them. */
+export const STACK_TAGS = ["web", "app", "ai", "blockchain", "game", "other"] as const;
+export type StackTag = (typeof STACK_TAGS)[number];
+export type Stack = { tags: StackTag[]; tools?: string };
+
+export function readStack(input: unknown): { stack: Stack } | { error: string } {
+  const raw = record(input);
+  const given = Array.isArray(raw.tags) ? raw.tags : [];
+  const tags = STACK_TAGS.filter((tag) => given.includes(tag));
+  const tools = tidy(str(raw.tools, 200));
+  if (tags.length === 0) return { error: text.stackRequired };
+  if (tools.length > 120) return { error: text.tooLong };
+  return { stack: { tags, ...(tools ? { tools } : {}) } };
+}
 
 export type ValidatedMemberSelfUpdate = {
   personalEmail: string;
@@ -276,6 +292,9 @@ export function validateTeamInput(
     else if (psNumber === null || !psNumbers.includes(psNumber)) errors.psNumber = text.psNumberUnknown;
   }
 
+  const stack = event?.id === "devjam" ? readStack(raw.stack) : null;
+  if (stack && "error" in stack) errors.stack = stack.error;
+
   if (!event || Object.keys(errors).length > 0) return { errors };
   return {
     team: {
@@ -283,6 +302,7 @@ export function validateTeamInput(
       name,
       nameKey: nameKey(name),
       ...(event.id === "turing" ? { psNumber: psNumber! } : {}),
+      ...(stack && "stack" in stack ? { stack: stack.stack } : {}),
       members,
     },
   };

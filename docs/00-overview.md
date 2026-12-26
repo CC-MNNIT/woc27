@@ -154,17 +154,6 @@ The registration, development and final evaluation dates come from the calendar 
 | Leaders create and edit teams between the "Teams open" and "Teams close" dates set on `/organisers`. Teams stay `pending` until every teammate signs in and verifies (or declines); newly added/replaced members reset the team to `pending`. Solo CodeStart teams confirm automatically | Prevents registering someone without their consent and enforces 1st/2nd year eligibility for all members |
 | Confirmed `devjam` and `turing` teams send two things, leader only: the **abstract** (one Google Drive link; default window 13 Jan 5 PM to 15 Jan 11:59 PM) and the **final submission** (a PPT link, plus a deployed link if they have one; default window 24 Jan to 25 Jan 9 AM). Both can be changed until their window closes | The abstract comes before development starts; the final submission at its end. Links, because no file storage is configured |
 | All portal dates (teams open/close, abstract, final submission) are stored in the database and edited on `/organisers` under "Dates". Defaults live in `lib/teams/dates.ts` | Moving a deadline must not need a deploy. The marketing text on the home page (map, FAQ, letter) still names dates and is changed in `content/` |
-
-## Open questions
-
-| Question | What we do until it is answered |
-|---|---|
-| How many PS are there, and what is the text? | Use dummy PS. The book works with any number |
-| Should the form compare the year with the registration number in the college email? | Don't check it. See the note in `03-features.md` |
-| Is DevJam open theme? | Don't write "open theme" on the site until confirmed |
-| Who are the speaker and sponsors? | The sections show "To be announced" and "Coming soon" |
-| Who is on this year's team, with photos? | The frames hold candles. Last year's list was removed; it is still in the git history |
-| What are the WhatsApp group links? | Hide the link on the success screen |
-| How do students contact an organiser? | The FAQ only says "contact an organiser". Add a name, number or email |
-| Do CodeStart's results come out before 24 January, since its contest is on the 13th? | The waiting page gives the final evaluation dates for all three events |
-| Who adds the organiser password in Azure? | Must be done before launch |
+| The final submission also needs a code link: GitHub for DevJam, GitHub or Kaggle for Turing's Playground | Judges read the code; Turing's Playground work often lives in Kaggle notebooks |
+| DevJam teams tick their stack (Web, App, AI/ML, Blockchain, Game, Other) and may name their tools | Lets organisers filter teams and match mentors |
+| Mentors (CC members) are added on `/organisers` with their WhatsApp number, the events they mentor (DevJam, Turing's Playground; never CodeStart) and the stacks they know. "Deal mentors" gives every confirmed team without one a mentor: only mentors of its event, DevJam teams preferring a shared stack, then the mentor with the fewest teams. Organisers can change any team's mentor by hand, and dealing again keeps those. Teams see their mentor's name and WhatsApp on `/dashboard` as soon as one is set | CodeStart is a 5-hour Codeforces contest, so it has no mentors. Hand picks stick so a reshuffle never undoes a decision |

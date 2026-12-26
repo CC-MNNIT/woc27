@@ -29,6 +29,7 @@ test("validates DevJam team and rejects 2025 batch members", () => {
     {
       event: "devjam",
       name: "Castle Builders",
+      stack: { tags: ["web", "nonsense"], tools: "  Next.js,   Supabase " },
       members: [validMember(1, 2026), validMember(2, 2026)],
     },
     leader2026,
@@ -38,6 +39,11 @@ test("validates DevJam team and rejects 2025 batch members", () => {
   // Leader email and year come from session, not form input
   assert.equal(ok.team.members[0].collegeEmail, leader2026.email);
   assert.equal(ok.team.members[0].year, 1);
+  assert.deepEqual(ok.team.stack, { tags: ["web"], tools: "Next.js, Supabase" });
+
+  const noStack = validateTeamInput({ event: "devjam", name: "X", members: [validMember(1, 2026), validMember(2, 2026)] }, leader2026, [1]);
+  assert.ok("errors" in noStack);
+  assert.equal(noStack.errors.stack, dashboardPage.errors.stackRequired);
 
   const badLeader = validateTeamInput(
     {

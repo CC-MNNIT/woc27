@@ -67,7 +67,10 @@ export default function DashboardClient({
   function upsertTeam(updated: TeamDTO, message: string) {
     setTeams((prev) => {
       const exists = prev.some((t) => t.teamId === updated.teamId);
-      return exists ? prev.map((t) => (t.teamId === updated.teamId ? updated : t)) : [updated, ...prev];
+      // Saving a team doesn't send the mentor back, so keep the one already shown.
+      return exists
+        ? prev.map((t) => (t.teamId === updated.teamId ? { ...updated, mentor: updated.mentor ?? t.mentor } : t))
+        : [updated, ...prev];
     });
     setEditingId(null);
     setShowCreate(false);
@@ -197,6 +200,7 @@ export default function DashboardClient({
                             </Link>
                           </>
                         )}
+                        {team.stack && <> · {team.stack.tags.map((tag) => dashboardPage.stackTags[tag]).join(", ")}</>}
                       </p>
                     </div>
                     <div className="dash-badges">
@@ -216,6 +220,16 @@ export default function DashboardClient({
                         ? teamText.confirmedHint
                         : teamText.pendingHint}
                   </p>
+
+                  {team.mentor && (
+                    <p className="dash-mentor">
+                      <span>{dashboardPage.mentor.heading}:</span>
+                      <b>{team.mentor.name}</b>
+                      <a href={`https://wa.me/91${team.mentor.phone}`} target="_blank" rel="noopener noreferrer">
+                        {dashboardPage.mentor.whatsapp} (+91 {team.mentor.phone})
+                      </a>
+                    </p>
+                  )}
 
                   {isEditing ? (
                     <TeamForm

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { countUp } from "@/db/models/counter";
+import { Mentor } from "@/db/models/mentor";
 import { Signup } from "@/db/models/signup";
 import { Team } from "@/db/models/team";
 import { dashboardPage } from "@/content/dashboard";
@@ -11,6 +12,8 @@ import {
   findEvent,
   isMemberVerified,
   codeLinkError,
+  type Stack,
+  type StackTag,
   isProjectEvent,
   resolveTeamStatus,
   shouldKeepMemberVerified,
@@ -43,6 +46,8 @@ export type TeamDTO = {
   event: EventId;
   name: string;
   psNumber?: number;
+  stack?: Stack;
+  mentor?: { name: string; phone: string };
   leaderEmail: string;
   status: TeamStatus;
   members: MemberDTO[];
@@ -109,6 +114,7 @@ export function toTeamDTO(team: Team): TeamDTO {
     event: team.event as EventId,
     name: team.name,
     ...(team.psNumber != null ? { psNumber: team.psNumber } : {}),
+    ...(team.stack?.tags?.length ? { stack: { tags: team.stack.tags as StackTag[], ...(team.stack.tools ? { tools: team.stack.tools } : {}) } } : {}),
     leaderEmail: leaderOf(team),
     status,
     members,
@@ -125,7 +131,13 @@ export async function getTeamsForUser(email: string): Promise<TeamDTO[]> {
   const docs = await Team.find({ "members.collegeEmail": normalized })
     .sort({ createdAt: -1 })
     .lean<Team[]>();
-  return docs.map(toTeamDTO);
+  const ids = [...new Set(docs.flatMap((team) => (team.mentorId ? [team.mentorId] : [])))];
+  const mentors = ids.length ? await Mentor.find({ _id: { $in: ids } }).select("name phone").lean() : [];
+  const byId = new Map(mentors.map((m) => [m._id, { name: m.name, phone: m.phone }]));
+  return docs.map((team) => {
+    const mentor = team.mentorId ? byId.get(team.mentorId) : undefined;
+    return { ...toTeamDTO(team), ...(mentor ? { mentor } : {}) };
+  });
 }
 
 async function isActiveInTeam(event: EventId, collegeEmail: string, excludeTeamId?: string): Promise<boolean> {
@@ -352,6 +364,7 @@ export async function updatePortalTeam(
             status,
             members: updatedMembers,
             ...(input.event === "turing" ? { psNumber: input.psNumber } : {}),
+            ...(input.stack ? { stack: input.stack } : {}),
           },
           $inc: { __v: 1 },
           ...(input.event !== "turing" ? { $unset: { psNumber: 1 } } : {}),

@@ -46,6 +46,9 @@ const teamSchema = new Schema(
     name: { type: String, required: true },
     nameKey: { type: String, required: true }, // the name without capitals or extra spaces
     psNumber: Number, // Turing's Playground only
+    stack: { type: new Schema({ tags: [String], tools: String }, { _id: false }) }, // DevJam only
+    mentorId: String, // a Mentor's _id; DevJam and Turing's Playground only
+    mentorByHand: Boolean, // an organiser picked this mentor, so the round robin leaves it alone
     leaderEmail: String, // lower case; legacy records fall back to members[0].collegeEmail
     status: { type: String, enum: ["pending", "confirmed"], default: "pending" },
     abstract: abstractSchema,
