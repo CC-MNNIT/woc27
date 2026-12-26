@@ -1,0 +1,292 @@
+import { dashboardPage } from "../../content/dashboard.ts";
+import { events } from "../../content/events.ts";
+import type { EventId } from "../../content/types.ts";
+import { type EligibleYear, parseCollegeEmail } from "../auth/email.ts";
+import { nameKey, readPhone, readPsNumber } from "../registration/rules.ts";
+
+// Shared validation rules for team creation/editing, member verification, and abstract submission.
+
+export type TeamStatus = "pending" | "confirmed";
+export type Errors = Record<string, string>;
+
+export type TeamMemberInput = {
+  name: string;
+  collegeEmail: string;
+  personalEmail: string;
+  phone: string;
+  codeforces?: string;
+};
+
+export type ValidatedMember = {
+  name: string;
+  collegeEmail: string;
+  personalEmail: string;
+  phone: string;
+  year: EligibleYear;
+  codeforces?: string;
+};
+
+export type ValidatedTeam = {
+  event: EventId;
+  name: string;
+  nameKey: string;
+  psNumber?: number;
+  members: ValidatedMember[];
+};
+
+export type ValidatedMemberSelfUpdate = {
+  personalEmail: string;
+  phone: string;
+  codeforces?: string;
+};
+
+export type ValidatedAbstract = {
+  pptUrl: string;
+  liveUrl?: string;
+  summary?: string;
+};
+
+export type LeaderIdentity = {
+  name: string;
+  email: string;
+  year: EligibleYear;
+};
+
+const text = dashboardPage.errors;
+const LONGEST = { name: 80, email: 254, teamName: 40, url: 500, summary: 1000 };
+
+const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
+const isEmail = (value: string) => /^[^\s@,;<>"]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(value);
+const record = (value: unknown) =>
+  typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+const str = (value: unknown, max = 500) => (typeof value === "string" ? value.slice(0, max) : "");
+
+export const fill = (sentence: string, values: Record<string, string | number>) =>
+  sentence.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
+
+export const isProjectEvent = (event: EventId): boolean => event === "devjam" || event === "turing";
+
+export const isEventId = (value: unknown): value is EventId => events.some((event) => event.id === value);
+
+export const findEvent = (id: EventId | "") => events.find((event) => event.id === id);
+
+/** Returns true if the URL is a valid http:// or https:// address. */
+export function readHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > LONGEST.url) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (!url.hostname || url.hostname.includes(" ")) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function computeTeamStatus(members: { verified?: boolean | null }[]): TeamStatus {
+  return members.length > 0 && members.every((member) => member.verified === true) ? "confirmed" : "pending";
+}
+
+function repeats(values: string[]): number[] {
+  return values.flatMap((value, i) => (value && values.indexOf(value) < i ? [i] : []));
+}
+
+/**
+ * Validates creating or editing a team.
+ * The leader's college email and year are always taken from the verified session (`leader`), never from client input.
+ */
+export function validateTeamInput(
+  input: unknown,
+  leader: LeaderIdentity,
+  psNumbers: number[],
+  options?: { devBypass?: boolean },
+): { team: ValidatedTeam } | { errors: Errors } {
+  const devBypass = options?.devBypass === true;
+  const raw = record(input);
+  const errors: Errors = {};
+
+  const eventId = isEventId(raw.event) ? raw.event : "";
+  const event = findEvent(eventId);
+  const allowedYears: number[] = event?.years ?? [1, 2];
+
+  if (!event) {
+    errors.event = text.event;
+  } else if (!allowedYears.includes(leader.year)) {
+    errors.event = fill(text.eventNotAllowed, {
+      event: event.name,
+      who: event.who,
+      year: dashboardPage.header.year[leader.year],
+    });
+  }
+
+  const name = tidy(str(raw.name));
+  if (!nameKey(name)) errors.name = text.teamName;
+  else if (name.length > LONGEST.teamName) errors.name = text.tooLong;
+
+  const rawMembers = Array.isArray(raw.members) ? raw.members.slice(0, 10) : [];
+  if (rawMembers.length === 0) {
+    rawMembers.push({});
+  }
+
+  const members: ValidatedMember[] = rawMembers.map((item, i) => {
+    const m = record(item);
+    const at = `members.${i}.`;
+    const memberName = tidy(str(m.name)) || (i === 0 ? tidy(leader.name) : "");
+    const rawCollegeEmail = i === 0 ? leader.email : str(m.collegeEmail).trim().toLowerCase();
+    const personalEmail = str(m.personalEmail).trim().toLowerCase();
+    const rawPhone = str(m.phone);
+    const phone = readPhone(rawPhone) ?? "";
+    const codeforces = str(m.codeforces).trim();
+
+    if (!nameKey(memberName)) errors[`${at}name`] = text.name;
+    else if (memberName.length > LONGEST.name) errors[`${at}name`] = text.tooLong;
+
+    let year: EligibleYear = i === 0 ? leader.year : 1;
+    let collegeEmail = rawCollegeEmail;
+
+    if (!rawCollegeEmail) {
+      errors[`${at}collegeEmail`] = text.collegeEmail;
+    } else if (rawCollegeEmail.length > LONGEST.email) {
+      errors[`${at}collegeEmail`] = text.tooLong;
+    } else {
+      const parsed = parseCollegeEmail(rawCollegeEmail);
+      if (parsed.ok) {
+        collegeEmail = parsed.value.email;
+        year = parsed.value.year;
+        if (event && !allowedYears.includes(year) && i > 0) {
+          errors[`${at}collegeEmail`] = fill(text.memberYearNotAllowed, {
+            event: event.name,
+            who: event.who,
+          });
+        }
+      } else if (devBypass && isEmail(rawCollegeEmail)) {
+        collegeEmail = rawCollegeEmail;
+        year = i === 0 ? leader.year : 1;
+      } else {
+        errors[`${at}collegeEmail`] = text.collegeEmailInvalid;
+      }
+    }
+
+    if (!personalEmail) errors[`${at}personalEmail`] = text.personalEmail;
+    else if (personalEmail.length > LONGEST.email) errors[`${at}personalEmail`] = text.tooLong;
+    else if (!isEmail(personalEmail)) errors[`${at}personalEmail`] = text.personalEmailForm;
+    else if (personalEmail === collegeEmail) errors[`${at}personalEmail`] = text.personalEmailSame;
+
+    if (!rawPhone.trim()) errors[`${at}phone`] = text.phone;
+    else if (!phone) errors[`${at}phone`] = text.phoneForm;
+
+    if (event?.id === "codestart") {
+      if (!codeforces) errors[`${at}codeforces`] = text.codeforces;
+      else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors[`${at}codeforces`] = text.codeforcesForm;
+    }
+
+    return {
+      name: memberName,
+      collegeEmail,
+      personalEmail,
+      phone,
+      year,
+      ...(event?.id === "codestart" ? { codeforces } : {}),
+    };
+  });
+
+  repeats(members.map((m) => m.collegeEmail)).forEach((i) => (errors[`members.${i}.collegeEmail`] ??= text.repeatedEmail));
+  repeats(members.map((m) => m.personalEmail)).forEach((i) => (errors[`members.${i}.personalEmail`] ??= text.repeatedEmail));
+  repeats(members.map((m) => m.phone)).forEach((i) => (errors[`members.${i}.phone`] ??= text.repeatedPhone));
+  if (event?.id === "codestart") {
+    repeats(members.map((m) => (m.codeforces ?? "").toLowerCase())).forEach(
+      (i) => (errors[`members.${i}.codeforces`] ??= text.repeatedHandle),
+    );
+  }
+
+  if (event) {
+    if (members.length < event.team.min) {
+      errors.members = fill(text.teamSmall, { event: event.name, min: event.team.min });
+    } else if (members.length > event.team.max) {
+      errors.members = fill(text.teamBig, { event: event.name, max: event.team.max });
+    }
+  }
+
+  const rawPs = str(raw.psNumber);
+  const psNumber = readPsNumber(rawPs);
+  if (event?.id === "turing") {
+    if (!rawPs.trim()) errors.psNumber = text.psNumber;
+    else if (psNumber === null || !psNumbers.includes(psNumber)) errors.psNumber = text.psNumberUnknown;
+  }
+
+  if (!event || Object.keys(errors).length > 0) return { errors };
+  return {
+    team: {
+      event: event.id,
+      name,
+      nameKey: nameKey(name),
+      ...(event.id === "turing" ? { psNumber: psNumber! } : {}),
+      members,
+    },
+  };
+}
+
+/** Validates when a teammate verifies and optionally edits their own personal email, phone, or Codeforces handle. */
+export function validateMemberSelfUpdate(
+  input: unknown,
+  collegeEmail: string,
+  event: EventId,
+): { update: ValidatedMemberSelfUpdate } | { errors: Errors } {
+  const raw = record(input);
+  const errors: Errors = {};
+
+  const personalEmail = str(raw.personalEmail).trim().toLowerCase();
+  const rawPhone = str(raw.phone);
+  const phone = readPhone(rawPhone) ?? "";
+  const codeforces = str(raw.codeforces).trim();
+
+  if (!personalEmail) errors.personalEmail = text.personalEmail;
+  else if (personalEmail.length > LONGEST.email) errors.personalEmail = text.tooLong;
+  else if (!isEmail(personalEmail)) errors.personalEmail = text.personalEmailForm;
+  else if (personalEmail === collegeEmail.toLowerCase()) errors.personalEmail = text.personalEmailSame;
+
+  if (!rawPhone.trim()) errors.phone = text.phone;
+  else if (!phone) errors.phone = text.phoneForm;
+
+  if (event === "codestart") {
+    if (!codeforces) errors.codeforces = text.codeforces;
+    else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors.codeforces = text.codeforcesForm;
+  }
+
+  if (Object.keys(errors).length > 0) return { errors };
+  return {
+    update: {
+      personalEmail,
+      phone,
+      ...(event === "codestart" ? { codeforces } : {}),
+    },
+  };
+}
+
+/** Validates project abstract submission (PPT link required, live link & summary optional). */
+export function validateAbstract(input: unknown): { abstract: ValidatedAbstract } | { errors: Errors } {
+  const raw = record(input);
+  const errors: Errors = {};
+
+  const rawPpt = str(raw.pptUrl, LONGEST.url + 50).trim();
+  const pptUrl = rawPpt ? readHttpUrl(rawPpt) : null;
+  if (!rawPpt) errors.pptUrl = text.pptUrlRequired;
+  else if (!pptUrl) errors.pptUrl = text.urlInvalid;
+
+  const rawLive = str(raw.liveUrl, LONGEST.url + 50).trim();
+  const liveUrl = rawLive ? readHttpUrl(rawLive) : undefined;
+  if (rawLive && !liveUrl) errors.liveUrl = text.urlInvalid;
+
+  const summary = str(raw.summary, LONGEST.summary + 100).trim();
+  if (summary.length > LONGEST.summary) errors.summary = text.summaryTooLong;
+
+  if (Object.keys(errors).length > 0) return { errors };
+  return {
+    abstract: {
+      pptUrl: pptUrl!,
+      ...(liveUrl ? { liveUrl } : {}),
+      ...(summary ? { summary } : {}),
+    },
+  };
+}

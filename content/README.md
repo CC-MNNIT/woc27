@@ -16,6 +16,7 @@ Every heading, sentence, button, link, date and name on the site is in this fold
 | The sponsors | `sponsors.ts` |
 | The FAQ, and how to contact an organiser | `faq.ts` |
 | The registration form, its error messages and the WhatsApp group links | `registration.ts` |
+| The student portal (`/dashboard`): Google login, team management, verification, abstract submission | `dashboard.ts` |
 | The problem statements | `problems.ts` |
 | The words around the problem statements | `problems-page.ts` |
 | The results | `leaderboard.ts` |

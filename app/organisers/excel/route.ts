@@ -5,7 +5,7 @@ import { organiserSession } from "@/lib/organisers/access";
 import { download, needLogin } from "@/lib/organisers/reply";
 import { headings, teamRows } from "@/lib/organisers/rows";
 
-const WIDTHS = [11, 26, 22, 8, 26, 34, 32, 18, 6, 20, 11, 23];
+const WIDTHS = [11, 26, 22, 13, 8, 26, 34, 32, 18, 6, 14, 20, 11, 36, 36, 40, 23];
 
 // Text cells never run as formulas. The "@" format keeps them text even after someone edits one.
 const cell = (value: string | number): CellObject =>

@@ -107,6 +107,7 @@ function TeamItem({ team, text }: { team: ListedTeam; text: Text }) {
         <span>{team.teamId}</span> {team.name}
       </h2>
       <p>
+        <b>{text.status[team.status] ?? team.status}</b>
         {team.psNumber != null && (
           <b>
             {text.ps} {String(team.psNumber).padStart(2, "0")}
@@ -114,24 +115,46 @@ function TeamItem({ team, text }: { team: ListedTeam; text: Text }) {
         )}
         {text.registered} {team.registered}
       </p>
+      {team.abstract && (
+        <p>
+          <b>{text.abstract.label}:</b>{" "}
+          <a href={team.abstract.pptUrl} target="_blank" rel="noopener noreferrer">
+            {text.abstract.ppt}
+          </a>
+          {team.abstract.liveUrl && (
+            <>
+              {" · "}
+              <a href={team.abstract.liveUrl} target="_blank" rel="noopener noreferrer">
+                {text.abstract.live}
+              </a>
+            </>
+          )}
+          {team.abstract.summary && <> — {team.abstract.summary}</>}
+        </p>
+      )}
       <ul>
-        {team.members.map((member, i) => (
-          <li key={member.collegeEmail}>
-            <span>
-              {member.name}
-              {i === 0 && <b>{text.leader}</b>}
-            </span>
-            <a href={`mailto:${member.collegeEmail}`}>{member.collegeEmail}</a>
-            <a href={`mailto:${member.personalEmail}`}>{member.personalEmail}</a>
-            <a href={`tel:+91${member.phone}`}>{member.phone}</a>
-            <span>{text.year[member.year] ?? member.year}</span>
-            {member.codeforces && (
+        {team.members.map((member, i) => {
+          const state = member.declined ? "declined" : member.verified === false ? "pending" : "verified";
+          return (
+            <li key={member.collegeEmail}>
               <span>
-                {text.codeforces}: {member.codeforces}
+                {member.name}
+                {i === 0 && <b>{text.leader}</b>}
+                {" · "}
+                {text.memberStatus[state]}
               </span>
-            )}
-          </li>
-        ))}
+              <a href={`mailto:${member.collegeEmail}`}>{member.collegeEmail}</a>
+              <a href={`mailto:${member.personalEmail}`}>{member.personalEmail}</a>
+              <a href={`tel:+91${member.phone}`}>{member.phone}</a>
+              <span>{text.year[member.year] ?? member.year}</span>
+              {member.codeforces && (
+                <span>
+                  {text.codeforces}: {member.codeforces}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </li>
   );

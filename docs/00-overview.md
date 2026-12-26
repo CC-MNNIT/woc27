@@ -40,9 +40,10 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | `/ps` | The PS book for Turing's Playground |
 | `/ps/3` | The same book, opened at PS 3, so a team can share the link |
 | `/leaderboard` | Results |
+| `/dashboard` | Student portal (Google Sign-In): create/edit team, verify membership, submit abstract |
 | `/organisers` | Password-protected list of registrations. Not linked from anywhere |
 
-**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, Register, and a sound on/off button. The problem statements are opened from the rooms and the form.
+**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, My Team, and Register. Sound is toggled by a floating gramophone in the bottom corner. The problem statements are opened from the rooms and the form.
 
 ## Home page order
 
@@ -148,6 +149,10 @@ The registration, development and final evaluation dates come from the calendar 
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 | All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
+| Student login uses direct Google OAuth 2.0 (PKCE + signed HTTP-only cookies, zero extra dependencies) and restricts access to verified `@mnnit.ac.in` emails whose registration number starts with `2025` (2nd year) or `2026` (1st year) | Ensures only eligible 1st and 2nd year MNNIT students can register, matching the organiser auth pattern |
+| Team management, member verification, and abstract submission live on `/dashboard` (linked from the menu and `/#register`) | Keeps the home page light and static while giving logged-in teams one focused workspace |
+| Leaders create and edit teams until `TEAM_EDIT_DEADLINE` (in `.env`). Teams stay `pending` until every teammate signs in and verifies (or declines); newly added/replaced members reset the team to `pending`. Solo CodeStart teams confirm automatically | Prevents registering someone without their consent and enforces 1st/2nd year eligibility for all members |
+| Abstract submission opens at `ABSTRACT_SUBMISSION_START` (in `.env`) for confirmed `devjam` and `turing` teams, leader only. Contains a PPT URL link, optional live project link, and optional short summary | No external file storage is configured in Azure Container Apps, so links work reliably without extra infrastructure |
 
 ## Open questions
 

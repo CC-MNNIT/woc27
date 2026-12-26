@@ -30,13 +30,16 @@ export const menu = {
     { label: "Sponsors", href: "/#sponsors" },
     { label: "FAQ", href: "/#faq" },
     { label: "Leaderboard", href: "/leaderboard" },
+    { label: "My Team", href: "/dashboard" },
   ],
-  register: { label: "Register", href: "/#register" },
+  register: { label: "Register", href: "/dashboard" },
   // Screen-reader labels
   label: "Main menu",
   open: "Open menu",
   close: "Close menu",
   sound: "Sound",
+  soundOn: "Play music and sound",
+  soundOff: "Mute music and sound",
   skipToContent: "Skip to content",
 };
 

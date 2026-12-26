@@ -4,7 +4,7 @@ import { organisersPage } from "../../content/organisers.ts";
 
 export type Row = (string | number)[];
 
-const { columns, yes, no } = organisersPage.sheet;
+const { columns, yes, no, declined } = organisersPage.sheet;
 export const headings = Object.values(columns);
 export const PHONE_COLUMN = Object.keys(columns).indexOf("phone");
 
@@ -23,18 +23,25 @@ function clean(text: string) {
 export function teamRows(teams: Team[], event: Pick<EventInfo, "name">): Row[] {
   return teams.flatMap((team) =>
     team.members.map((member, i) => {
+      const teamStatus = team.status === "pending" || team.status === "confirmed" ? team.status : "confirmed";
+      const memberVerified = member.declined ? declined : (member.verified ?? true) ? yes : no;
       const row: Record<keyof typeof columns, string | number> = {
         teamId: team.teamId,
         team: team.name,
         event: event.name,
+        status: teamStatus,
         leader: i === 0 ? yes : no,
         name: member.name,
         collegeEmail: member.collegeEmail,
         personalEmail: member.personalEmail,
         phone: member.phone,
         year: member.year,
+        verified: memberVerified,
         codeforces: member.codeforces ?? "",
         psNumber: team.psNumber ?? "",
+        pptUrl: team.abstract?.pptUrl ?? "",
+        liveUrl: team.abstract?.liveUrl ?? "",
+        abstractSummary: team.abstract?.summary ?? "",
         registered: indiaTime(team.createdAt),
       };
       return (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {

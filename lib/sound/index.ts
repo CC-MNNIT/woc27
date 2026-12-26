@@ -1,5 +1,6 @@
 // Sound for the whole site: effects and wind are made in code; the background music is public/audio/theme.mp3. See docs/credits.md
-// It is off until someone breaks the seal or presses the sound button, and the choice is remembered.
+// Plays by default when the site opens (unless the visitor muted it before). If the browser blocks autoplay,
+// it starts on the visitor's first interaction anywhere on the page.
 
 import type { Mixer, Place, Sound } from "./mixer";
 
@@ -7,6 +8,7 @@ const KEY = "woc-sound";
 const listeners = new Set<() => void>();
 let on = false;
 let place: Place = "page";
+let context: AudioContext | null = null;
 let mixer: Mixer | null = null;
 let loading: Promise<void> | null = null;
 
@@ -39,10 +41,12 @@ function start() {
     mixer.wake(place);
     return Promise.resolve();
   }
-  // Made inside the click, before anything is awaited, or Safari keeps it silent.
-  const context = new AudioContext();
+  // Made synchronously before anything is awaited, or Safari keeps it silent.
+  context ??= new AudioContext();
+  const ctx = context;
+  void ctx.resume().catch(() => {});
   return (loading ??= import("./mixer").then((made) => {
-    mixer = new made.Mixer(context);
+    mixer = new made.Mixer(ctx);
     if (on) mixer.wake(place);
   }));
 }
@@ -56,16 +60,42 @@ export function rememberedSound() {
   }
 }
 
-/** Someone who had sound on last time gets it back at their first click or key press on this visit. */
+/**
+ * Starts sound immediately when the site opens (unless the visitor previously muted it).
+ * If the browser blocks autoplay, resumes on the first click, tap, or key press.
+ */
 export function resumeSound() {
-  if (rememberedSound() !== "on" || on) return () => {};
-  set(true);
+  if (rememberedSound() === "off") return () => {};
+  if (!on) set(true);
+
+  // Attempt immediate autoplay right away.
+  try {
+    void start();
+  } catch {
+    // Some browsers throw if AudioContext is created without a gesture.
+  }
+
+  // Fallback for browsers that suspend audio until the first user gesture.
   const stop = new AbortController();
-  const go = () => {
-    stop.abort();
-    if (on) void start();
+  const abortIfRunning = () => {
+    if (context?.state === "running") stop.abort();
   };
-  for (const kind of ["pointerup", "keydown"]) addEventListener(kind, go, { signal: stop.signal });
+  context?.addEventListener("statechange", abortIfRunning, { signal: stop.signal });
+  const unlock = (event: Event) => {
+    if ((event.target as Element | null)?.closest?.(".gramophone") || !on) {
+      stop.abort();
+      return;
+    }
+    if (context?.state === "running") {
+      stop.abort();
+      return;
+    }
+    void start().then(abortIfRunning);
+  };
+  for (const kind of ["pointerdown", "pointerup", "keydown", "touchstart"]) {
+    addEventListener(kind, unlock, { signal: stop.signal, passive: true });
+  }
+  abortIfRunning();
   return () => stop.abort();
 }
 

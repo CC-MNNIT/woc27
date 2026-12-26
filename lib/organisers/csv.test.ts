@@ -48,8 +48,8 @@ test("one row per member, with the leader marked", () => {
   const rows = teamRows([team], { name: "Turing's Playground" });
   assert.equal(rows[0][PHONE_COLUMN], "9876543210");
   assert.deepEqual(rows, [
-    ["TP-001", "Night Owls", "Turing's Playground", "Yes", "Asha Verma", member.collegeEmail, member.personalEmail, "9876543210", 1, "", 3, "2027-01-08 00:00:05"],
-    ["TP-001", "Night Owls", "Turing's Playground", "No", "Ravi Nair", member.collegeEmail, member.personalEmail, "9876543210", 1, "ravi_n", 3, "2027-01-08 00:00:05"],
+    ["TP-001", "Night Owls", "Turing's Playground", "confirmed", "Yes", "Asha Verma", member.collegeEmail, member.personalEmail, "9876543210", 1, "Yes", "", 3, "", "", "", "2027-01-08 00:00:05"],
+    ["TP-001", "Night Owls", "Turing's Playground", "confirmed", "No", "Ravi Nair", member.collegeEmail, member.personalEmail, "9876543210", 1, "Yes", "ravi_n", 3, "", "", "", "2027-01-08 00:00:05"],
   ]);
   assert.ok(rows.every((row) => row.length === headings.length));
 });

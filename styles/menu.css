@@ -51,8 +51,6 @@
 .menu a:not(.button):hover { text-decoration: underline; }
 .menu-home { margin-right: auto; }
 
-.menu-sound { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-inline: -0.6rem; }
-
 .menu-toggle {
   display: none;
   place-items: center;
