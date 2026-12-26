@@ -285,6 +285,57 @@ button.shut-seal { aspect-ratio: 1; border-radius: 50%; }
   pointer-events: none;
 }
 
+/* Full-screen opening & enlarging transition to /dashboard */
+.book-portal-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.book-portal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgb(29 39 70 / 0.72), rgb(22 19 29 / 0.94));
+}
+
+.book-portal {
+  position: absolute;
+  will-change: transform;
+}
+
+.book-portal-spread {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2.5rem), rgb(22 19 29 / 0.16) 50%, transparent calc(50% + 2.5rem)),
+    linear-gradient(90deg, rgb(107 52 51 / 0.14), transparent 3.5rem calc(100% - 3.5rem), rgb(107 52 51 / 0.14)),
+    linear-gradient(rgb(107 52 51 / 0.1), transparent 3rem calc(100% - 3rem), rgb(107 52 51 / 0.14)),
+    var(--color-parchment);
+  box-shadow:
+    0 0 0 1px rgb(22 19 29 / 0.35),
+    0 12px 40px rgb(12 6 12 / 0.65),
+    0 0 0 0.75rem #4d2526,
+    0 0 0 calc(0.75rem + 2px) var(--color-ink);
+}
+
+.book-portal-spread::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid rgb(22 19 29 / 0.3);
+}
+
+.book-portal-cover {
+  position: absolute;
+  inset: -0.75rem;
+  background: url("/art/book-cover.webp") 0 0 / 100% 100%;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
 .shut-ghost { position: absolute; z-index: 4; margin: 0; pointer-events: none; }
 
 /* Only a copy, made and moved in components/register/turn.ts */

@@ -6,7 +6,7 @@ import { registerSection } from "@/content/registration";
 import { phaseAt, untilClosed } from "@/lib/registration/dates";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
-import { CRACK_MS, openBook } from "./open-book";
+import { CRACK_MS, openBook, openBookToPage } from "./open-book";
 
 /** The candle is drawn with this many rings of wax. All of them have burnt once registration has closed. */
 const RINGS = 14;
@@ -22,6 +22,8 @@ export default function ShutBook({
   pretendNow?: number | null;
 }) {
   const book = useRef<HTMLDivElement>(null);
+  const cleanupPortal = useRef<(() => void) | null>(null);
+  const crackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const [broken, setBroken] = useState(false);
 
@@ -49,7 +51,20 @@ export default function ShutBook({
   const closed = closedProp ?? clientClosed;
 
   useEffect(() => {
-    if (redirectTo && !closed) router.prefetch(redirectTo);
+    if (!redirectTo) return;
+    if (!closed) router.prefetch(redirectTo);
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        cleanupPortal.current?.();
+        cleanupPortal.current = null;
+        setBroken(false);
+      }
+    };
+    window.addEventListener("pageshow", reset);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+      if (crackTimer.current) clearTimeout(crackTimer.current);
+    };
   }, [redirectTo, closed, router]);
 
   const breakSeal = () => {
@@ -58,7 +73,13 @@ export default function ShutBook({
     play("seal");
     const delay = calm() ? 0 : CRACK_MS;
     if (redirectTo) {
-      setTimeout(() => router.push(redirectTo), delay);
+      crackTimer.current = setTimeout(() => {
+        if (book.current) {
+          cleanupPortal.current = openBookToPage(book.current, () => router.push(redirectTo));
+        } else {
+          router.push(redirectTo);
+        }
+      }, delay);
     } else {
       setTimeout(() => book.current && openBook(book.current), delay);
     }
@@ -74,7 +95,7 @@ export default function ShutBook({
         </picture>
         {closed && <img className="shut-seal" src="/art/seal.webp" alt="" loading="lazy" decoding="async" />}
         {/* Unseen, so that it is ready when the book opens */}
-        {!closed && !redirectTo && (
+        {!closed && (
           <img className="shut-next" src="/art/book-cover.webp" alt="" loading="lazy" decoding="async" />
         )}
         <div className="hour-candle" style={{ "--burnt": closed ? RINGS : 0 } as CSSProperties}>
