@@ -1,6 +1,9 @@
 "use client";
-import { useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { registerSection } from "@/content/registration";
+import { phaseAt, untilClosed } from "@/lib/registration/dates";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 import { CRACK_MS, openBook } from "./open-book";
@@ -9,15 +12,56 @@ import { CRACK_MS, openBook } from "./open-book";
 const RINGS = 14;
 
 /** The book is shut until the visitor breaks its seal, and again after registration closes. */
-export default function ShutBook({ closed }: { closed: boolean }) {
+export default function ShutBook({
+  closed: closedProp,
+  redirectTo,
+  pretendNow = null,
+}: {
+  closed?: boolean;
+  redirectTo?: string;
+  pretendNow?: number | null;
+}) {
   const book = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const [broken, setBroken] = useState(false);
+
+  const clientClosed = useSyncExternalStore(
+    (changed) => {
+      if (closedProp !== undefined || pretendNow !== null) return () => {};
+      let timer: ReturnType<typeof setTimeout>;
+      const wait = () => {
+        clearTimeout(timer);
+        const left = untilClosed(Date.now());
+        if (left !== null) timer = setTimeout(tick, left);
+      };
+      const tick = () => (changed(), wait());
+      wait();
+      document.addEventListener("visibilitychange", tick);
+      return () => {
+        clearTimeout(timer);
+        document.removeEventListener("visibilitychange", tick);
+      };
+    },
+    () => (closedProp !== undefined ? closedProp : phaseAt(pretendNow ?? Date.now()) === "closed"),
+    () => closedProp ?? false,
+  );
+
+  const closed = closedProp ?? clientClosed;
+
+  useEffect(() => {
+    if (redirectTo && !closed) router.prefetch(redirectTo);
+  }, [redirectTo, closed, router]);
 
   const breakSeal = () => {
     if (broken) return;
     setBroken(true);
     play("seal");
-    setTimeout(() => book.current && openBook(book.current), calm() ? 0 : CRACK_MS);
+    const delay = calm() ? 0 : CRACK_MS;
+    if (redirectTo) {
+      setTimeout(() => router.push(redirectTo), delay);
+    } else {
+      setTimeout(() => book.current && openBook(book.current), delay);
+    }
   };
 
   return (
@@ -30,7 +74,9 @@ export default function ShutBook({ closed }: { closed: boolean }) {
         </picture>
         {closed && <img className="shut-seal" src="/art/seal.webp" alt="" loading="lazy" decoding="async" />}
         {/* Unseen, so that it is ready when the book opens */}
-        {!closed && <img className="shut-next" src="/art/book-cover.webp" alt="" loading="lazy" decoding="async" />}
+        {!closed && !redirectTo && (
+          <img className="shut-next" src="/art/book-cover.webp" alt="" loading="lazy" decoding="async" />
+        )}
         <div className="hour-candle" style={{ "--burnt": closed ? RINGS : 0 } as CSSProperties}>
           <div className="hour-wax">
             <img src="/art/book-wax.webp" alt="" loading="lazy" decoding="async" />
@@ -49,7 +95,13 @@ export default function ShutBook({ closed }: { closed: boolean }) {
         <p className="notice">{closed ? registerSection.closed : registerSection.closes}</p>
         {!closed && <p className="seal-hint">{registerSection.seal}</p>}
         <noscript>
-          <p>{registerSection.noScript}</p>
+          {redirectTo ? (
+            <p>
+              <Link href={redirectTo}>{registerSection.portal.button}</Link>
+            </p>
+          ) : (
+            <p>{registerSection.noScript}</p>
+          )}
         </noscript>
       </div>
       {!closed && (

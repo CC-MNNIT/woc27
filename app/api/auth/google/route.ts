@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { buildGoogleAuthUrl, callbackUrl, readGoogleConfig } from "@/lib/auth/google";
 import { createOAuthState } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/token";
@@ -18,6 +19,7 @@ export async function GET(request: Request) {
     redirectUri,
     state,
     verifier,
+    restrictDomain: !isDevEmailBypassEnabled(),
   });
 
   return NextResponse.redirect(authUrl);

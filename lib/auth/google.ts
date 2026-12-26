@@ -38,6 +38,7 @@ export function buildGoogleAuthUrl(params: {
   redirectUri: string;
   state: string;
   verifier: string;
+  restrictDomain?: boolean;
 }): string {
   const url = new URL(AUTH_URL);
   url.searchParams.set("client_id", params.clientId);
@@ -47,7 +48,9 @@ export function buildGoogleAuthUrl(params: {
   url.searchParams.set("state", params.state);
   url.searchParams.set("code_challenge", pkceChallenge(params.verifier));
   url.searchParams.set("code_challenge_method", "S256");
-  url.searchParams.set("hd", "mnnit.ac.in");
+  if (params.restrictDomain !== false) {
+    url.searchParams.set("hd", "mnnit.ac.in");
+  }
   url.searchParams.set("prompt", "select_account");
   return url.toString();
 }
