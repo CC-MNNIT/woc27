@@ -51,12 +51,14 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 
 ## If the registration dates change
 
-Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM. Both are written in several places. Change them all together:
+Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM.
+
+**What really opens and closes things** (teams, the abstract, the final submission) is set on `/organisers` under "Dates", no deploy needed. The home page's sealed book and the dashboard follow those dates by themselves. The defaults, used until an organiser saves dates, are `DEFAULT_SCHEDULE` in `lib/teams/dates.ts`.
+
+The words below still name the dates, so change them too when a date moves:
 
 | File | What |
 |---|---|
-| `lib/registration/dates.ts` | `OPENS_AT` and `CLOSES_AT`: **these are what really open and close the form.** Ask a developer to change it, with its test in `dates.test.ts` |
-| `content/registration.ts` | `notOpen`, `closes`, `closesToday` and `closed` |
 | `content/site.ts` | `description` and `ogDescription` |
 | `content/letter.ts` | `facts` |
 | `content/castle.ts` | `dates` |

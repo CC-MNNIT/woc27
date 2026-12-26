@@ -1,38 +1,47 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLOSES_AT } from "../registration/dates.ts";
 import {
-  abstractSubmissionStart,
-  canEditTeam,
-  canSubmitAbstract,
+  abstractPhase,
+  DEFAULT_SCHEDULE,
+  finalPhase,
   formatIndiaDateTime,
-  teamEditDeadline,
+  fromIndiaInput,
   teamPhase,
+  toIndiaInput,
+  validateSchedule,
 } from "./dates.ts";
 
-test("reads team edit deadline from env with fallback to CLOSES_AT", () => {
-  assert.equal(teamEditDeadline({}), CLOSES_AT);
-  assert.equal(teamEditDeadline({ TEAM_EDIT_DEADLINE: "not-a-date" }), CLOSES_AT);
-  const custom = "2027-01-15T18:00:00+05:30";
-  assert.equal(teamEditDeadline({ TEAM_EDIT_DEADLINE: custom }), Date.parse(custom));
-  assert.equal(teamPhase(Date.parse("2027-01-06T23:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), "before");
-  assert.equal(canEditTeam(Date.parse("2027-01-06T23:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), false);
-  assert.equal(teamPhase(Date.parse("2027-01-07T00:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), "open");
-  assert.equal(canEditTeam(Date.parse("2027-01-15T17:59:59+05:30"), { TEAM_EDIT_DEADLINE: custom }), true);
-  assert.equal(teamPhase(Date.parse("2027-01-15T18:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), "closed");
-  assert.equal(canEditTeam(Date.parse("2027-01-15T18:00:00+05:30"), { TEAM_EDIT_DEADLINE: custom }), false);
+const at = (time: string) => Date.parse(time);
+
+test("the default windows", () => {
+  const s = DEFAULT_SCHEDULE;
+  assert.equal(teamPhase(at("2027-01-06T23:59:59+05:30"), s), "before");
+  assert.equal(teamPhase(at("2027-01-07T00:00:00+05:30"), s), "open");
+  assert.equal(teamPhase(at("2027-01-13T17:00:00+05:30"), s), "closed");
+  assert.equal(abstractPhase(at("2027-01-13T16:59:59+05:30"), s), "before");
+  assert.equal(abstractPhase(at("2027-01-13T17:00:00+05:30"), s), "open");
+  assert.equal(abstractPhase(at("2027-01-15T23:59:00+05:30"), s), "closed");
+  assert.equal(finalPhase(at("2027-01-23T23:59:59+05:30"), s), "before");
+  assert.equal(finalPhase(at("2027-01-24T00:00:00+05:30"), s), "open");
+  assert.equal(finalPhase(at("2027-01-25T09:00:00+05:30"), s), "closed");
 });
 
-test("reads abstract submission start from env", () => {
-  assert.equal(abstractSubmissionStart({}), null);
-  assert.equal(canSubmitAbstract(Date.now(), {}), false);
-  const start = "2027-01-14T09:00:00+05:30";
-  assert.equal(abstractSubmissionStart({ ABSTRACT_SUBMISSION_START: start }), Date.parse(start));
-  assert.equal(canSubmitAbstract(Date.parse("2027-01-14T08:59:59+05:30"), { ABSTRACT_SUBMISSION_START: start }), false);
-  assert.equal(canSubmitAbstract(Date.parse("2027-01-14T09:00:00+05:30"), { ABSTRACT_SUBMISSION_START: start }), true);
+test("organisers' dates must be present and open before they close", () => {
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE }), { schedule: DEFAULT_SCHEDULE });
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, finalOpens: Number.NaN }), { bad: ["finalOpens"] });
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, closesAt: DEFAULT_SCHEDULE.opensAt }), { bad: ["closesAt"] });
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, abstractOpens: "soon" }), { bad: ["abstractOpens"] });
+});
+
+test("datetime-local values are India time", () => {
+  assert.equal(toIndiaInput(at("2027-01-13T17:00:00+05:30")), "2027-01-13T17:00");
+  assert.equal(fromIndiaInput("2027-01-13T17:00"), at("2027-01-13T17:00:00+05:30"));
+  assert.ok(Number.isNaN(fromIndiaInput("")));
+  assert.ok(Number.isNaN(fromIndiaInput("2027-01-13")));
 });
 
 test("formats timestamps in India time", () => {
-  assert.equal(formatIndiaDateTime(Date.parse("2027-01-13T17:00:00+05:30")), "13 Jan 2027, 5:00 PM");
-  assert.equal(formatIndiaDateTime(Date.parse("2027-01-14T03:30:00Z")), "14 Jan 2027, 9:00 AM");
+  assert.equal(formatIndiaDateTime(at("2027-01-13T17:00:00+05:30")), "13 Jan 2027, 5:00 PM");
+  assert.equal(formatIndiaDateTime(at("2027-01-14T03:30:00Z")), "14 Jan 2027, 9:00 AM");
+  assert.equal(formatIndiaDateTime(at("2027-01-07T00:00:00+05:30")), "7 Jan 2027");
 });

@@ -31,8 +31,24 @@ export type ValidatedTeam = {
   name: string;
   nameKey: string;
   psNumber?: number;
+  stack?: Stack;
   members: ValidatedMember[];
 };
+
+/** What a DevJam team builds with. Mentors list the same tags, so teams can be matched to them. */
+export const STACK_TAGS = ["web", "app", "ai", "blockchain", "game", "other"] as const;
+export type StackTag = (typeof STACK_TAGS)[number];
+export type Stack = { tags: StackTag[]; tools?: string };
+
+export function readStack(input: unknown): { stack: Stack } | { error: string } {
+  const raw = record(input);
+  const given = Array.isArray(raw.tags) ? raw.tags : [];
+  const tags = STACK_TAGS.filter((tag) => given.includes(tag));
+  const tools = tidy(str(raw.tools, 200));
+  if (tags.length === 0) return { error: text.stackRequired };
+  if (tools.length > 120) return { error: text.tooLong };
+  return { stack: { tags, ...(tools ? { tools } : {}) } };
+}
 
 export type ValidatedMemberSelfUpdate = {
   personalEmail: string;
@@ -40,11 +56,9 @@ export type ValidatedMemberSelfUpdate = {
   codeforces?: string;
 };
 
-export type ValidatedAbstract = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-};
+export type ValidatedAbstract = { driveUrl: string };
+
+export type ValidatedFinal = { pptUrl: string; repoUrl: string; liveUrl?: string };
 
 export type LeaderIdentity = {
   name: string;
@@ -53,7 +67,7 @@ export type LeaderIdentity = {
 };
 
 const text = dashboardPage.errors;
-const LONGEST = { name: 80, email: 254, teamName: 40, url: 500, summary: 1000 };
+const LONGEST = { name: 80, email: 254, teamName: 40, url: 500 };
 
 const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
 const isEmail = (value: string) => /^[^\s@,;<>"]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(value);
@@ -65,6 +79,16 @@ export const fill = (sentence: string, values: Record<string, string | number>) 
   sentence.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
 
 export const isProjectEvent = (event: EventId): boolean => event === "devjam" || event === "turing";
+
+/** Where each project event's code may live: DevJam on GitHub, Turing's Playground on GitHub or Kaggle. */
+const CODE_HOSTS: Partial<Record<EventId, string[]>> = { devjam: ["github.com"], turing: ["github.com", "kaggle.com"] };
+
+/** The error for a code link this event doesn't accept, or null when it is fine. */
+export function codeLinkError(event: EventId, url: string): string | null {
+  const hosts = CODE_HOSTS[event] ?? [];
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  return hosts.includes(host) ? null : event === "turing" ? text.repoUrlTuring : text.repoUrlDevjam;
+}
 
 export const isEventId = (value: unknown): value is EventId => events.some((event) => event.id === value);
 
@@ -268,6 +292,9 @@ export function validateTeamInput(
     else if (psNumber === null || !psNumbers.includes(psNumber)) errors.psNumber = text.psNumberUnknown;
   }
 
+  const stack = event?.id === "devjam" ? readStack(raw.stack) : null;
+  if (stack && "error" in stack) errors.stack = stack.error;
+
   if (!event || Object.keys(errors).length > 0) return { errors };
   return {
     team: {
@@ -275,6 +302,7 @@ export function validateTeamInput(
       name,
       nameKey: nameKey(name),
       ...(event.id === "turing" ? { psNumber: psNumber! } : {}),
+      ...(stack && "stack" in stack ? { stack: stack.stack } : {}),
       members,
     },
   };
@@ -317,8 +345,19 @@ export function validateMemberSelfUpdate(
   };
 }
 
-/** Validates project abstract submission (PPT link required, live link & summary optional). */
+/** Validates the abstract: one Google Drive (or Google Docs) link. */
 export function validateAbstract(input: unknown): { abstract: ValidatedAbstract } | { errors: Errors } {
+  const raw = str(record(input).driveUrl, LONGEST.url + 50).trim();
+  const url = raw ? readHttpUrl(raw) : null;
+  if (!raw) return { errors: { driveUrl: text.driveUrlRequired } };
+  if (!url) return { errors: { driveUrl: text.urlInvalid } };
+  const host = new URL(url).hostname;
+  if (host !== "drive.google.com" && host !== "docs.google.com") return { errors: { driveUrl: text.driveUrlNotDrive } };
+  return { abstract: { driveUrl: url } };
+}
+
+/** Validates the final submission: a PPT link, the code link, and a deployed link if the team has one. */
+export function validateFinal(input: unknown, event: EventId): { final: ValidatedFinal } | { errors: Errors } {
   const raw = record(input);
   const errors: Errors = {};
 
@@ -327,19 +366,19 @@ export function validateAbstract(input: unknown): { abstract: ValidatedAbstract 
   if (!rawPpt) errors.pptUrl = text.pptUrlRequired;
   else if (!pptUrl) errors.pptUrl = text.urlInvalid;
 
+  const rawRepo = str(raw.repoUrl, LONGEST.url + 50).trim();
+  const repoUrl = rawRepo ? readHttpUrl(rawRepo) : null;
+  if (!rawRepo) errors.repoUrl = text.repoUrlRequired;
+  else if (!repoUrl) errors.repoUrl = text.urlInvalid;
+  else {
+    const wrongHost = codeLinkError(event, repoUrl);
+    if (wrongHost) errors.repoUrl = wrongHost;
+  }
+
   const rawLive = str(raw.liveUrl, LONGEST.url + 50).trim();
   const liveUrl = rawLive ? readHttpUrl(rawLive) : undefined;
   if (rawLive && !liveUrl) errors.liveUrl = text.urlInvalid;
 
-  const summary = str(raw.summary, LONGEST.summary + 100).trim();
-  if (summary.length > LONGEST.summary) errors.summary = text.summaryTooLong;
-
   if (Object.keys(errors).length > 0) return { errors };
-  return {
-    abstract: {
-      pptUrl: pptUrl!,
-      ...(liveUrl ? { liveUrl } : {}),
-      ...(summary ? { summary } : {}),
-    },
-  };
+  return { final: { pptUrl: pptUrl!, repoUrl: repoUrl!, ...(liveUrl ? { liveUrl } : {}) } };
 }

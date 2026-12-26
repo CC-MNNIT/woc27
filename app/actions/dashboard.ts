@@ -9,7 +9,7 @@ import {
   createPortalTeam,
   declinePortalInvite,
   deletePortalTeam,
-  saveTeamAbstract,
+  saveTeamSubmission,
   type TeamDTO,
   updatePortalTeam,
   verifyPortalMember,
@@ -19,8 +19,9 @@ import { problems } from "@/content/problems";
 import { registerSection } from "@/content/registration";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { clearStudentSession, getSession } from "@/lib/auth/session";
-import { canSubmitAbstract, currentTime, teamPhase } from "@/lib/teams/dates";
-import { type Errors, validateAbstract, validateTeamInput } from "@/lib/teams/rules";
+import { getSchedule } from "@/db/queries/schedule";
+import { abstractPhase, currentTime, finalPhase, formatIndiaDateTime, teamPhase } from "@/lib/teams/dates";
+import { type Errors, validateAbstract, validateFinal, validateTeamInput } from "@/lib/teams/rules";
 
 export type TeamActionResult = { team: TeamDTO } | { errors: Errors };
 export type DeleteActionResult = { ok: true } | { errors: Errors };
@@ -28,9 +29,14 @@ export type DeleteActionResult = { ok: true } | { errors: Errors };
 const text = dashboardPage.errors;
 const problemNumbers = problems.map((p) => p.number);
 
-function editWindowError(): string | null {
-  const phase = teamPhase(currentTime());
-  if (phase === "before") return registerSection.notOpen;
+async function editWindowError(): Promise<string | null> {
+  const schedule = await getSchedule();
+  const phase = teamPhase(currentTime(), schedule);
+  if (phase === "before") {
+    return registerSection.notOpen
+      .replace("{opens}", formatIndiaDateTime(schedule.opensAt))
+      .replace("{closes}", formatIndiaDateTime(schedule.closesAt));
+  }
   if (phase === "closed") return text.editClosed;
   return null;
 }
@@ -49,7 +55,7 @@ function dbError(label: string, error: unknown): { errors: Errors } {
 export async function createTeamAction(input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const windowError = editWindowError();
+  const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
   const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
@@ -71,7 +77,7 @@ export async function createTeamAction(input: unknown): Promise<TeamActionResult
 export async function updateTeamAction(teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const windowError = editWindowError();
+  const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
   const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
@@ -90,7 +96,7 @@ export async function updateTeamAction(teamId: string, input: unknown): Promise<
 export async function deleteTeamAction(teamId: string): Promise<DeleteActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const windowError = editWindowError();
+  const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
   try {
@@ -106,7 +112,7 @@ export async function deleteTeamAction(teamId: string): Promise<DeleteActionResu
 export async function verifyMemberAction(teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const windowError = editWindowError();
+  const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
   try {
@@ -122,7 +128,7 @@ export async function verifyMemberAction(teamId: string, input: unknown): Promis
 export async function declineInviteAction(teamId: string): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const windowError = editWindowError();
+  const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
   try {
@@ -135,22 +141,33 @@ export async function declineInviteAction(teamId: string): Promise<TeamActionRes
   }
 }
 
-export async function submitAbstractAction(teamId: string, input: unknown): Promise<TeamActionResult> {
+async function submit(kind: "abstract" | "final", teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  if (!canSubmitAbstract(currentTime())) return { errors: { form: text.abstractClosed } };
+  const phase = (kind === "abstract" ? abstractPhase : finalPhase)(currentTime(), await getSchedule());
+  if (phase !== "open") return { errors: { form: kind === "abstract" ? text.abstractClosed : text.finalClosed } };
 
-  const checked = validateAbstract(input);
+  // The widest rule (GitHub or Kaggle) here; the team's own event rule is checked once the team is loaded.
+  const checked = kind === "abstract" ? validateAbstract(input) : validateFinal(input, "turing");
   if ("errors" in checked) return checked;
 
   try {
     await connectDB();
-    const result = await saveTeamAbstract(String(teamId).trim(), session.email, checked.abstract);
+    const sent = "abstract" in checked ? { kind: "abstract" as const, data: checked.abstract } : { kind: "final" as const, data: checked.final };
+    const result = await saveTeamSubmission(String(teamId).trim(), session.email, sent);
     if ("team" in result) revalidatePath("/dashboard");
     return result;
   } catch (error) {
-    return dbError("Could not save abstract", error);
+    return dbError(`Could not save ${kind}`, error);
   }
+}
+
+export async function submitAbstractAction(teamId: string, input: unknown): Promise<TeamActionResult> {
+  return submit("abstract", teamId, input);
+}
+
+export async function submitFinalAction(teamId: string, input: unknown): Promise<TeamActionResult> {
+  return submit("final", teamId, input);
 }
 
 export async function logoutAction() {

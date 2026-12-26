@@ -1,11 +1,17 @@
 "use server";
 
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { organisersPage } from "@/content/organisers";
 import { addToCount } from "@/db/queries/organisers";
-import { endSession, knownBrowser, organiserPassword, startSession } from "@/lib/organisers/access";
+import { addMentor, removeMentor, runMentorRoundRobin, setTeamMentor } from "@/db/queries/mentors";
+import { SCHEDULE_TAG, saveSchedule } from "@/db/queries/schedule";
+import { readPhone } from "@/lib/registration/rules";
+import { STACK_TAGS } from "@/lib/teams/rules";
+import { endSession, knownBrowser, organiserPassword, organiserSession, startSession } from "@/lib/organisers/access";
 import { type Scope, takeGuess, visitorAddress } from "@/lib/organisers/attempts";
 import { sameText, sign, signingKey } from "@/lib/organisers/token";
+import { fromIndiaInput, SCHEDULE_KEYS, validateSchedule } from "@/lib/teams/dates";
 
 const text = organisersPage.login;
 
@@ -42,4 +48,72 @@ export async function logIn(_before: string, form: FormData): Promise<string> {
 
 export async function logOut() {
   await endSession();
+}
+
+/** Saves the portal dates. Returns what to show under the form. */
+export async function saveDates(_before: string, form: FormData): Promise<string> {
+  const words = organisersPage.dates;
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  if (!(form instanceof FormData)) return words.invalid;
+
+  const input = Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, fromIndiaInput(String(form.get(key) ?? ""))]));
+  const checked = validateSchedule(input);
+  if ("bad" in checked) return words.invalid + " " + checked.bad.map((key) => words.fields[key]).join(", ");
+
+  try {
+    await saveSchedule(checked.schedule);
+  } catch (error) {
+    console.error("Could not save the schedule:", error instanceof Error ? error.name : "unknown error");
+    return words.failed;
+  }
+  updateTag(SCHEDULE_TAG);
+  return words.saved;
+}
+
+const mentorWords = organisersPage.mentors;
+const MENTOR_EVENTS = ["devjam", "turing"] as const;
+
+/** Adds a mentor from the form. Returns what to show under it. */
+export async function saveMentor(_before: string, form: FormData): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  if (!(form instanceof FormData)) return mentorWords.invalid;
+  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const phone = readPhone(String(form.get("phone") ?? ""));
+  const events = MENTOR_EVENTS.filter((event) => form.getAll("events").includes(event));
+  const stacks = STACK_TAGS.filter((tag) => form.getAll("stacks").includes(tag));
+  if (!name) return mentorWords.needName;
+  if (!phone) return mentorWords.needPhone;
+  if (events.length === 0) return mentorWords.needEvent;
+  try {
+    await addMentor({ name, phone, events: [...events], stacks: [...stacks] });
+  } catch (error) {
+    console.error("Could not add a mentor:", error instanceof Error ? error.name : "unknown error");
+    return mentorWords.failed;
+  }
+  revalidatePath("/organisers");
+  return mentorWords.added.replace("{name}", name);
+}
+
+export async function deleteMentor(id: string): Promise<void> {
+  if (!(await organiserSession())) return;
+  await removeMentor(String(id));
+  revalidatePath("/organisers");
+}
+
+export async function chooseMentor(teamId: string, mentorId: string): Promise<void> {
+  if (!(await organiserSession())) return;
+  await setTeamMentor(String(teamId), String(mentorId));
+  revalidatePath("/organisers");
+}
+
+export async function dealMentors(): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  try {
+    const count = await runMentorRoundRobin();
+    revalidatePath("/organisers");
+    return mentorWords.dealt.replace("{count}", String(count));
+  } catch (error) {
+    console.error("Mentor round robin failed:", error instanceof Error ? error.name : "unknown error");
+    return mentorWords.failed;
+  }
 }

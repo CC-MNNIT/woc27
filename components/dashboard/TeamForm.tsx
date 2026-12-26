@@ -4,12 +4,13 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { createTeamAction, updateTeamAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
+import { tip } from "./tip";
 import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { parseCollegeEmail } from "@/lib/auth/email";
 import { readPsNumber } from "@/lib/registration/rules";
-import { type Errors, fill, validateTeamInput } from "@/lib/teams/rules";
+import { type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
 
 export type ProblemOption = { number: number; title: string };
 
@@ -59,6 +60,8 @@ export default function TeamForm({
   const [eventId, setEventId] = useState<EventId | "">(initialTeam?.event ?? firstEligible);
   const [name, setName] = useState(initialTeam?.name ?? "");
   const [psNumber, setPsNumber] = useState(initialTeam?.psNumber != null ? String(initialTeam.psNumber) : "");
+  const [stackTags, setStackTags] = useState<StackTag[]>(initialTeam?.stack?.tags ?? []);
+  const [stackTools, setStackTools] = useState(initialTeam?.stack?.tools ?? "");
   const [members, setMembers] = useState<MemberState[]>(() => {
     if (initialTeam) {
       return initialTeam.members.map((m) => ({
@@ -112,7 +115,7 @@ export default function TeamForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const payload = { event: eventId, name, psNumber, members };
+    const payload = { event: eventId, name, psNumber, stack: { tags: stackTags, tools: stackTools }, members };
     const checked = validateTeamInput(payload, user, psNumbers, { devBypass });
     if ("errors" in checked) {
       setErrors(checked.errors);
@@ -206,6 +209,39 @@ export default function TeamForm({
           <span className="dash-field-hint">{text.teamNameHint}</span>
           {errors.name && <span className="dash-field-error">{errors.name}</span>}
         </div>
+
+        {activeEvent?.id === "devjam" && (
+          <fieldset className="dash-field dash-stack" aria-describedby={`${mode}-stack-hint`}>
+            <legend>{text.stack}</legend>
+            <span id={`${mode}-stack-hint`} className="dash-field-hint">
+              {text.stackHint}
+            </span>
+            <div className="dash-stack-tags">
+              {STACK_TAGS.map((tag) => (
+                <label key={tag} data-selected={stackTags.includes(tag)}>
+                  <input
+                    type="checkbox"
+                    checked={stackTags.includes(tag)}
+                    onChange={(e) =>
+                      setStackTags((now) => (e.target.checked ? [...now, tag] : now.filter((t) => t !== tag)))
+                    }
+                  />
+                  {dashboardPage.stackTags[tag]}
+                </label>
+              ))}
+            </div>
+            {errors.stack && <span className="dash-field-error">{errors.stack}</span>}
+            <label htmlFor={`${mode}-stack-tools`}>{text.stackTools}</label>
+            <input
+              id={`${mode}-stack-tools`}
+              type="text"
+              value={stackTools}
+              onChange={(e) => setStackTools(e.target.value)}
+              maxLength={120}
+              placeholder={text.stackToolsHint}
+            />
+          </fieldset>
+        )}
 
         {activeEvent?.id === "turing" && (
           <div className="dash-field">
@@ -345,7 +381,7 @@ export default function TeamForm({
         {activeEvent && members.length < activeEvent.team.max && (
           <div style={{ marginTop: "0.85rem" }}>
             <button type="button" className="dash-btn-plain" onClick={addMember}>
-              {text.addTeammate}
+              <span {...tip(dashboardPage.tips.addTeammate)}>{text.addTeammate}</span>
             </button>
           </div>
         )}

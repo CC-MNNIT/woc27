@@ -4,14 +4,14 @@ export const CLOSES_AT = Date.parse("2027-01-13T17:00:00+05:30");
 
 export type Phase = "before" | "open" | "closed";
 
-export function phaseAt(time: number, closesAt: number = CLOSES_AT): Phase {
-  if (time < OPENS_AT) return "before";
+export function phaseAt(time: number, closesAt: number = CLOSES_AT, opensAt: number = OPENS_AT): Phase {
+  if (time < opensAt) return "before";
   return time < closesAt ? "open" : "closed";
 }
 
 /** Milliseconds until the phase changes next, or null once registration has closed. */
-export function untilNextPhase(time: number, closesAt: number = CLOSES_AT): number | null {
-  const next = [OPENS_AT, closesAt].find((change) => time < change);
+export function untilNextPhase(time: number, closesAt: number = CLOSES_AT, opensAt: number = OPENS_AT): number | null {
+  const next = [opensAt, closesAt].find((change) => time < change);
   return next === undefined ? null : next - time;
 }
 

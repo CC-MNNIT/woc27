@@ -1,5 +1,5 @@
 import { events } from "@/content/events";
-import { readTeams } from "@/db/queries/organisers";
+import { mentorNames, readTeams } from "@/db/queries/organisers";
 import { organiserSession } from "@/lib/organisers/access";
 import { csvFile } from "@/lib/organisers/csv";
 import { download, needLogin } from "@/lib/organisers/reply";
@@ -12,5 +12,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/organise
   const event = events.find((one) => one.id === id);
   if (!event) return new Response(null, { status: 404 });
 
-  return download(csvFile(teamRows(await readTeams(event.id), event)), `-${event.id}.csv`, "text/csv; charset=utf-8");
+  return download(csvFile(teamRows(await readTeams(event.id), event, await mentorNames())), `-${event.id}.csv`, "text/csv; charset=utf-8");
 }

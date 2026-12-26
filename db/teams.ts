@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { countUp } from "@/db/models/counter";
+import { Mentor } from "@/db/models/mentor";
 import { Signup } from "@/db/models/signup";
 import { Team } from "@/db/models/team";
 import { dashboardPage } from "@/content/dashboard";
@@ -10,12 +11,16 @@ import {
   fill,
   findEvent,
   isMemberVerified,
+  codeLinkError,
+  type Stack,
+  type StackTag,
   isProjectEvent,
   resolveTeamStatus,
   shouldKeepMemberVerified,
   type Errors,
   type TeamStatus,
   type ValidatedAbstract,
+  type ValidatedFinal,
   type ValidatedTeam,
   validateMemberSelfUpdate,
 } from "@/lib/teams/rules";
@@ -32,23 +37,22 @@ export type MemberDTO = {
   declined: boolean;
 };
 
-export type AbstractDTO = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-  submittedAt: string;
-  updatedAt: string;
-};
+export type AbstractDTO = { driveUrl: string; submittedAt: string; updatedAt: string };
+
+export type FinalDTO = { pptUrl: string; repoUrl: string; liveUrl?: string; submittedAt: string; updatedAt: string };
 
 export type TeamDTO = {
   teamId: string;
   event: EventId;
   name: string;
   psNumber?: number;
+  stack?: Stack;
+  mentor?: { name: string; phone: string };
   leaderEmail: string;
   status: TeamStatus;
   members: MemberDTO[];
   abstract?: AbstractDTO;
+  final?: FinalDTO;
   createdAt: string;
   updatedAt: string;
 };
@@ -89,13 +93,19 @@ export function toTeamDTO(team: Team): TeamDTO {
 
   const status: TeamStatus = resolveTeamStatus(team);
 
+  const times = (sent: { submittedAt: Date; updatedAt: Date }) => ({
+    submittedAt: new Date(sent.submittedAt).toISOString(),
+    updatedAt: new Date(sent.updatedAt).toISOString(),
+  });
   const abstract: AbstractDTO | undefined = team.abstract
+    ? { driveUrl: team.abstract.driveUrl, ...times(team.abstract) }
+    : undefined;
+  const final: FinalDTO | undefined = team.final
     ? {
-        pptUrl: team.abstract.pptUrl,
-        ...(team.abstract.liveUrl ? { liveUrl: team.abstract.liveUrl } : {}),
-        ...(team.abstract.summary ? { summary: team.abstract.summary } : {}),
-        submittedAt: new Date(team.abstract.submittedAt).toISOString(),
-        updatedAt: new Date(team.abstract.updatedAt).toISOString(),
+        pptUrl: team.final.pptUrl,
+        repoUrl: team.final.repoUrl,
+        ...(team.final.liveUrl ? { liveUrl: team.final.liveUrl } : {}),
+        ...times(team.final),
       }
     : undefined;
 
@@ -104,10 +114,12 @@ export function toTeamDTO(team: Team): TeamDTO {
     event: team.event as EventId,
     name: team.name,
     ...(team.psNumber != null ? { psNumber: team.psNumber } : {}),
+    ...(team.stack?.tags?.length ? { stack: { tags: team.stack.tags as StackTag[], ...(team.stack.tools ? { tools: team.stack.tools } : {}) } } : {}),
     leaderEmail: leaderOf(team),
     status,
     members,
     ...(abstract ? { abstract } : {}),
+    ...(final ? { final } : {}),
     createdAt: new Date(team.createdAt).toISOString(),
     updatedAt: new Date(team.updatedAt ?? team.createdAt).toISOString(),
   };
@@ -119,7 +131,13 @@ export async function getTeamsForUser(email: string): Promise<TeamDTO[]> {
   const docs = await Team.find({ "members.collegeEmail": normalized })
     .sort({ createdAt: -1 })
     .lean<Team[]>();
-  return docs.map(toTeamDTO);
+  const ids = [...new Set(docs.flatMap((team) => (team.mentorId ? [team.mentorId] : [])))];
+  const mentors = ids.length ? await Mentor.find({ _id: { $in: ids } }).select("name phone").lean() : [];
+  const byId = new Map(mentors.map((m) => [m._id, { name: m.name, phone: m.phone }]));
+  return docs.map((team) => {
+    const mentor = team.mentorId ? byId.get(team.mentorId) : undefined;
+    return { ...toTeamDTO(team), ...(mentor ? { mentor } : {}) };
+  });
 }
 
 async function isActiveInTeam(event: EventId, collegeEmail: string, excludeTeamId?: string): Promise<boolean> {
@@ -346,6 +364,7 @@ export async function updatePortalTeam(
             status,
             members: updatedMembers,
             ...(input.event === "turing" ? { psNumber: input.psNumber } : {}),
+            ...(input.stack ? { stack: input.stack } : {}),
           },
           $inc: { __v: 1 },
           ...(input.event !== "turing" ? { $unset: { psNumber: 1 } } : {}),
@@ -548,11 +567,11 @@ export async function declinePortalInvite(
   return { errors: { form: text.busy } };
 }
 
-/** Saves or updates the project abstract for a confirmed DevJam or Turing's Playground team (leader only). */
-export async function saveTeamAbstract(
+/** Saves or updates the abstract or the final submission of a confirmed DevJam or Turing's Playground team (leader only). */
+export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
-  abstract: ValidatedAbstract,
+  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal },
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const team = await Team.findOne({ teamId: id }).lean<Team>();
   if (!team) return { errors: { form: text.teamNotFound } };
@@ -560,19 +579,18 @@ export async function saveTeamAbstract(
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
+  if (sent.kind === "final") {
+    // The action could not know the event, so the code link's host is checked here.
+    const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);
+    if (wrongHost) return { errors: { repoUrl: wrongHost } };
+  }
 
   const now = new Date();
   const updated = await Team.findOneAndUpdate(
     { teamId: id },
     {
       $set: {
-        abstract: {
-          pptUrl: abstract.pptUrl,
-          ...(abstract.liveUrl ? { liveUrl: abstract.liveUrl } : {}),
-          ...(abstract.summary ? { summary: abstract.summary } : {}),
-          submittedAt: team.abstract?.submittedAt ?? now,
-          updatedAt: now,
-        },
+        [sent.kind]: { ...sent.data, submittedAt: team[sent.kind]?.submittedAt ?? now, updatedAt: now },
       },
       $inc: { __v: 1 },
     },

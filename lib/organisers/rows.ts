@@ -21,7 +21,8 @@ function clean(text: string) {
 }
 
 /** One row per member, in the same order as `headings`. The first member is the leader. */
-export function teamRows(teams: Team[], event: Pick<EventInfo, "name">): Row[] {
+/** `mentors` maps a mentor id to their name. */
+export function teamRows(teams: Team[], event: Pick<EventInfo, "name">, mentors = new Map<string, string>()): Row[] {
   return teams.flatMap((team) =>
     team.members.map((member, i) => {
       const teamStatus = resolveTeamStatus(team);
@@ -40,9 +41,12 @@ export function teamRows(teams: Team[], event: Pick<EventInfo, "name">): Row[] {
         verified: memberVerified,
         codeforces: member.codeforces ?? "",
         psNumber: team.psNumber ?? "",
-        pptUrl: team.abstract?.pptUrl ?? "",
-        liveUrl: team.abstract?.liveUrl ?? "",
-        abstractSummary: team.abstract?.summary ?? "",
+        stack: [...(team.stack?.tags ?? []), team.stack?.tools].filter(Boolean).join(", "),
+        mentor: (team.mentorId && mentors.get(team.mentorId)) || "",
+        abstractUrl: team.abstract?.driveUrl ?? "",
+        finalPptUrl: team.final?.pptUrl ?? "",
+        finalRepoUrl: team.final?.repoUrl ?? "",
+        finalLiveUrl: team.final?.liveUrl ?? "",
         registered: indiaTime(team.createdAt),
       };
       return (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {

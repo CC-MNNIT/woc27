@@ -1,0 +1,19 @@
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+// One document, _id "schedule": the portal dates organisers set on /organisers. Missing means the defaults in lib/teams/dates.ts.
+const scheduleSchema = new Schema(
+  {
+    _id: { type: String, required: true },
+    opensAt: { type: Date, required: true },
+    closesAt: { type: Date, required: true },
+    abstractOpens: { type: Date, required: true },
+    abstractCloses: { type: Date, required: true },
+    finalOpens: { type: Date, required: true },
+    finalCloses: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+
+export type Schedule = InferSchemaType<typeof scheduleSchema>;
+
+export const Schedule = (models.Schedule as Model<Schedule>) || model<Schedule>("Schedule", scheduleSchema);

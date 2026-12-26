@@ -8,6 +8,7 @@ import {
   resolveTeamStatus,
   shouldKeepMemberVerified,
   validateAbstract,
+  validateFinal,
   validateMemberSelfUpdate,
   validateTeamInput,
 } from "./rules.ts";
@@ -28,6 +29,7 @@ test("validates DevJam team and rejects 2025 batch members", () => {
     {
       event: "devjam",
       name: "Castle Builders",
+      stack: { tags: ["web", "nonsense"], tools: "  Next.js,   Supabase " },
       members: [validMember(1, 2026), validMember(2, 2026)],
     },
     leader2026,
@@ -37,6 +39,11 @@ test("validates DevJam team and rejects 2025 batch members", () => {
   // Leader email and year come from session, not form input
   assert.equal(ok.team.members[0].collegeEmail, leader2026.email);
   assert.equal(ok.team.members[0].year, 1);
+  assert.deepEqual(ok.team.stack, { tags: ["web"], tools: "Next.js, Supabase" });
+
+  const noStack = validateTeamInput({ event: "devjam", name: "X", members: [validMember(1, 2026), validMember(2, 2026)] }, leader2026, [1]);
+  assert.ok("errors" in noStack);
+  assert.equal(noStack.errors.stack, dashboardPage.errors.stackRequired);
 
   const badLeader = validateTeamInput(
     {
@@ -167,25 +174,41 @@ test("validates member self-update during verification", () => {
   assert.equal(bad.errors.codeforces, dashboardPage.errors.codeforcesForm);
 });
 
-test("validates abstract submission URLs and optional fields", () => {
+test("the abstract takes one Google Drive link", () => {
   assert.equal(readHttpUrl("javascript:alert(1)"), null);
-  assert.equal(readHttpUrl("https://docs.google.com/presentation/d/abc"), "https://docs.google.com/presentation/d/abc");
+  const ok = validateAbstract({ driveUrl: "https://drive.google.com/file/d/abc/view" });
+  assert.ok("abstract" in ok);
+  assert.equal(ok.abstract.driveUrl, "https://drive.google.com/file/d/abc/view");
+  assert.ok("abstract" in validateAbstract({ driveUrl: "https://docs.google.com/document/d/abc" }));
 
-  const minimal = validateAbstract({ pptUrl: "https://docs.google.com/presentation/d/abc", liveUrl: "", summary: "" });
-  assert.ok("abstract" in minimal);
-  assert.equal(minimal.abstract.liveUrl, undefined);
+  const empty = validateAbstract({ driveUrl: "" });
+  assert.ok("errors" in empty);
+  assert.equal(empty.errors.driveUrl, dashboardPage.errors.driveUrlRequired);
+  const elsewhere = validateAbstract({ driveUrl: "https://drive.google.com.evil.example/x" });
+  assert.ok("errors" in elsewhere);
+  assert.equal(elsewhere.errors.driveUrl, dashboardPage.errors.driveUrlNotDrive);
+});
 
-  const full = validateAbstract({
-    pptUrl: "https://canva.com/design/123",
-    liveUrl: "https://myapp.vercel.app",
-    summary: "An AI tool for campus clubs.",
-  });
-  assert.ok("abstract" in full);
-  assert.equal(full.abstract.liveUrl, "https://myapp.vercel.app/");
+test("the final submission needs a PPT link and a code link; the deployed link is optional", () => {
+  const ppt = "https://canva.com/design/123";
+  const minimal = validateFinal({ pptUrl: ppt, repoUrl: "https://github.com/a/b", liveUrl: "" }, "devjam");
+  assert.ok("final" in minimal);
+  assert.equal(minimal.final.liveUrl, undefined);
 
-  const missing = validateAbstract({ pptUrl: "", liveUrl: "not-a-url", summary: "x".repeat(1001) });
+  const full = validateFinal({ pptUrl: ppt, repoUrl: "https://www.kaggle.com/code/a/b", liveUrl: "https://myapp.vercel.app" }, "turing");
+  assert.ok("final" in full);
+  assert.equal(full.final.liveUrl, "https://myapp.vercel.app/");
+
+  const missing = validateFinal({ pptUrl: "", repoUrl: "", liveUrl: "not-a-url" }, "devjam");
   assert.ok("errors" in missing);
   assert.equal(missing.errors.pptUrl, dashboardPage.errors.pptUrlRequired);
+  assert.equal(missing.errors.repoUrl, dashboardPage.errors.repoUrlRequired);
   assert.equal(missing.errors.liveUrl, dashboardPage.errors.urlInvalid);
-  assert.equal(missing.errors.summary, dashboardPage.errors.summaryTooLong);
+
+  const kaggleForDevjam = validateFinal({ pptUrl: ppt, repoUrl: "https://kaggle.com/code/a/b" }, "devjam");
+  assert.ok("errors" in kaggleForDevjam);
+  assert.equal(kaggleForDevjam.errors.repoUrl, dashboardPage.errors.repoUrlDevjam);
+  const gitlabForTuring = validateFinal({ pptUrl: ppt, repoUrl: "https://gitlab.com/a/b" }, "turing");
+  assert.ok("errors" in gitlabForTuring);
+  assert.equal(gitlabForTuring.errors.repoUrl, dashboardPage.errors.repoUrlTuring);
 });

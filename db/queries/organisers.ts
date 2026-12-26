@@ -2,6 +2,7 @@ import "server-only";
 import type { EventId } from "@/content/types";
 import { connectDB } from "@/db";
 import { LoginAttempt } from "@/db/models/loginAttempt";
+import { Mentor } from "@/db/models/mentor";
 import { Team } from "@/db/models/team";
 import { organiserSession } from "@/lib/organisers/access";
 import type { AddToCount } from "@/lib/organisers/attempts";
@@ -20,23 +21,31 @@ export type Member = {
   verified?: boolean;
   declined?: boolean;
 };
-export type ListedAbstract = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-  updatedAt: string;
-};
+export type ListedAbstract = { driveUrl: string; updatedAt: string };
+export type ListedFinal = { pptUrl: string; repoUrl: string; liveUrl?: string; updatedAt: string };
 export type ListedTeam = {
   teamId: string;
   name: string;
   status: "pending" | "confirmed";
   psNumber?: number | null;
+  stack?: { tags: string[]; tools?: string };
+  mentorId?: string;
+  mentorByHand?: boolean;
   abstract?: ListedAbstract;
+  final?: ListedFinal;
   registered: string;
   members: Member[];
 };
 
 /** Reads the teams of one event, oldest first. Checks the login itself, so no caller can forget to. */
+/** Mentor id → name, for the download files. */
+export async function mentorNames() {
+  if (!(await organiserSession())) throw new Error("Not logged in as an organiser");
+  await connectDB();
+  const mentors = await Mentor.find().select("name").lean();
+  return new Map(mentors.map((m) => [m._id, m.name]));
+}
+
 export async function readTeams(event: EventId) {
   if (!(await organiserSession())) throw new Error("Not logged in as an organiser");
   await connectDB();
@@ -50,13 +59,18 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
     name: team.name,
     status: resolveTeamStatus(team),
     psNumber: team.psNumber,
+    ...(team.stack?.tags?.length ? { stack: { tags: team.stack.tags, ...(team.stack.tools ? { tools: team.stack.tools } : {}) } } : {}),
+    ...(team.mentorId ? { mentorId: team.mentorId, mentorByHand: Boolean(team.mentorByHand) } : {}),
     ...(team.abstract
+      ? { abstract: { driveUrl: team.abstract.driveUrl, updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16) } }
+      : {}),
+    ...(team.final
       ? {
-          abstract: {
-            pptUrl: team.abstract.pptUrl,
-            ...(team.abstract.liveUrl ? { liveUrl: team.abstract.liveUrl } : {}),
-            ...(team.abstract.summary ? { summary: team.abstract.summary } : {}),
-            updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16),
+          final: {
+            pptUrl: team.final.pptUrl,
+            repoUrl: team.final.repoUrl,
+            ...(team.final.liveUrl ? { liveUrl: team.final.liveUrl } : {}),
+            updatedAt: indiaTime(new Date(team.final.updatedAt)).slice(0, 16),
           },
         }
       : {}),

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ShutBook from "@/components/register/ShutBook";
 import { registerSection } from "@/content/registration";
 import { pretendTime } from "@/lib/registration/dates";
-import { teamEditDeadline } from "@/lib/teams/dates";
+import { getSchedule } from "@/db/queries/schedule";
 
 export default function Register() {
   return (
@@ -17,11 +17,13 @@ export default function Register() {
 
 async function LiveShutBook() {
   await io();
+  const { opensAt, closesAt } = await getSchedule();
   return (
     <ShutBook
       redirectTo="/dashboard"
       pretendNow={pretendTime(process.env)}
-      closesAt={teamEditDeadline()}
+      opensAt={opensAt}
+      closesAt={closesAt}
     />
   );
 }

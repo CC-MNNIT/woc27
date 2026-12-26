@@ -17,11 +17,22 @@ const memberSchema = new Schema(
   { _id: false },
 );
 
+// Sent before development starts.
 const abstractSchema = new Schema(
   {
+    driveUrl: { type: String, required: true },
+    submittedAt: { type: Date, required: true },
+    updatedAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
+// Sent at the end of development.
+const finalSchema = new Schema(
+  {
     pptUrl: { type: String, required: true },
+    repoUrl: { type: String, required: true }, // GitHub; Turing's Playground may use Kaggle
     liveUrl: String,
-    summary: String,
     submittedAt: { type: Date, required: true },
     updatedAt: { type: Date, required: true },
   },
@@ -35,9 +46,13 @@ const teamSchema = new Schema(
     name: { type: String, required: true },
     nameKey: { type: String, required: true }, // the name without capitals or extra spaces
     psNumber: Number, // Turing's Playground only
+    stack: { type: new Schema({ tags: [String], tools: String }, { _id: false }) }, // DevJam only
+    mentorId: String, // a Mentor's _id; DevJam and Turing's Playground only
+    mentorByHand: Boolean, // an organiser picked this mentor, so the round robin leaves it alone
     leaderEmail: String, // lower case; legacy records fall back to members[0].collegeEmail
     status: { type: String, enum: ["pending", "confirmed"], default: "pending" },
     abstract: abstractSchema,
+    final: finalSchema,
     members: { type: [memberSchema], required: true }, // the first member is the leader
   },
   { timestamps: true },
