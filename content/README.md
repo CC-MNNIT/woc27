@@ -48,14 +48,14 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 2. Run `npm run lint && npm run typecheck && npm run build`, then `npm test`. An error usually means a missing quote or comma, and it names the file and the line.
 3. Open a pull request. Never push to `main`.
 
-## If the closing date changes
+## If the registration dates change
 
-Registration closes on 13 January 2027 at 5 PM. That is written in several places. Change them all together:
+Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM. Both are written in several places. Change them all together:
 
 | File | What |
 |---|---|
-| `lib/registration/dates.ts` | `CLOSES_AT`: **this is what really closes the form.** Ask a developer to change it, with its test in `dates.test.ts` |
-| `content/registration.ts` | `closes`, `closesToday` and `closed` |
+| `lib/registration/dates.ts` | `OPENS_AT` and `CLOSES_AT`: **these are what really open and close the form.** Ask a developer to change it, with its test in `dates.test.ts` |
+| `content/registration.ts` | `notOpen`, `closes`, `closesToday` and `closed` |
 | `content/site.ts` | `description` and `ogDescription` |
 | `content/letter.ts` | `facts` |
 | `content/castle.ts` | `dates` |
