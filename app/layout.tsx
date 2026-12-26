@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, IM_Fell_English } from "next/font/google";
 import "./globals.css";
+import Gramophone from "@/components/Gramophone";
 import Menu from "@/components/Menu";
 import Wand from "@/components/Wand";
 import { menu, meta } from "@/content/site";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Menu />
         <main id="content">{children}</main>
+        <Gramophone />
         <Wand />
       </body>
     </html>

@@ -38,6 +38,8 @@ export const menu = {
   open: "Open menu",
   close: "Close menu",
   sound: "Sound",
+  soundOn: "Play music and sound",
+  soundOff: "Mute music and sound",
   skipToContent: "Skip to content",
 };
 

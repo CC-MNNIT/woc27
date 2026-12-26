@@ -1,0 +1,173 @@
+/* Floating vintage gramophone sound toggle in the bottom-right corner */
+
+.gramophone {
+  position: fixed;
+  z-index: 25;
+  right: clamp(2.1rem, 3.2vw, 2.75rem); /* clears the wand scrollbar on desktop */
+  bottom: clamp(0.75rem, 2.2vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, rgb(29 39 70 / 0.85), rgb(22 19 29 / 0.65) 68%, transparent 72%);
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.gramophone:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.gramophone:active {
+  transform: scale(0.97);
+}
+
+.gramophone:focus-visible {
+  outline: 3px solid var(--color-candle);
+  outline-offset: 4px;
+}
+
+.gramo-svg {
+  position: relative;
+  z-index: 1;
+  width: 4.75rem;
+  height: 5rem;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgb(12 8 18 / 0.65));
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.gramophone:not([data-playing]) .gramo-svg {
+  opacity: 0.78;
+  filter: saturate(0.65) drop-shadow(0 5px 10px rgb(12 8 18 / 0.6));
+}
+
+.gramophone[data-playing] .gramo-svg {
+  opacity: 1;
+  filter: drop-shadow(0 6px 14px rgb(12 8 18 / 0.68)) drop-shadow(0 0 10px rgb(255 206 107 / 0.35));
+}
+
+/* Warm halo glow behind the horn when playing */
+.gramo-glow {
+  position: absolute;
+  inset: 0.15rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 206 107 / 0.35), transparent 68%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.gramophone[data-playing] .gramo-glow {
+  opacity: 1;
+}
+
+/* Tonearm rests on the record while playing, lifted back when muted */
+.gramo-arm {
+  transform-origin: 58px 60px;
+  transform: rotate(18deg);
+  transition: transform 0.35s cubic-bezier(0.3, 0.1, 0.25, 1);
+}
+
+.gramophone[data-playing] .gramo-arm {
+  transform: rotate(0deg);
+}
+
+/* Floating musical notes */
+.gramo-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gramo-note {
+  position: absolute;
+  left: 16%;
+  top: 22%;
+  color: var(--color-candle);
+  font: 700 1.05rem/1 var(--font-story);
+  text-shadow: 0 1px 6px rgb(22 19 29 / 0.9);
+  opacity: 0;
+}
+
+.gramo-note-2 { left: 26%; top: 18%; font-size: 0.95rem; }
+.gramo-note-3 { left: 10%; top: 28%; font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gramophone[data-playing] .gramo-horn {
+    transform-origin: 58px 54px;
+    animation: gramo-bob 2.2s ease-in-out infinite;
+  }
+
+  .gramophone[data-playing] .gramo-glint {
+    animation: gramo-shimmer 1.1s linear infinite;
+  }
+
+  .gramophone[data-playing] .gramo-glow {
+    animation: gramo-pulse 2.6s ease-in-out infinite;
+  }
+
+  .gramophone[data-playing] .gramo-note-1 {
+    animation: gramo-note-float 2.6s ease-out infinite;
+  }
+
+  .gramophone[data-playing] .gramo-note-2 {
+    animation: gramo-note-float-b 3s ease-out 0.9s infinite;
+  }
+
+  .gramophone[data-playing] .gramo-note-3 {
+    animation: gramo-note-float-c 2.4s ease-out 1.6s infinite;
+  }
+}
+
+@keyframes gramo-bob {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-1.6deg) scale(1.025); }
+}
+
+@keyframes gramo-shimmer {
+  0% { opacity: 0.25; transform: translateX(-1px); }
+  50% { opacity: 1; transform: translateX(7px); }
+  100% { opacity: 0.25; transform: translateX(15px); }
+}
+
+@keyframes gramo-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.65; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes gramo-note-float {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-10deg) scale(0.75); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-16px, -36px) rotate(14deg) scale(1.1); }
+}
+
+@keyframes gramo-note-float-b {
+  0% { opacity: 0; transform: translate(0, 0) rotate(8deg) scale(0.7); }
+  22% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(6px, -42px) rotate(-12deg) scale(1.05); }
+}
+
+@keyframes gramo-note-float-c {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-6deg) scale(0.75); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-26px, -28px) rotate(-18deg) scale(1); }
+}
+
+@media (max-width: 40rem) {
+  .gramophone {
+    width: 4.1rem;
+    height: 4.3rem;
+    right: 0.65rem;
+    bottom: 0.65rem;
+  }
+
+  .gramo-svg {
+    width: 3.7rem;
+    height: 3.9rem;
+  }
+}

@@ -43,7 +43,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | `/dashboard` | Student portal (Google Sign-In): create/edit team, verify membership, submit abstract |
 | `/organisers` | Password-protected list of registrations. Not linked from anywhere |
 
-**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, My Team, Register, and a sound on/off button. The problem statements are opened from the rooms and the form.
+**Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, My Team, and Register. Sound is toggled by a floating gramophone in the bottom corner. The problem statements are opened from the rooms and the form.
 
 ## Home page order
 
