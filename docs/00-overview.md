@@ -78,9 +78,9 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | Wed 13, 8:00 PM | CodeStart contest |
 | Thu 14, 9:00 AM | Development period starts (DevJam and Turing's Playground) |
 | Sun 17 | Mentors announced |
-| Tue 19 | Mid evaluation |
-| Sat 23 | Development period ends |
-| Sun 24 and Mon 25 | Final evaluation, on campus |
+| Mon 18 | Mid evaluation (day 5 of development) |
+| Sun 24 | Development period ends (10 days) |
+| Mon 25 and Tue 26 | Final evaluation: presentations, on campus |
 
 The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan confirmed the 5 PM closing time. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
 

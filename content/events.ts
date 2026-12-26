@@ -24,7 +24,7 @@ export const events: EventInfo[] = [
     who: "1st year only",
     team: { min: 2, max: 4 },
     size: "2 to 4",
-    dates: "Development from 14 January, 9\u00a0AM, to 23 January. Final evaluation on 24 and 25 January.",
+    dates: "Development from 14 January, 9\u00a0AM, to 24 January. Mid evaluation on 18 January. Final presentations on 25 and 26 January.",
   },
   {
     id: "codestart",
@@ -48,6 +48,6 @@ export const events: EventInfo[] = [
     who: "1st and 2nd year",
     team: { min: 2, max: 4 },
     size: "2 to 4",
-    dates: "Development from 14 January, 9\u00a0AM, to 23 January. Final evaluation on 24 and 25 January.",
+    dates: "Development from 14 January, 9\u00a0AM, to 24 January. Mid evaluation on 18 January. Final presentations on 25 and 26 January.",
   },
 ];

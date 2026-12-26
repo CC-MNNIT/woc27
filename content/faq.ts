@@ -48,7 +48,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Is it online or on campus?",
     answer:
-      "Both. The inaugural ceremony is online. The final evaluation is on campus, on 24 and 25 January.",
+      "Both. The inaugural ceremony is online. The final presentations are on campus, on 25 and 26 January.",
   },
   {
     question: "Where is the CodeStart contest held?",
