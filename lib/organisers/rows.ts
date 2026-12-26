@@ -40,9 +40,9 @@ export function teamRows(teams: Team[], event: Pick<EventInfo, "name">): Row[] {
         verified: memberVerified,
         codeforces: member.codeforces ?? "",
         psNumber: team.psNumber ?? "",
-        pptUrl: team.abstract?.pptUrl ?? "",
-        liveUrl: team.abstract?.liveUrl ?? "",
-        abstractSummary: team.abstract?.summary ?? "",
+        abstractUrl: team.abstract?.driveUrl ?? "",
+        finalPptUrl: team.final?.pptUrl ?? "",
+        finalLiveUrl: team.final?.liveUrl ?? "",
         registered: indiaTime(team.createdAt),
       };
       return (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {

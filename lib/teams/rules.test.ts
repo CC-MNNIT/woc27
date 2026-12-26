@@ -8,6 +8,7 @@ import {
   resolveTeamStatus,
   shouldKeepMemberVerified,
   validateAbstract,
+  validateFinal,
   validateMemberSelfUpdate,
   validateTeamInput,
 } from "./rules.ts";
@@ -167,25 +168,32 @@ test("validates member self-update during verification", () => {
   assert.equal(bad.errors.codeforces, dashboardPage.errors.codeforcesForm);
 });
 
-test("validates abstract submission URLs and optional fields", () => {
+test("the abstract takes one Google Drive link", () => {
   assert.equal(readHttpUrl("javascript:alert(1)"), null);
-  assert.equal(readHttpUrl("https://docs.google.com/presentation/d/abc"), "https://docs.google.com/presentation/d/abc");
+  const ok = validateAbstract({ driveUrl: "https://drive.google.com/file/d/abc/view" });
+  assert.ok("abstract" in ok);
+  assert.equal(ok.abstract.driveUrl, "https://drive.google.com/file/d/abc/view");
+  assert.ok("abstract" in validateAbstract({ driveUrl: "https://docs.google.com/document/d/abc" }));
 
-  const minimal = validateAbstract({ pptUrl: "https://docs.google.com/presentation/d/abc", liveUrl: "", summary: "" });
-  assert.ok("abstract" in minimal);
-  assert.equal(minimal.abstract.liveUrl, undefined);
+  const empty = validateAbstract({ driveUrl: "" });
+  assert.ok("errors" in empty);
+  assert.equal(empty.errors.driveUrl, dashboardPage.errors.driveUrlRequired);
+  const elsewhere = validateAbstract({ driveUrl: "https://drive.google.com.evil.example/x" });
+  assert.ok("errors" in elsewhere);
+  assert.equal(elsewhere.errors.driveUrl, dashboardPage.errors.driveUrlNotDrive);
+});
 
-  const full = validateAbstract({
-    pptUrl: "https://canva.com/design/123",
-    liveUrl: "https://myapp.vercel.app",
-    summary: "An AI tool for campus clubs.",
-  });
-  assert.ok("abstract" in full);
-  assert.equal(full.abstract.liveUrl, "https://myapp.vercel.app/");
+test("the final submission needs a PPT link; the deployed link is optional", () => {
+  const minimal = validateFinal({ pptUrl: "https://canva.com/design/123", liveUrl: "" });
+  assert.ok("final" in minimal);
+  assert.equal(minimal.final.liveUrl, undefined);
 
-  const missing = validateAbstract({ pptUrl: "", liveUrl: "not-a-url", summary: "x".repeat(1001) });
+  const full = validateFinal({ pptUrl: "https://canva.com/design/123", liveUrl: "https://myapp.vercel.app" });
+  assert.ok("final" in full);
+  assert.equal(full.final.liveUrl, "https://myapp.vercel.app/");
+
+  const missing = validateFinal({ pptUrl: "", liveUrl: "not-a-url" });
   assert.ok("errors" in missing);
   assert.equal(missing.errors.pptUrl, dashboardPage.errors.pptUrlRequired);
   assert.equal(missing.errors.liveUrl, dashboardPage.errors.urlInvalid);
-  assert.equal(missing.errors.summary, dashboardPage.errors.summaryTooLong);
 });

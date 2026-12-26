@@ -8,14 +8,8 @@ import { connectDB } from "@/db";
 import { getTeamsForUser } from "@/db/teams";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { getSession, isAuthConfigured } from "@/lib/auth/session";
-import {
-  abstractSubmissionStart,
-  canSubmitAbstract,
-  currentTime,
-  OPENS_AT,
-  teamEditDeadline,
-  teamPhase,
-} from "@/lib/teams/dates";
+import { getSchedule } from "@/db/queries/schedule";
+import { currentTime } from "@/lib/teams/dates";
 
 export const metadata: Metadata = {
   title: dashboardPage.meta.title,
@@ -46,23 +40,15 @@ async function DashboardGate({ searchParams }: { searchParams: SearchParams }) {
   }
 
   await connectDB();
-  const teams = await getTeamsForUser(session.email);
-  const now = currentTime();
-  const phase = teamPhase(now);
-  const editDeadline = teamEditDeadline();
-  const abstractStart = abstractSubmissionStart();
+  const [teams, schedule] = await Promise.all([getTeamsForUser(session.email), getSchedule()]);
 
   return (
     <DashboardClient
       user={{ name: session.name, email: session.email, regNo: session.regNo, year: session.year }}
       initialTeams={teams}
       problems={problems.map(({ number, title }) => ({ number, title }))}
-      phase={phase}
-      opensAt={OPENS_AT}
-      editDeadline={editDeadline}
-      canEdit={phase === "open"}
-      abstractStart={abstractStart}
-      canSubmitAbstract={canSubmitAbstract(now)}
+      schedule={schedule}
+      now={currentTime()}
       devBypass={isDevEmailBypassEnabled()}
     />
   );

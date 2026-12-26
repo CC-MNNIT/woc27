@@ -20,18 +20,15 @@ export type Member = {
   verified?: boolean;
   declined?: boolean;
 };
-export type ListedAbstract = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-  updatedAt: string;
-};
+export type ListedAbstract = { driveUrl: string; updatedAt: string };
+export type ListedFinal = { pptUrl: string; liveUrl?: string; updatedAt: string };
 export type ListedTeam = {
   teamId: string;
   name: string;
   status: "pending" | "confirmed";
   psNumber?: number | null;
   abstract?: ListedAbstract;
+  final?: ListedFinal;
   registered: string;
   members: Member[];
 };
@@ -51,12 +48,14 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
     status: resolveTeamStatus(team),
     psNumber: team.psNumber,
     ...(team.abstract
+      ? { abstract: { driveUrl: team.abstract.driveUrl, updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16) } }
+      : {}),
+    ...(team.final
       ? {
-          abstract: {
-            pptUrl: team.abstract.pptUrl,
-            ...(team.abstract.liveUrl ? { liveUrl: team.abstract.liveUrl } : {}),
-            ...(team.abstract.summary ? { summary: team.abstract.summary } : {}),
-            updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16),
+          final: {
+            pptUrl: team.final.pptUrl,
+            ...(team.final.liveUrl ? { liveUrl: team.final.liveUrl } : {}),
+            updatedAt: indiaTime(new Date(team.final.updatedAt)).slice(0, 16),
           },
         }
       : {}),

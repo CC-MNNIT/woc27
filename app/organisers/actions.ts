@@ -1,11 +1,14 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { organisersPage } from "@/content/organisers";
 import { addToCount } from "@/db/queries/organisers";
-import { endSession, knownBrowser, organiserPassword, startSession } from "@/lib/organisers/access";
+import { SCHEDULE_TAG, saveSchedule } from "@/db/queries/schedule";
+import { endSession, knownBrowser, organiserPassword, organiserSession, startSession } from "@/lib/organisers/access";
 import { type Scope, takeGuess, visitorAddress } from "@/lib/organisers/attempts";
 import { sameText, sign, signingKey } from "@/lib/organisers/token";
+import { fromIndiaInput, SCHEDULE_KEYS, validateSchedule } from "@/lib/teams/dates";
 
 const text = organisersPage.login;
 
@@ -42,4 +45,24 @@ export async function logIn(_before: string, form: FormData): Promise<string> {
 
 export async function logOut() {
   await endSession();
+}
+
+/** Saves the portal dates. Returns what to show under the form. */
+export async function saveDates(_before: string, form: FormData): Promise<string> {
+  const words = organisersPage.dates;
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  if (!(form instanceof FormData)) return words.invalid;
+
+  const input = Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, fromIndiaInput(String(form.get(key) ?? ""))]));
+  const checked = validateSchedule(input);
+  if ("bad" in checked) return words.invalid + " " + checked.bad.map((key) => words.fields[key]).join(", ");
+
+  try {
+    await saveSchedule(checked.schedule);
+  } catch (error) {
+    console.error("Could not save the schedule:", error instanceof Error ? error.name : "unknown error");
+    return words.failed;
+  }
+  updateTag(SCHEDULE_TAG);
+  return words.saved;
 }

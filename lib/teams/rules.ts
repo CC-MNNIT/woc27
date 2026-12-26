@@ -40,11 +40,9 @@ export type ValidatedMemberSelfUpdate = {
   codeforces?: string;
 };
 
-export type ValidatedAbstract = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-};
+export type ValidatedAbstract = { driveUrl: string };
+
+export type ValidatedFinal = { pptUrl: string; liveUrl?: string };
 
 export type LeaderIdentity = {
   name: string;
@@ -53,7 +51,7 @@ export type LeaderIdentity = {
 };
 
 const text = dashboardPage.errors;
-const LONGEST = { name: 80, email: 254, teamName: 40, url: 500, summary: 1000 };
+const LONGEST = { name: 80, email: 254, teamName: 40, url: 500 };
 
 const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
 const isEmail = (value: string) => /^[^\s@,;<>"]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(value);
@@ -317,8 +315,19 @@ export function validateMemberSelfUpdate(
   };
 }
 
-/** Validates project abstract submission (PPT link required, live link & summary optional). */
+/** Validates the abstract: one Google Drive (or Google Docs) link. */
 export function validateAbstract(input: unknown): { abstract: ValidatedAbstract } | { errors: Errors } {
+  const raw = str(record(input).driveUrl, LONGEST.url + 50).trim();
+  const url = raw ? readHttpUrl(raw) : null;
+  if (!raw) return { errors: { driveUrl: text.driveUrlRequired } };
+  if (!url) return { errors: { driveUrl: text.urlInvalid } };
+  const host = new URL(url).hostname;
+  if (host !== "drive.google.com" && host !== "docs.google.com") return { errors: { driveUrl: text.driveUrlNotDrive } };
+  return { abstract: { driveUrl: url } };
+}
+
+/** Validates the final submission: a PPT link, and a deployed link if the team has one. */
+export function validateFinal(input: unknown): { final: ValidatedFinal } | { errors: Errors } {
   const raw = record(input);
   const errors: Errors = {};
 
@@ -331,15 +340,6 @@ export function validateAbstract(input: unknown): { abstract: ValidatedAbstract 
   const liveUrl = rawLive ? readHttpUrl(rawLive) : undefined;
   if (rawLive && !liveUrl) errors.liveUrl = text.urlInvalid;
 
-  const summary = str(raw.summary, LONGEST.summary + 100).trim();
-  if (summary.length > LONGEST.summary) errors.summary = text.summaryTooLong;
-
   if (Object.keys(errors).length > 0) return { errors };
-  return {
-    abstract: {
-      pptUrl: pptUrl!,
-      ...(liveUrl ? { liveUrl } : {}),
-      ...(summary ? { summary } : {}),
-    },
-  };
+  return { final: { pptUrl: pptUrl!, ...(liveUrl ? { liveUrl } : {}) } };
 }

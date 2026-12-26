@@ -16,6 +16,7 @@ import {
   type Errors,
   type TeamStatus,
   type ValidatedAbstract,
+  type ValidatedFinal,
   type ValidatedTeam,
   validateMemberSelfUpdate,
 } from "@/lib/teams/rules";
@@ -32,13 +33,9 @@ export type MemberDTO = {
   declined: boolean;
 };
 
-export type AbstractDTO = {
-  pptUrl: string;
-  liveUrl?: string;
-  summary?: string;
-  submittedAt: string;
-  updatedAt: string;
-};
+export type AbstractDTO = { driveUrl: string; submittedAt: string; updatedAt: string };
+
+export type FinalDTO = { pptUrl: string; liveUrl?: string; submittedAt: string; updatedAt: string };
 
 export type TeamDTO = {
   teamId: string;
@@ -49,6 +46,7 @@ export type TeamDTO = {
   status: TeamStatus;
   members: MemberDTO[];
   abstract?: AbstractDTO;
+  final?: FinalDTO;
   createdAt: string;
   updatedAt: string;
 };
@@ -89,13 +87,18 @@ export function toTeamDTO(team: Team): TeamDTO {
 
   const status: TeamStatus = resolveTeamStatus(team);
 
+  const times = (sent: { submittedAt: Date; updatedAt: Date }) => ({
+    submittedAt: new Date(sent.submittedAt).toISOString(),
+    updatedAt: new Date(sent.updatedAt).toISOString(),
+  });
   const abstract: AbstractDTO | undefined = team.abstract
+    ? { driveUrl: team.abstract.driveUrl, ...times(team.abstract) }
+    : undefined;
+  const final: FinalDTO | undefined = team.final
     ? {
-        pptUrl: team.abstract.pptUrl,
-        ...(team.abstract.liveUrl ? { liveUrl: team.abstract.liveUrl } : {}),
-        ...(team.abstract.summary ? { summary: team.abstract.summary } : {}),
-        submittedAt: new Date(team.abstract.submittedAt).toISOString(),
-        updatedAt: new Date(team.abstract.updatedAt).toISOString(),
+        pptUrl: team.final.pptUrl,
+        ...(team.final.liveUrl ? { liveUrl: team.final.liveUrl } : {}),
+        ...times(team.final),
       }
     : undefined;
 
@@ -108,6 +111,7 @@ export function toTeamDTO(team: Team): TeamDTO {
     status,
     members,
     ...(abstract ? { abstract } : {}),
+    ...(final ? { final } : {}),
     createdAt: new Date(team.createdAt).toISOString(),
     updatedAt: new Date(team.updatedAt ?? team.createdAt).toISOString(),
   };
@@ -548,11 +552,11 @@ export async function declinePortalInvite(
   return { errors: { form: text.busy } };
 }
 
-/** Saves or updates the project abstract for a confirmed DevJam or Turing's Playground team (leader only). */
-export async function saveTeamAbstract(
+/** Saves or updates the abstract or the final submission of a confirmed DevJam or Turing's Playground team (leader only). */
+export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
-  abstract: ValidatedAbstract,
+  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal },
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const team = await Team.findOne({ teamId: id }).lean<Team>();
   if (!team) return { errors: { form: text.teamNotFound } };
@@ -566,13 +570,7 @@ export async function saveTeamAbstract(
     { teamId: id },
     {
       $set: {
-        abstract: {
-          pptUrl: abstract.pptUrl,
-          ...(abstract.liveUrl ? { liveUrl: abstract.liveUrl } : {}),
-          ...(abstract.summary ? { summary: abstract.summary } : {}),
-          submittedAt: team.abstract?.submittedAt ?? now,
-          updatedAt: now,
-        },
+        [sent.kind]: { ...sent.data, submittedAt: team[sent.kind]?.submittedAt ?? now, updatedAt: now },
       },
       $inc: { __v: 1 },
     },

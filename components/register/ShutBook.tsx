@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { registerSection } from "@/content/registration";
-import { CLOSES_AT, phaseAt, untilNextPhase, type Phase } from "@/lib/registration/dates";
+import { CLOSES_AT, OPENS_AT, phaseAt, untilNextPhase, type Phase } from "@/lib/registration/dates";
+import { formatIndiaDateTime } from "@/lib/teams/dates";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 import { CRACK_MS, openBook, openBookToPage } from "./open-book";
@@ -17,11 +18,13 @@ export default function ShutBook({
   redirectTo,
   pretendNow = null,
   closesAt = CLOSES_AT,
+  opensAt = OPENS_AT,
 }: {
   phase?: Phase | null;
   redirectTo?: string;
   pretendNow?: number | null;
   closesAt?: number;
+  opensAt?: number;
 }) {
   const book = useRef<HTMLDivElement>(null);
   const cleanupPortal = useRef<(() => void) | null>(null);
@@ -35,7 +38,7 @@ export default function ShutBook({
       let timer: ReturnType<typeof setTimeout>;
       const wait = () => {
         clearTimeout(timer);
-        const left = untilNextPhase(Date.now(), closesAt);
+        const left = untilNextPhase(Date.now(), closesAt, opensAt);
         if (left !== null) timer = setTimeout(tick, left);
       };
       const tick = () => (changed(), wait());
@@ -46,7 +49,7 @@ export default function ShutBook({
         document.removeEventListener("visibilitychange", tick);
       };
     },
-    () => (phaseProp !== undefined ? phaseProp : phaseAt(pretendNow ?? Date.now(), closesAt)),
+    () => (phaseProp !== undefined ? phaseProp : phaseAt(pretendNow ?? Date.now(), closesAt, opensAt)),
     () => phaseProp ?? null,
   );
 
@@ -119,7 +122,9 @@ export default function ShutBook({
       <div className="shut-label">
         <h2>{registerSection.title}</h2>
         <p className="notice">
-          {closed ? registerSection.closed : phase === "before" ? registerSection.notOpen : registerSection.closes}
+          {(closed ? registerSection.closed : phase === "before" ? registerSection.notOpen : registerSection.closes)
+            .replace("{opens}", formatIndiaDateTime(opensAt))
+            .replace("{closes}", formatIndiaDateTime(closesAt))}
         </p>
         {!locked && <p className="seal-hint">{registerSection.seal}</p>}
         <noscript>

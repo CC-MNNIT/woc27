@@ -17,11 +17,21 @@ const memberSchema = new Schema(
   { _id: false },
 );
 
+// Sent before development starts.
 const abstractSchema = new Schema(
+  {
+    driveUrl: { type: String, required: true },
+    submittedAt: { type: Date, required: true },
+    updatedAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
+// Sent at the end of development.
+const finalSchema = new Schema(
   {
     pptUrl: { type: String, required: true },
     liveUrl: String,
-    summary: String,
     submittedAt: { type: Date, required: true },
     updatedAt: { type: Date, required: true },
   },
@@ -38,6 +48,7 @@ const teamSchema = new Schema(
     leaderEmail: String, // lower case; legacy records fall back to members[0].collegeEmail
     status: { type: String, enum: ["pending", "confirmed"], default: "pending" },
     abstract: abstractSchema,
+    final: finalSchema,
     members: { type: [memberSchema], required: true }, // the first member is the leader
   },
   { timestamps: true },

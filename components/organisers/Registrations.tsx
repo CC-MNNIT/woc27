@@ -118,18 +118,27 @@ function TeamItem({ team, text }: { team: ListedTeam; text: Text }) {
       {team.abstract && (
         <p>
           <b>{text.abstract.label}:</b>{" "}
-          <a href={team.abstract.pptUrl} target="_blank" rel="noopener noreferrer">
-            {text.abstract.ppt}
+          <a href={team.abstract.driveUrl} target="_blank" rel="noopener noreferrer">
+            {text.abstract.drive}
+          </a>{" "}
+          ({team.abstract.updatedAt})
+        </p>
+      )}
+      {team.final && (
+        <p>
+          <b>{text.final.label}:</b>{" "}
+          <a href={team.final.pptUrl} target="_blank" rel="noopener noreferrer">
+            {text.final.ppt}
           </a>
-          {team.abstract.liveUrl && (
+          {team.final.liveUrl && (
             <>
               {" · "}
-              <a href={team.abstract.liveUrl} target="_blank" rel="noopener noreferrer">
-                {text.abstract.live}
+              <a href={team.final.liveUrl} target="_blank" rel="noopener noreferrer">
+                {text.final.live}
               </a>
             </>
-          )}
-          {team.abstract.summary && <> — {team.abstract.summary}</>}
+          )}{" "}
+          ({team.final.updatedAt})
         </p>
       )}
       <ul>
