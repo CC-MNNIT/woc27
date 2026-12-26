@@ -273,8 +273,8 @@ export const dashboardPage = {
     other: "Other",
   } as Record<string, string>,
   mentor: {
-    heading: "Your mentor",
-    whatsapp: "Message on WhatsApp",
+    heading: "Your mentor:",
+    whatsapp: "Message on WhatsApp (+91 {phone})",
   },
   eventNames: {
     devjam: "DevJam",

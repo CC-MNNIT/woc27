@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { dealMentors, deleteMentor, saveMentor } from "@/app/organisers/actions";
 import type { organisersPage } from "@/content/organisers";
 import type { ListedMentor } from "@/db/queries/mentors";
@@ -18,6 +18,7 @@ export default function MentorsPanel({ text, mentors, teams, stackNames, eventNa
   const [added, add, adding] = useActionState(saveMentor, "");
   const [dealt, deal, dealing] = useActionState(dealMentors, "");
   const [removing, startRemoving] = useTransition();
+  const [problem, setProblem] = useState("");
   const load = (id: string) => teams.filter((t) => t.mentorId === id).length;
 
   return (
@@ -32,6 +33,7 @@ export default function MentorsPanel({ text, mentors, teams, stackNames, eventNa
         <output>{dealt}</output>
       </form>
 
+      {problem && <p role="alert">{problem}</p>}
       {mentors.length === 0 ? (
         <p>{words.empty}</p>
       ) : (
@@ -65,7 +67,7 @@ export default function MentorsPanel({ text, mentors, teams, stackNames, eventNa
                     disabled={removing}
                     onClick={() =>
                       window.confirm(words.removeConfirm.replace("{name}", m.name)) &&
-                      startRemoving(() => deleteMentor(m.id))
+                      startRemoving(async () => setProblem(await deleteMentor(m.id)))
                     }
                   >
                     {words.remove}

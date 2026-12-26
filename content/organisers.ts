@@ -69,6 +69,8 @@ export const organisersPage = {
   anyStack: "Any stack",
   copyEmails: "Copy emails of these {count} teams",
   copied: "Copied {count} emails",
+  copyFailed: "Couldn't copy. Allow clipboard access and try again.",
+  stackTools: "{tags} — {tools}",
   links: { abstract: "Abstract", ppt: "PPT", code: "Code", live: "Live" },
   mentorPick: { label: "Mentor", none: "No mentor", byHand: "picked by hand" },
   mentors: {
@@ -87,6 +89,7 @@ export const organisersPage = {
     needEvent: "Pick at least one event.",
     invalid: "Something was missing. Try again.",
     failed: "That didn't save. Try again in a moment.",
+    pickFailed: "That mentor couldn't be set. The page has been refreshed; pick again.",
     empty: "No mentors yet.",
     teams: "Teams",
     remove: "Remove",

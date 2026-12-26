@@ -225,10 +225,10 @@ export default function DashboardClient({
 
                   {team.mentor && (
                     <p className="dash-mentor">
-                      <span>{dashboardPage.mentor.heading}:</span>
+                      <span>{dashboardPage.mentor.heading}</span>
                       <b>{team.mentor.name}</b>
                       <a href={`https://wa.me/91${team.mentor.phone}`} target="_blank" rel="noopener noreferrer">
-                        {dashboardPage.mentor.whatsapp} (+91 {team.mentor.phone})
+                        {fill(dashboardPage.mentor.whatsapp, { phone: team.mentor.phone })}
                       </a>
                     </p>
                   )}

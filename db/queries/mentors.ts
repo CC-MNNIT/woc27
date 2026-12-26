@@ -48,7 +48,12 @@ export async function setTeamMentor(teamId: string, mentorId: string) {
     await Team.updateOne({ teamId }, { $unset: { mentorId: 1, mentorByHand: 1 } });
     return;
   }
-  if (!(await Mentor.exists({ _id: mentorId }))) throw new Error("No such mentor");
+  const [team, mentor] = await Promise.all([
+    Team.findOne({ teamId }).select("event").lean(),
+    Mentor.findById(mentorId).select("events").lean(),
+  ]);
+  if (!team || !mentor) throw new Error("No such team or mentor");
+  if (!mentor.events.includes(team.event)) throw new Error("This mentor does not mentor this event");
   await Team.updateOne({ teamId }, { $set: { mentorId, mentorByHand: true } });
 }
 
@@ -62,7 +67,9 @@ export async function runMentorRoundRobin(): Promise<number> {
       .sort({ createdAt: 1 })
       .lean(),
   ]);
-  const ready = teams.filter((t) => resolveTeamStatus(t) === "confirmed");
+  // Teams that already have a mentor count towards that mentor's load whatever their status; only confirmed teams get a new one.
+  const mentorIds = new Set(mentors.map((m) => m._id));
+  const ready = teams.filter((t) => (t.mentorId && mentorIds.has(t.mentorId)) || resolveTeamStatus(t) === "confirmed");
   const given = assignMentors(
     ready.map((t) => ({
       teamId: t.teamId,

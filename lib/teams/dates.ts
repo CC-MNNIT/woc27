@@ -67,7 +67,7 @@ export function fromIndiaInput(value: string): number {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Formats a timestamp as a readable India time string, e.g. "13 Jan 2027, 5:00 PM", or "7 Jan 2027" at midnight. */
+/** Formats a timestamp as a readable India time string, e.g. "13 Jan 2027, 5:00 PM". Always with the time, so a midnight deadline can't read as "all of that day". */
 export function formatIndiaDateTime(timestamp: number): string {
   const shifted = new Date(timestamp + INDIA_MS);
   const day = shifted.getUTCDate();
@@ -75,7 +75,6 @@ export function formatIndiaDateTime(timestamp: number): string {
   const year = shifted.getUTCFullYear();
   let hours = shifted.getUTCHours();
   const minutes = String(shifted.getUTCMinutes()).padStart(2, "0");
-  if (hours === 0 && minutes === "00") return `${day} ${month} ${year}`;
   const period = hours >= 12 ? "PM" : "AM";
   hours = hours % 12 || 12;
   return `${day} ${month} ${year}, ${hours}:${minutes} ${period}`;
