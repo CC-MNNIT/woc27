@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type CSSProperties } from "react";
 import { registerSection } from "@/content/registration";
+import type { Phase } from "@/lib/registration/dates";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 import { CRACK_MS, openBook } from "./open-book";
@@ -8,8 +9,11 @@ import { CRACK_MS, openBook } from "./open-book";
 /** The candle is drawn with this many rings of wax. All of them have burnt once registration has closed. */
 const RINGS = 14;
 
-/** The book is shut until the visitor breaks its seal, and again after registration closes. */
-export default function ShutBook({ closed }: { closed: boolean }) {
+/** The book is shut until the visitor breaks its seal, before registration opens, and after it closes. `phase` is null in the built page. */
+export default function ShutBook({ phase }: { phase: Phase | null }) {
+  const closed = phase === "closed";
+  // Sealed shut until 7 January: no seal to break.
+  const locked = closed || phase === "before";
   const book = useRef<HTMLDivElement>(null);
   const [broken, setBroken] = useState(false);
 
@@ -46,13 +50,13 @@ export default function ShutBook({ closed }: { closed: boolean }) {
       </div>
       <div className="shut-label">
         <h2>{registerSection.title}</h2>
-        <p className="notice">{closed ? registerSection.closed : registerSection.closes}</p>
-        {!closed && <p className="seal-hint">{registerSection.seal}</p>}
+        <p className="notice">{closed ? registerSection.closed : phase === "before" ? registerSection.notOpen : registerSection.closes}</p>
+        {!locked && <p className="seal-hint">{registerSection.seal}</p>}
         <noscript>
           <p>{registerSection.noScript}</p>
         </noscript>
       </div>
-      {!closed && (
+      {!locked && (
         <button type="button" className="shut-seal" aria-label={registerSection.seal} onClick={breakSeal}>
           <i />
           <i />
