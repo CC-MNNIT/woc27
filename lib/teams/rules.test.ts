@@ -183,17 +183,26 @@ test("the abstract takes one Google Drive link", () => {
   assert.equal(elsewhere.errors.driveUrl, dashboardPage.errors.driveUrlNotDrive);
 });
 
-test("the final submission needs a PPT link; the deployed link is optional", () => {
-  const minimal = validateFinal({ pptUrl: "https://canva.com/design/123", liveUrl: "" });
+test("the final submission needs a PPT link and a code link; the deployed link is optional", () => {
+  const ppt = "https://canva.com/design/123";
+  const minimal = validateFinal({ pptUrl: ppt, repoUrl: "https://github.com/a/b", liveUrl: "" }, "devjam");
   assert.ok("final" in minimal);
   assert.equal(minimal.final.liveUrl, undefined);
 
-  const full = validateFinal({ pptUrl: "https://canva.com/design/123", liveUrl: "https://myapp.vercel.app" });
+  const full = validateFinal({ pptUrl: ppt, repoUrl: "https://www.kaggle.com/code/a/b", liveUrl: "https://myapp.vercel.app" }, "turing");
   assert.ok("final" in full);
   assert.equal(full.final.liveUrl, "https://myapp.vercel.app/");
 
-  const missing = validateFinal({ pptUrl: "", liveUrl: "not-a-url" });
+  const missing = validateFinal({ pptUrl: "", repoUrl: "", liveUrl: "not-a-url" }, "devjam");
   assert.ok("errors" in missing);
   assert.equal(missing.errors.pptUrl, dashboardPage.errors.pptUrlRequired);
+  assert.equal(missing.errors.repoUrl, dashboardPage.errors.repoUrlRequired);
   assert.equal(missing.errors.liveUrl, dashboardPage.errors.urlInvalid);
+
+  const kaggleForDevjam = validateFinal({ pptUrl: ppt, repoUrl: "https://kaggle.com/code/a/b" }, "devjam");
+  assert.ok("errors" in kaggleForDevjam);
+  assert.equal(kaggleForDevjam.errors.repoUrl, dashboardPage.errors.repoUrlDevjam);
+  const gitlabForTuring = validateFinal({ pptUrl: ppt, repoUrl: "https://gitlab.com/a/b" }, "turing");
+  assert.ok("errors" in gitlabForTuring);
+  assert.equal(gitlabForTuring.errors.repoUrl, dashboardPage.errors.repoUrlTuring);
 });

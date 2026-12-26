@@ -42,7 +42,7 @@ export type ValidatedMemberSelfUpdate = {
 
 export type ValidatedAbstract = { driveUrl: string };
 
-export type ValidatedFinal = { pptUrl: string; liveUrl?: string };
+export type ValidatedFinal = { pptUrl: string; repoUrl: string; liveUrl?: string };
 
 export type LeaderIdentity = {
   name: string;
@@ -63,6 +63,16 @@ export const fill = (sentence: string, values: Record<string, string | number>) 
   sentence.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
 
 export const isProjectEvent = (event: EventId): boolean => event === "devjam" || event === "turing";
+
+/** Where each project event's code may live: DevJam on GitHub, Turing's Playground on GitHub or Kaggle. */
+const CODE_HOSTS: Partial<Record<EventId, string[]>> = { devjam: ["github.com"], turing: ["github.com", "kaggle.com"] };
+
+/** The error for a code link this event doesn't accept, or null when it is fine. */
+export function codeLinkError(event: EventId, url: string): string | null {
+  const hosts = CODE_HOSTS[event] ?? [];
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  return hosts.includes(host) ? null : event === "turing" ? text.repoUrlTuring : text.repoUrlDevjam;
+}
 
 export const isEventId = (value: unknown): value is EventId => events.some((event) => event.id === value);
 
@@ -326,8 +336,8 @@ export function validateAbstract(input: unknown): { abstract: ValidatedAbstract 
   return { abstract: { driveUrl: url } };
 }
 
-/** Validates the final submission: a PPT link, and a deployed link if the team has one. */
-export function validateFinal(input: unknown): { final: ValidatedFinal } | { errors: Errors } {
+/** Validates the final submission: a PPT link, the code link, and a deployed link if the team has one. */
+export function validateFinal(input: unknown, event: EventId): { final: ValidatedFinal } | { errors: Errors } {
   const raw = record(input);
   const errors: Errors = {};
 
@@ -336,10 +346,19 @@ export function validateFinal(input: unknown): { final: ValidatedFinal } | { err
   if (!rawPpt) errors.pptUrl = text.pptUrlRequired;
   else if (!pptUrl) errors.pptUrl = text.urlInvalid;
 
+  const rawRepo = str(raw.repoUrl, LONGEST.url + 50).trim();
+  const repoUrl = rawRepo ? readHttpUrl(rawRepo) : null;
+  if (!rawRepo) errors.repoUrl = text.repoUrlRequired;
+  else if (!repoUrl) errors.repoUrl = text.urlInvalid;
+  else {
+    const wrongHost = codeLinkError(event, repoUrl);
+    if (wrongHost) errors.repoUrl = wrongHost;
+  }
+
   const rawLive = str(raw.liveUrl, LONGEST.url + 50).trim();
   const liveUrl = rawLive ? readHttpUrl(rawLive) : undefined;
   if (rawLive && !liveUrl) errors.liveUrl = text.urlInvalid;
 
   if (Object.keys(errors).length > 0) return { errors };
-  return { final: { pptUrl: pptUrl!, ...(liveUrl ? { liveUrl } : {}) } };
+  return { final: { pptUrl: pptUrl!, repoUrl: repoUrl!, ...(liveUrl ? { liveUrl } : {}) } };
 }

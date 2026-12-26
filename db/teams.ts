@@ -10,6 +10,7 @@ import {
   fill,
   findEvent,
   isMemberVerified,
+  codeLinkError,
   isProjectEvent,
   resolveTeamStatus,
   shouldKeepMemberVerified,
@@ -35,7 +36,7 @@ export type MemberDTO = {
 
 export type AbstractDTO = { driveUrl: string; submittedAt: string; updatedAt: string };
 
-export type FinalDTO = { pptUrl: string; liveUrl?: string; submittedAt: string; updatedAt: string };
+export type FinalDTO = { pptUrl: string; repoUrl: string; liveUrl?: string; submittedAt: string; updatedAt: string };
 
 export type TeamDTO = {
   teamId: string;
@@ -97,6 +98,7 @@ export function toTeamDTO(team: Team): TeamDTO {
   const final: FinalDTO | undefined = team.final
     ? {
         pptUrl: team.final.pptUrl,
+        repoUrl: team.final.repoUrl,
         ...(team.final.liveUrl ? { liveUrl: team.final.liveUrl } : {}),
         ...times(team.final),
       }
@@ -564,6 +566,11 @@ export async function saveTeamSubmission(
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
+  if (sent.kind === "final") {
+    // The action could not know the event, so the code link's host is checked here.
+    const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);
+    if (wrongHost) return { errors: { repoUrl: wrongHost } };
+  }
 
   const now = new Date();
   const updated = await Team.findOneAndUpdate(

@@ -161,12 +161,22 @@ export const dashboardPage = {
     notConfirmed: "Every housemate must be sworn in before the final submission can be sent.",
     notOpen: "The final submission opens on {date} (IST).",
     closed: "The final submission closed on {date} (IST).",
-    intro: "Send your presentation link, and your deployed project if you have one. You can change them until {date} (IST).",
+    repoLabel: { devjam: "GitHub repository", turing: "GitHub or Kaggle link" } as Partial<Record<EventId, string>>,
+    repoHint: {
+      devjam: "Public, so the judges can read your code",
+      turing: "A public GitHub repository or Kaggle notebook",
+    } as Partial<Record<EventId, string>>,
+    intro: "Send your presentation link, the link to your code, and your deployed project if you have one. You can change them until {date} (IST).",
     fields: {
       pptUrl: {
         label: "PPT link",
         placeholder: "https://docs.google.com/presentation/...",
         hint: "Google Slides, Drive, Canva or another public link",
+      },
+      repoUrl: {
+        label: "Code link",
+        placeholder: "https://github.com/...",
+        hint: "",
       },
       liveUrl: {
         label: "Deployed link (optional)",
@@ -203,6 +213,9 @@ export const dashboardPage = {
     repeatedHandle: "Another member of this team already has this handle.",
     tooLong: "This is too long.",
     driveUrlRequired: "Paste your Google Drive link.",
+    repoUrlRequired: "Paste the link to your code.",
+    repoUrlDevjam: "DevJam code must be on GitHub: use a github.com link.",
+    repoUrlTuring: "Use a github.com or kaggle.com link.",
     driveUrlNotDrive: "Use a drive.google.com or docs.google.com link.",
     pptUrlRequired: "Enter your PPT link.",
     urlInvalid: "Enter a valid http:// or https:// URL.",

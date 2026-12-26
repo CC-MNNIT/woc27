@@ -147,7 +147,8 @@ async function submit(kind: "abstract" | "final", teamId: string, input: unknown
   const phase = (kind === "abstract" ? abstractPhase : finalPhase)(currentTime(), await getSchedule());
   if (phase !== "open") return { errors: { form: kind === "abstract" ? text.abstractClosed : text.finalClosed } };
 
-  const checked = kind === "abstract" ? validateAbstract(input) : validateFinal(input);
+  // The widest rule (GitHub or Kaggle) here; the team's own event rule is checked once the team is loaded.
+  const checked = kind === "abstract" ? validateAbstract(input) : validateFinal(input, "turing");
   if ("errors" in checked) return checked;
 
   try {

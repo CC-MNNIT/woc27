@@ -31,6 +31,7 @@ const abstractSchema = new Schema(
 const finalSchema = new Schema(
   {
     pptUrl: { type: String, required: true },
+    repoUrl: { type: String, required: true }, // GitHub; Turing's Playground may use Kaggle
     liveUrl: String,
     submittedAt: { type: Date, required: true },
     updatedAt: { type: Date, required: true },

@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { submitAbstractAction, submitFinalAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
+import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import type { Phase } from "@/lib/registration/dates";
 import { formatIndiaDateTime } from "@/lib/teams/dates";
@@ -10,9 +11,12 @@ import { type Errors, fill, validateAbstract, validateFinal } from "@/lib/teams/
 
 type Kind = "abstract" | "final";
 
-const FIELDS = { abstract: ["driveUrl"], final: ["pptUrl", "liveUrl"] } as const;
+const FIELDS = { abstract: ["driveUrl"], final: ["pptUrl", "repoUrl", "liveUrl"] } as const;
 const SEND = { abstract: submitAbstractAction, final: submitFinalAction };
-const CHECK = { abstract: validateAbstract, final: validateFinal };
+const CHECK = {
+  abstract: (values: Record<string, string>) => validateAbstract(values),
+  final: (values: Record<string, string>, event: EventId) => validateFinal(values, event),
+};
 
 type Props = {
   kind: Kind;
@@ -27,7 +31,11 @@ type Props = {
 /** The abstract (one Drive link) or the final submission (PPT link, optional deployed link), sent by the team leader. */
 export default function SubmissionForm({ kind, team, isLeader, phase, opens, closes, onSaved }: Props) {
   const text = dashboardPage[kind];
-  const labels: Record<string, { label: string; placeholder: string; hint: string }> = text.fields;
+  const labels: Record<string, { label: string; placeholder: string; hint: string }> = { ...text.fields };
+  if (kind === "final") {
+    const { repoLabel, repoHint } = dashboardPage.final;
+    labels.repoUrl = { ...labels.repoUrl, label: repoLabel[team.event] ?? "", hint: repoHint[team.event] ?? "" };
+  }
   const saved = team[kind] as Record<string, string> | undefined;
   const fields = FIELDS[kind];
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -38,7 +46,7 @@ export default function SubmissionForm({ kind, team, isLeader, phase, opens, clo
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const checked = CHECK[kind](values);
+    const checked = CHECK[kind](values, team.event);
     if ("errors" in checked) {
       setErrors(checked.errors);
       return;
