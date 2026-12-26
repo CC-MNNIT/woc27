@@ -9,6 +9,7 @@ import { getTeamsForUser } from "@/db/teams";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { getSession, isAuthConfigured } from "@/lib/auth/session";
 import { getSchedule } from "@/db/queries/schedule";
+import { isAdmin } from "@/db/queries/admins";
 import { currentTime } from "@/lib/teams/dates";
 
 export const metadata: Metadata = {
@@ -40,7 +41,11 @@ async function DashboardGate({ searchParams }: { searchParams: SearchParams }) {
   }
 
   await connectDB();
-  const [teams, schedule] = await Promise.all([getTeamsForUser(session.email), getSchedule()]);
+  const [teams, schedule, admin] = await Promise.all([
+    getTeamsForUser(session.email),
+    getSchedule(),
+    isAdmin(session.email).catch(() => false),
+  ]);
 
   return (
     <DashboardClient
@@ -50,6 +55,7 @@ async function DashboardGate({ searchParams }: { searchParams: SearchParams }) {
       schedule={schedule}
       now={currentTime()}
       devBypass={isDevEmailBypassEnabled()}
+      isAdmin={admin}
     />
   );
 }

@@ -21,6 +21,7 @@ type Props = {
   schedule: Schedule;
   now: number;
   devBypass?: boolean;
+  isAdmin?: boolean;
 };
 
 export default function DashboardClient({
@@ -30,6 +31,7 @@ export default function DashboardClient({
   schedule,
   now,
   devBypass = false,
+  isAdmin = false,
 }: Props) {
   const phase = teamPhase(now, schedule);
   const canEdit = phase === "open";
@@ -123,6 +125,13 @@ export default function DashboardClient({
               {headerText.regNo} {user.regNo} · {headerText.year[user.year]}
             </span>
           </div>
+          {isAdmin && (
+            // Straight to the admin Google sign-in, so admins skip the organiser login form.
+            // oxlint-disable-next-line nextjs/no-html-link-for-pages
+            <a href="/api/auth/google?next=/organisers" className="dash-btn-plain">
+              <span {...tip(tips.organisers)}>{headerText.organisers}</span>
+            </a>
+          )}
           <form action={logoutAction}>
             <button type="submit" className="dash-btn-plain">
               <span {...tip(tips.logOut)}>{headerText.logOut}</span>
