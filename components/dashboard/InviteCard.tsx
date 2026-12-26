@@ -23,12 +23,13 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
   const [personalEmail, setPersonalEmail] = useState(member.personalEmail);
   const [phone, setPhone] = useState(member.phone);
   const [codeforces, setCodeforces] = useState(member.codeforces ?? "");
+  const [github, setGithub] = useState(member.github ?? "");
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState<"verify" | "decline" | null>(null);
 
   async function handleVerify(e: FormEvent) {
     e.preventDefault();
-    const payload = { personalEmail, phone, codeforces };
+    const payload = { personalEmail, phone, codeforces, github };
     const checked = validateMemberSelfUpdate(payload, member.collegeEmail, team.event);
     if ("errors" in checked) {
       setErrors(checked.errors);
@@ -128,6 +129,24 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
                 aria-invalid={Boolean(errors.codeforces)}
               />
               {errors.codeforces && <span className="dash-field-error">{errors.codeforces}</span>}
+            </div>
+          )}
+
+          {team.event === "devjam" && (
+            <div className="dash-field">
+              <label htmlFor={`inv-gh-${team.teamId}`}>{fields.github}</label>
+              <input
+                id={`inv-gh-${team.teamId}`}
+                type="text"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={github}
+                onChange={(e) => setGithub(e.target.value)}
+                placeholder={fields.githubHint}
+                aria-invalid={Boolean(errors.github)}
+              />
+              {errors.github && <span className="dash-field-error">{errors.github}</span>}
             </div>
           )}
         </div>

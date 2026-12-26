@@ -15,6 +15,7 @@ export type TeamMemberInput = {
   personalEmail: string;
   phone: string;
   codeforces?: string;
+  github?: string;
 };
 
 export type ValidatedMember = {
@@ -24,6 +25,7 @@ export type ValidatedMember = {
   phone: string;
   year: EligibleYear;
   codeforces?: string;
+  github?: string;
 };
 
 export type ValidatedTeam = {
@@ -54,6 +56,7 @@ export type ValidatedMemberSelfUpdate = {
   personalEmail: string;
   phone: string;
   codeforces?: string;
+  github?: string;
 };
 
 export type ValidatedAbstract = { driveUrl: string };
@@ -140,7 +143,7 @@ export function resolveTeamStatus(team: {
 
 /**
  * True only if the member was previously verified (not declined) AND none of their editable details changed.
- * Changing a verified teammate's name, personal email, phone, or Codeforces handle forces re-verification.
+ * Changing a verified teammate's name, personal email, phone, Codeforces handle or GitHub username forces re-verification.
  */
 export function shouldKeepMemberVerified(
   prev:
@@ -149,11 +152,12 @@ export function shouldKeepMemberVerified(
         personalEmail: string;
         phone: string;
         codeforces?: string | null;
+        github?: string | null;
         verified?: boolean | null;
         declined?: boolean | null;
       }
     | undefined,
-  next: Pick<ValidatedMember, "name" | "personalEmail" | "phone" | "codeforces">,
+  next: Pick<ValidatedMember, "name" | "personalEmail" | "phone" | "codeforces" | "github">,
   event: EventId,
   teamStatus?: string | null,
 ): boolean {
@@ -162,7 +166,19 @@ export function shouldKeepMemberVerified(
   if (prev.personalEmail.toLowerCase() !== next.personalEmail.toLowerCase()) return false;
   if (prev.phone !== next.phone) return false;
   if (event === "codestart" && (prev.codeforces ?? "") !== (next.codeforces ?? "")) return false;
+  if (event === "devjam" && (prev.github ?? "").toLowerCase() !== (next.github ?? "").toLowerCase()) return false;
   return true;
+}
+
+/** A GitHub username, also taken from a pasted "@name" or profile link. Null if it isn't a valid username. */
+export function readGithub(raw: string): string | null {
+  const name = raw.trim().replace(/^@/, "").replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/\/+$/, "");
+  return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(name) ? name : null;
+}
+
+function githubError(raw: string): string | undefined {
+  if (!raw.trim()) return text.github;
+  if (!readGithub(raw)) return text.githubForm;
 }
 
 function repeats(values: string[]): number[] {
@@ -215,6 +231,7 @@ export function validateTeamInput(
     const rawPhone = str(m.phone);
     const phone = readPhone(rawPhone) ?? "";
     const codeforces = str(m.codeforces).trim();
+    const rawGithub = str(m.github, 200);
 
     if (!nameKey(memberName)) errors[`${at}name`] = text.name;
     else if (memberName.length > LONGEST.name) errors[`${at}name`] = text.tooLong;
@@ -257,6 +274,10 @@ export function validateTeamInput(
       if (!codeforces) errors[`${at}codeforces`] = text.codeforces;
       else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors[`${at}codeforces`] = text.codeforcesForm;
     }
+    if (event?.id === "devjam") {
+      const problem = githubError(rawGithub);
+      if (problem) errors[`${at}github`] = problem;
+    }
 
     return {
       name: memberName,
@@ -265,6 +286,7 @@ export function validateTeamInput(
       phone,
       year,
       ...(event?.id === "codestart" ? { codeforces } : {}),
+      ...(event?.id === "devjam" ? { github: readGithub(rawGithub) ?? "" } : {}),
     };
   });
 
@@ -274,6 +296,11 @@ export function validateTeamInput(
   if (event?.id === "codestart") {
     repeats(members.map((m) => (m.codeforces ?? "").toLowerCase())).forEach(
       (i) => (errors[`members.${i}.codeforces`] ??= text.repeatedHandle),
+    );
+  }
+  if (event?.id === "devjam") {
+    repeats(members.map((m) => (m.github ?? "").toLowerCase())).forEach(
+      (i) => (errors[`members.${i}.github`] ??= text.repeatedGithub),
     );
   }
 
@@ -308,7 +335,7 @@ export function validateTeamInput(
   };
 }
 
-/** Validates when a teammate verifies and optionally edits their own personal email, phone, or Codeforces handle. */
+/** Validates when a teammate verifies and optionally edits their own personal email, phone, Codeforces handle or GitHub username. */
 export function validateMemberSelfUpdate(
   input: unknown,
   collegeEmail: string,
@@ -321,6 +348,7 @@ export function validateMemberSelfUpdate(
   const rawPhone = str(raw.phone);
   const phone = readPhone(rawPhone) ?? "";
   const codeforces = str(raw.codeforces).trim();
+  const rawGithub = str(raw.github, 200);
 
   if (!personalEmail) errors.personalEmail = text.personalEmail;
   else if (personalEmail.length > LONGEST.email) errors.personalEmail = text.tooLong;
@@ -334,6 +362,10 @@ export function validateMemberSelfUpdate(
     if (!codeforces) errors.codeforces = text.codeforces;
     else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors.codeforces = text.codeforcesForm;
   }
+  if (event === "devjam") {
+    const problem = githubError(rawGithub);
+    if (problem) errors.github = problem;
+  }
 
   if (Object.keys(errors).length > 0) return { errors };
   return {
@@ -341,6 +373,7 @@ export function validateMemberSelfUpdate(
       personalEmail,
       phone,
       ...(event === "codestart" ? { codeforces } : {}),
+      ...(event === "devjam" ? { github: readGithub(rawGithub) ?? "" } : {}),
     },
   };
 }
