@@ -42,6 +42,7 @@ export const dashboardPage = {
     regNo: "Reg. no.",
     year: { 1: "1st year", 2: "2nd year" } as Record<number, string>,
     logOut: "Leave the castle",
+    organisers: "Enter the staff room",
     backHome: "Back to home",
   },
   schedule: {
@@ -244,6 +245,7 @@ export const dashboardPage = {
   // Plain meanings, shown as tooltips on the wizarding words.
   tips: {
     logOut: "Sign out",
+    organisers: "Open the organisers page (admins only)",
     login: "Sign in with your @mnnit.ac.in Google account",
     invites: "Team invitations waiting for you",
     verify: "Verify and join this team",
