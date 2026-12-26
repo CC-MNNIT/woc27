@@ -79,8 +79,12 @@ export default function Registrations({ text, events, mentors, schedule, msLeft,
 
   async function copyEmails() {
     const emails = [...new Set(shown.flatMap((t) => t.members.map((m) => m.collegeEmail)))];
-    await navigator.clipboard.writeText(emails.join(", "));
-    setCopied(text.copied.replace("{count}", String(emails.length)));
+    try {
+      await navigator.clipboard.writeText(emails.join(", "));
+      setCopied(text.copied.replace("{count}", String(emails.length)));
+    } catch {
+      setCopied(text.copyFailed);
+    }
     setTimeout(() => setCopied(""), 2500);
   }
 
@@ -227,6 +231,7 @@ type ItemProps = {
 
 function TeamItem({ team, text, mentors, mentorName, stackNames }: ItemProps) {
   const [saving, startSaving] = useTransition();
+  const [problem, setProblem] = useState("");
   const links = [
     team.abstract && { label: text.links.abstract, href: team.abstract.driveUrl },
     team.final && { label: text.links.ppt, href: team.final.pptUrl },
@@ -248,8 +253,10 @@ function TeamItem({ team, text, mentors, mentorName, stackNames }: ItemProps) {
         )}
         {team.stack && (
           <span className="organisers-pill organisers-pill-stack">
-            {team.stack.tags.map((tag) => stackNames[tag] ?? tag).join(" · ")}
-            {team.stack.tools && <em> — {team.stack.tools}</em>}
+            {(() => {
+              const tags = team.stack.tags.map((tag) => stackNames[tag] ?? tag).join(" · ");
+              return team.stack.tools ? text.stackTools.replace("{tags}", tags).replace("{tools}", team.stack.tools) : tags;
+            })()}
           </span>
         )}
         <span className="organisers-when">
@@ -274,7 +281,7 @@ function TeamItem({ team, text, mentors, mentorName, stackNames }: ItemProps) {
                 disabled={saving}
                 onChange={(e) => {
                   const id = e.target.value;
-                  startSaving(() => chooseMentor(team.teamId, id));
+                  startSaving(async () => setProblem(await chooseMentor(team.teamId, id)));
                 }}
               >
                 <option value="">{text.mentorPick.none}</option>
@@ -288,6 +295,7 @@ function TeamItem({ team, text, mentors, mentorName, stackNames }: ItemProps) {
                 )}
               </select>
               {team.mentorByHand && <small>{text.mentorPick.byHand}</small>}
+              {problem && <small role="alert">{problem}</small>}
             </label>
           )}
         </div>

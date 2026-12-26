@@ -37,7 +37,6 @@ export type ListedTeam = {
   members: Member[];
 };
 
-/** Reads the teams of one event, oldest first. Checks the login itself, so no caller can forget to. */
 /** Mentor id → name, for the download files. */
 export async function mentorNames() {
   if (!(await organiserSession())) throw new Error("Not logged in as an organiser");
@@ -46,6 +45,7 @@ export async function mentorNames() {
   return new Map(mentors.map((m) => [m._id, m.name]));
 }
 
+/** Reads the teams of one event, oldest first. Checks the login itself, so no caller can forget to. */
 export async function readTeams(event: EventId) {
   if (!(await organiserSession())) throw new Error("Not logged in as an organiser");
   await connectDB();

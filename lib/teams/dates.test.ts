@@ -43,5 +43,5 @@ test("datetime-local values are India time", () => {
 test("formats timestamps in India time", () => {
   assert.equal(formatIndiaDateTime(at("2027-01-13T17:00:00+05:30")), "13 Jan 2027, 5:00 PM");
   assert.equal(formatIndiaDateTime(at("2027-01-14T03:30:00Z")), "14 Jan 2027, 9:00 AM");
-  assert.equal(formatIndiaDateTime(at("2027-01-07T00:00:00+05:30")), "7 Jan 2027");
+  assert.equal(formatIndiaDateTime(at("2027-01-26T00:00:00+05:30")), "26 Jan 2027, 12:00 AM");
 });

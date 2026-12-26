@@ -94,16 +94,32 @@ export async function saveMentor(_before: string, form: FormData): Promise<strin
   return mentorWords.added.replace("{name}", name);
 }
 
-export async function deleteMentor(id: string): Promise<void> {
-  if (!(await organiserSession())) return;
-  await removeMentor(String(id));
+/** Returns a problem to show, or nothing when it worked. */
+export async function deleteMentor(id: string): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  try {
+    await removeMentor(String(id));
+  } catch (error) {
+    console.error("Could not remove a mentor:", error instanceof Error ? error.name : "unknown error");
+    return mentorWords.failed;
+  }
   revalidatePath("/organisers");
+  return "";
 }
 
-export async function chooseMentor(teamId: string, mentorId: string): Promise<void> {
-  if (!(await organiserSession())) return;
-  await setTeamMentor(String(teamId), String(mentorId));
+/** Returns a problem to show, or nothing when it worked. */
+export async function chooseMentor(teamId: string, mentorId: string): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  try {
+    await setTeamMentor(String(teamId), String(mentorId));
+  } catch (error) {
+    // Usually a page left open after someone removed the mentor.
+    console.error("Could not set a mentor:", error instanceof Error ? error.message : "unknown error");
+    revalidatePath("/organisers");
+    return mentorWords.pickFailed;
+  }
   revalidatePath("/organisers");
+  return "";
 }
 
 export async function dealMentors(): Promise<string> {
