@@ -16,8 +16,24 @@ export type Member = {
   phone: string;
   year: number;
   codeforces?: string | null;
+  verified?: boolean;
+  declined?: boolean;
 };
-export type ListedTeam = { teamId: string; name: string; psNumber?: number | null; registered: string; members: Member[] };
+export type ListedAbstract = {
+  pptUrl: string;
+  liveUrl?: string;
+  summary?: string;
+  updatedAt: string;
+};
+export type ListedTeam = {
+  teamId: string;
+  name: string;
+  status: "pending" | "confirmed";
+  psNumber?: number | null;
+  abstract?: ListedAbstract;
+  registered: string;
+  members: Member[];
+};
 
 /** Reads the teams of one event, oldest first. Checks the login itself, so no caller can forget to. */
 export async function readTeams(event: EventId) {
@@ -31,15 +47,28 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
   return (await readTeams(event)).map((team) => ({
     teamId: team.teamId,
     name: team.name,
+    status: team.status === "pending" || team.status === "confirmed" ? team.status : "confirmed",
     psNumber: team.psNumber,
+    ...(team.abstract
+      ? {
+          abstract: {
+            pptUrl: team.abstract.pptUrl,
+            ...(team.abstract.liveUrl ? { liveUrl: team.abstract.liveUrl } : {}),
+            ...(team.abstract.summary ? { summary: team.abstract.summary } : {}),
+            updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16),
+          },
+        }
+      : {}),
     registered: indiaTime(team.createdAt).slice(0, 16),
-    members: team.members.map(({ name, collegeEmail, personalEmail, phone, year, codeforces }) => ({
+    members: team.members.map(({ name, collegeEmail, personalEmail, phone, year, codeforces, verified, declined }) => ({
       name,
       collegeEmail,
       personalEmail,
       phone,
       year,
       codeforces,
+      verified: verified ?? true,
+      declined: declined ?? false,
     })),
   }));
 }

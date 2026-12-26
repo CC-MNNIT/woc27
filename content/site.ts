@@ -30,8 +30,9 @@ export const menu = {
     { label: "Sponsors", href: "/#sponsors" },
     { label: "FAQ", href: "/#faq" },
     { label: "Leaderboard", href: "/leaderboard" },
+    { label: "My Team", href: "/dashboard" },
   ],
-  register: { label: "Register", href: "/#register" },
+  register: { label: "Register", href: "/dashboard" },
   // Screen-reader labels
   label: "Main menu",
   open: "Open menu",

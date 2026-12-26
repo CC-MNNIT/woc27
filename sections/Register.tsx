@@ -1,16 +1,17 @@
-import RegisterBook from "@/components/register/RegisterBook";
-import { problems } from "@/content/problems";
+import Link from "next/link";
 import { registerSection } from "@/content/registration";
-import { pretendTime } from "@/lib/registration/dates";
 
 export default function Register() {
   return (
     <section id="register" className="place" tabIndex={-1} aria-label={registerSection.title}>
-      {/* Only numbers and titles, so the form does not send every problem statement to the browser. */}
-      <RegisterBook
-        problems={problems.map(({ number, title }) => ({ number, title }))}
-        pretendNow={pretendTime(process.env)}
-      />
+      <div className="portal-card">
+        <h2>{registerSection.title}</h2>
+        <p>{registerSection.portal.intro}</p>
+        <Link className="dash-google-btn" href="/dashboard">
+          {registerSection.portal.button}
+        </Link>
+        <p className="portal-card-note">{registerSection.portal.note}</p>
+      </div>
     </section>
   );
 }

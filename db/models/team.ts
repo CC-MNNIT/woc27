@@ -1,7 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import { events } from "@/content/events";
 
-// One document per registration, with its members inside. Rules: docs/03-features.md
+// One document per registration, with its members inside. Rules: docs/03-features.md & docs/00-overview.md
 const memberSchema = new Schema(
   {
     name: { type: String, required: true },
@@ -10,6 +10,20 @@ const memberSchema = new Schema(
     phone: { type: String, required: true }, // 10 digits, no prefix
     year: { type: Number, enum: [1, 2], required: true },
     codeforces: String, // CodeStart only
+    verified: { type: Boolean, default: false }, // leader is auto-verified
+    verifiedAt: Date,
+    declined: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
+const abstractSchema = new Schema(
+  {
+    pptUrl: { type: String, required: true },
+    liveUrl: String,
+    summary: String,
+    submittedAt: { type: Date, required: true },
+    updatedAt: { type: Date, required: true },
   },
   { _id: false },
 );
@@ -21,14 +35,19 @@ const teamSchema = new Schema(
     name: { type: String, required: true },
     nameKey: { type: String, required: true }, // the name without capitals or extra spaces
     psNumber: Number, // Turing's Playground only
+    leaderEmail: String, // lower case; legacy records fall back to members[0].collegeEmail
+    status: { type: String, enum: ["pending", "confirmed"], default: "pending" },
+    abstract: abstractSchema,
     members: { type: [memberSchema], required: true }, // the first member is the leader
   },
-  { timestamps: { createdAt: true, updatedAt: false } },
+  { timestamps: true },
 );
 
 // The database blocks repeats itself, because two people can submit at the same moment.
 teamSchema.index({ teamId: 1 }, { unique: true });
 teamSchema.index({ event: 1, nameKey: 1 }, { unique: true });
+teamSchema.index({ "members.collegeEmail": 1 });
+teamSchema.index({ event: 1, status: 1 });
 teamSchema.index({ createdAt: 1 });
 
 export type Team = InferSchemaType<typeof teamSchema>;
