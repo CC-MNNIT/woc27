@@ -16,7 +16,9 @@ async function organisersOnly() {
 
 export async function listAdmins(): Promise<string[]> {
   await organisersOnly();
-  return (await Admin.find().sort({ createdAt: 1 }).lean()).map((a) => a._id);
+  // Sorted here: Cosmos refuses a sort on createdAt without an index.
+  const admins = await Admin.find().lean();
+  return admins.sort((a, b) => +a.createdAt - +b.createdAt).map((a) => a._id);
 }
 
 export async function addAdmin(email: string) {
