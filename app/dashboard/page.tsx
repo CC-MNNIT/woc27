@@ -10,10 +10,11 @@ import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { getSession, isAuthConfigured } from "@/lib/auth/session";
 import {
   abstractSubmissionStart,
-  canEditTeam,
   canSubmitAbstract,
   currentTime,
+  OPENS_AT,
   teamEditDeadline,
+  teamPhase,
 } from "@/lib/teams/dates";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ async function DashboardGate({ searchParams }: { searchParams: SearchParams }) {
   await connectDB();
   const teams = await getTeamsForUser(session.email);
   const now = currentTime();
+  const phase = teamPhase(now);
   const editDeadline = teamEditDeadline();
   const abstractStart = abstractSubmissionStart();
 
@@ -55,8 +57,10 @@ async function DashboardGate({ searchParams }: { searchParams: SearchParams }) {
       user={{ name: session.name, email: session.email, regNo: session.regNo, year: session.year }}
       initialTeams={teams}
       problems={problems.map(({ number, title }) => ({ number, title }))}
+      phase={phase}
+      opensAt={OPENS_AT}
       editDeadline={editDeadline}
-      canEdit={canEditTeam(now)}
+      canEdit={phase === "open"}
       abstractStart={abstractStart}
       canSubmitAbstract={canSubmitAbstract(now)}
       devBypass={isDevEmailBypassEnabled()}

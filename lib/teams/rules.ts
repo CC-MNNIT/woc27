@@ -88,6 +88,59 @@ export function computeTeamStatus(members: { verified?: boolean | null }[]): Tea
   return members.length > 0 && members.every((member) => member.verified === true) ? "confirmed" : "pending";
 }
 
+/**
+ * Single source of truth for whether a member is verified.
+ * Legacy documents created before verification existed have no `status` and no `verified` flag.
+ */
+export function isMemberVerified(
+  member: { verified?: boolean | null; declined?: boolean | null },
+  teamStatus?: string | null,
+): boolean {
+  if (member.declined === true) return false;
+  if (typeof member.verified === "boolean") return member.verified;
+  return teamStatus !== "pending" && teamStatus !== "confirmed";
+}
+
+/**
+ * Single source of truth for a team's verification status, handling legacy documents consistently.
+ */
+export function resolveTeamStatus(team: {
+  status?: string | null;
+  members: { verified?: boolean | null; declined?: boolean | null }[];
+}): TeamStatus {
+  if (team.status === "pending" || team.status === "confirmed") return team.status;
+  return team.members.length > 0 && team.members.every((member) => isMemberVerified(member, team.status))
+    ? "confirmed"
+    : "pending";
+}
+
+/**
+ * True only if the member was previously verified (not declined) AND none of their editable details changed.
+ * Changing a verified teammate's name, personal email, phone, or Codeforces handle forces re-verification.
+ */
+export function shouldKeepMemberVerified(
+  prev:
+    | {
+        name: string;
+        personalEmail: string;
+        phone: string;
+        codeforces?: string | null;
+        verified?: boolean | null;
+        declined?: boolean | null;
+      }
+    | undefined,
+  next: Pick<ValidatedMember, "name" | "personalEmail" | "phone" | "codeforces">,
+  event: EventId,
+  teamStatus?: string | null,
+): boolean {
+  if (!prev || !isMemberVerified(prev, teamStatus)) return false;
+  if (prev.name !== next.name) return false;
+  if (prev.personalEmail.toLowerCase() !== next.personalEmail.toLowerCase()) return false;
+  if (prev.phone !== next.phone) return false;
+  if (event === "codestart" && (prev.codeforces ?? "") !== (next.codeforces ?? "")) return false;
+  return true;
+}
+
 function repeats(values: string[]): number[] {
   return values.flatMap((value, i) => (value && values.indexOf(value) < i ? [i] : []));
 }

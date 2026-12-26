@@ -45,6 +45,7 @@ export const dashboardPage = {
     backHome: "Back to home",
   },
   schedule: {
+    editBefore: "Team creation and edits open on {date} (IST).",
     editOpen: "Team edits close on {date} (IST).",
     editClosed: "Team edits closed on {date} (IST).",
     abstractOpen: "Abstract submission is open (started {date}, IST).",
@@ -61,6 +62,7 @@ export const dashboardPage = {
     declining: "Declining…",
     declineConfirm: "Decline this invitation? Your slot will be released so you can join another team for {event}.",
     verifiedNote: "You verified this team.",
+    closedHint: "Verification and declines are locked outside the registration window.",
   },
   teams: {
     heading: "My teams",
@@ -98,6 +100,7 @@ export const dashboardPage = {
     heading: "Create a team",
     intro: "You are automatically the team leader and verified. Teammates will see the invite when they sign in.",
     allJoined: "You are already in a team for every event you are eligible for.",
+    beforeOpen: "Creating new teams opens on {date} (IST).",
     closed: "Creating new teams is closed because the edit deadline has passed.",
     openButton: "Start a new team",
     eventLabel: "Choose an event",
@@ -138,8 +141,10 @@ export const dashboardPage = {
     notConfigured: "Abstract submission is currently closed.",
     intro: "Submit your presentation (PPT) link. A live project link and short summary are optional.",
     pptLabel: "PPT link",
+    pptPlaceholder: "https://docs.google.com/presentation/...",
     pptHint: "Google Slides, Google Drive, Canva, or other public HTTPS link",
     liveLabel: "Live project link (optional)",
+    livePlaceholder: "https://your-project.example.com",
     liveHint: "Deployed site, demo URL, or app link",
     summaryLabel: "Project summary (optional)",
     summaryHint: "Brief overview of what your team is building (max 1000 characters).",
@@ -178,6 +183,7 @@ export const dashboardPage = {
     // Server errors
     unauthenticated: "Your session expired. Sign in with Google again.",
     editClosed: "The team edit deadline has passed.",
+    eventImmutable: "You cannot change a team's event after creating it.",
     abstractClosed: "Abstract submission is not open yet.",
     teamNameTaken: "Another {event} team already has this name.",
     memberTaken: "{name} is already in a {event} team.",
@@ -197,7 +203,7 @@ export const dashboardPage = {
   } as Record<EventId, string>,
   notices: {
     teamCreated: "Team created! Share the dashboard link with your teammates so they can verify.",
-    teamUpdated: "Team updated. Any newly added teammates must verify from their account.",
+    teamUpdated: "Team updated. Newly added teammates, or anyone whose details changed, must verify from their account.",
     teamDeleted: "Team deleted and all member slots were released.",
     verified: "You are verified for this team.",
     declined: "Invitation declined. Your slot has been released.",

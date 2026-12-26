@@ -16,21 +16,24 @@ import {
 } from "@/db/teams";
 import { dashboardPage } from "@/content/dashboard";
 import { problems } from "@/content/problems";
+import { registerSection } from "@/content/registration";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { clearStudentSession, getSession } from "@/lib/auth/session";
-import { canEditTeam, canSubmitAbstract, currentTime } from "@/lib/teams/dates";
-import {
-  type Errors,
-  validateAbstract,
-  validateMemberSelfUpdate,
-  validateTeamInput,
-} from "@/lib/teams/rules";
+import { canSubmitAbstract, currentTime, teamPhase } from "@/lib/teams/dates";
+import { type Errors, validateAbstract, validateTeamInput } from "@/lib/teams/rules";
 
 export type TeamActionResult = { team: TeamDTO } | { errors: Errors };
 export type DeleteActionResult = { ok: true } | { errors: Errors };
 
 const text = dashboardPage.errors;
 const problemNumbers = problems.map((p) => p.number);
+
+function editWindowError(): string | null {
+  const phase = teamPhase(currentTime());
+  if (phase === "before") return registerSection.notOpen;
+  if (phase === "closed") return text.editClosed;
+  return null;
+}
 
 async function visitorAddress() {
   return (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
@@ -46,7 +49,8 @@ function dbError(label: string, error: unknown): { errors: Errors } {
 export async function createTeamAction(input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  if (!canEditTeam(currentTime())) return { errors: { form: text.editClosed } };
+  const windowError = editWindowError();
+  if (windowError) return { errors: { form: windowError } };
 
   const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
   if ("errors" in checked) return checked;
@@ -67,7 +71,8 @@ export async function createTeamAction(input: unknown): Promise<TeamActionResult
 export async function updateTeamAction(teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  if (!canEditTeam(currentTime())) return { errors: { form: text.editClosed } };
+  const windowError = editWindowError();
+  if (windowError) return { errors: { form: windowError } };
 
   const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
   if ("errors" in checked) return checked;
@@ -85,7 +90,8 @@ export async function updateTeamAction(teamId: string, input: unknown): Promise<
 export async function deleteTeamAction(teamId: string): Promise<DeleteActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  if (!canEditTeam(currentTime())) return { errors: { form: text.editClosed } };
+  const windowError = editWindowError();
+  if (windowError) return { errors: { form: windowError } };
 
   try {
     await connectDB();
@@ -97,20 +103,15 @@ export async function deleteTeamAction(teamId: string): Promise<DeleteActionResu
   }
 }
 
-export async function verifyMemberAction(
-  teamId: string,
-  eventId: "devjam" | "codestart" | "turing",
-  input: unknown,
-): Promise<TeamActionResult> {
+export async function verifyMemberAction(teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-
-  const checked = validateMemberSelfUpdate(input, session.email, eventId);
-  if ("errors" in checked) return checked;
+  const windowError = editWindowError();
+  if (windowError) return { errors: { form: windowError } };
 
   try {
     await connectDB();
-    const result = await verifyPortalMember(String(teamId).trim(), session.email, checked.update);
+    const result = await verifyPortalMember(String(teamId).trim(), session.email, input);
     if ("team" in result) revalidatePath("/dashboard");
     return result;
   } catch (error) {
@@ -121,6 +122,8 @@ export async function verifyMemberAction(
 export async function declineInviteAction(teamId: string): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
+  const windowError = editWindowError();
+  if (windowError) return { errors: { form: windowError } };
 
   try {
     await connectDB();

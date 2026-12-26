@@ -7,6 +7,7 @@ import { dashboardPage } from "@/content/dashboard";
 import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
+import type { Phase } from "@/lib/registration/dates";
 import { formatIndiaDateTime } from "@/lib/teams/dates";
 import { fill, isProjectEvent } from "@/lib/teams/rules";
 import AbstractForm from "./AbstractForm";
@@ -17,6 +18,8 @@ type Props = {
   user: { name: string; email: string; regNo: string; year: 1 | 2 };
   initialTeams: TeamDTO[];
   problems: ProblemOption[];
+  phase: Phase;
+  opensAt: number;
   editDeadline: number;
   canEdit: boolean;
   abstractStart: number | null;
@@ -28,6 +31,8 @@ export default function DashboardClient({
   user,
   initialTeams,
   problems,
+  phase,
+  opensAt,
   editDeadline,
   canEdit,
   abstractStart,
@@ -125,9 +130,11 @@ export default function DashboardClient({
 
       <div className="dash-schedule">
         <span>
-          {fill(canEdit ? scheduleText.editOpen : scheduleText.editClosed, {
-            date: formatIndiaDateTime(editDeadline),
-          })}
+          {phase === "before"
+            ? fill(scheduleText.editBefore, { date: formatIndiaDateTime(opensAt) })
+            : fill(canEdit ? scheduleText.editOpen : scheduleText.editClosed, {
+                date: formatIndiaDateTime(editDeadline),
+              })}
         </span>
         <span>
           {abstractStart === null
@@ -155,7 +162,7 @@ export default function DashboardClient({
           <p>{dashboardPage.invites.intro}</p>
           <div className="dash-cards">
             {pendingInvites.map(({ team, member }) => (
-              <InviteCard key={team.teamId} team={team} member={member} onUpdated={upsertTeam} />
+              <InviteCard key={team.teamId} team={team} member={member} canEdit={canEdit} onUpdated={upsertTeam} />
             ))}
           </div>
         </section>
@@ -313,7 +320,13 @@ export default function DashboardClient({
         <h2>{dashboardPage.create.heading}</h2>
         <p>{dashboardPage.create.intro}</p>
 
-        {!canEdit && <p className="dash-field-hint">{dashboardPage.create.closed}</p>}
+        {!canEdit && (
+          <p className="dash-field-hint">
+            {phase === "before"
+              ? fill(dashboardPage.create.beforeOpen, { date: formatIndiaDateTime(opensAt) })
+              : dashboardPage.create.closed}
+          </p>
+        )}
         {canEdit && eligibleRemaining.length === 0 && (
           <p className="dash-field-hint">{dashboardPage.create.allJoined}</p>
         )}
