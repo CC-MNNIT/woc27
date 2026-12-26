@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useSyncExternalStore } from "react";
-import { CLOSES_AT, daysUntil, phaseAt, untilClosed, untilNextDay, type Phase } from "@/lib/registration/dates";
+import { CLOSES_AT, daysUntil, phaseAt, untilNextDay, untilNextPhase, type Phase } from "@/lib/registration/dates";
 import { isEventId } from "@/lib/registration/draft";
 import { getSaved, preselect, serverSaved, subscribe } from "@/lib/registration/saved";
 import Done from "./Done";
@@ -25,7 +25,7 @@ export default function RegisterBook({ problems, pretendNow }: { problems: Probl
       </Suspense>
       {receipt && <Done receipt={receipt} canRegister={open} />}
       {!receipt && !shut && <RegisterForm problems={problems} lastDay={lastDay} />}
-      {shut && <ShutBook closed={phase === "closed"} />}
+      {shut && <ShutBook phase={phase} />}
     </>
   );
 }
@@ -44,7 +44,7 @@ function useClock(pretendNow: number | null): Clock {
       const wait = () => {
         clearTimeout(timer);
         const time = Date.now();
-        timer = setTimeout(tick, Math.min(untilClosed(time) ?? Infinity, untilNextDay(time)));
+        timer = setTimeout(tick, Math.min(untilNextPhase(time) ?? Infinity, untilNextDay(time)));
       };
       const tick = () => (changed(), wait());
       wait();

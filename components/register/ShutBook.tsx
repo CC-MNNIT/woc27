@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { registerSection } from "@/content/registration";
-import { phaseAt, untilClosed } from "@/lib/registration/dates";
+import { CLOSES_AT, phaseAt, untilNextPhase, type Phase } from "@/lib/registration/dates";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 import { CRACK_MS, openBook, openBookToPage } from "./open-book";
@@ -11,15 +11,17 @@ import { CRACK_MS, openBook, openBookToPage } from "./open-book";
 /** The candle is drawn with this many rings of wax. All of them have burnt once registration has closed. */
 const RINGS = 14;
 
-/** The book is shut until the visitor breaks its seal, and again after registration closes. */
+/** The book is shut until the visitor breaks its seal, before registration opens, and after it closes. */
 export default function ShutBook({
-  closed: closedProp,
+  phase: phaseProp,
   redirectTo,
   pretendNow = null,
+  closesAt = CLOSES_AT,
 }: {
-  closed?: boolean;
+  phase?: Phase | null;
   redirectTo?: string;
   pretendNow?: number | null;
+  closesAt?: number;
 }) {
   const book = useRef<HTMLDivElement>(null);
   const cleanupPortal = useRef<(() => void) | null>(null);
@@ -27,13 +29,13 @@ export default function ShutBook({
   const router = useRouter();
   const [broken, setBroken] = useState(false);
 
-  const clientClosed = useSyncExternalStore(
+  const clientPhase = useSyncExternalStore(
     (changed) => {
-      if (closedProp !== undefined || pretendNow !== null) return () => {};
+      if (phaseProp !== undefined || pretendNow !== null) return () => {};
       let timer: ReturnType<typeof setTimeout>;
       const wait = () => {
         clearTimeout(timer);
-        const left = untilClosed(Date.now());
+        const left = untilNextPhase(Date.now(), closesAt);
         if (left !== null) timer = setTimeout(tick, left);
       };
       const tick = () => (changed(), wait());
@@ -44,15 +46,18 @@ export default function ShutBook({
         document.removeEventListener("visibilitychange", tick);
       };
     },
-    () => (closedProp !== undefined ? closedProp : phaseAt(pretendNow ?? Date.now()) === "closed"),
-    () => closedProp ?? false,
+    () => (phaseProp !== undefined ? phaseProp : phaseAt(pretendNow ?? Date.now(), closesAt)),
+    () => phaseProp ?? null,
   );
 
-  const closed = closedProp ?? clientClosed;
+  const phase = phaseProp !== undefined ? phaseProp : clientPhase;
+  const closed = phase === "closed";
+  // Sealed shut until 7 January and while the client phase has not resolved yet.
+  const locked = closed || phase === "before" || phase === null;
 
   useEffect(() => {
     if (!redirectTo) return;
-    if (!closed) router.prefetch(redirectTo);
+    if (!locked) router.prefetch(redirectTo);
     const reset = (event: PageTransitionEvent) => {
       if (event.persisted) {
         cleanupPortal.current?.();
@@ -65,10 +70,10 @@ export default function ShutBook({
       window.removeEventListener("pageshow", reset);
       if (crackTimer.current) clearTimeout(crackTimer.current);
     };
-  }, [redirectTo, closed, router]);
+  }, [redirectTo, locked, router]);
 
   const breakSeal = () => {
-    if (broken) return;
+    if (broken || locked) return;
     setBroken(true);
     play("seal");
     const delay = calm() ? 0 : CRACK_MS;
@@ -113,10 +118,12 @@ export default function ShutBook({
       </div>
       <div className="shut-label">
         <h2>{registerSection.title}</h2>
-        <p className="notice">{closed ? registerSection.closed : registerSection.closes}</p>
-        {!closed && <p className="seal-hint">{registerSection.seal}</p>}
+        <p className="notice">
+          {closed ? registerSection.closed : phase === "before" ? registerSection.notOpen : registerSection.closes}
+        </p>
+        {!locked && <p className="seal-hint">{registerSection.seal}</p>}
         <noscript>
-          {redirectTo ? (
+          {redirectTo && !locked ? (
             <p>
               <Link href={redirectTo}>{registerSection.portal.button}</Link>
             </p>
@@ -125,7 +132,7 @@ export default function ShutBook({
           )}
         </noscript>
       </div>
-      {!closed && (
+      {!locked && (
         <button type="button" className="shut-seal" aria-label={registerSection.seal} onClick={breakSeal}>
           <i />
           <i />

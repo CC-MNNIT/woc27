@@ -6,6 +6,7 @@ import type { EventId } from "./types";
 export const registerSection = {
   title: "Sign the admission book", // draft
   seal: "Click the seal to open the book.",
+  notOpen: "Registration opens on 7 January and closes on 13 January at 5\u00a0PM, for all three events.",
   closes: "Registration closes on 13 January at 5\u00a0PM, for all three events.",
   closesToday: "Registration closes today at 5\u00a0PM, for all three events.",
   closed: "Registration is closed. It ended on 13 January 2027 at 5\u00a0PM.",
