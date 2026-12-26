@@ -4,6 +4,9 @@ import { User } from "@/db/models/user";
 import { devTestYear, isDevEmailBypassEnabled, parseCollegeEmail } from "@/lib/auth/email";
 import { callbackUrl, exchangeGoogleCode, readGoogleConfig } from "@/lib/auth/google";
 import { consumeOAuthState, startStudentSession } from "@/lib/auth/session";
+import { isOrganiserLogin } from "@/lib/auth/token";
+import { isAdmin } from "@/db/queries/admins";
+import { organiserPassword, startSession } from "@/lib/organisers/access";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -39,6 +42,21 @@ export async function GET(request: Request) {
 
   if (!identity) return fail("exchange_failed");
   if (!identity.emailVerified) return fail("unverified_email");
+
+  if (isOrganiserLogin(saved.next)) {
+    // An admin: no student checks, no student session. Only emails on the Admins list get in.
+    const toOrganisers = (error?: string) => NextResponse.redirect(`${baseUrl}/organisers${error ? `?error=${error}` : ""}`);
+    const password = organiserPassword();
+    if (!password) return toOrganisers("not_admin");
+    try {
+      if (!(await isAdmin(identity.email))) return toOrganisers("not_admin");
+    } catch (error) {
+      console.error("Could not check the admin list:", error instanceof Error ? error.name : "unknown error");
+      return toOrganisers("failed");
+    }
+    await startSession(password);
+    return toOrganisers();
+  }
 
   const parsed = parseCollegeEmail(identity.email);
   let student: { email: string; regNo: string; year: 1 | 2 };

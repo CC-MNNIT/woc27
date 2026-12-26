@@ -41,7 +41,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | `/ps/3` | The same book, opened at PS 3, so a team can share the link |
 | `/leaderboard` | Results |
 | `/dashboard` | Student portal (Google Sign-In): create/edit team, verify membership, send abstract and final submission |
-| `/organisers` | Password-protected list of registrations, and the portal dates. Not linked from anywhere |
+| `/organisers` | Registrations, mentors, dates and admins. Opened with the organiser password or by an admin signing in with Google. Not linked from anywhere |
 
 **Menu:** Events, Timeline, Speaker, Team, Sponsors, FAQ, Leaderboard, My Team, and Register. Sound is toggled by a floating gramophone in the bottom corner. The problem statements are opened from the rooms and the form.
 
@@ -157,3 +157,4 @@ The registration, development and final evaluation dates come from the calendar 
 | The final submission also needs a code link: GitHub for DevJam, GitHub or Kaggle for Turing's Playground | Judges read the code; Turing's Playground work often lives in Kaggle notebooks |
 | DevJam teams tick their stack (Web, App, AI/ML, Blockchain, Game, Other) and may name their tools | Lets organisers filter teams and match mentors |
 | Mentors (CC members) are added on `/organisers` with their WhatsApp number, the events they mentor (DevJam, Turing's Playground; never CodeStart) and the stacks they know. "Deal mentors" gives every confirmed team without one a mentor: only mentors of its event, DevJam teams preferring a shared stack, then the mentor with the fewest teams. Organisers can change any team's mentor by hand, and dealing again keeps those. Teams see their mentor's name and WhatsApp on `/dashboard` as soon as one is set | CodeStart is a 5-hour Codeforces contest, so it has no mentors. Hand picks stick so a reshuffle never undoes a decision |
+| Admins can open `/organisers` with "Sign in with Google" if their email is on the Admins list (edited in the Admins tab). Any Google account works, not only @mnnit.ac.in. The organiser password still works | Organisers include seniors and people using personal Gmail; the password stays as a fallback and to add the first admins |

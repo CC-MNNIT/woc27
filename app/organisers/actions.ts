@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { organisersPage } from "@/content/organisers";
 import { addToCount } from "@/db/queries/organisers";
+import { addAdmin, removeAdmin } from "@/db/queries/admins";
 import { addMentor, removeMentor, runMentorRoundRobin, setTeamMentor } from "@/db/queries/mentors";
 import { SCHEDULE_TAG, saveSchedule } from "@/db/queries/schedule";
 import { readPhone } from "@/lib/registration/rules";
@@ -132,4 +133,34 @@ export async function dealMentors(): Promise<string> {
     console.error("Mentor round robin failed:", error instanceof Error ? error.name : "unknown error");
     return mentorWords.failed;
   }
+}
+
+const adminWords = organisersPage.admins;
+
+/** Adds a Google account to the Admins list. Returns what to show under the form. */
+export async function saveAdmin(_before: string, form: FormData): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  const email = (form instanceof FormData ? String(form.get("email") ?? "") : "").trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@,;<>"]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return adminWords.invalid;
+  try {
+    await addAdmin(email);
+  } catch (error) {
+    console.error("Could not add an admin:", error instanceof Error ? error.name : "unknown error");
+    return adminWords.failed;
+  }
+  revalidatePath("/organisers");
+  return adminWords.added.replace("{email}", email);
+}
+
+/** Returns a problem to show, or nothing when it worked. */
+export async function deleteAdmin(email: string): Promise<string> {
+  if (!(await organiserSession())) return organisersPage.needLogin;
+  try {
+    await removeAdmin(String(email).trim().toLowerCase());
+  } catch (error) {
+    console.error("Could not remove an admin:", error instanceof Error ? error.name : "unknown error");
+    return adminWords.failed;
+  }
+  revalidatePath("/organisers");
+  return "";
 }

@@ -7,13 +7,22 @@ import type { ListedMentor } from "@/db/queries/mentors";
 import type { ListedTeam } from "@/db/queries/organisers";
 import { matches } from "@/lib/organisers/search";
 import type { Schedule } from "@/lib/teams/dates";
+import AdminsPanel from "./AdminsPanel";
 import DatesForm from "./DatesForm";
 import MentorsPanel from "./MentorsPanel";
 
 type Text = typeof organisersPage;
 type EventList = { id: EventId; name: string; teams: ListedTeam[] };
-type Props = { text: Text; events: EventList[]; mentors: ListedMentor[]; schedule: Schedule; msLeft: number; stackNames: Record<string, string> };
-type Tab = EventId | "mentors" | "dates";
+type Props = {
+  text: Text;
+  events: EventList[];
+  mentors: ListedMentor[];
+  schedule: Schedule;
+  admins: string[];
+  msLeft: number;
+  stackNames: Record<string, string>;
+};
+type Tab = EventId | "mentors" | "dates" | "admins";
 type Filter = "all" | "confirmed" | "pending" | "abstract" | "noAbstract" | "final" | "noFinal" | "noMentor";
 
 const PROJECT: EventId[] = ["devjam", "turing"];
@@ -29,7 +38,7 @@ const FILTERS: Record<Filter, (team: ListedTeam) => boolean> = {
 };
 
 // Searching and filtering happen here in the browser, so names and emails never end up in an address or a server log.
-export default function Registrations({ text, events, mentors, schedule, msLeft, stackNames }: Props) {
+export default function Registrations({ text, events, mentors, schedule, admins, msLeft, stackNames }: Props) {
   const [open, setOpen] = useState<Tab>(events[0].id);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -47,6 +56,7 @@ export default function Registrations({ text, events, mentors, schedule, msLeft,
     ...events.map((e) => ({ id: e.id, label: e.name, count: e.teams.length })),
     { id: "mentors", label: text.tabs.mentors, count: mentors.length },
     { id: "dates", label: text.tabs.dates },
+    { id: "admins", label: text.tabs.admins, count: admins.length },
   ];
 
   function moveTab(key: KeyboardEvent) {
@@ -125,6 +135,7 @@ export default function Registrations({ text, events, mentors, schedule, msLeft,
 
       <section id="organisers-panel" role="tabpanel" aria-labelledby={`tab-${open}`}>
         {open === "dates" && <DatesForm text={text.dates} schedule={schedule} />}
+        {open === "admins" && <AdminsPanel text={text.admins} admins={admins} />}
         {open === "mentors" && <MentorsPanel
             text={text}
             mentors={mentors}

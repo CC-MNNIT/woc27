@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { buildGoogleAuthUrl, callbackUrl, readGoogleConfig } from "@/lib/auth/google";
 import { createOAuthState } from "@/lib/auth/session";
-import { safeNextPath } from "@/lib/auth/token";
+import { isOrganiserLogin, safeNextPath } from "@/lib/auth/token";
 
 export async function GET(request: Request) {
   const config = readGoogleConfig();
@@ -19,7 +19,8 @@ export async function GET(request: Request) {
     redirectUri,
     state,
     verifier,
-    restrictDomain: !isDevEmailBypassEnabled(),
+    // Admins may sign in with any Google account (seniors, personal Gmail), so only students are held to mnnit.ac.in.
+    restrictDomain: !isDevEmailBypassEnabled() && !isOrganiserLogin(next),
   });
 
   return NextResponse.redirect(authUrl);

@@ -119,6 +119,9 @@ export function readOAuthStateToken(secret: string, token: string | undefined, n
 }
 
 /** Prevents open redirects: allows only same-origin paths starting with a single slash. */
+/** Signing in to come back to /organisers means an admin signing in, not a student. */
+export const isOrganiserLogin = (next: string) => next === "/organisers" || next.startsWith("/organisers?");
+
 export function safeNextPath(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/dashboard";
   return value;
