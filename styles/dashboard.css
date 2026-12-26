@@ -378,3 +378,36 @@
 /* The assigned mentor on a team card */
 .dash-mentor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin-top: 0.85rem; padding: 0.75rem 1rem; border-left: 3px solid var(--color-oxblood); background: rgb(255 252 242 / 0.7); }
 .dash-mentor b { font-family: var(--font-display, inherit); }
+
+/* Tooltips with the plain meaning of a wizarding word (components/dashboard/tip.ts) */
+[data-tip] { position: relative; }
+h2[data-tip], h3[data-tip], .dash-badge[data-tip] { cursor: help; text-decoration: underline dotted rgb(22 19 29 / 0.35); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: var(--color-parchment);
+  font: 500 0.8125rem/1.35 var(--font-plain);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0.25rem);
+  transition: opacity 0.12s, transform 0.12s;
+}
+h2[data-tip]::after, h3[data-tip]::after { left: 0; transform: translate(0, 0.25rem); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after, :focus-visible > [data-tip]::after, [data-tip]:active::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+h2[data-tip]:hover::after, h3[data-tip]:hover::after { transform: translate(0, 0); }
+@media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none; } }

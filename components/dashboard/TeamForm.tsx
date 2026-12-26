@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { createTeamAction, updateTeamAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
+import { tip } from "./tip";
 import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
@@ -380,7 +381,7 @@ export default function TeamForm({
         {activeEvent && members.length < activeEvent.team.max && (
           <div style={{ marginTop: "0.85rem" }}>
             <button type="button" className="dash-btn-plain" onClick={addMember}>
-              {text.addTeammate}
+              <span {...tip(dashboardPage.tips.addTeammate)}>{text.addTeammate}</span>
             </button>
           </div>
         )}

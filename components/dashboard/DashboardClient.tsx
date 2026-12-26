@@ -10,6 +10,7 @@ import type { TeamDTO } from "@/db/teams";
 import { abstractPhase, finalPhase, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
 import { fill, isProjectEvent } from "@/lib/teams/rules";
 import InviteCard from "./InviteCard";
+import { tip } from "./tip";
 import SubmissionForm from "./SubmissionForm";
 import TeamForm, { type ProblemOption } from "./TeamForm";
 
@@ -103,6 +104,7 @@ export default function DashboardClient({
 
   const headerText = dashboardPage.header;
   const scheduleText = dashboardPage.schedule;
+  const tips = dashboardPage.tips;
   const teamText = dashboardPage.teams;
 
   return (
@@ -123,7 +125,7 @@ export default function DashboardClient({
           </div>
           <form action={logoutAction}>
             <button type="submit" className="dash-btn-plain">
-              {headerText.logOut}
+              <span {...tip(tips.logOut)}>{headerText.logOut}</span>
             </button>
           </form>
         </div>
@@ -159,7 +161,7 @@ export default function DashboardClient({
 
       {pendingInvites.length > 0 && (
         <section className="dash-section">
-          <h2>{dashboardPage.invites.heading}</h2>
+          <h2 {...tip(tips.invites)}>{dashboardPage.invites.heading}</h2>
           <p>{dashboardPage.invites.intro}</p>
           <div className="dash-cards">
             {pendingInvites.map(({ team, member }) => (
@@ -170,7 +172,7 @@ export default function DashboardClient({
       )}
 
       <section className="dash-section">
-        <h2>{teamText.heading}</h2>
+        <h2 {...tip(tips.houses)}>{teamText.heading}</h2>
         {teams.length === 0 ? (
           <p>{teamText.empty}</p>
         ) : (
@@ -204,10 +206,10 @@ export default function DashboardClient({
                       </p>
                     </div>
                     <div className="dash-badges">
-                      <span className="dash-badge dash-badge-role">
+                      <span className="dash-badge dash-badge-role" {...tip(isLeader ? tips.leader : tips.member)}>
                         {isLeader ? teamText.leaderBadge : teamText.memberBadge}
                       </span>
-                      <span className={`dash-badge dash-badge-${team.status}`}>
+                      <span className={`dash-badge dash-badge-${team.status}`} {...tip(tips[team.status])}>
                         {teamText.status[team.status]}
                       </span>
                     </div>
@@ -276,6 +278,9 @@ export default function DashboardClient({
                                 className={`dash-badge dash-badge-${
                                   stateKey === "verified" ? "confirmed" : stateKey
                                 }`}
+                                {...tip(
+                                  tips[stateKey === "verified" ? "memberVerified" : stateKey === "declined" ? "memberDeclined" : "memberPending"],
+                                )}
                               >
                                 {teamText.memberStatus[stateKey]}
                               </span>
@@ -293,7 +298,7 @@ export default function DashboardClient({
                                 className="dash-btn-plain"
                                 onClick={() => setEditingId(team.teamId)}
                               >
-                                {teamText.editButton}
+                                <span {...tip(tips.edit)}>{teamText.editButton}</span>
                               </button>
                               <button
                                 type="button"
@@ -301,7 +306,9 @@ export default function DashboardClient({
                                 onClick={() => handleDelete(team)}
                                 disabled={deletingId === team.teamId}
                               >
-                                {deletingId === team.teamId ? teamText.deleting : teamText.deleteButton}
+                                <span {...tip(tips.disband)}>
+                                  {deletingId === team.teamId ? teamText.deleting : teamText.deleteButton}
+                                </span>
                               </button>
                             </>
                           ) : (
@@ -336,7 +343,7 @@ export default function DashboardClient({
       </section>
 
       <section className="dash-section">
-        <h2>{dashboardPage.create.heading}</h2>
+        <h2 {...tip(tips.found)}>{dashboardPage.create.heading}</h2>
         <p>{dashboardPage.create.intro}</p>
 
         {!canEdit && (
@@ -351,7 +358,7 @@ export default function DashboardClient({
         )}
         {canEdit && eligibleRemaining.length > 0 && !showCreate && (
           <button type="button" className="button" onClick={() => setShowCreate(true)}>
-            {dashboardPage.create.openButton}
+            <span {...tip(tips.found)}>{dashboardPage.create.openButton}</span>
           </button>
         )}
         {canEdit && eligibleRemaining.length > 0 && showCreate && (

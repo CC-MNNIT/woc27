@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { declineInviteAction, verifyMemberAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
+import { tip } from "./tip";
 import type { MemberDTO, TeamDTO } from "@/db/teams";
 import { type Errors, fill, validateMemberSelfUpdate } from "@/lib/teams/rules";
 
@@ -79,7 +80,9 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
             {eventName} · {text.leaderLabel}: {leader?.name} ({leader?.collegeEmail})
           </p>
         </div>
-        <span className="dash-badge dash-badge-pending">{dashboardPage.teams.memberStatus.pending}</span>
+        <span className="dash-badge dash-badge-pending" {...tip(dashboardPage.tips.memberPending)}>
+          {dashboardPage.teams.memberStatus.pending}
+        </span>
       </div>
 
       {errors.form && (
@@ -132,7 +135,7 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
         {canEdit ? (
           <div className="dash-card-actions">
             <button type="submit" className="button" disabled={busy !== null}>
-              {busy === "verify" ? text.verifying : text.verifyButton}
+              <span {...tip(dashboardPage.tips.verify)}>{busy === "verify" ? text.verifying : text.verifyButton}</span>
             </button>
             <button
               type="button"
@@ -140,7 +143,7 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
               onClick={handleDecline}
               disabled={busy !== null}
             >
-              {busy === "decline" ? text.declining : text.declineButton}
+              <span {...tip(dashboardPage.tips.decline)}>{busy === "decline" ? text.declining : text.declineButton}</span>
             </button>
           </div>
         ) : (

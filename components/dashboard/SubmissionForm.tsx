@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { submitAbstractAction, submitFinalAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
+import { tip } from "./tip";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import type { Phase } from "@/lib/registration/dates";
@@ -69,7 +70,7 @@ export default function SubmissionForm({ kind, team, isLeader, phase, opens, clo
 
   return (
     <div className="dash-abstract-box">
-      <h3>{text.heading}</h3>
+      <h3 {...tip(dashboardPage.tips[kind])}>{text.heading}</h3>
 
       {saved && (
         <div className="dash-abstract-saved">
@@ -124,7 +125,7 @@ export default function SubmissionForm({ kind, team, isLeader, phase, opens, clo
           </div>
           <div className="dash-card-actions">
             <button type="submit" className="button" disabled={busy}>
-              {busy ? text.submitting : saved ? text.update : text.submit}
+              <span {...tip(dashboardPage.tips.send)}>{busy ? text.submitting : saved ? text.update : text.submit}</span>
             </button>
           </div>
         </form>
