@@ -20,6 +20,7 @@ type MemberState = {
   personalEmail: string;
   phone: string;
   codeforces: string;
+  github: string;
 };
 
 type Props = {
@@ -39,6 +40,7 @@ const emptyMember = (): MemberState => ({
   personalEmail: "",
   phone: "",
   codeforces: "",
+  github: "",
 });
 
 export default function TeamForm({
@@ -70,6 +72,7 @@ export default function TeamForm({
         personalEmail: m.personalEmail,
         phone: m.phone,
         codeforces: m.codeforces ?? "",
+        github: m.github ?? "",
       }));
     }
     const min = events.find((e) => e.id === firstEligible)?.team.min ?? 1;
@@ -369,6 +372,26 @@ export default function TeamForm({
                       />
                       {errors[`${prefix}codeforces`] && (
                         <span className="dash-field-error">{errors[`${prefix}codeforces`]}</span>
+                      )}
+                    </div>
+                  )}
+
+                  {activeEvent?.id === "devjam" && (
+                    <div className="dash-field">
+                      <label htmlFor={`${mode}-m-${i}-gh`}>{text.fields.github}</label>
+                      <input
+                        id={`${mode}-m-${i}-gh`}
+                        type="text"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={member.github}
+                        onChange={(e) => updateMember(i, "github", e.target.value)}
+                        placeholder={text.fields.githubHint}
+                        aria-invalid={Boolean(errors[`${prefix}github`])}
+                      />
+                      {errors[`${prefix}github`] && (
+                        <span className="dash-field-error">{errors[`${prefix}github`]}</span>
                       )}
                     </div>
                   )}

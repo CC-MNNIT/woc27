@@ -328,7 +328,14 @@ function TeamItem({ team, text, mentors, mentorName, stackNames }: ItemProps) {
                 {member.phone}
               </a>
               <span>{text.year[member.year] ?? member.year}</span>
-              <span>{member.codeforces && `${text.codeforces}: ${member.codeforces}`}</span>
+              <span>
+                {member.codeforces && `${text.codeforces}: ${member.codeforces}`}
+                {member.github && (
+                  <a href={`https://github.com/${member.github}`} target="_blank" rel="noreferrer">
+                    {text.github}: {member.github}
+                  </a>
+                )}
+              </span>
             </li>
           );
         })}

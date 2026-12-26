@@ -33,6 +33,7 @@ export const organisersPage = {
   leader: "Leader",
   year: { 1: "1st year", 2: "2nd year" } as Record<number, string>,
   codeforces: "Codeforces",
+  github: "GitHub",
   ps: "PS",
   registered: "Registered",
   status: {
@@ -153,6 +154,7 @@ export const organisersPage = {
       year: "Year",
       verified: "Member verified",
       codeforces: "Codeforces handle",
+      github: "GitHub username",
       psNumber: "PS number",
       stack: "Stack",
       mentor: "Mentor",

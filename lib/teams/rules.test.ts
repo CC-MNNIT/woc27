@@ -4,6 +4,7 @@ import { dashboardPage } from "../../content/dashboard.ts";
 import {
   computeTeamStatus,
   isMemberVerified,
+  readGithub,
   readHttpUrl,
   resolveTeamStatus,
   shouldKeepMemberVerified,
@@ -22,6 +23,7 @@ const validMember = (n: number, batch: 2025 | 2026 = 2026) => ({
   personalEmail: `m${n}@example.com`,
   phone: `987654321${n}`,
   codeforces: `cf_user_${n}`,
+  github: `gh-user-${n}`,
 });
 
 test("validates DevJam team and rejects 2025 batch members", () => {
@@ -211,4 +213,36 @@ test("the final submission needs a PPT link and a code link; the deployed link i
   const gitlabForTuring = validateFinal({ pptUrl: ppt, repoUrl: "https://gitlab.com/a/b" }, "turing");
   assert.ok("errors" in gitlabForTuring);
   assert.equal(gitlabForTuring.errors.repoUrl, dashboardPage.errors.repoUrlTuring);
+});
+
+test("GitHub usernames for DevJam", () => {
+  assert.equal(readGithub(" @Octo-Cat "), "Octo-Cat");
+  assert.equal(readGithub("https://github.com/octocat/"), "octocat");
+  assert.equal(readGithub("www.github.com/octocat"), "octocat");
+  for (const bad of ["", "-octo", "octo-", "oc--to", "octo_cat", "x".repeat(40), "github.com/a/b"]) assert.equal(readGithub(bad), null, bad);
+
+  const team = (members: object[]) =>
+    validateTeamInput({ event: "devjam", name: "Gits", stack: { tags: ["web"] }, members }, leader2026, [1]);
+  const ok = team([validMember(1), { ...validMember(2), github: "https://github.com/Someone" }]);
+  assert.ok("team" in ok, JSON.stringify(ok));
+  assert.equal(ok.team.members[1].github, "Someone");
+
+  const missing = team([validMember(1), { ...validMember(2), github: "" }]);
+  assert.ok("errors" in missing);
+  assert.equal(missing.errors["members.1.github"], dashboardPage.errors.github);
+
+  const twin = team([validMember(1), { ...validMember(2), github: "GH-USER-1" }]);
+  assert.ok("errors" in twin);
+  assert.equal(twin.errors["members.1.github"], dashboardPage.errors.repeatedGithub);
+
+  const codestart = validateTeamInput({ event: "codestart", name: "CF", members: [validMember(1)] }, leader2026, [1]);
+  assert.ok("team" in codestart && !("github" in codestart.team.members[0]));
+
+  const self = validateMemberSelfUpdate({ personalEmail: "me@example.com", phone: "9876543210", github: "bad_name" }, "m2.20260002@mnnit.ac.in", "devjam");
+  assert.ok("errors" in self);
+  assert.equal(self.errors.github, dashboardPage.errors.githubForm);
+
+  const prev = { name: "A", personalEmail: "a@x.com", phone: "9876543210", github: "Octo", verified: true };
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "octo" }, "devjam", "confirmed"), true);
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "other" }, "devjam", "confirmed"), false);
 });

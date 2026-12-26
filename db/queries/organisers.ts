@@ -18,6 +18,7 @@ export type Member = {
   phone: string;
   year: number;
   codeforces?: string | null;
+  github?: string | null;
   verified?: boolean;
   declined?: boolean;
 };
@@ -75,13 +76,14 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
         }
       : {}),
     registered: indiaTime(team.createdAt).slice(0, 16),
-    members: team.members.map(({ name, collegeEmail, personalEmail, phone, year, codeforces, verified, declined }) => ({
+    members: team.members.map(({ name, collegeEmail, personalEmail, phone, year, codeforces, github, verified, declined }) => ({
       name,
       collegeEmail,
       personalEmail,
       phone,
       year,
       codeforces,
+      github,
       verified: isMemberVerified({ verified, declined }, team.status),
       declined: declined ?? false,
     })),

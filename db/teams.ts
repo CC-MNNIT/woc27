@@ -32,6 +32,7 @@ export type MemberDTO = {
   phone: string;
   year: 1 | 2;
   codeforces?: string;
+  github?: string;
   verified: boolean;
   verifiedAt?: string;
   declined: boolean;
@@ -86,6 +87,7 @@ export function toTeamDTO(team: Team): TeamDTO {
     phone: m.phone,
     year: m.year as 1 | 2,
     ...(m.codeforces ? { codeforces: m.codeforces } : {}),
+    ...(m.github ? { github: m.github } : {}),
     verified: isMemberVerified(m, team.status),
     ...(m.verifiedAt ? { verifiedAt: new Date(m.verifiedAt).toISOString() } : {}),
     declined: m.declined ?? false,
@@ -468,6 +470,9 @@ export async function verifyPortalMember(
       ) {
         errors.codeforces = text.repeatedHandle;
       }
+      if (event === "devjam" && update.github && (other.github ?? "").toLowerCase() === update.github.toLowerCase()) {
+        errors.github = text.repeatedGithub;
+      }
     });
     if (Object.keys(errors).length > 0) {
       if (acquiredSlot) await Signup.deleteMany({ request });
@@ -499,6 +504,7 @@ export async function verifyPortalMember(
             personalEmail: update.personalEmail,
             phone: update.phone,
             ...(event === "codestart" ? { codeforces: update.codeforces } : {}),
+            ...(event === "devjam" ? { github: update.github } : {}),
             verified: true,
             verifiedAt: now,
             declined: false,

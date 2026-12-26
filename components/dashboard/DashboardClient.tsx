@@ -281,6 +281,11 @@ export default function DashboardClient({
                                       {teamText.codeforcesLabel}: {member.codeforces}
                                     </span>
                                   )}
+                                  {member.github && (
+                                    <span>
+                                      {teamText.githubLabel}: {member.github}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                               <span

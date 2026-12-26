@@ -61,7 +61,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Event | Who can join | Team size | Extra question in the form | Room |
 |---|---|---|---|---|
-| **DevJam** | 1st year only | 2 to 4 | None | Workshop |
+| **DevJam** | 1st year only | 2 to 4 | GitHub username for each member | Workshop |
 | **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
 | **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
 
@@ -113,7 +113,7 @@ The registration, development and final evaluation dates come from the calendar 
 | With "reduce motion" on, the letter is skipped too | The finished castle shows straight away |
 | Nobody can be in two teams for one event: kept by a separate `signups` collection, one record per person per event | Azure Cosmos DB ignores values inside arrays in unique indexes ([Microsoft's page](https://learn.microsoft.com/azure/cosmos-db/mongodb/indexing)) |
 | Team IDs start with `DJ`, `CS` or `TP`. Numbers go up but can skip | A number is lost when several teams ask for the same name at the same moment |
-| Inside a team, the emails, WhatsApp numbers and Codeforces handles must all be different | The rule "no repeats inside a team", field by field |
+| Inside a team, the emails, WhatsApp numbers, Codeforces handles and GitHub usernames must all be different | The rule "no repeats inside a team", field by field |
 | Submitting: 10 tries in 10 minutes for one leader, 300 for one internet address | Stops spam, but lets a whole hostel share an address |
 | On a laptop, scrolling flies in through the workshop's window, climbs to the hall and the library, and flies out once through the tower window. Scrolling up plays it backwards | It matches the painting: the library is in the highest tower. The arrows, the menu and links such as `/#devjam` land in the open room. Phones, reduced motion and browsers without scroll animations get the rooms one below the other |
 | A room's parchment moves as the nearest layer: it leaves first and arrives last | It gives the climb depth |
@@ -158,3 +158,4 @@ The registration, development and final evaluation dates come from the calendar 
 | DevJam teams tick their stack (Web, App, AI/ML, Blockchain, Game, Other) and may name their tools | Lets organisers filter teams and match mentors |
 | Mentors (CC members) are added on `/organisers` with their WhatsApp number, the events they mentor (DevJam, Turing's Playground; never CodeStart) and the stacks they know. "Deal mentors" gives every confirmed team without one a mentor: only mentors of its event, DevJam teams preferring a shared stack, then the mentor with the fewest teams. Organisers can change any team's mentor by hand, and dealing again keeps those. Teams see their mentor's name and WhatsApp on `/dashboard` as soon as one is set | CodeStart is a 5-hour Codeforces contest, so it has no mentors. Hand picks stick so a reshuffle never undoes a decision |
 | Admins can open `/organisers` with "Sign in with Google" if their email is on the Admins list (edited in the Admins tab). Any Google account works, not only @mnnit.ac.in. The organiser password still works | Organisers include seniors and people using personal Gmail; the password stays as a fallback and to add the first admins |
+| Every DevJam member gives a GitHub username (a pasted `@name` or profile link is turned into the username). It must be unique inside the team, is shown on the team card and `/organisers`, and is in the downloads | DevJam projects live on GitHub, so organisers and mentors can find each member's work |
