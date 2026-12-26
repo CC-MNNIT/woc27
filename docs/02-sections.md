@@ -68,8 +68,8 @@ An old map of the castle grounds. Ink footprints walk from one stop to the next 
 2. CodeStart contest, 13 Jan, 8 PM
 3. Development period starts, 14 Jan, 9 AM
 4. Mentors announced, 17 Jan
-5. Mid evaluation, 19 Jan
-6. Final evaluation, 24 and 25 Jan
+5. Mid evaluation, 18 Jan
+6. Final presentations, 25 and 26 Jan
 
 "Registration closes, 13 Jan, 5 PM" is written along the path before stop 2. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
 

@@ -19,6 +19,6 @@ export const timeline: TimelineStop[] = [
   { date: "2027-01-13T20:00", when: "13 January, 8 PM", title: "CodeStart contest" },
   { date: "2027-01-14T09:00", when: "14 January, 9 AM", title: "Development period starts" },
   { date: "2027-01-17", when: "17 January", title: "Mentors announced" },
-  { date: "2027-01-19", when: "19 January", title: "Mid evaluation" },
-  { date: "2027-01-24", when: "24 and 25 January, on campus", title: "Final evaluation" },
+  { date: "2027-01-18", when: "18 January", title: "Mid evaluation" },
+  { date: "2027-01-25", when: "25 and 26 January, on campus", title: "Final presentations" },
 ];
