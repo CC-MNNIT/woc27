@@ -56,6 +56,35 @@ export function light({ c, box }, dark, lamps) {
   c.restore();
 }
 
+/** The picture with its lamp out lies over the lit one. Ink goes under its soft edges, or the lit stone would shine through them. */
+export function dim(picture) {
+  const ink = canvas(picture.width, picture.height);
+  const i = ink.getContext("2d");
+  i.drawImage(picture, 0, 0);
+  i.globalCompositeOperation = "source-in";
+  i.fillStyle = "#0d0c15";
+  i.fillRect(0, 0, ink.width, ink.height);
+  const c = picture.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-over";
+  for (let k = 0; k < 3; k++) c.drawImage(ink, 0, 0);
+  return picture;
+}
+
+/** A round piece of a picture that covers `whole`: `box` of it, solid in the middle and gone at its rim from `hold` (0 to 1) on. */
+export function spot(picture, scale, whole, [x, y, w, h], hold) {
+  const out = canvas(w * scale, h * scale);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  c.drawImage(picture, whole[0] - x, whole[1] - y, whole[2], whole[3]);
+  c.globalCompositeOperation = "destination-in";
+  const g = c.createRadialGradient(w / 2, h / 2, (w / 2) * hold, w / 2, h / 2, w / 2);
+  for (const [t, a] of [[0, 1], [0.25, 0.84], [0.5, 0.5], [0.75, 0.16], [1, 0]]) g.addColorStop(t, `rgba(0,0,0,${a})`);
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+  return out;
+}
+
 /** Clears a shape out of both the paint and the ink. */
 export function cut(L, path) {
   for (const c of [L.C, L.I]) {
