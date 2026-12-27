@@ -2,6 +2,7 @@
 // ?only=stair paints one. To save: run `node art/serve.mjs`, open /people/?save, then run `node art/people/shrink.mjs`.
 
 import { paintCloth } from "./cloth.js";
+import * as door from "./door.js";
 import * as frames from "./frames.js";
 import * as stair from "./stair.js";
 import * as wall from "./wall.js";
@@ -13,20 +14,24 @@ const list = {
   "people-frame-3": [frames.paintFrame(2), 1.2, 70],
   "people-frame-4": [frames.paintFrame(3), 1.2, 70],
   "people-frame-5": [frames.paintFrame(4), 1.2, 70],
-  "people-dark-1": [frames.paintDark(0), 0.9, 60],
-  "people-dark-2": [frames.paintDark(1), 0.9, 60],
-  "people-dark-3": [frames.paintDark(2), 0.9, 60],
-  "people-dark-4": [frames.paintDark(3), 0.9, 60],
-  "people-dark-5": [frames.paintDark(4), 0.9, 60],
-  "people-wall": [wall.paintWall, 0.9, 62],
+  "people-wall": [wall.paintWall, 1.3, 55],
   "people-stair": [stair.paintStair, 1.4, 70],
   "people-floor": [stair.paintFloor, 1.4, 70],
   "people-ground": [stair.paintGround, 1.4, 68],
-  "people-door": [stair.paintDoor, 1.4, 72],
+  "people-rail": [stair.paintRail, 1.5, 70],
+  "people-newel": [stair.paintNewel, 1.7, 74],
+  "people-street": [door.paintStreet, 1.5, 66],
+  "people-street-lamp": [door.paintLamp, 1.5, 68],
+  "people-street-windows": [door.paintWindows, 1.5, 70],
+  "people-leaf": [door.paintLeaf, 1.7, 70],
+  "people-crack": [door.paintCrack, 1.1, 50],
+  "people-arch": [door.paintArch, 1.6, 70],
+  "people-spill": [door.paintSpill, 0.8, 60],
   "people-staff": [wall.paintStaff, 1.5, 72],
   "people-lantern": [wall.paintHandLantern, 1.5, 74],
-  "people-sconce": [wall.paintSconce(false), 1.6, 70],
-  "people-sconce-lit": [wall.paintSconce(true), 1.6, 74],
+  "people-sconce": [wall.paintSconce, 1.6, 74],
+  "people-plate": [wall.paintPlate, 1.6, 72],
+  "people-dark": [wall.paintDark, 0.34, 50],
   "people-candle": [wall.paintCandle, 1, 70],
   "people-glaze": [wall.paintGlaze, 0.8, 60],
   "speaker-lantern": [wall.paintLantern, 1.2, 74],
