@@ -95,6 +95,7 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
             {art("people-arch", "team-arch")}
             <div className="team-leaf">{art("people-leaf")}</div>
           </div>
+          <div className="team-gleam">{art("people-crack")}</div>
           <div className="team-stair">
             <div className="team-treads">{pieces(TREADS)}</div>
             <div className="team-ground" />
@@ -105,7 +106,6 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
             {pieces(RAILS)}
             {art("people-newel", "team-newel")}
           </div>
-          <div className="team-gleam">{art("people-crack")}</div>
         </div>
         <TeamWalk />
       </div>

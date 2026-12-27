@@ -81,6 +81,7 @@ export default function TeamWalk() {
       leave(now);
       night.style.opacity = String(now.night * (1 - now.gone));
       section.toggleAttribute("data-gone", now.gone > 0);
+      section.toggleAttribute("data-clear", now.dark.opacity === 0);
       dark.current!.style.transform = `translate(${(now.dark.x - NOSE) * u}px, ${(now.dark.x * 0.56 - RISE) * u}px) scale(4)`;
       dark.current!.style.opacity = String(now.dark.opacity);
     };
@@ -88,6 +89,7 @@ export default function TeamWalk() {
     const clear = () => {
       moving.forEach((part) => (part.style.transform = part.style.opacity = ""));
       section.removeAttribute("data-gone");
+      section.removeAttribute("data-clear");
     };
     // The light in the street waits unseen until the door is open. By then it must be there, and ready to be shown.
     const ready = (part: HTMLElement) =>
