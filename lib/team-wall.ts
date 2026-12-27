@@ -54,20 +54,22 @@ const apart = (a: Box, b: Box, gap: number) => a[2] + gap <= b[0] || b[2] + gap 
 
 const candlesFor = (people: number) => CANDLES.slice(0, people > CROWD ? 2 : 4);
 
-function onWall([left, top, right, bottom]: Box) {
+// People hang above the stair: a portrait under it looks like it was put in the cellar. Only a team too big for that uses the space below.
+// Small pictures may always go below.
+function onWall([left, top, right, bottom]: Box, person: boolean) {
   if (left < 24 || right > WALL.w - 18 || top < 96 || bottom > FLOOR - 26) return false;
   const above = left > FOOT || bottom <= stair(left) - 122;
   const below = right < FOOT && top >= stair(right) + 104;
-  return above || below;
+  return above || (below && !person);
 }
 
-function place(w: number, plate: Plate, boxes: Box[], gap: number, [midX, midY, steep]: Start = STARTS[0]) {
+function place(w: number, plate: Plate, boxes: Box[], gap: number, [midX, midY, steep]: Start = STARTS[0], person = false) {
   let best: { x: number; y: number; box: Box; far: number } | null = null;
   for (let y = 60; y < FLOOR; y += STEP) {
     for (let x = 0; x < WALL.w; x += STEP) {
       const box = boxOf(x, y, w, plate);
       const far = Math.hypot((box[0] + box[2]) / 2 - midX, ((box[1] + box[3]) / 2 - midY) * steep);
-      if ((!best || far < best.far) && onWall(box) && boxes.every((other) => apart(box, other, gap))) best = { x, y, box, far };
+      if ((!best || far < best.far) && onWall(box, person) && boxes.every((other) => apart(box, other, gap))) best = { x, y, box, far };
     }
   }
   return best;
@@ -104,7 +106,7 @@ function nextFrame(x: number, y: number, w: number, hung: (Hung & { i?: number }
 const along = (a: Hung, b: Hung) => a.x + a.y * FALL - b.x - b.y * FALL; // the way the light goes
 
 /** A place for everybody, or null if they don't fit at this size. */
-function tryAt(size: number, names: string[], start: Start) {
+function tryAt(size: number, names: string[], start: Start, below: boolean) {
   const nearCount = Math.ceil(names.length / 2);
   const sizes = names.map((name, i) => {
     const w = Math.round(size * (i < nearCount ? NEAR[i % NEAR.length] : FAR[(i - nearCount) % FAR.length]));
@@ -113,7 +115,7 @@ function tryAt(size: number, names: string[], start: Start) {
   const boxes = [TITLE, ...DOOR, POST, MAN_STANDS, ...candlesFor(names.length).map(candleBox)];
   const hung: (Place & { near: boolean })[] = [];
   for (const { i, w, near, plate } of sizes.toSorted((a, b) => b.w - a.w)) {
-    const spot = place(w, plate, boxes, GAP, start);
+    const spot = place(w, plate, boxes, GAP, start, !below);
     if (!spot) return null;
     boxes.push(spot.box);
     hung.push({ i, x: spot.x, y: spot.y, w, near, frame: nextFrame(spot.x, spot.y, w, hung, i) });
@@ -131,7 +133,9 @@ const STILLS = ["map-owlery", "map-oak", "map-mill", "map-clock", "map-stones", 
  */
 export function hang(names: string[]) {
   let tried: ReturnType<typeof tryAt> = null;
-  for (let size = Math.min(LARGEST, 660 / Math.sqrt(names.length)); !tried && size > 60; size *= 0.98) for (const start of STARTS) tried ??= tryAt(size, names, start);
+  for (const below of [false, true]) {
+    for (let size = Math.min(LARGEST, 660 / Math.sqrt(names.length)); !tried && size > 60; size *= 0.98) for (const start of STARTS) tried ??= tryAt(size, names, start, below);
+  }
   if (!tried) throw new Error(`${names.length} people don't fit on the wall. See lib/team-wall.ts`);
   const { boxes, hung } = tried;
   const stills: Still[] = [];
