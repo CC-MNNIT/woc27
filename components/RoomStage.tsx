@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { rooms } from "@/content/events";
 import type { EventId } from "@/content/types";
+import { getBookReady } from "@/lib/scene/book/ready";
 import { comeFromLibrary, HAS_ROOM } from "@/lib/scene/book/when";
 import { calm, flyOut, flyToBook } from "@/lib/scene/fly";
 import { boxOnScreen } from "@/lib/scene/rooms/camera";
@@ -44,6 +45,7 @@ export default function RoomStage({ id }: { id: EventId }) {
       const scene = new RoomScene(id, painted, across);
       look = scene.look.bind(scene);
       await stage.open(scene, box);
+      if (place && !closed) getBookReady();
     };
     let sizes = new ResizeObserver(() => {});
     // The finished picture stays under the canvas, so the page still works if this fails.
@@ -87,7 +89,7 @@ export default function RoomStage({ id }: { id: EventId }) {
   const readBook = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || !matchMedia(HAS_ROOM).matches || !stage.available()) return;
     event.preventDefault();
-    void import("@/lib/scene/book/scene").catch(() => {}); // a head start: it downloads while we move
+    getBookReady(); // a head start, if they were too quick for the one above
     void flyToBook(host.current!.closest<HTMLElement>(".room-view")!, event.currentTarget, () => {
       const there = comeFromLibrary();
       router.push(rooms.book.href);
@@ -99,7 +101,7 @@ export default function RoomStage({ id }: { id: EventId }) {
     <>
       <div ref={host} className="room-canvas" />
       {spot && (
-        <Link className="room-spot" href={rooms.book.href} aria-label={rooms.book.label} style={spot} onClick={readBook}>
+        <Link className="room-spot" href={rooms.book.href} prefetch={true} aria-label={rooms.book.label} style={spot} onClick={readBook}>
           <span>{rooms.book.label}</span>
         </Link>
       )}

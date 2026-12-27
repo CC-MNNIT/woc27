@@ -30,7 +30,7 @@ export const STAND = [0, 0.93, 0.1] as const;
 export const AWAY = [0, 0.5, -0.866] as const;
 
 /** Seconds */
-export const TIMES = { lift: 0.8, drop: 0.55, near: 1.15, swirl: 3.1, away: 0.7 } as const;
+export const TIMES = { lift: 0.8, drop: 0.55, near: 0.75, swirl: 1.6, away: 0.7 } as const;
 
 export const clamp = (x: number, low = 0, high = 1) => Math.min(high, Math.max(low, x));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
