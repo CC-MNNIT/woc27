@@ -5,7 +5,7 @@ import { hatch, mix, pen, puddle, quad, stones, TAU, trace, wash } from "../cast
 import { lantern } from "../people/wall.js";
 import { ring } from "../people/frames.js";
 import { burn } from "./floor.js";
-import { cut, finish, light, loop, shadow, sheet, stone, STONES } from "./tools.js";
+import { cut, dim, finish, light, loop, shadow, sheet, stone, STONES } from "./tools.js";
 
 export const TOWER = { box: [0, 0, 1920, 1220], top: 110, foot: 1110, well: [930, 0, 620, 1220] };
 
@@ -104,7 +104,7 @@ function paintOwl(L, x, y) {
   pen(L, [p(7, 0), p(8, 5)], 2.2, { passes: 1 });
 }
 
-export function paintTower(scale) {
+export function paintTower(scale, lit = true) {
   const L = sheet(scale, 401, TOWER.box);
   const { C, R } = L;
   C.fillStyle = "#262637";
@@ -207,7 +207,7 @@ export function paintTower(scale) {
 
   const done = finish(L, scale);
   light(done, "#3f4668", [
-    [MID - 30, 560, 700, "#ffba78", 0.95, 1.15],
+    ...(lit ? [[MID - 30, 560, 700, "#ffba78", 0.95, 1.15]] : []),
     [356, 560, 420, "#a9c0ee", 0.62, 1.1],
     [700, 830, 430, "#a9c0ee", 0.66, 1.1],
     [1700, 680, 340, "#a9c0ee", 0.5, 1.2],
@@ -222,7 +222,7 @@ export function paintTower(scale) {
   c.fillStyle = g;
   c.fillRect(...TOWER.box);
   c.restore();
-  return done.out;
+  return lit ? done.out : dim(done.out);
 }
 
 // ---- the stair itself ----------------------------------------------------------------------------
@@ -235,7 +235,13 @@ const LEAN = 0.3;
 const STEP = TAU / PER_TURN;
 const LAMP = [1118, 604, 1.15];
 
-export function paintSpiral(scale) {
+/** The lamplighter walks behind the column and behind the steps on our side of it, once he is higher than the lamp. */
+export const BEFORE = [[[MID - PILLAR, 0], [MID + PILLAR, 0], [MID + PILLAR, 560], [MID - PILLAR, 560]]];
+
+/** As on the floor below: it lies over the dark stair when the flame catches. */
+export const FLAME = { box: [1008, 457, 220, 220] };
+
+export function paintSpiral(scale, lit = true) {
   const L = sheet(scale, 409, TOWER.well);
   const { C, R } = L;
   const [wx, , ww, wh] = TOWER.well;
@@ -272,6 +278,7 @@ export function paintSpiral(scale) {
     } else {
       wash(L, belly.map(([x, y]) => [x, y + 30]), "#3c3949", { blots: 2 });
       const end = [...curve(a, REACH, h), on(a + STEP, REACH, h - 30), ...curve(a, REACH, h - RISE - 30).reverse()];
+      if (k > 20) BEFORE.push(end, [on(a, PILLAR, h), ...curve(a, REACH + 6, h), on(a + STEP, PILLAR, h)]);
       wash(L, end, tone, { blots: 3, lit: 0.1, dark: 0.12 });
       pen(L, loop(end), 1.8, { wob: 0.4 });
     }
@@ -308,17 +315,16 @@ export function paintSpiral(scale) {
     const top = y - 92 * s - 9;
     pen(L, [[MID - PILLAR + 4, top + 26], ...quad([MID - PILLAR + 4, top + 26], [x + 46, top - 30], [x, top - 6], 12)], 5, { gap: 0, wob: 0.3 });
     pen(L, loop(ring(x, top + 1, 5, 9, 12)), 2, { passes: 1, gap: 0 });
-    flame = lantern(L, x, y, s);
+    flame = lantern(L, x, y, s, lit);
   }
 
   const done = finish(L, scale);
   light(done, "#363a58", [
-    [...flame, 560, "#ffb870", 1.05],
-    [...flame, 210, "#ffcf8c", 0.6],
+    ...(lit ? [[...flame, 560, "#ffb870", 1.05], [...flame, 210, "#ffcf8c", 0.6]] : [[...flame, 540, "#6478ac", 0.3]]),
     [1420, 1120, 420, "#8aa0d4", 0.3],
     [1376, 790, 190, "#a9c0ee", 0.6],
     [1300, 40, 420, "#e0a068", 0.4],
   ]);
-  burn(done.c, flame, LAMP[2]);
-  return done.out;
+  if (lit) burn(done.c, flame, LAMP[2]);
+  return lit ? done.out : dim(done.out);
 }

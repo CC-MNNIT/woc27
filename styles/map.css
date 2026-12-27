@@ -85,6 +85,19 @@
   translate: -50% -72%;
 }
 
+/* His feet are at 33% of the picture's width. --apart is how far he stands from the lantern on the wide map. */
+.map-prints > .map-man {
+  --apart: 0px;
+  z-index: 1; /* in front of the buildings */
+  width: 7.8cqw;
+  aspect-ratio: 136 / 248;
+  margin: 0 0 0 calc(var(--apart) * -1);
+  background-image: url("/art/map-man.webp");
+  translate: -33% -97%;
+}
+
+.map-prints > .map-man[data-left] { margin-left: var(--apart); translate: -67% -97%; scale: -1 1; }
+
 .map-prints > :is(i, b) { transition: opacity 0.2s; }
 .map-prints > [data-off] { opacity: 0; }
 .map-pen { position: absolute; }
@@ -116,6 +129,7 @@
 
   .map-prints > i { width: 0.6cqw; }
   .map-prints > b { width: 1.9cqw; }
+  .map-prints > .map-man { --apart: 1.7cqw; width: 3.1cqw; margin-top: 0.4cqw; }
   .map-prints-wide { display: block; }
   .map-prints-tall { display: none; }
 }

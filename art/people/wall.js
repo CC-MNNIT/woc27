@@ -1,5 +1,5 @@
-// The wall itself, and the lights: the visitor's lantern, the candles beside the portraits, and the candle that stands in
-// for a missing photo.
+// The wall itself, and the lights: the lantern in front of the speaker, the candles between the portraits, the candle that stands in
+// for a missing photo, and the dark that leaves the team's wall.
 
 import { canvas, hatch, layer, pen, puddle, quad, rgba, rng, trace, wash } from "../castle/tools.js";
 import { paintLayer, pass } from "../castle/watercolour.js";
@@ -97,15 +97,16 @@ export function shine(c, x, y, r, a) {
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** An iron lantern standing at (x, y), y being its foot. Returns the middle of the flame. */
-export function lantern(L, x, y, s) {
+/** An iron lantern standing at (x, y), y being its foot. Returns the middle of the flame. Unlit, it takes the same strokes. */
+export function lantern(L, x, y, s, lit = true) {
+  const [glass, glow, heart] = lit ? ["#e9a04a", CANDLE, "#fff0c4"] : ["#46506a", "#5d6a86", "#39415a"];
   const p = (u, v) => [x + u * s, y + v * s];
   const pane = [p(-17, -12), p(-20, -56), p(20, -57), p(17, -12)];
-  L.C.fillStyle = "#e9a04a";
+  L.C.fillStyle = glass;
   trace(L.C, pane);
   L.C.fill();
-  puddle(L, ...p(0, -32), 15 * s, 19 * s, CANDLE, 0.9, 7);
-  puddle(L, ...p(0, -30), 7 * s, 12 * s, "#fff0c4", 1, 7);
+  puddle(L, ...p(0, -32), 15 * s, 19 * s, glow, 0.9, 7);
+  puddle(L, ...p(0, -30), 7 * s, 12 * s, heart, 1, 7);
   for (const part of [
     [p(-23, 0), p(-19, -13), p(19, -13), p(23, 0)],
     [p(-26, -54), p(-12, -74), p(12, -75), p(26, -56)],
@@ -153,7 +154,7 @@ export function paintLantern(scale) {
   return out;
 }
 
-// ---- the lantern the visitor carries, on a crooked staff. Two pictures, so the lantern can swing ----
+// ---- the lantern that finds the speaker, on a crooked staff. Two pictures, so the lantern can swing ----
 
 const WOOD = "#8a6448";
 
@@ -210,9 +211,9 @@ export function paintHandLantern(scale) {
   return out;
 }
 
-// ---- the small candle beside every portrait. The lantern lights it on the way past --------------------
+// ---- the candles between the portraits --------------------
 
-export const paintSconce = (lit) => (scale) => {
+export function paintSconce(scale) {
   const L = layer(Math.max(1.8, scale), 67);
   const { C } = L;
   const [w, h] = [80, 170];
@@ -226,33 +227,61 @@ export const paintSconce = (lit) => (scale) => {
   arm.forEach((p, i) => (i ? C.lineTo(...p) : C.moveTo(...p)));
   C.stroke();
   const candle = [[33, 104], [33, 62], [36, 58], [44, 58], [47, 62], [47, 104]];
-  wash(L, candle, lit ? "#e2cb9c" : "#a99c90", { blots: 2, warm: 0.9, lit: 0.2, dark: 0.4 });
+  wash(L, candle, "#e2cb9c", { blots: 2, warm: 0.9, lit: 0.2, dark: 0.4 });
   pen(L, loop(candle), 1.6, { wob: 0.4 });
   pen(L, [[37, 60], [36, 80]], 1, { passes: 1 });
   const dish = [...quad([20, 104], [40, 112], [60, 103], 10), ...quad([54, 114], [40, 121], [26, 115], 8)];
   wash(L, dish, "#6e5b44", { blots: 2, lit: 0.6, warm: 0.7 });
   pen(L, loop(dish), 1.7, { wob: 0.4 });
   pen(L, [[40, 58], [40.6, 49]], 2.1, { passes: 1, wob: 0.1, gap: 0 });
-  if (lit) {
-    puddle(L, 40, 38, 15, 20, "#d8913f", 0.4, 7);
-    const flame = [...quad([34, 45], [31, 30], [41, 12], 10), ...quad([41, 12], [51, 32], [46, 46], 10), ...quad([46, 46], [40, 52], [34, 45], 6)];
-    C.fillStyle = CANDLE;
-    trace(C, flame);
-    C.fill();
-    puddle(L, 40, 40, 4, 8, "#fff3cf", 1, 6);
-    pen(L, loop(flame), 1.1, { passes: 1, a: 0.6 });
-  }
+  puddle(L, 40, 38, 15, 20, "#d8913f", 0.4, 7);
+  const flame = [...quad([34, 45], [31, 30], [41, 12], 10), ...quad([41, 12], [51, 32], [46, 46], 10), ...quad([46, 46], [40, 52], [34, 45], 6)];
+  C.fillStyle = CANDLE;
+  trace(C, flame);
+  C.fill();
+  puddle(L, 40, 40, 4, 8, "#fff3cf", 1, 6);
+  pen(L, loop(flame), 1.1, { passes: 1, a: 0.6 });
   const painted = lift(paintLayer(L, scale, { edge: 1.2, loose: 0.35 }, { view: [0, 0, w, h], grain: 0.6 }), scale, 6, 5);
   const out = canvas(painted.width, painted.height);
   const c = out.getContext("2d");
   c.scale(scale, scale);
   c.drawImage(painted, 0, 0, w, h);
-  if (lit) {
-    c.globalCompositeOperation = "source-atop";
-    shine(c, 40, 42, 90, 0.5);
-  }
+  c.globalCompositeOperation = "source-atop";
+  shine(c, 40, 42, 90, 0.5);
   return out;
-};
+}
+
+// ---- the brass plate with a name. The page stretches it to fit the name ------------------------------
+
+export function paintPlate(scale) {
+  const L = layer(Math.max(2, scale), 73);
+  const [w, h] = [240, 64];
+  const q = [[7, 8], [w - 6, 6], [w - 8, h - 8], [6, h - 6]];
+  wash(L, q, "#b89c69", { blots: 9, warm: 0.7, lit: 0.3, dark: 0.16, size: 1.2 });
+  pen(L, loop(q), 2.1, { wob: 0.6, gap: 0.01 });
+  const e = [[12, 13], [w - 11, 11], [w - 13, h - 13], [11, h - 11]];
+  pen(L, loop(e), 0.9, { passes: 1, a: 0.6, wob: 0.4 });
+  return lift(paintLayer(L, scale, { edge: 0.9, loose: 0.3 }, { view: [0, 0, w, h], grain: 0.7 }), scale, 4, 3);
+}
+
+// ---- the dark over the team's wall. It slides away down the stair: a tongue of light runs ahead along the steps, and the wall
+// follows. It is one big soft picture, so it can be small. The box is in units of the team's wall: styles/people.css ---------------
+
+export const DARK = [-1050, -1200, 2940, 2340];
+const LEAVE = `
+void main(){
+  vec2 p=P-vec2(-60., 368.); vec2 along=vec2(.8725,.4886);
+  float s=dot(p,along), t=dot(p,vec2(-along.y,along.x))+30.;
+  float wet=(fbm(p*.0042)-.5)*230.+(fbm(p*.016+5.)-.5)*60.;
+  float behind=430.*(1.-exp(-t*t/26000.));
+  float d=s+behind+wet;
+  float a=smoothstep(-250.,10.,d)*.55+smoothstep(-120.,240.,d)*.33;
+  // the edge of the light is warm, the way a flame is before it is near
+  float warm=exp(-pow((d+150.)/130.,2.))*.17;
+  vec3 col=vec3(.043,.039,.078)*a+vec3(.89,.55,.27)*warm*(1.-a);
+  o=vec4(col, a+warm*(1.-a));
+}`;
+export const paintDark = (scale) => pass(LEAVE, scale, {}, {}, { view: DARK });
 
 // ---- the candle that stands in for a missing photo ----------------------------------------------
 

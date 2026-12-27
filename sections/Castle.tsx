@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CastleStage from "@/components/CastleStage";
+import Dated from "@/components/Dated";
 import InlineScript from "@/components/InlineScript";
 import { castle } from "@/content/castle";
 import { letter } from "@/content/letter";
@@ -31,7 +32,9 @@ export default function Castle() {
               {letter.lines.map((line) => (
                 <p key={line}>{line}</p>
               ))}
-              <p className="letter-facts">{letter.facts}</p>
+              <p className="letter-facts">
+                <Dated text={letter.facts} />
+              </p>
             </>
           }
         />
@@ -41,7 +44,7 @@ export default function Castle() {
           </h1>
           <p className="story">{castle.tagline}</p>
           <p>
-            {castle.dates}
+            <Dated text={castle.dates} />
             <br />
             {castle.place}
           </p>

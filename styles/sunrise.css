@@ -110,7 +110,31 @@
   pointer-events: none;
 }
 
-.site-footer > div {
+/* The lamplighter on his bench, on the left shore and lower than the table with the book. There is no room for him on a phone. */
+.shore-rest { display: none; }
+
+@media (min-width: 64rem) {
+  .sunrise .shore-rest {
+    display: block;
+    position: absolute;
+    left: 1.6vw;
+    bottom: 1.9vw;
+    width: 17.5vw;
+    aspect-ratio: 404 / 270;
+    pointer-events: none;
+  }
+
+  .shore-rest img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .shore-tail { transform-origin: 22.8% 67%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shore-tail { animation: tail-sways 3.4s ease-in-out infinite alternate; }
+}
+
+@keyframes tail-sways { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+
+.site-footer > div:not(.shore-rest) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -130,7 +154,7 @@
   /* As tall as the phone needs, with the castle and the sun in the middle */
   .dawn { --risen: 9rem; inset: 0 auto auto 68%; height: 34rem; translate: -68%; }
   .dawn-note { left: 61%; top: 72.6%; }
-  .site-footer > div { flex-direction: column; }
+  .site-footer > div:not(.shore-rest) { flex-direction: column; }
 }
 
 @supports (animation-timeline: view()) {

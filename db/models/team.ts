@@ -10,7 +10,7 @@ const memberSchema = new Schema(
     phone: { type: String, required: true }, // 10 digits, no prefix
     year: { type: Number, enum: [1, 2], required: true },
     codeforces: String, // CodeStart only
-    github: String, // DevJam only
+    github: String, // the username from their profile link; DevJam and Turing's Playground only
     verified: { type: Boolean, default: false }, // leader is auto-verified
     verifiedAt: Date,
     declined: { type: Boolean, default: false },

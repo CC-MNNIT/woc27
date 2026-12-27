@@ -58,7 +58,7 @@ At the bottom of the home page (`/#register`), as the castle's admission book.
 
 After submitting: a large **team ID**, such as `CS-014`, a note to take a screenshot, and the WhatsApp group link when we have one.
 
-If they came from a room, the event is already selected. If the chosen year can't join it, say so and let them pick again.
+A link such as `/?event=devjam#register` opens the form with that event already selected. If the chosen year can't join it, say so and let them pick again.
 
 ### Rules, checked in the browser and again on the server
 
@@ -74,7 +74,7 @@ If they came from a room, the event is already selected. If the chosen year can'
 | Members | No repeats inside a team. Nobody can be in two teams for the same event |
 | PS number | Must exist in `content/problems.ts` |
 | Codeforces handle | Letters, numbers, `_`, `-` and `.`, 3 to 24 characters |
-| Dates | The server rejects entries before opening and after 13 January 2027, 5:00 PM, India time |
+| Dates | The server rejects entries before opening and after 14 January 2027, 11:00 AM, India time |
 
 **Possible extra check, not decided:** the registration number seems to start with the joining year, so in January 2027 most 1st years would have `2026` and most 2nd years `2025`. If the club wants it, show organisers a warning when it doesn't match the chosen year. Don't block the student, because there can be exceptions.
 
@@ -83,7 +83,7 @@ If they came from a room, the event is already selected. If the chosen year can'
 - Errors appear next to the field in plain words, such as "Riya is already in a CodeStart team."
 - Keep what they typed in the browser tab, so opening the PS book and coming back loses nothing. Clear it after submitting.
 - Pressing Submit twice must not create two teams.
-- Registration is open until 13 January, 5 PM. After that, show that it has closed.
+- Registration is open until 14 January, 11 AM. After that, show that it has closed.
 - Say above the Submit button what the details are used for: running WOC, and contacting the team.
 
 ### Storage

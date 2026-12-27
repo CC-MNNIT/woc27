@@ -61,9 +61,9 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Event | Who can join | Team size | Extra question in the form | Room |
 |---|---|---|---|---|
-| **DevJam** | 1st year only | 2 to 4 | GitHub username for each member | Workshop |
+| **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub profile for each member | Workshop |
 | **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
-| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number, and GitHub profile for each member | Library |
 
 - CodeStart is a contest on Codeforces.
 - Only Turing's Playground has problem statements.
@@ -74,18 +74,22 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Date | What happens |
 |---|---|
-| Tue 12, 7:00 PM | Inaugural ceremony (online) |
-| Wed 13, 5:00 PM | Registration closes for all three events |
-| Wed 13, 8:00 PM | CodeStart contest |
-| Thu 14, 9:00 AM | Development period starts (DevJam and Turing's Playground) |
-| Sun 17 | Mentors announced |
-| Mon 18 | Mid evaluation (day 5 of development) |
-| Sun 24 | Development period ends (10 days) |
-| Mon 25 and Tue 26 | Final evaluation: presentations, on campus |
+| Sat 9, 11:00 PM | Registration opens |
+| Thu 14, 9:00 AM | Development period starts (Turing's Playground) |
+| Thu 14, 11:00 AM | Registration closes for all three events. Inauguration, on campus. DevJam's development period starts |
+| Sun 17 | CodeStart contest, time to be decided. Mentors announced |
+| Sun 17 and Mon 18 | DevJam mid evaluation, online |
+| Mon 18 | Turing's Playground mid evaluation |
+| Wed 20, 11:00 AM | DevJam's development period ends, and projects are submitted |
+| Wed 20 and Thu 21 | DevJam Level 1 final evaluation |
+| Fri 22 to Tue 26 | DevJam Round 2, with a briefing |
+| Sun 24 | Turing's Playground development period ends |
+| Mon 25 and Tue 26 | Turing's Playground final presentations, on campus |
+| Tue 26 and Wed 27 | DevJam presentation round for the top teams |
 
-The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan confirmed the 5 PM closing time. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
+Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 December. The dates of Turing's Playground are unchanged until its plan is ready. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
 
-**Everything launches together. Registration opens on 7 January; until then the book stays sealed.** The leaderboard launches in its "waiting" state.
+**Everything launches together. Registration opens on 9 January, 11 PM; until then the book stays sealed.** The leaderboard launches in its "waiting" state.
 
 ## Decisions
 
@@ -133,29 +137,41 @@ The registration, development and final evaluation dates come from the calendar 
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
 | On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| The lamplighter stands beside that lantern, where the footprints end | Agreed with Aryan, 27 December 2026 |
 | Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `content/timeline.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
-| On a laptop the team hangs along one long stair that moves sideways in step with normal scrolling. On phones each person has their own flight | Nothing takes over the scroll, so the keyboard works too |
-| A portrait is dark until the lantern reaches it. The lantern lights a small candle beside it, so it stays lit | The light has a reason to stay |
+| The team hangs on one crowded wall behind a stair. On a laptop the whole team is lit and in the window at once, then the view glides to a door that opens to the street, with the same scrolling for any team size. Phones get two frames in a row | Agreed with Aryan, 27 December 2026. Walking down past one portrait at a time took too long, and longer with every person |
+| The lamplighter of the sponsors' street comes down the team's stair with his flame, lights the wall and waits by the door. The scene glides after the page, and takes about 2 screens of scrolling in place of 1.5 | Agreed with Aryan on 27 December 2026: the wall felt laggy, because one notch of a mouse wheel opened the whole door. Both scenes now belong together |
+| He pushes the team's door open and goes out. On a laptop we follow him through the night into the sponsors' street, half a screen of scrolling more. On phones he comes in only at the door | Agreed with Aryan, 27 December 2026 |
+| In the sponsors' scene the light comes down from the castle: he walks down the hill and its lamps light as he passes, before he lights the street. At the end he walks away | Agreed with Aryan, 27 December 2026. Before, the hill lit last and he stood there at the end |
+| When the page is scrolled back, the lamplighter turns around and walks the other way, in every scene | Agreed with Aryan, 27 December 2026. Walking backwards looked wrong |
+| On the way back, a lamp between the rooms burns until his stick is at it again | Asked for by Aryan, 27 December 2026. The light went out before he reached it |
+| At the end of the page he rests on a bench on the left shore, with the cat and a laptop that shows the WOC sign | Agreed with Aryan, 27 December 2026, in place of a couple on a bench: his night's work is done, and no one else's characters are used |
+| Until the names are in, 16 empty frames hang on the wall | Asked for by Aryan on 27 December 2026 |
 | A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |
 | The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
 | Speaker, team and sponsors are never hidden. They show placeholders until their file in `content/` has an entry; how to add one is written above each list, and how to add a photo is in `content/team.ts` | Asked for by Aryan: the details come later, and then nobody has to touch the code |
-| Registration opens on 7 January (as the day starts in India) and closes on 13 January, 5 PM. Before and after, the book stays sealed and the server rejects entries | Decided on 26 December, after the dates changed. It reverses the same day's decision to open at once |
+| Registration opens on 9 January, 11 PM and closes on 14 January, 11 AM, India time. Before and after, the book stays sealed and the server rejects entries | Decided on 26 December, after the dates changed. It reverses the same day's decision to open at once. Aryan moved it from 7 to 13 January to these times on 27 December |
+| DevJam has a Round 2, and the site says so, but not what it is. Don't write it anywhere in this public repo before the briefing. The site says that a briefing will be conducted, without its date | Asked for by Aryan on 27 December: it is a surprise |
 | The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
 | The sky turns from night to sunrise as the form comes near | The form is where the night ends |
 | Every window of the castle at the top is always lit. The number of teams is not shown anywhere | Asked for by Aryan, in place of one window per team. The home page needs no database |
 | After registering, a great window of the hall lights in the castle by the form: the biggest for the first event, the next ones for a second and third. Only that browser remembers them | Asked for by Aryan: a small window was hard to notice. No team's details are sent to other visitors |
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
+| The lamps between the rooms are out at first, and are lit as the climb passes them. Scrolling back puts them out | Agreed with Aryan on 27 December 2026. Small and quick, so it is not a copy of the team's lantern or the lamplighter |
+| The lamplighter climbs the stairs between the rooms and lights those lamps himself. Laptops only, like the climb | Agreed with Aryan, 27 December 2026. One man now leads through the whole castle: up the stairs, over the map, down the team's stair and into the street |
+| A climb from room to room takes 1.9 windows of scrolling, not 1.45 | Asked for by Aryan, 27 December 2026: someone who scrolls fast must still see the lamplighter |
+| The rooms have no Register button. A dark red button turns the parchment over, and the details and rules are on its back | Agreed with Aryan on 27 December 2026. Register is always in the menu, and yellow stays for Register only. The front stays short |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 | All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
-| Student login uses direct Google OAuth 2.0 (PKCE + signed HTTP-only cookies, zero extra dependencies) and restricts access to verified `@mnnit.ac.in` emails whose registration number starts with `2025` (2nd year) or `2026` (1st year) | Ensures only eligible 1st and 2nd year MNNIT students can register, matching the organiser auth pattern |
+| Student login uses direct Google OAuth 2.0 (PKCE + signed HTTP-only cookies, zero extra dependencies) and restricts access to verified `@mnnit.ac.in` emails whose registration number starts with `2025` (2nd year) or `2026` (1st year). MCA is for first years only: any address that ends with 2026, `CA` or `MCA`, and a number is accepted for now, because the exact form of MCA emails is not confirmed (Aryan, 27 December 2026) | Ensures only eligible 1st and 2nd year MNNIT students can register, matching the organiser auth pattern |
 | Team management, member verification, and abstract submission live on `/dashboard` (linked from the menu and `/#register`) | Keeps the home page light and static while giving logged-in teams one focused workspace |
 | Leaders create and edit teams between the "Teams open" and "Teams close" dates set on `/organisers`. Teams stay `pending` until every teammate signs in and verifies (or declines); newly added/replaced members reset the team to `pending`. Solo CodeStart teams confirm automatically | Prevents registering someone without their consent and enforces 1st/2nd year eligibility for all members |
-| Confirmed `devjam` and `turing` teams send two things, leader only: the **abstract** (one Google Drive link; default window 13 Jan 5 PM to 15 Jan 11:59 PM) and the **final submission** (a PPT link, plus a deployed link if they have one; default window 24 Jan to 25 Jan 9 AM). Both can be changed until their window closes | The abstract comes before development starts; the final submission at its end. Links, because no file storage is configured |
-| All portal dates (teams open/close, abstract, final submission) are stored in the database and edited on `/organisers` under "Dates". Defaults live in `lib/teams/dates.ts` | Moving a deadline must not need a deploy. The marketing text on the home page (map, FAQ, letter) still names dates and is changed in `content/` |
+| Confirmed `devjam` and `turing` teams send two things, leader only: the **abstract** (one Google Drive link; default window for each event 14 Jan 11 AM to 15 Jan 11:59 PM) and the **final submission** (a PPT link, plus a deployed link if they have one; default windows: DevJam 20 Jan, 12 AM to 11 AM; Turing's Playground 24 Jan to 25 Jan 9 AM). Both can be changed until their window closes | The abstract comes before development starts; the final submission at its end. Links, because no file storage is configured |
+| Every date of the site is stored in the database and edited on `/organisers` under "Dates", in a section for all events and one each for CodeStart, DevJam and Turing's Playground. DevJam and Turing's Playground have their own abstract and final submission windows. The texts in `content/` name dates only through words such as `{closes}`. Defaults live in `lib/teams/dates.ts` | Asked for by Aryan, 27 December 2026: moving a date must not need a deploy, and the page must never say something else than the portal does. Without the database the site shows the defaults |
 | The final submission also needs a code link: GitHub for DevJam, GitHub or Kaggle for Turing's Playground | Judges read the code; Turing's Playground work often lives in Kaggle notebooks |
 | DevJam teams tick their stack (Web, App, AI/ML, Blockchain, Game, Other) and may name their tools | Lets organisers filter teams and match mentors |
 | Mentors (CC members) are added on `/organisers` with their WhatsApp number, the events they mentor (DevJam, Turing's Playground; never CodeStart) and the stacks they know. "Deal mentors" gives every confirmed team without one a mentor: only mentors of its event, DevJam teams preferring a shared stack, then the mentor with the fewest teams. Organisers can change any team's mentor by hand, and dealing again keeps those. Teams see their mentor's name and WhatsApp on `/dashboard` as soon as one is set | CodeStart is a 5-hour Codeforces contest, so it has no mentors. Hand picks stick so a reshuffle never undoes a decision |
 | Admins can open `/organisers` with "Sign in with Google" if their email is on the Admins list (edited in the Admins tab). Any Google account works, not only @mnnit.ac.in. An admin who uses the student sign-in and isn't a 1st or 2nd year is sent to `/organisers` instead of being turned away. The organiser password still works | Organisers include seniors and people using personal Gmail; the password stays as a fallback and to add the first admins |
-| Every DevJam member gives a GitHub username (a pasted `@name` or profile link is turned into the username). It must be unique inside the team, is shown on the team card and `/organisers`, and is in the downloads | DevJam projects live on GitHub, so organisers and mentors can find each member's work |
+| Every DevJam and Turing's Playground member gives their GitHub profile when registering; CodeStart members don't. They paste the profile link, or type the username, and the database keeps the username. It must be unique inside the team, is shown on the team card and `/organisers`, and is in the downloads as a full link | Turing's Playground added by Aryan on 27 December 2026. Projects live on GitHub, so organisers and mentors can find each member's work |

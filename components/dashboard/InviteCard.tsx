@@ -5,7 +5,7 @@ import { declineInviteAction, verifyMemberAction } from "@/app/actions/dashboard
 import { dashboardPage } from "@/content/dashboard";
 import { tip } from "./tip";
 import type { MemberDTO, TeamDTO } from "@/db/teams";
-import { type Errors, fill, validateMemberSelfUpdate } from "@/lib/teams/rules";
+import { asksGithub, type Errors, fill, validateMemberSelfUpdate } from "@/lib/teams/rules";
 
 type Props = {
   team: TeamDTO;
@@ -132,7 +132,7 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
             </div>
           )}
 
-          {team.event === "devjam" && (
+          {asksGithub(team.event) && (
             <div className="dash-field">
               <label htmlFor={`inv-gh-${team.teamId}`}>{fields.github}</label>
               <input

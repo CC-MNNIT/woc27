@@ -21,7 +21,7 @@
     }
 
     .rooms {
-      --climb: 145svh; /* scrolling from one room up to the next */
+      --climb: 190svh; /* scrolling from one room up to the next. The same as CLIMB in lib/climb.ts */
       --rest: 60svh; /* scrolling while a room holds still */
       --zoom: 170svh; /* out of the library's window */
 
@@ -151,8 +151,8 @@
       --far: calc(var(--lift) * 0.56 + var(--off) * var(--p)); /* what sticks out of the stone must be out of sight too */
     }
 
-    .climb-floor { --h: 1000; --off: 20; --well-x: 870; --well-y: 140; --well-w: 860; --well-h: 680; --back-x: 770; --back-w: 1060; }
-    .climb-tower { --h: 1220; --off: 50; --well-x: 1010; --well-y: 200; --well-w: 460; --well-h: 840; --back-x: 930; --back-w: 620; }
+    .climb-floor { --h: 1000; --off: 20; --well-x: 870; --well-y: 140; --well-w: 860; --well-h: 680; --back-x: 770; --back-w: 1060; --flame-x: 218; --flame-y: 242; --flame-w: 280; }
+    .climb-tower { --h: 1220; --off: 50; --well-x: 1010; --well-y: 200; --well-w: 460; --well-h: 840; --back-x: 930; --back-w: 620; --flame-x: 78; --flame-y: 457; --flame-w: 220; }
 
     .climb-well {
       position: absolute;
@@ -169,14 +169,47 @@
       top: calc(var(--well-y) * var(--p) * -1);
       width: calc(var(--back-w) * var(--p));
       height: calc(var(--h) * var(--p));
-      max-width: none;
       animation-name: climb-pass;
       animation-fill-mode: both;
       animation-range: contain 0% contain var(--in);
       --far: calc(var(--lift) * -0.055);
     }
 
-    .climb-front { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+    .climb img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+    /* The lamplighter lights the lamp on the way past, as it comes a third of the way down the window, and puts it out on the
+       way back: components/ClimbMan.tsx says how much is seen of each of these. Without him the lamp is lit. The lit pictures
+       lie at the bottom, so at the end nothing is left over them but the flame, which is a piece of them. The places of the
+       flame and the candle are the boxes in art/climb. */
+    .climb-dark,
+    .climb-candle { opacity: 0; }
+
+    .climb img.climb-candle {
+      inset: calc(168 * var(--p)) auto auto calc(118 * var(--p));
+      width: calc(600 * var(--p));
+      height: calc(600 * var(--p));
+    }
+
+    .climb img.climb-flame {
+      inset: calc(var(--flame-y) * var(--p)) auto auto calc(var(--flame-x) * var(--p));
+      width: calc(var(--flame-w) * var(--p));
+      height: calc(var(--flame-w) * var(--p));
+    }
+
+    /* The lamplighter, who lights it: components/ClimbMan.tsx. His feet are at the corner of this box. */
+    .climb-man { position: absolute; top: 0; left: 0; }
+    .climb-man-box { position: absolute; top: calc(-302 * var(--p)); left: calc(-66 * var(--p)); width: calc(200 * var(--p)); height: calc(328 * var(--p)); overflow: clip; }
+    .climb-man-light {
+      position: absolute;
+      top: calc(-560 * var(--p));
+      left: calc(-240 * var(--p));
+      width: calc(700 * var(--p));
+      height: calc(700 * var(--p));
+      background: radial-gradient(closest-side, rgb(255 196 112 / 0.34), rgb(245 176 92 / 0.16) 24%, rgb(236 154 78 / 0.06) 55%, transparent);
+    }
+    .climb .climb-man-box img { width: 800%; height: 700%; }
+    .room[data-around] :is(.climb-man, .climb-man-box, .climb-man-box img) { will-change: transform; }
+    .room[data-around] :is(.climb-dark, .climb-candle, .climb-flame, .climb-before) { will-change: opacity; }
 
     .climb,
     .climb-back { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }

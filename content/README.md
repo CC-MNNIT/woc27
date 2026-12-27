@@ -9,7 +9,7 @@ Every heading, sentence, button, link, date and name on the site is in this fold
 | Site name, menu, social links, the text in Google and link previews, the "page not found" page | `site.ts` |
 | The letter people see on their first visit | `letter.ts` |
 | The first screen, with the big castle | `castle.ts` |
-| The three events: description, team size, who can join, dates | `events.ts` |
+| The three events: description, team size, who can join, dates, and the details and rules on the back | `events.ts` |
 | The map with the dates | `timeline.ts` |
 | The speaker | `speaker.ts` |
 | The team, and how to add a photo | `team.ts` |
@@ -41,7 +41,7 @@ title: "Owl post",
 - To add a person, a sponsor, a contact or results, follow the steps written above that list.
 - Don't change the names on the left (`title:`), or an `id`.
 
-This folder is public on GitHub. Never put a password, a student's details, an unreleased problem statement or an unannounced result here.
+This folder is public on GitHub. Never put a password, a student's details, an unreleased problem statement, what DevJam's Round 2 is, or an unannounced result here.
 
 ## Check it
 
@@ -49,21 +49,27 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 2. Run `npm run lint && npm run typecheck && npm run build`, then `npm test`. An error usually means a missing quote or comma, and it names the file and the line.
 3. Open a pull request. Never push to `main`.
 
-## If the registration dates change
+## If a date changes
 
-Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM.
+**Every date is set on `/organisers` under "Dates"**, no deploy needed, and the whole site follows. In the texts here the dates are words in braces. Never write a day such as "17 January" into a text: a test fails if you do.
 
-**What really opens and closes things** (teams, the abstract, the final submission) is set on `/organisers` under "Dates", no deploy needed. The home page's sealed book and the dashboard follow those dates by themselves. The defaults, used until an organiser saves dates, are `DEFAULT_SCHEDULE` in `lib/teams/dates.ts`.
-
-The words below still name the dates, so change them too when a date moves:
-
-| File | What |
+| Word | What the page shows |
 |---|---|
-| `content/site.ts` | `description` and `ogDescription` |
-| `content/letter.ts` | `facts` |
-| `content/castle.ts` | `dates` |
-| `content/timeline.ts` | The "Registration closes" line: both `date` and `when` |
-| `content/faq.ts` | The answer about the registration fee |
-| `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt` | The link preview picture and its description. The picture is made from `art/preview/index.html` |
+| `{opens}`, `{closes}` | When registration opens and closes: "14 January, 11 AM" |
+| `{inauguration}`, `{mentors}` | The inauguration, and the day teams get their mentors |
+| `{devjamStarts}`, `{turingStarts}` | When development starts |
+| `{devjamAbstract}`, `{turingAbstract}` | When the abstract closes |
+| `{devjamMid}`, `{turingMid}` | The days of the mid evaluation: "17 and 18 January" |
+| `{devjamCloses}` | When DevJam's development ends and its final submission closes |
+| `{turingOpens}`, `{turingCloses}` | When Turing's final submission opens and closes. Its development ends on the first of these days |
+| `{devjamJudging}`, `{devjamRound2}`, `{devjamRound2Starts}` | DevJam's Level 1 final evaluation, Round 2, and the first day of Round 2 |
+| `{devjamFinals}`, `{turingFinals}` | The final presentations |
+| `{contest}` | The CodeStart contest. `{untilContestTime: The time will be announced.}` shows those words until its time is set |
+| `{midEvaluations}`, `{finals}` | Both events together, from the first day to the last |
+| `{devjamDays}` | How many days DevJam's teams have: "6" |
 
-The CodeStart contest is also on 13 January, at 8 PM. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
+Add `Day` for the day alone, as in `{closesDay}`, or `Time` for the time alone, as in `{turingStartsTime}`.
+
+They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts` and `events.ts` (but not in an event's `description` or `marks`), and in the two descriptions in `site.ts`. The map and an event's dates put themselves in order. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
+
+One thing doesn't follow: the link preview picture says "Register by 14 January". It is `app/opengraph-image.jpg`, with `app/opengraph-image.alt.txt`, and is made from `art/preview/index.html`.

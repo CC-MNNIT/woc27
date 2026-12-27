@@ -10,7 +10,7 @@ import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { parseCollegeEmail } from "@/lib/auth/email";
 import { readPsNumber } from "@/lib/registration/rules";
-import { type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
+import { asksGithub, type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
 
 export type ProblemOption = { number: number; title: string };
 
@@ -376,7 +376,7 @@ export default function TeamForm({
                     </div>
                   )}
 
-                  {activeEvent?.id === "devjam" && (
+                  {activeEvent && asksGithub(activeEvent.id) && (
                     <div className="dash-field">
                       <label htmlFor={`${mode}-m-${i}-gh`}>{text.fields.github}</label>
                       <input

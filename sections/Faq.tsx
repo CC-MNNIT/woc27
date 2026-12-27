@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Dated from "@/components/Dated";
 import Envelope from "@/components/Envelope";
 import OwlPost from "@/components/OwlPost";
 import { contacts, faqs, faqSection } from "@/content/faq";
@@ -6,7 +7,7 @@ import { contacts, faqs, faqSection } from "@/content/faq";
 const { last } = faqSection;
 
 const letters: { question: string; answer: ReactNode }[] = [
-  ...faqs.map(({ question, answer }) => ({ question, answer: <p>{answer}</p> })),
+  ...faqs.map(({ question, answer }) => ({ question, answer: <p><Dated text={answer} /></p> })),
   {
     question: last.question,
     answer: contacts.length ? (

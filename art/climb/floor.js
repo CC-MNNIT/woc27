@@ -1,10 +1,10 @@
 // Between the workshop and the duelling hall: a thick stone floor, cut open where a short stair climbs through it.
-// Two layers, because the stairwell lies behind the cut and moves a little slower.
+// Two layers, because the stairwell lies behind the cut and moves a little slower. Both are also painted with the lamp out.
 
 import { hatch, mix, pen, puddle, quad, rgba, stones, trace, wash } from "../castle/tools.js";
 import { lantern } from "../people/wall.js";
 import { ring } from "../people/frames.js";
-import { cut, finish, IRON, light, loop, shadow, sheet, stone, STONES, timber } from "./tools.js";
+import { cut, dim, finish, IRON, light, loop, shadow, sheet, spot, stone, STONES, timber } from "./tools.js";
 
 /** The slab itself lies between `top` and `foot`. Outside it there is only what sticks out, and shadow. */
 export const FLOOR = { box: [0, 0, 1920, 1000], top: 60, foot: 940, well: [770, 0, 1060, 1000] };
@@ -30,7 +30,7 @@ const arch = (d, n = 26) => {
   });
 };
 
-export function paintFloor(scale) {
+export function paintFloor(scale, { lamp = true, candle: burning = true } = {}) {
   const L = sheet(scale, 311, FLOOR.box);
   const { C, R } = L;
 
@@ -76,7 +76,7 @@ export function paintFloor(scale) {
     pen(L, loop(ring(px, py, 11, 11, 14)), 1.8);
   }
 
-  const candle = niche(L, 414, 566);
+  const candle = niche(L, 414, 566, burning);
 
   // the opening: a ring of cut stones, two jambs and a worn sill
   const outer = arch(74);
@@ -156,17 +156,24 @@ export function paintFloor(scale) {
 
   const done = finish(L, scale);
   light(done, "#454a69", [
-    [1240, 440, 820, "#ffbe7c", 1, 0.9],
+    ...(lamp ? [[1240, 440, 820, "#ffbe7c", 1, 0.9]] : []),
     [1300, 1000, 1000, "#c98f66", 0.42, 0.35],
-    [...candle, 420, "#ffb870", 0.95],
+    ...(burning ? [[...candle, 420, "#ffb870", 0.95]] : []),
     [900, 40, 900, "#7f97c8", 0.26, 0.4],
   ]);
-  burn(done.c, candle, 0.62);
-  return done.out;
+  if (burning) burn(done.c, candle, 0.62);
+  return lamp ? done.out : dim(done.out);
 }
 
+/** Lies over the lit floor until the candle is lit: the wall around it as the lamp alone shows it. */
+export const CANDLE = { box: [118, 168, 600, 600] };
+export const paintCandleOut = (scale) => spot(paintFloor(scale, { candle: false }), scale, FLOOR.box, CANDLE.box, 0.5);
+
+/** Lies over the dark stairwell when the flame catches. */
+export const FLAME = { box: [988, 242, 280, 280] };
+
 /** A hollow in the wall with a shelf: a candle, a jug, and two books somebody left. (x, y) is the middle of the shelf. */
-function niche(L, x, y) {
+function niche(L, x, y, lit) {
   const { C } = L;
   const hole = (d) => [[x - 104 - d, y], [x - 104 - d, y - 128], ...ring(x, y - 128, 104 + d, 104 + d, 22, Math.PI, Math.PI * 2), [x + 104 + d, y - 128], [x + 104 + d, y]];
   const n = 9;
@@ -210,13 +217,13 @@ function niche(L, x, y) {
   const fire = [...quad([x - 3, y - 88], [x - 6, y - 106], [x + 5, y - 124], 8), ...quad([x + 5, y - 124], [x + 15, y - 102], [x + 10, y - 88], 8)];
   C.fillStyle = "#ffce6b";
   trace(C, fire);
-  C.fill();
-  puddle(L, x + 4, y - 94, 4, 8, "#fff3cf", 1, 7);
+  if (lit) C.fill();
+  puddle(L, x + 4, y - 94, 4, 8, "#fff3cf", lit ? 1 : 0, 7);
   pen(L, [[x + 4, y - 76], [x + 4, y - 88]], 2, { passes: 1, gap: 0, wob: 0.2 });
   return [x + 4, y - 98];
 }
 
-export function paintStairwell(scale) {
+export function paintStairwell(scale, lit = true) {
   const L = sheet(scale, 317, FLOOR.well);
   const { C, R } = L;
   const [wx, , ww] = FLOOR.well;
@@ -315,20 +322,24 @@ export function paintStairwell(scale) {
   // the lamp, on a chain from the vault
   const [lx, ly, ls] = LAMP;
   for (let y = -10, k = 0; y < ly - 92 * ls - 8; y += 15, k++) pen(L, loop(ring(lx, y + 9, k % 2 ? 2 : 5.5, 10, 12)), 1.9, { passes: 1, gap: 0, wob: 0.2 });
-  const flame = lantern(L, lx, ly, ls);
+  const flame = lantern(L, lx, ly, ls, lit);
 
   // the cat of the house, asleep where it is warm
   cat(L, at(5)[0] + 38, at(5)[1] - rise - 9);
 
   const done = finish(L, scale);
   light(done, "#3c3f5c", [
-    [...flame, 860, "#ffb870", 1.05],
-    [...flame, 240, "#ffcf8c", 0.7],
+    ...(lit ? [[...flame, 860, "#ffb870", 1.05], [...flame, 240, "#ffcf8c", 0.7]] : [[...flame, 760, "#6478ac", 0.26]]),
     [1790, 60, 420, "#7f97c8", 0.3],
   ]);
-  burn(done.c, flame, ls);
-  return done.out;
+  if (lit) burn(done.c, flame, ls);
+  return lit ? done.out : dim(done.out);
 }
+
+/** The lamplighter walks behind the cat. */
+export const BEFORE = [
+  [[1188, 545], [1190, 514], [1200, 521], [1216, 512], [1240, 508], [1262, 514], [1274, 530], [1276, 547]],
+];
 
 /** The lamp's own glass is brighter than anything it shines on. */
 export function burn(c, [x, y], s) {

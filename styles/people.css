@@ -1,5 +1,5 @@
-/* The speaker's painting and the team's stair: one walk through the dark with a lantern. The pictures are painted in art/people/.
-   First comes the finished, lit version that every browser can show. The walk itself starts at "the walk". */
+/* The speaker's painting, and the team's wall below it with its stair and its door. The pictures are painted in art/people/.
+   First comes the finished, lit version that every browser can show. What scrolling does to it starts at "the walk". */
 
 /* Nothing inside these boxes loads until they come near the screen. */
 .speaker-wall,
@@ -17,13 +17,11 @@
 /* ---- a portrait. Each frame has its own opening, in % of the frame's picture ---- */
 
 .portrait { position: relative; display: block; }
-.portrait-frame,
-.portrait-dark { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 440 / 560; }
-.portrait-dark { display: none; }
-.portrait-lit { display: block; }
+.portrait-frame { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 440 / 560; }
 
 .portrait-photo,
 .portrait-candle,
+.portrait-still,
 .portrait-canvas {
   position: absolute;
   inset: var(--top) auto auto var(--left);
@@ -35,22 +33,22 @@
 
 .portrait-1 { --left: 24.1%; --top: 25%; --w: 52.7%; --h: 56.8%; rotate: -0.8deg; }
 .portrait-2 { --left: 21.8%; --top: 25.7%; --w: 56.4%; --h: 60%; rotate: 1.2deg; }
-.portrait-2 :is(.portrait-photo, .portrait-candle) { border-radius: 50%; }
+.portrait-2 :is(.portrait-photo, .portrait-candle, .portrait-still) { border-radius: 50%; }
 .portrait-3 { --left: 24.3%; --top: 25.2%; --w: 53%; --h: 58.6%; rotate: 1deg; }
 .portrait-4 { --left: 22%; --top: 23.2%; --w: 55.9%; --h: 60.7%; }
-.portrait-4 :is(.portrait-photo, .portrait-candle) { border-radius: 50% 50% 0 0 / 35% 35% 0 0; }
+.portrait-4 :is(.portrait-photo, .portrait-candle, .portrait-still) { border-radius: 50% 50% 0 0 / 35% 35% 0 0; }
 .portrait-5 { --left: 22.7%; --top: 27.1%; --w: 54.5%; --h: 56.4%; }
 .portrait-great { --left: 25.3%; --top: 27.8%; --w: 48.9%; --h: 54.6%; }
 .portrait-great .portrait-frame { aspect-ratio: 900 / 1080; }
 
-.portrait-photo img,
+.portrait-photo :is(img, video),
 .portrait-candle img,
 .portrait-canvas img { width: 100%; height: 100%; object-fit: cover; }
 
 /* The castle's ink wash: warm paper in the light, night blue in the shadows, pigment pooled at the edge.
    Three still layers. Nothing here ever changes, so it is painted once. */
 .portrait-photo { isolation: isolate; }
-.portrait-photo img { filter: grayscale(1) brightness(1.3) contrast(0.95); }
+.portrait-photo :is(img, video) { filter: grayscale(1) brightness(1.3) contrast(0.95); }
 
 .portrait-photo::before,
 .portrait-photo::after { content: ""; position: absolute; z-index: 1; inset: 0; }
@@ -62,6 +60,10 @@
 }
 
 .portrait-photo::after { background: #232138; mix-blend-mode: lighten; }
+
+/* A small picture of a place on the map: ink and wash on old paper, like a page from a sketchbook. */
+.portrait-still { background: linear-gradient(160deg, #a89271, #85745f 60%, #5f5653); }
+.portrait-still img { position: absolute; inset: auto 6% 14%; width: 88%; height: auto; mix-blend-mode: multiply; }
 
 /* ---- speaker ---- */
 
@@ -120,6 +122,10 @@
 /* The cloth: upright strips of one picture. How they fall: lib/scene/cloth.ts */
 .speaker-cloth { position: absolute; inset: 0; display: none; pointer-events: none; }
 
+/* The light that finds the painting. Only where scrolling can drive it */
+.speaker-dark,
+.speaker-hand { display: none; }
+
 .speaker-cloth i {
   position: absolute;
   inset: 0 auto 0 calc(var(--i) * var(--cw) / var(--strips));
@@ -143,128 +149,283 @@
   }
 }
 
-/* ---- the stair. It goes down 0.56 for every step to the right, as painted in art/people/stair.js. --u is one unit of
-   that painting ---- */
+/* ---- the team's wall. --u is one unit of its plan in lib/team-wall.ts. The stair ends and the door stands at --foot, --floor and --door.
+   The finished wall is lit and its door is open ---- */
 
 .team {
-  --u: calc(100vw / 960);
-  --fall: 0.56;
+  --fall: 0.56; /* the stair goes down this much for every unit to the right, as painted in art/people/stair.js */
   isolation: isolate;
   overflow: clip;
 }
 
-.team-carry,
+.team img { max-width: none; }
+.team-scene { position: relative; }
 .team-landing,
-.team-treads { display: none; }
+.team-still,
+.team-candle,
+.team-walker,
+.team-dark { display: none; }
 
-.team-wall {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 calc(390 * var(--u));
-  background: linear-gradient(var(--shade) 0 0), var(--wall);
-}
+.team-wall { position: absolute; z-index: -1; inset: 0 0 calc(300 * var(--end)); background: linear-gradient(var(--shade) 0 0), var(--wall); }
 
 .team-text { padding: 5rem clamp(1.25rem, 5vw, 4rem) 0; }
 .team-text p { max-width: 24rem; margin-top: 0.75rem; text-wrap: balance; }
 
-/* Phones: one flight for every person, turning at each side. The portrait hangs over the deep end, the name over the high end. */
-.team-front > ul { margin-top: 3rem; }
-
-.team-front > ul > li {
-  --start: 42vw; /* from the top of the row down to the first step: room for a name of three lines under the candle */
-  position: relative;
-  height: 104vw;
+/* Small screens: two in a row, never quite level. */
+.team-people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 2.25rem 2vw;
+  max-width: 44rem;
+  margin: 2.5rem auto 0;
+  padding: 0 4vw;
 }
 
-.team-front > ul > li::before {
+.team-near,
+.team-far { display: contents; }
+
+.team-person { position: relative; order: var(--i); display: grid; justify-items: center; } /* here in the order of the list */
+.team-person > :first-child { position: relative; width: 100%; }
+.team-near .team-person:nth-child(4n + 2) { top: 1.75rem; }
+.team-near .team-person:nth-child(4n + 3) { padding-inline: 5%; }
+.team-far .team-person:nth-child(4n + 1) { padding-inline: 4%; }
+.team-far .team-person:nth-child(3n + 2) { top: 1.25rem; }
+
+/* The light of a candle nearby */
+.team-person::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: calc(var(--start) - 40 * var(--u)) auto auto 0;
-  width: 100vw;
-  height: calc(760 * var(--u));
-  background: url("/art/people-stair.webp") 0 0 / 100% auto no-repeat;
-}
-
-.team-front > ul > li:nth-child(even)::before { scale: -1 1; }
-
-.team-person { position: absolute; inset: 0 5vw auto; display: grid; grid-template-columns: 1fr 46vw; }
-.team-person .portrait { width: 46vw; }
-.team-person > :first-child { grid-area: 1 / 2; }
-.team-name { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; height: calc(var(--start) - 4vw); padding: 0 0.25rem; text-align: center; }
-.team-front > ul > li:nth-child(even) .team-person { grid-template-columns: 46vw 1fr; }
-.team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: 1 / 1; }
-.team-front > ul > li:nth-child(even) .team-name { grid-area: 1 / 2; }
-
-.team-name h3 { font-size: clamp(1.1rem, 5.2vw, 1.4rem); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
-.team-links { display: flex; }
-.team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
-
-.team-sconce { position: absolute; inset: -10vw auto auto 23.5vw; width: 7vw; aspect-ratio: 80 / 170; }
-.team-front > ul > li:nth-child(even) .team-sconce { left: 68vw; }
-.team-sconce img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.team-unlit { display: none; }
-
-.team-pool {
-  position: absolute;
-  z-index: -2;
-  inset: -14vw auto auto 2vw;
-  width: 96vw;
-  height: 84vw;
+  inset: -12% -16%;
   background: radial-gradient(closest-side, var(--glow));
 }
 
-/* The way out. Under the floor the night begins, and the sponsors' street. */
-.team-end { position: relative; height: calc(1180 * var(--u)); }
+/* A brass plate on the lower edge of the frame */
+.team-person h3 {
+  position: relative;
+  z-index: 1;
+  min-width: 42%;
+  max-width: 100%;
+  margin-top: -13%;
+  padding: 0.05em 0.3em 0.1em;
+  border: 0.45em solid transparent;
+  border-image: url("/art/people-plate.webp") 22 fill / 0.62em;
+  color: var(--color-ink);
+  font: 700 1rem/1.15 var(--font-plain);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
 
-.team-floor {
+.team-links { display: flex; }
+.team-links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-candle); }
+
+/* ---- the way out: the last steps, the floor and the door ---- */
+
+.team {
+  --end: min(100vw / 560, 100svh / 560, 1.5px); /* --u down here */
+  --foot: 118;
+  --floor: 600;
+  --door: 366; /* the middle of its arch */
+  --open: -122deg;
+}
+
+.team-end { --u: var(--end); position: relative; height: calc((var(--floor) + 300) * var(--u)); margin-top: 2rem; }
+
+.team-door,
+.team-stair,
+.team-rail,
+.team-gleam { position: absolute; top: 0; left: calc(50vw - 280 * var(--u)); width: 0; height: 0; }
+.team-end :is(img, i) { position: absolute; display: block; height: auto; }
+
+/* The door is painted on a page of 700 x 760, with the floor at 716. The boxes are those of PARTS in art/people/door.js */
+.team-door,
+.team-gleam { --d: calc(0.76 * var(--u)); }
+.team-door { perspective: calc(1900 * var(--d)); perspective-origin: calc(var(--door) * var(--u)) calc((var(--floor) - 240) * var(--u)); }
+
+.team-door > *,
+.team-gleam > img {
   position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: calc(420 * var(--u));
+  left: calc(var(--door) * var(--u) + (var(--left) - 414) * var(--d));
+  top: calc(var(--floor) * var(--u) + (var(--top) - 716) * var(--d));
+  width: calc(var(--w) * var(--d));
+  height: calc(var(--h) * var(--d));
+}
+
+.team-door > .team-arch { --left: 184; --top: 50; --w: 460; --h: 690; height: calc(690 * var(--d)); }
+.team-street { --left: 254; --top: 146; --w: 296; --h: 574; }
+.team-street > img { inset: 0; width: 100%; height: 100%; }
+
+.team-windows i {
+  left: calc((var(--x) - 254) * var(--d));
+  top: calc((var(--y) - 146) * var(--d));
+  width: calc(var(--w) * var(--d));
+  height: calc(var(--h) * var(--d));
+  background: url("/art/people-street-windows.webp") calc((254 - var(--x)) * var(--d)) calc((146 - var(--y)) * var(--d)) / calc(296 * var(--d)) calc(574 * var(--d));
+}
+
+.team-windows i:nth-child(1) { --x: 486; --y: 504; --w: 48; --h: 64; }
+.team-windows i:nth-child(2) { --x: 272; --y: 412; --w: 68; --h: 68; }
+.team-windows i:nth-child(3) { --x: 380; --y: 462; --w: 72; --h: 48; }
+.team-windows i:nth-child(4) { --x: 484; --y: 410; --w: 66; --h: 68; }
+.team-windows i:nth-child(5) { --x: 272; --y: 314; --w: 48; --h: 56; }
+
+.team-leaf { --left: 264; --top: 152; --w: 276; --h: 562; transform: rotateY(var(--open)); transform-origin: 0 50%; }
+.team-leaf img { inset: 0; width: 100%; height: 100%; }
+
+/* While it is shut, light comes in around it. */
+.team-end .team-gleam > img { --left: 244; --top: 136; --w: 316; --h: 600; height: calc(600 * var(--d)); opacity: 0; }
+
+.team-treads i {
+  left: calc((var(--foot) - 960 * (var(--k) + 1)) * var(--u));
+  top: calc((var(--floor) - 960 * var(--fall) * (var(--k) + 1) - 40) * var(--u));
+  width: calc(960 * var(--u) + 1px);
+  height: calc(759.6 * var(--u));
+  background: url("/art/people-stair.webp") 0 0 / 100% 100%;
+}
+
+.team-ground {
+  position: absolute;
+  top: calc((var(--floor) - 12) * var(--u));
+  left: -100vw;
+  width: 250vw;
+  height: calc(312 * var(--u));
   background: url("/art/people-ground.webp") 0 0 / auto 100%;
 }
 
-.team-door { position: absolute; bottom: calc(364 * var(--u)); left: calc(130 * var(--u)); width: calc(700 * var(--u)); max-width: none; height: auto; aspect-ratio: 700 / 760; }
+.team-end .team-spill { left: calc((var(--lit, var(--door)) - 320) * var(--u)); top: calc((var(--floor) - 6) * var(--u)); width: calc(608 * var(--u)); }
 
-/* Wide screens without the walk: four people on a flight. It leaves on the right where the next one comes in on the left. */
-@media (min-width: 48rem) {
-  .team-text { position: absolute; left: 50vw; padding: 6rem 4rem 0 1rem; }
-  .team-front > ul { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0; padding-top: 42vw; }
+.team-rail i {
+  left: calc((var(--foot) - 320 * (var(--k) + 1)) * var(--u));
+  top: calc((var(--floor) - 320 * var(--fall) * (var(--k) + 1) - 126) * var(--u));
+  width: calc(320 * var(--u) + 1px);
+  height: calc(330 * var(--u));
+  background: url("/art/people-rail.webp") 0 0 / 100% 100%;
+}
 
-  .team-front > ul > li {
-    --along: calc((mod(var(--i), 4) + 0.5) / 4);
-    --start: 0vw;
-    height: 56vw;
+.team-newel { left: calc((var(--foot) - 48) * var(--u)); top: calc((var(--floor) - 262) * var(--u)); width: calc(118 * var(--u)); }
+
+/* Wider, but not high enough for the whole wall at once */
+@media (min-width: 40rem) and (orientation: landscape) {
+  .team-people { grid-template-columns: repeat(4, 1fr); max-width: 64rem; }
+}
+
+/* ---- laptops: the whole wall in one window ---- */
+
+@media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) {
+  .team {
+    --u: min(100vw / 1600, 100svh / 900);
+    --end: var(--u);
+    --foot: 800;
+    --floor: 850;
+    --door: 1384;
+    --open: -102deg; /* not over the portraits beside it */
+    --ox: calc((100vw - 1600 * var(--u)) / 2); /* where the plan's corner lies in the window */
+    --oy: calc((100svh - 900 * var(--u)) * 0.4);
+    --under: calc(296 * var(--u)); /* below the window, the rock melts into the night */
   }
 
-  .team-front > ul > li::before { display: none; }
-  .team-front > ul > li:nth-child(4n + 1)::before { display: block; scale: none; }
+  .team-scene { height: calc(100svh + var(--under)); overflow: clip; }
 
-  .team-person,
-  .team-front > ul > li:nth-child(even) .team-person {
-    inset: auto 0 calc(56vw * (1 - var(--along)) + 6.4vw);
-    grid-template-columns: 1fr;
-    justify-items: center;
+  /* Everything lies in one of these sheets. They are at different distances. */
+  .team-wall,
+  .team-text,
+  .team-near,
+  .team-far,
+  .team-door,
+  .team-stair,
+  .team-rail,
+  .team-gleam { position: absolute; inset: var(--oy) auto auto var(--ox); display: block; width: 0; height: 0; margin: 0; padding: 0; transform-origin: 0 0; }
+
+  .team-wall { z-index: 0; background: none; content-visibility: visible; }
+  .team-door { z-index: 1; }
+  .team-far { z-index: 2; }
+  .team-near { z-index: 3; }
+  .team-stair { z-index: 4; }
+  .team-rail { z-index: 5; }
+  .team-dark { z-index: 6; }
+  .team-gleam { z-index: 7; } /* it shines in the dark too */
+  .team-text { z-index: 8; }
+  .team-end,
+  .team-people { display: contents; }
+
+  .team-wall::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--oy) * -1);
+    left: calc(-330 * var(--u));
+    width: calc(2440 * var(--u));
+    height: calc(var(--oy) + 860 * var(--u));
+    background:
+      radial-gradient(calc(330 * var(--u)) calc(270 * var(--u)) at calc(896 * var(--u)) calc(100% - 700 * var(--u)), rgb(255 190 110 / 0.42), rgb(236 160 90 / 0.17) 45%, transparent),
+      radial-gradient(calc(330 * var(--u)) calc(300 * var(--u)) at calc(1392 * var(--u)) calc(100% - 350 * var(--u)), rgb(255 190 110 / 0.42), rgb(236 160 90 / 0.17) 45%, transparent),
+      radial-gradient(calc(300 * var(--u)) calc(260 * var(--u)) at calc(1860 * var(--u)) calc(100% - 730 * var(--u)), rgb(255 190 110 / 0.38), rgb(236 160 90 / 0.15) 45%, transparent),
+      radial-gradient(calc(300 * var(--u)) calc(260 * var(--u)) at calc(566 * var(--u)) calc(100% - 140 * var(--u)), rgb(255 190 110 / 0.38), rgb(236 160 90 / 0.15) 45%, transparent),
+      radial-gradient(calc(1300 * var(--u)) calc(900 * var(--u)) at calc(1180 * var(--u)) calc(100% - 420 * var(--u)), rgb(14 12 24 / 0.06), rgb(14 12 24 / 0.3) 55%, rgb(14 12 24 / 0.72)),
+      var(--wall);
+    background-size: auto, auto, auto, auto, auto, calc(760 * var(--u));
   }
 
-  .team-person .portrait { width: 18vw; }
-  .team-person > :first-child,
-  .team-front > ul > li:nth-child(even) .team-person > :first-child { grid-area: auto; }
-  .team-name,
-  .team-front > ul > li:nth-child(even) .team-name { grid-area: auto; height: auto; min-height: 5rem; align-content: start; padding: 0 2.4vw; }
+  /* The floor of the room above. The speaker's painting hangs over it. */
+  .team-landing {
+    display: block;
+    position: absolute;
+    top: calc(var(--oy) * -1 - 12 * var(--u));
+    left: calc(-330 * var(--u));
+    width: calc(2440 * var(--u));
+    height: calc(106 * var(--u));
+    background: url("/art/people-floor.webp") 0 0 / auto calc(254 * var(--u));
+  }
 
-  .team-sconce,
-  .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(56vw * (1 - var(--along)) + 17vw) -1.2vw; width: 5vw; }
-  .team-pool { inset: auto auto calc(56vw * (1 - var(--along)) + 1vw) -4vw; width: 33vw; height: 36vw; }
+  .team-landing::after { content: ""; position: absolute; inset: 100% 0 auto; height: calc(90 * var(--u)); background: linear-gradient(rgb(7 6 13 / 0.6), transparent); }
 
-  /* A little to the right, so the first candle of a flight is whole. */
+  .team-text { width: calc(430 * var(--u)); }
+  .team-text h2 { position: absolute; top: calc(108 * var(--u)); left: calc(44 * var(--u)); width: max-content; font-size: calc(54 * var(--u)); }
+  .team-text p { position: absolute; top: calc(176 * var(--u)); left: calc(46 * var(--u)); width: calc(370 * var(--u)); max-width: none; margin: 0; font-size: max(1rem, 17 * var(--u)); line-height: 1.35; text-wrap: wrap; }
+
   .team-person,
-  .team-sconce,
-  .team-pool { translate: 1.4vw; }
+  .team-near .team-person:nth-child(n),
+  .team-far .team-person:nth-child(n),
+  .team-still,
+  .team-candle {
+    display: block;
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    padding: 0;
+  }
 
-  .team-end { height: calc(760 * var(--u)); --u: calc(100vw / 1500); }
-  .team-wall { bottom: calc(390 * 100vw / 1500); }
+  .team-person::before { content: none; }
+
+  /* The plate begins at 0.89 of the frame, as planned in lib/team-wall.ts */
+  .team-person h3 {
+    position: absolute;
+    top: 86%;
+    left: 50%;
+    width: max-content;
+    min-width: 44%;
+    max-width: max(120%, 6.5em); /* so that a long word fits */
+    margin: 0;
+    padding: 0 0.15em 0.05em;
+    font-size: max(14px, 14.5 * var(--u));
+    line-height: 1.1;
+    transform: translateX(-50%);
+    transition: transform 0.18s ease-out;
+  }
+
+  .team-links { display: none; } /* they are beside the portrait when it is held close */
+
+  /* Someone you point at leans out, over the neighbours, with the name. */
+  .team-person:is(:hover, :focus-within) { z-index: 1; }
+  .team-person:is(:hover, :focus-within) h3 { transform: translateX(-50%) scale(1.14); }
+
+  .team-candle { width: calc(64 * var(--u)); margin: calc(-68 * var(--u)) 0 0 calc(-32 * var(--u)); }
+  .team-candle img { display: block; width: 100%; height: auto; }
+
+  .team-ground { left: calc(-330 * var(--u)); width: calc(2440 * var(--u)); }
 }
 
 /* ---- pointing at a portrait, and taking it down ---- */
@@ -276,8 +437,12 @@
 .portrait-hook,
 .team-links a { scroll-margin-block: 6rem 24svh; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-hook:focus-visible .portrait { transform: rotateX(-9deg) scale(1.06); }
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portrait-hook:hover .portrait { transform: rotateX(-9deg) scale(1.045); }
+  .portrait-hook:hover .portrait { transform: rotateX(-9deg) scale(1.06); }
 }
 
 .portrait-close {
@@ -305,7 +470,6 @@
 }
 
 .portrait-close::backdrop { background: none; }
-.team-front .portrait-close .portrait-lit { animation: none; } /* held close, it is always lit */
 .portrait-near { position: relative; width: min(19rem, 100%, 42svh); }
 
 .portrait-near::before {
@@ -364,9 +528,6 @@
 @supports (animation-timeline: view()) {
   /* Phones and tablets: a portrait lights up as it comes up the screen, and the cloth falls when the painting is in the middle. */
   @media (prefers-reduced-motion: no-preference) {
-    .portrait-dark,
-    .team-unlit { display: block; }
-
     /* Until the light finds the painting, a dark cloud lies over it. */
     .portrait-great { view-timeline: --painting block 0px; }
 
@@ -393,24 +554,19 @@
     .speaker .portrait-great img.speaker-wash { animation-range: cover 42% cover 47%; }
     .speaker .portrait-great img.speaker-photo { animation-range: cover 48% cover 53%; }
 
-    .team-front .portrait-dark { position: absolute; inset: 0; }
-    .team-front > ul > li { view-timeline: --person block 0px; }
-
-    .team-front :is(.portrait-lit, .team-lit, .team-pool, .team-name) {
-      animation: people-light 1ms linear both;
+    /* The frames light up one after another as they come up the screen. */
+    .team-person {
+      view-timeline: --person block 0px;
+      animation: team-lit 1ms linear both;
       animation-timeline: --person;
-      animation-range: cover 19% cover 35%;
+      animation-range: cover 10% cover 26%;
     }
 
-    .team-front .team-name { animation-name: people-name; }
-
-    /* Whoever is reached with the Tab key stands in the light. */
-    .team-front > ul > li:focus-within :is(.portrait-lit, .team-lit, .team-pool, .team-name) { animation: none; }
+    .team-person:focus-within { animation: none; } /* whoever is reached with the Tab key stands in the light */
   }
 }
 
 @keyframes people-light { from { opacity: 0; } }
-@keyframes people-name { from { opacity: 0.3; } }
 @keyframes people-gone { to { opacity: 0; } }
 
 @keyframes cloth-fall {
@@ -429,21 +585,14 @@
   to { opacity: 0; transform: translate(calc(var(--x12) * var(--cw)), calc(var(--y12) * var(--cw))) skewY(var(--k12)) scaleX(var(--s12)); }
 }
 
-/* Laptops. The painting stays in the window while the lantern finds it and its cloth comes off. Then you walk down one long stair: the page
-   scrolls down as always, and the stair slides to the left just as fast as it falls, so its steps stay under you. Only transform and opacity
-   move. The light is one dark sheet with a bright hole that lies over the wall and moves with the lantern. */
+/* Laptops. The painting stays in the window while a lantern finds it and its cloth comes off. Only transform and opacity move. The light is
+   one dark sheet with a bright hole that lies over the wall and moves with the lantern. */
 @supports (animation-timeline: view()) {
   @media (min-width: 60rem) and (min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
-    .speaker,
-    .team {
+    .speaker {
       --u: max(100vw / 1440, 100svh / 1000);
       --lead: 10rem; /* above the painting the wall comes out of the night */
       --hold: 200svh; /* how long the painting stays */
-      isolation: auto; /* the dark sheet belongs to the team, and lies over the speaker's wall too */
-    }
-
-
-    .speaker {
       --cw: min(42vw, 70svh);
       display: grid;
       grid-template-columns: 100%;
@@ -481,7 +630,7 @@
     .speaker-text::before { display: none; }
 
     .portrait-great::before,
-    .portrait-great::after { display: none; } /* the walk has its own dark and its own light */
+    .portrait-great::after { display: none; } /* here the light is the lantern's */
 
     .speaker .portrait-great :is(.speaker-cloth i, .speaker-ink, .speaker-wash, .speaker-photo) { animation-timeline: --speaker; }
     .speaker .portrait-great .speaker-cloth i { animation-range: contain 52svh contain 118svh; }
@@ -489,181 +638,13 @@
     .speaker .portrait-great img.speaker-wash { animation-range: contain 120svh contain 148svh; }
     .speaker .portrait-great img.speaker-photo { animation-range: contain 156svh contain 184svh; }
 
-    /* ---- the stair ---- */
-
-    .team {
-      --stand: 84svh; /* the height on the screen where you stand */
-      --foot: 44vw; /* and how far from the left */
-      --step: calc(320 * var(--u)); /* from one person to the next */
-      --run: calc((var(--n) + 1) * var(--step));
-      --drop: calc(var(--run) * var(--fall));
-      --before: 92svh; /* from the top of the section down to the first step */
-      --after: calc(400 * var(--u)); /* below the street door */
-      height: calc(var(--before) + var(--drop) + var(--after));
-      overflow: visible;
-      timeline-scope: --walk-down;
-      scroll-margin-top: calc(-5rem - 8svh);
-    }
-
-    /* Its top is where the first step is and its foot where the last one ends. It counts how far down you are. */
-    .team-walk {
-      position: absolute;
-      inset: var(--before) auto auto 0;
-      width: 1px;
-      height: var(--drop);
-      view-timeline: --walk-down block var(--stand) calc(100svh - var(--stand));
-    }
-
-    .team-view { position: absolute; inset: 0; overflow: clip; }
-
-    .team-back,
-    .team-front {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: calc(var(--run) + 100vw);
-      animation: walk-down 1ms linear both;
-      animation-timeline: --walk-down;
-      animation-range: cover;
-    }
-
-    .team-front { z-index: 2; pointer-events: none; }
-    .team-person { pointer-events: auto; }
-
-    .team-wall { z-index: auto; inset: 0 0 var(--after); background: var(--wall); content-visibility: visible; }
-
-    .team-landing {
-      display: block;
-      position: absolute;
-      top: calc(var(--before) - 12 * var(--u));
-      left: 0;
-      width: var(--foot);
-      height: calc(106 * var(--u));
-      background: url("/art/people-floor.webp") 100% 0 / auto calc(254 * var(--u));
-    }
-
-    .team-landing::after {
-      content: "";
-      position: absolute;
-      inset: 100% 0 auto;
-      height: calc(80 * var(--u));
-      background: linear-gradient(rgb(7 6 13 / 0.6), transparent);
-    }
-
-    .team-treads {
-      display: block;
-      position: absolute;
-      top: calc(var(--before) - 14 * var(--u)); /* the piece starts with a corner of the step before it, which the first one doesn't have */
-      left: var(--foot);
-      width: var(--run);
-      height: calc(var(--drop) + 300 * var(--u));
-      overflow: clip;
-    }
-
-    .team-treads i {
-      position: absolute;
-      top: calc((var(--k) * 960 * var(--fall) - 26) * var(--u));
-      left: calc(var(--k) * 960 * var(--u));
-      width: calc(960 * var(--u) + 1px);
-      height: calc(759.6 * var(--u));
-      background: url("/art/people-stair.webp") 0 0 / 100% 100%;
-    }
-
-    .team-text { position: absolute; z-index: 2; top: 27svh; left: 56vw; width: 40vw; padding: 0; }
-
-    .team-front > ul { display: block; margin: 0; padding: 0; }
-
-    /* A person's place is a point on the stair, right under the portrait. */
-    .team-front > ul > li {
-      --at: calc((var(--i) + 0.75) * var(--step));
-      position: absolute;
-      top: calc(var(--before) + var(--at) * var(--fall));
-      left: calc(var(--foot) + var(--at));
-      width: 0;
-      height: 0;
-      view-timeline: none;
-    }
-
-    .team-front > ul > li::before,
-    .team-front > ul > li:nth-child(4n + 1)::before { display: none; }
-    .team-person,
-    .team-sconce,
-    .team-pool { translate: none; }
-
-    .team-person,
-    .team-front > ul > li:nth-child(even) .team-person {
-      inset: auto auto calc((92 + var(--higher) * 0.8) * var(--u)) calc(var(--step) / -2);
-      width: var(--step);
-      pointer-events: none;
-    }
-
-    .team-person > *,
-    .team-name > * { pointer-events: auto; }
-
-    /* The Tab key brings a portrait near the middle of the window. There it hangs over the lantern. */
-    .portrait-hook { scroll-margin-block: 24svh 34svh; }
-    .team-links a { scroll-margin-block: 48svh 34svh; }
-
-    .team-name,
-    .team-front > ul > li:nth-child(even) .team-name { min-height: 0; padding: 0 0.25rem; }
-
-    .team-person .portrait { width: calc(236 * var(--u)); }
-    .team-name { pointer-events: none; }
-
-    .team-sconce,
-    .team-front > ul > li:nth-child(even) .team-sconce { inset: auto auto calc(270 * var(--u)) calc(-200 * var(--u)); width: calc(80 * var(--u)); }
-
-    /* The same wall as behind everything, but lit. It lies exactly on it. */
-    .team-pool {
-      --wide: calc(330 * var(--u));
-      --high: calc(312 * var(--u));
-      inset: auto auto calc(28 * var(--u)) calc(var(--wide) * -1);
-      width: calc(var(--wide) * 2);
-      height: calc(var(--high) * 2);
-      background:
-        radial-gradient(closest-side, rgb(226 150 84 / 0.3), rgb(226 150 84 / 0.1) 55%, transparent),
-        linear-gradient(rgb(14 12 24 / 0.2) 0 0),
-        url("/art/people-wall.webp") calc((var(--foot) + var(--at) - var(--wide)) * -1) calc((var(--before) + var(--at) * var(--fall) - 28 * var(--u) - var(--high) * 2) * -1) / 54rem;
-      mask-image: radial-gradient(closest-side, #000 20%, rgb(0 0 0 / 0.72) 48%, rgb(0 0 0 / 0.28) 74%, transparent);
-    }
-
-    .team-front :is(.portrait-lit, .team-lit, .team-pool, .team-name) {
-      animation-timeline: --walk-down;
-      animation-range: cover calc((var(--at) - 13vw) * var(--fall)) cover calc((var(--at) - 3vw) * var(--fall));
-    }
-
-    .team-end {
-      --u: max(100vw / 1440, 100svh / 1000);
-      position: absolute;
-      z-index: 1;
-      top: calc(var(--before) + var(--drop) - 716 * var(--u));
-      left: calc(var(--foot) + var(--run));
-      width: calc(100vw - var(--foot));
-      height: calc(1124 * var(--u));
-    }
-
-    .team-floor { inset: calc(704 * var(--u)) 0 auto calc(var(--foot) * -1 - 40vw); }
-    .team-door { inset: 0 auto auto 0; }
-
     /* ---- the lantern ---- */
 
-    .team-carry {
-      display: grid;
-      position: absolute;
-      inset: calc((100svh + var(--lead) + var(--hold)) * -1) 0 0;
-      pointer-events: none;
-      view-timeline: --carry block 0px;
-    }
+    .speaker-dark { display: block; position: sticky; z-index: 1; grid-area: 1 / 1; top: calc(var(--lead) * -1); height: calc(100svh + var(--lead)); pointer-events: none; }
+    .speaker-dark::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--lead); background: linear-gradient(transparent, rgb(11 10 20 / 0.5) 28%, rgb(11 10 20 / 0.88) 60%); }
+    .speaker-hole { position: absolute; inset: var(--lead) 0 0; overflow: clip; }
 
-    /* The dark ends at the street door, behind the edge of the floor. */
-    .team-dark { grid-area: 1 / 1; position: relative; z-index: 1; margin-bottom: calc(var(--after) - 50 * var(--u)); overflow: clip; }
-
-    .team-night { position: absolute; inset: 0 0 -60svh; }
-
-    .team-sheet { position: sticky; top: calc(var(--lead) * -1); height: calc(100svh + var(--lead)); }
-    .team-sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--lead); background: linear-gradient(transparent, rgb(11 10 20 / 0.5) 28%, rgb(11 10 20 / 0.88) 60%); }
-    .team-hole { position: absolute; inset: var(--lead) 0 0; overflow: clip; }
-
-    .team-light {
+    .speaker-light {
       --r: calc(1000 * var(--u));
       position: absolute;
       inset: -126svh auto auto -80vw; /* just enough to fill the window wherever the lantern goes */
@@ -675,58 +656,140 @@
         radial-gradient(circle var(--r) at 80vw 126svh, rgb(11 10 20 / 0.06), rgb(11 10 20 / 0.16) 20%, rgb(11 10 20 / 0.4) 40%, rgb(11 10 20 / 0.66) 60%, rgb(11 10 20 / 0.82) 80%, rgb(11 10 20 / 0.88));
     }
 
-    .team-hand { grid-area: 1 / 1; position: sticky; z-index: 3; top: 0; height: 100svh; margin-top: var(--lead); overflow: clip; }
-    .team-staff { position: absolute; top: 0; left: 0; }
+    .speaker-hand { display: block; position: sticky; z-index: 3; grid-area: 1 / 1; top: 0; height: 100svh; margin-top: var(--lead); overflow: clip; pointer-events: none; }
+    .speaker-staff { position: absolute; top: 0; left: 0; }
 
-    /* First it finds the painting, then it goes on down the stair. Two boxes, one inside the other: two moves on one box would leave the
-       compositor. */
-    .team-light,
-    .team-staff {
+    .speaker-light,
+    .speaker-staff {
       animation: lantern-find 1ms ease-in-out both;
-      animation-timeline: --carry;
+      animation-timeline: --speaker;
       animation-range: contain -12svh contain calc(var(--lead) + 44svh);
     }
 
-    .team-light { animation-name: light-find; }
+    .speaker-light { animation-name: light-find; }
 
-    .team-onward {
-      position: absolute;
-      inset: 0;
-      animation: lantern-leave 1ms ease-in-out both;
-      animation-timeline: --carry;
-      animation-range: contain calc(var(--lead) + var(--hold) + 8svh) contain calc(var(--lead) + var(--hold) + 100svh);
-    }
+    .speaker-bob { animation: lantern-bob 1ms ease-in-out 16 alternate both; animation-timeline: --speaker; animation-range: cover; }
+    .speaker-crook { position: absolute; top: calc(-182 * var(--u)); left: calc(-62 * var(--u)); width: calc(216 * var(--u)); max-width: none; }
 
-    .team-hole .team-onward { animation-name: light-leave; }
-
-    /* At the street door there is light enough, and the lantern goes down. */
-    .team-lower { position: absolute; inset: 0; animation: lantern-down 1ms ease-in both; animation-timeline: --carry; animation-range: contain calc(100% - 26svh) contain 100%; }
-
-    .team-bob { animation: lantern-bob 1ms ease-in-out calc(var(--n) * 2 + 12) alternate both; animation-timeline: --carry; animation-range: cover; }
-    .team-crook { position: absolute; top: calc(-182 * var(--u)); left: calc(-62 * var(--u)); width: calc(216 * var(--u)); max-width: none; }
-
-    .team-lantern {
+    .speaker-carried {
       position: absolute;
       top: calc(-126 * var(--u));
       left: calc(-72 * var(--u));
       width: calc(144 * var(--u));
       max-width: none;
       transform-origin: 50% 6%;
-      animation: lantern-swing 1ms ease-in-out calc(var(--n) + 7) alternate both;
-      animation-timeline: --carry;
+      animation: lantern-swing 1ms ease-in-out 9 alternate both;
+      animation-timeline: --speaker;
       animation-range: cover;
     }
   }
 }
 
-@keyframes walk-down { to { transform: translateX(calc(var(--run) * -1)); } }
+/* The lamplighter comes down the stair and goes out through the door: on a phone just here, where the wall ends. He is the same in both. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .team-walker { position: absolute; top: 0; left: calc(50vw - 280 * var(--u)); display: block; width: 0; height: 0; pointer-events: none; }
+
+  /* His own point is between his feet. */
+  .team-man { --m: calc(var(--size) * var(--u)); position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .team-man-box { position: absolute; top: calc(-254 * var(--m)); left: calc(-66 * var(--m)); width: calc(200 * var(--m)); height: calc(280 * var(--m)); overflow: clip; }
+  .team-man-light {
+    position: absolute;
+    top: calc(-600 * var(--m));
+    left: calc(-300 * var(--m));
+    width: calc(840 * var(--m));
+    height: calc(840 * var(--m));
+    background: radial-gradient(closest-side, rgb(255 196 112 / 0.42), rgb(245 176 92 / 0.2) 22%, rgb(236 154 78 / 0.08) 55%, transparent);
+  }
+  .team-man-leaves { top: calc(-302 * var(--m)); height: calc(328 * var(--m)); opacity: 0; }
+  .team-man-box img { position: absolute; top: 0; left: 0; width: 800%; height: 600%; max-width: none; }
+  .team-man-leaves img { height: 700%; }
+}
+
+/* ---- the walk down the team's stair ----
+   The wall stays in the window while the page scrolls by --stay. The lamplighter comes down the stair and the dark leaves the wall behind him.
+   It holds still. Then the view follows him to the door: every sheet keeps its floor level and grows around it, the near ones more, so they
+   also move more. He pushes the door open and goes out, and everything grows around the door until the night has filled the window. The
+   sponsors' street already lies still under it, and comes out of the night. components/TeamWalk.tsx moves all of it, and lib/team-walk.ts says when. */
+@media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .team {
+    --stay: 240svh; /* STAY and OVER in lib/team-walk.ts */
+    --over: 12svh;
+    position: relative;
+    z-index: 1; /* over the street */
+    pointer-events: none;
+    height: calc(100svh + var(--under) + var(--stay));
+    scroll-margin-top: calc(-5rem - 94svh); /* links arrive when it is lit and still */
+    overflow: visible;
+  }
+
+  .team-scene { position: sticky; top: 0; pointer-events: auto; }
+  .team-night { display: block; position: absolute; inset: 0; z-index: 8; background: #1b2240; opacity: 0; pointer-events: none; } /* --dark in styles/village.css */
+  .team[data-clear] .team-gleam { z-index: 1; } /* once the dark is gone it lies behind him: he walks past it */
+  .team[data-gone] .team-scene { pointer-events: none; }
+  .team[data-gone] :is(.team-scene, .team-end, .team-people) > :not(.team-night, .team-end, .team-people) { opacity: 0 !important; }
+
+  .team + .village { margin-top: calc(-100svh - var(--over) - 296 * min(100vw / 1600, 100svh / 900)); --over: 12svh; }
+  .team + .village::before { content: none; }
+
+  .portrait-hook { scroll-margin-block: -3rem; } /* they are all in the window already */
+
+  .team .team-person { animation: none; }
+
+  /* Each sheet is laid out as large as it gets, and starts smaller. Its --from comes to stand under --to, both in units of the wall. */
+  .team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-walker, .team-rail {
+    --grow: 1.28;
+    --from: 1384; /* the door */
+    --to: 0;
+    --u: calc(var(--end) * var(--grow));
+    transform: scale(calc(1 / var(--grow)));
+  }
+
+  .team-far { --grow: 1.3; }
+  .team-near, .team-text { --grow: 1.36; }
+
+  .team-stair, .team-walker, .team-rail {
+    --grow: 1.4;
+    --from: 800; /* the foot of the stair */
+    --to: -837.5; /* so far from the door that it is still in front of it */
+    --lit: 1398.2; /* and here, on the stair's own sheet, the door is then */
+  }
+
+  .team-rail { --grow: 1.52; }
+
+  .team-wall::before { top: calc(var(--oy) * var(--grow) * -1); height: calc(var(--oy) * var(--grow) + 860 * var(--u)); }
+  .team-landing { top: calc(var(--oy) * var(--grow) * -1 - 12 * var(--u)); }
+  .team-text p { font-size: max(1.36rem, 17 * var(--u)); }
+  .team-person h3 { font-size: max(19px, 14.5 * var(--u)); }
+
+  /* a quarter of its size, and drawn four times as large: it is soft anyway */
+  .team-dark {
+    display: block;
+    position: absolute;
+    top: var(--oy);
+    left: var(--ox);
+    width: calc(735 * var(--u));
+    height: calc(585 * var(--u));
+    background: url("/art/people-dark.webp") 0 0 / 100% 100%;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .team[data-lit] .team-dark { display: none; }
+
+  .team-walker { position: absolute; inset: var(--oy) auto auto var(--ox); z-index: 4; display: block; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+
+  /* Only near the wall: each of these is a picture of its own on the graphics chip. */
+  .team[data-around] :is(.team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail, .team-dark, .team-man, .team-poses, .team-leaves, .team-leaf) { will-change: transform; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .team + .village { scroll-margin-top: calc(-5rem - (var(--stay) - 6) * 1svh); } /* as in styles/village.css, without the night above it */
+  }
+}
+
+@keyframes team-lit { from { opacity: 0.2; } }
 @keyframes lantern-find { from { transform: translate(76vw, 122svh); } to { transform: translate(51vw, 78svh); } }
 @keyframes light-find { from { transform: translate(76vw, 122svh) scale(1); } to { transform: translate(51vw, 78svh) scale(1.32); } }
-@keyframes lantern-leave { to { transform: translate(-22vw, 9svh); } }
-@keyframes light-leave {
-  from { transform: translate(51vw, 78svh) scale(1) translate(-51vw, -78svh); }
-  to { transform: translate(29vw, 87svh) scale(0.7576) translate(-51vw, -78svh); }
-}
-@keyframes lantern-down { to { transform: translateY(56svh); } }
 @keyframes lantern-bob { to { transform: translateY(calc(9 * var(--u))); } }
 @keyframes lantern-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }

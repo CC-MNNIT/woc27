@@ -1,4 +1,4 @@
-export type IconName = "menu" | "close" | "sound" | "mute" | "linkedin" | "instagram" | "github" | "discord";
+export type IconName = "menu" | "close" | "back" | "forward" | "sound" | "mute" | "linkedin" | "instagram" | "github" | "discord";
 
 export type EventId = "devjam" | "codestart" | "turing";
 
@@ -14,10 +14,21 @@ export type EventInfo = {
   team: { min: number; max: number };
   size: string;
   dates: string;
+  details: EventDetails;
+};
+
+/** The back of an event's parchment. An empty `rules` shows "announced soon"; leave out `schedule` or `marks` if there are none. */
+export type EventDetails = {
+  /** The small red line above the event's name */
+  story: string;
+  about: string[];
+  schedule?: { when: string; what: string }[];
+  marks?: { intro: string; items: string[] };
+  rules: string[];
 };
 
 /** `note` stops are written along the path instead of being a place on the map. */
-export type TimelineStop = { date: string; when: string; title: string; note?: boolean };
+export type TimelineStop = { date?: string; when: string; title: string; note?: boolean };
 
 export type FaqItem = { question: string; answer: string };
 

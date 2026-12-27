@@ -18,10 +18,12 @@ export type Street = {
   lanes: Lane[];
   /** How wide the houses are together, in units of the front lane. */
   wide: number;
-  /** When each lamp on the hill lights, from the street up to the gate. */
-  hill: number[];
   /** When the castle's windows light. */
   castle: number;
+  /** When the lamplighter comes down the hill, from the gate to the end of the road. */
+  down: { from: number; to: number };
+  /** When he passes each lamp on the hill, from the street up to the gate. */
+  hill: number[];
   /** How long the street stays in the window. */
   stay: number;
 };
@@ -33,6 +35,10 @@ const PACE = 13; // for one CELL
 const PAUSE = 5; // at each lamp
 const REACH = 96; // he stands this far before a lamp
 const COME = 380; // his walk to the first lamp
+const EDGE = 1850; // from here on he is outside most windows
+const GONE = 1000; // so far he walks on from the last lamp
+const CASTLE = 7;
+const DOWN = { from: 11, to: 68 };
 const TILES = 10; // stretches of the far row, enough for a very wide window
 
 /** The turns of the road up the hill, in percent of the picture. The same as ROAD in art/village/sky.js. */
@@ -40,23 +46,36 @@ export const turns = [[1330, 736], [1180, 690], [1400, 640], [1270, 596], [1390,
   ([x, y]) => [((x - 700) / 1300) * 100, ((y - 18 - 20) / 1050) * 100],
 );
 
+/** Where the road ends, behind the houses. */
+const FOOT = [((1120 - 700) / 1300) * 100, ((790 - 18) / 1050) * 100];
+/** His way down, from the gate, under the lamps. `share` is how much of it lies behind him there. */
+const road = [...[...turns].reverse().map(([x, y]) => [x, y + (20 / 1050) * 100]), FOOT].reduce<{ x: number; y: number; share: number }[]>((all, [x, y]) => {
+  const last = all[all.length - 1];
+  return [...all, { x, y, share: last ? last.share + Math.hypot((x - last.x) * 1300, (y - last.y) * 1050) : 0 }];
+}, []);
+road.forEach((point) => (point.share /= road[road.length - 1].share));
+/** The same for each of `turns`. */
+export const shares = turns.map((_, i) => road[turns.length - 1 - i].share);
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
-function lane(widths: number[], left: number, start: number, extra: boolean, last: boolean): Lane {
+function lane(widths: number[], left: number, start: number, extra: boolean, last: boolean, behind = false): Lane {
   const edges = widths.reduce((all, w) => [...all, all[all.length - 1] + w], [left]);
   // a short street has a lamp more on both sides, so that it isn't lost in the dark
   const spots = extra ? [left - CELL, ...edges, edges[edges.length - 1] + CELL] : edges;
 
-  const walk = [{ x: spots[0] - REACH - COME, at: start }];
+  const comes = spots[0] - REACH - COME;
+  const walk = [{ x: behind ? comes : Math.min(comes, -EDGE), at: start }];
   const lamps = spots.map((x) => {
     const before = walk[walk.length - 1];
     const here = before.at + ((x - REACH - before.x) / CELL) * PACE;
     walk.push({ x: x - REACH, at: round(here) }, { x: x - REACH, at: round(here + PAUSE) });
     return { x, at: round(here + PAUSE * 0.4) };
   });
-  // at the last lamp of all he stays, to look up at the hill
+  // after the last lamp of all he walks away
   const end = walk[walk.length - 1];
-  if (!last) walk.push({ x: end.x + 210, at: round(end.at + (210 / CELL) * PACE) });
+  const on = last ? GONE : 210;
+  walk.push({ x: end.x + on, at: round(end.at + (on / CELL) * PACE) });
 
   const nearest = (x: number) => lamps.reduce((best, l) => (Math.abs(l.x - x) < Math.abs(best.x - x) ? l : best));
   return {
@@ -64,7 +83,7 @@ function lane(widths: number[], left: number, start: number, extra: boolean, las
     walk,
     houses: widths.map((w, i) => ({ x: edges[i] + w / 2, at: lamps[i + (extra ? 1 : 0)].at })),
     // the lane behind ends where the road up the hill begins
-    stretches: Array.from({ length: start > 2 ? Math.ceil(edges[edges.length - 1] / CELL + TILES / 2) : TILES }, (_, i) => {
+    stretches: Array.from({ length: behind ? Math.ceil(edges[edges.length - 1] / CELL + TILES / 2) : TILES }, (_, i) => {
       const x = (i - TILES / 2 + 0.5) * CELL;
       const lamp = nearest(x);
       return { x, at: round(lamp.at + 1 + (Math.abs(lamp.x - x) / CELL) * 5), tile: ((((i - TILES / 2) % 3) + 3) % 3) + 1 as 1 | 2 | 3 };
@@ -85,17 +104,15 @@ export function planStreet(count: number): Street {
   const left = -wide / 2;
   const extra = count <= 2;
 
-  const lanes = [lane(widths, left, 2, extra, !behind.length)];
+  const lanes = [lane(widths, left, DOWN.to, extra, !behind.length)];
   const last = () => {
     const { walk } = lanes[lanes.length - 1];
     return walk[walk.length - 1].at;
   };
-  if (behind.length) lanes.push(lane(behind, (left + from) / BACK, last() - 2, false, true));
+  if (behind.length) lanes.push(lane(behind, (left + from) / BACK, last() - 2, false, true, true));
 
-  const top = last();
-  const hill = turns.map((_, i) => round(top + i * 4.5));
-  const castle = round(hill[hill.length - 1] + 5);
-  return { lanes, wide: wide + (extra ? CELL * 1.2 : 0), hill, castle, stay: Math.ceil(castle + 34) };
+  const hill = shares.map((share) => round(DOWN.from + share * (DOWN.to - DOWN.from)));
+  return { lanes, wide: wide + (extra ? CELL * 1.2 : 0), castle: CASTLE, down: DOWN, hill, stay: Math.ceil(last() + 16) };
 }
 
 const STRIDE = 108; // how far he gets while his six walking poses pass once
@@ -104,8 +121,8 @@ const STRIDE = 108; // how far he gets while his six walking poses pass once
 export const strides = ({ walk }: Lane) => round(((walk[walk.length - 1].at - walk[0].at) * CELL) / PACE / STRIDE);
 
 /** The lamplighter's walk as keyframes over the whole stay: where he is, and when he stands still with his pole up.
-    `comes` and `goes`: with two lanes he leaves the first and appears in the second. */
-export function walkFrames(name: string, { walk }: Lane, stay: number, comes: boolean, goes: boolean) {
+    He fades in and out at its ends, for they may lie inside a very wide window. */
+export function walkFrames(name: string, { walk }: Lane, stay: number) {
   const percent = (at: number) => `${round((Math.max(0, at) / stay) * 100)}%`;
   const [first, last] = [walk[0], walk[walk.length - 1]];
   const place = [{ x: first.x, at: 0 }, ...walk].map(({ x, at }) => `${percent(at)} { transform: translateX(calc(${Math.round(x)} * var(--u))); }`);
@@ -119,7 +136,15 @@ export function walkFrames(name: string, { walk }: Lane, stay: number, comes: bo
   });
   const css = [`@keyframes ${name}-walk { ${place.join(" ")} }`, `@keyframes ${name}-steps { ${turn.join(" ")} 100% { opacity: 0; } }`];
   css.push(`@keyframes ${name}-stands { ${turn.join(" ").replace(/opacity: (\d)/g, (_, on) => `opacity: ${1 - Number(on)}`)} 100% { opacity: 1; } }`);
-  if (goes) css.push(`@keyframes ${name}-seen { 0%, ${percent(last.at - 4)} { opacity: 1; } ${percent(last.at)}, 100% { opacity: 0; } }`);
-  if (comes) css.push(`@keyframes ${name}-seen { 0%, ${percent(first.at)} { opacity: 0; } ${percent(first.at + 4)}, 100% { opacity: 1; } }`);
+  css.push(`@keyframes ${name}-seen { 0%, ${percent(first.at)} { opacity: 0; } ${percent(first.at + 3)}, ${percent(last.at - 4)} { opacity: 1; } ${percent(last.at)}, 100% { opacity: 0; } }`);
   return css.join("\n");
+}
+
+const FAR = 0.55; // how large he is at the gate, next to his size at the end of the road
+
+/** His way down the hill as keyframes: where he is, in percent of the picture, and which way he looks. */
+export function hillFrames() {
+  const place = road.map(({ x, y, share }) => `${round(share * 100)}% { transform: translate(${round(x)}%, ${round(y)}%) scale(${round(FAR + (1 - FAR) * share)}); }`);
+  const look = road.slice(0, -1).map(({ x, share }, i) => `${round(share * 100)}% { transform: scaleX(${road[i + 1].x < x ? -1 : 1}); }`);
+  return `@keyframes hill-way { ${place.join(" ")} }\n@keyframes hill-look { ${look.join(" ")} }`;
 }
