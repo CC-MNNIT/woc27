@@ -43,20 +43,22 @@ export async function GET(request: Request) {
   if (!identity) return fail("exchange_failed");
   if (!identity.emailVerified) return fail("unverified_email");
 
-  if (isOrganiserLogin(saved.next)) {
-    // An admin: no student checks, no student session. Only emails on the Admins list get in.
-    const toOrganisers = (error?: string) => NextResponse.redirect(`${baseUrl}/organisers${error ? `?error=${error}` : ""}`);
+  // An admin: no student checks, no student session. Only emails on the Admins list get in.
+  const toOrganisers = (error?: string) => NextResponse.redirect(`${baseUrl}/organisers${error ? `?error=${error}` : ""}`);
+  const adminLogin = async (): Promise<NextResponse | null> => {
     const password = organiserPassword();
-    if (!password) return toOrganisers("not_admin");
+    if (!password) return null;
     try {
-      if (!(await isAdmin(identity.email))) return toOrganisers("not_admin");
+      if (!(await isAdmin(identity.email))) return null;
     } catch (error) {
       console.error("Could not check the admin list:", error instanceof Error ? error.name : "unknown error");
       return toOrganisers("failed");
     }
     await startSession(password);
     return toOrganisers();
-  }
+  };
+
+  if (isOrganiserLogin(saved.next)) return (await adminLogin()) ?? toOrganisers("not_admin");
 
   const parsed = parseCollegeEmail(identity.email);
   let student: { email: string; regNo: string; year: 1 | 2 };
@@ -70,7 +72,8 @@ export async function GET(request: Request) {
       year,
     };
   } else {
-    return fail(parsed.reason);
+    // Admins who are not 1st or 2nd years often try the student sign-in first.
+    return (await adminLogin()) ?? fail(parsed.reason);
   }
 
   try {
