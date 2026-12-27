@@ -238,6 +238,11 @@
 .team-stair,
 .team-rail,
 .team-gleam { position: absolute; top: 0; left: calc(50vw - 280 * var(--u)); width: 0; height: 0; }
+/* The stair is drawn over the wall, but its pieces' boxes reach over the portraits beside it: clicks go through to them. */
+.team-stair,
+.team-rail { pointer-events: none; }
+/* A portrait turns about its nail, at the top of the frame, when it leans towards the mouse: components/PortraitSwing.tsx */
+.team-person { transform-origin: 50% 2%; }
 .team-end :is(img, i) { position: absolute; display: block; height: auto; }
 
 /* The door is painted on a page of 700 x 760, with the floor at 716. The boxes are those of PARTS in art/people/door.js */

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import PortraitUpClose, { type PersonLink } from "@/components/PortraitUpClose";
+import PortraitSwing from "@/components/PortraitSwing";
 import TeamWalk, { TeamMan } from "@/components/TeamWalk";
 import { socials } from "@/content/site";
 import { people, team, teamSection } from "@/content/team";
@@ -108,6 +109,7 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
           </div>
         </div>
         <TeamWalk />
+        <PortraitSwing />
       </div>
     </section>
   );
