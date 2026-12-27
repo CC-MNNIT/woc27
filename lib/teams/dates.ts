@@ -32,8 +32,8 @@ export const DEFAULT_SCHEDULE: Schedule = {
   closesAt: CLOSES_AT,
   abstractOpens: CLOSES_AT,
   abstractCloses: Date.parse("2027-01-15T23:59:00+05:30"),
-  devjamFinalOpens: Date.parse("2027-01-20T11:00:00+05:30"),
-  devjamFinalCloses: Date.parse("2027-01-20T23:59:00+05:30"),
+  devjamFinalOpens: Date.parse("2027-01-20T00:00:00+05:30"),
+  devjamFinalCloses: Date.parse("2027-01-20T11:00:00+05:30"),
   finalOpens: Date.parse("2027-01-24T00:00:00+05:30"),
   finalCloses: Date.parse("2027-01-25T09:00:00+05:30"),
 };

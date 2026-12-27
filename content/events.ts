@@ -60,7 +60,7 @@ export const events: EventInfo[] = [
         "Only first-year BTech and MCA students can take part.",
         "A team has 2 to 4 members, counting the leader.",
         "Level 1 is judged twice: at the mid evaluation and at the final evaluation.",
-        "Submit your project on 20 January, 11\u00a0AM. After the development period, you can't commit to your own repository.",
+        "Submit your project on 20 January, before 11\u00a0AM. After the development period, you can't commit to your own repository.",
         "Hosting your project is not compulsory, but hosted projects get extra points.",
         "No team is eliminated after Level 1. Every team goes on to Round 2.",
         "Results are declared only after Round 2.",

@@ -27,9 +27,9 @@ test("the default windows", () => {
 
 test("DevJam and Turing's Playground each have their own final submission window", () => {
   const s = DEFAULT_SCHEDULE;
-  assert.equal(finalPhase(at("2027-01-20T10:59:59+05:30"), s, "devjam"), "before");
-  assert.equal(finalPhase(at("2027-01-20T11:00:00+05:30"), s, "devjam"), "open");
-  assert.equal(finalPhase(at("2027-01-20T23:59:00+05:30"), s, "devjam"), "closed");
+  assert.equal(finalPhase(at("2027-01-19T23:59:59+05:30"), s, "devjam"), "before");
+  assert.equal(finalPhase(at("2027-01-20T00:00:00+05:30"), s, "devjam"), "open");
+  assert.equal(finalPhase(at("2027-01-20T11:00:00+05:30"), s, "devjam"), "closed");
   assert.equal(finalPhase(at("2027-01-20T11:00:00+05:30"), s, "turing"), "before");
   assert.equal(finalPhase(at("2027-01-24T00:00:00+05:30"), s, "turing"), "open");
   assert.equal(finalPhase(at("2027-01-25T09:00:00+05:30"), s, "turing"), "closed");
