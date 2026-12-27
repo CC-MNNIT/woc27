@@ -57,15 +57,21 @@
 .room-sheet :focus-visible { outline-color: var(--color-ink); }
 .room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.5rem; }
 
+/* The arrows have their own columns, so one stays in its place when the other is missing. */
 .room-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 2.75rem 2.75rem;
+  gap: 0 0.5rem;
   padding-top: 0.6rem;
   border-top: 1px solid rgb(22 19 29 / 0.35);
 }
 
-.room-ways a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 2.75rem; text-decoration: underline; }
+.room-ways a { display: inline-flex; align-items: center; justify-self: start; min-height: 2.75rem; text-decoration: underline; }
+.room-ways a:is([rel="prev"], [rel="next"]) { justify-self: stretch; justify-content: center; }
+.room-ways a[rel="prev"] { --onward: -0.2rem; grid-column: 2; }
+.room-ways a[rel="next"] { --onward: 0.2rem; grid-column: 3; }
+.room-ways svg { transition: transform 0.15s; }
+.room-ways a:hover svg { color: var(--color-oxblood); transform: translateX(var(--onward)); }
 
 .room-actions > a:not(.button) { text-decoration: underline; }
 .room-spot { position: absolute; z-index: 1; }

@@ -10,6 +10,9 @@ export const eventsSection = {
 export const rooms = {
   label: "Ways out of this room",
   back: "Back to the castle",
+  // The arrows. The name of the room is added after the colon.
+  previous: "Previous room",
+  next: "Next room",
   book: { label: "Read the problem statements", href: "/ps" },
 };
 

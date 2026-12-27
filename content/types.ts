@@ -1,4 +1,4 @@
-export type IconName = "menu" | "close" | "sound" | "mute" | "linkedin" | "instagram" | "github" | "discord";
+export type IconName = "menu" | "close" | "back" | "forward" | "sound" | "mute" | "linkedin" | "instagram" | "github" | "discord";
 
 export type EventId = "devjam" | "codestart" | "turing";
 

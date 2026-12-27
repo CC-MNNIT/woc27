@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import { events, eventsSection, rooms } from "@/content/events";
 import type { EventId } from "@/content/types";
@@ -63,15 +64,13 @@ export default function Events() {
                 <nav className="room-ways" aria-label={rooms.label}>
                   <BackToCastle />
                   {before && (
-                    <a href={`#${before.id}`} rel="prev">
-                      <span aria-hidden="true">← </span>
-                      {before.room}
+                    <a href={`#${before.id}`} rel="prev" title={`${rooms.previous}: ${before.room}`} aria-label={`${rooms.previous}: ${before.room}`}>
+                      <Icon name="back" size={30} />
                     </a>
                   )}
                   {after && (
-                    <a href={`#${after.id}`} rel="next">
-                      {after.room}
-                      <span aria-hidden="true"> →</span>
+                    <a href={`#${after.id}`} rel="next" title={`${rooms.next}: ${after.room}`} aria-label={`${rooms.next}: ${after.room}`}>
+                      <Icon name="forward" size={30} />
                     </a>
                   )}
                 </nav>
