@@ -16,7 +16,8 @@ let pressed: Turn | null = null;
 /** Jump to the end of the page turn and the ink. Leaves alone anything that is tied to scrolling. */
 export function finishMotion() {
   for (const animation of document.getAnimations()) {
-    if (animation instanceof CSSAnimation && animation.timeline === document.timeline) animation.finish();
+    const endless = animation.effect?.getComputedTiming().endTime === Infinity; // it has no end to jump to, and would throw
+    if (animation instanceof CSSAnimation && animation.timeline === document.timeline && !endless) animation.finish();
   }
 }
 
