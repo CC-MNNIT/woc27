@@ -23,6 +23,7 @@ test("no portrait hangs over another one, the stair or the door", () => {
       const [x, y] = middle(one);
       assert.ok(Math.abs(y - (850 - (800 - x) * 0.56)) > 100 || x > 800, `on the stair with ${n}`);
       assert.ok(x < 1190 || y < 446, `on the door with ${n}`);
+      if (n <= 25) assert.ok(x > 800 || y < 850 - (800 - x) * 0.56, `under the stair with ${n}`);
       assert.ok(x + one.w * 0.44 <= MAN_STANDS[0] || x - one.w * 0.44 >= MAN_STANDS[2] || y + one.w * 0.5 < MAN_STANDS[1] + 6, `behind the lamplighter with ${n}`);
       for (const other of all) {
         const [a, b] = middle(other);
