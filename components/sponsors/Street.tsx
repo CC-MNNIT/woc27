@@ -1,15 +1,15 @@
 import type { CSSProperties } from "react";
 import { sponsorsSection } from "@/content/sponsors";
 import type { Sponsor } from "@/content/types";
-import { planStreet, turns } from "@/lib/street";
+import { hillFrames, planStreet, shares, turns } from "@/lib/street";
 import Picture from "./Picture";
 import Shop from "./Shop";
 import StreetLane, { StreetLamp } from "./StreetLane";
 
 const EMPTY = 3; // houses on the street while there is no sponsor
 
-// The street starts as an ink sketch. A lamplighter walks along it, and each lamp brings the colour to the next house;
-// then the lamps on the hill light up to the castle. lib/street.ts plans it, styles/village.css moves it.
+// The street starts as an ink sketch. A lamplighter comes down the hill from the castle, and its lamps light as he passes. Then he
+// walks along the street, each lamp brings the colour to the next house, and he is gone. lib/street.ts plans it, styles/village.css moves it.
 // Until `sponsors` is filled in, the signs say that the names are coming.
 export default function Street({ sponsors }: { sponsors: Sponsor[] }) {
   const houses = sponsors.length ? sponsors : Array.from({ length: EMPTY }, () => null);
@@ -30,20 +30,29 @@ export default function Street({ sponsors }: { sponsors: Sponsor[] }) {
             <Picture name="village-sky-ink" />
             <Picture name="village-sky" className="village-colour" />
           </div>
-          <div className="village-hill" style={{ "--at": street.hill[0], "--castle": street.castle } as CSSProperties}>
+          <div className="village-hill" style={{ "--castle": street.castle, "--gate": street.down.from, "--foot": street.down.to } as CSSProperties}>
             <Picture name="village-hill-ink" />
             <Picture name="village-hill" className="village-colour" />
             <Picture name="village-hill-windows" className="village-windows" />
             {turns.map(([x, y], i) => (
-              <Picture key={i} name="village-spark" className="village-spark" style={{ left: `${x}%`, top: `${y}%`, "--turn": street.hill[i], "--i": i } as CSSProperties} />
+              <Picture key={i} name="village-spark" className="village-spark" style={{ left: `${x}%`, top: `${y}%`, "--turn": street.hill[i], "--share": shares[i] } as CSSProperties} />
             ))}
+            <style>{hillFrames()}</style>
+            <div className="hill-way">
+              <div className="hill-look">
+                <Picture name="village-spark" className="hill-flame" />
+                <div className="hill-man">
+                  <Picture name="village-lamplighter" />
+                </div>
+              </div>
+            </div>
           </div>
           <div className="village-text">
             <h2 id="sponsors-title">{sponsorsSection.title}</h2>
             <p>{sponsorsSection.intro}</p>
           </div>
           {street.lanes.map((lane, i) => (
-            <StreetLane key={i} lane={lane} stay={street.stay} back={i > 0} of={street.lanes.length} />
+            <StreetLane key={i} lane={lane} stay={street.stay} back={i > 0} />
           ))}
           <ul className="village-houses">
             {houses.map((sponsor, i) => (

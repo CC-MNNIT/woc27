@@ -27,9 +27,8 @@ export function StreetLamp({ style }: { style?: CSSProperties }) {
 }
 
 /** The far row of houses with the cobbles, and the lamplighter on them. Only in the wide picture of the street. */
-export default function StreetLane({ lane, stay, back, of }: { lane: Lane; stay: number; back: boolean; of: number }) {
+export default function StreetLane({ lane, stay, back }: { lane: Lane; stay: number; back: boolean }) {
   const name = back ? "village-back" : "village-front";
-  const [comes, goes] = [back, !back && of > 1];
   const last = lane.walk[lane.walk.length - 1];
   const walk = {
     "--x": last.x,
@@ -39,11 +38,11 @@ export default function StreetLane({ lane, stay, back, of }: { lane: Lane; stay:
     "--walk": `${name}-walk`,
     "--steps": `${name}-steps`,
     "--stands": `${name}-stands`,
-    "--seen": comes || goes ? `${name}-seen` : "none",
+    "--seen": `${name}-seen`,
   } as CSSProperties;
   return (
     <>
-      <style>{walkFrames(name, lane, stay, comes, goes)}</style>
+      <style>{walkFrames(name, lane, stay)}</style>
       <div className="street-lane" data-back={back || undefined}>
         {lane.stretches.map(({ x, tile }) => (
           <Picture key={x} name={`village-lane-${tile}-ink`} style={{ "--x": x } as CSSProperties} />
@@ -52,7 +51,7 @@ export default function StreetLane({ lane, stay, back, of }: { lane: Lane; stay:
           <Picture key={x} name={`village-lane-${tile}`} className="street-stretch" style={{ "--x": x, "--at": at } as CSSProperties} />
         ))}
       </div>
-      <div className="village-lamps" data-back={back || undefined} data-gone={goes || undefined}>
+      <div className="village-lamps" data-back={back || undefined}>
         <Lamplighter style={walk} />
       </div>
     </>

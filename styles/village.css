@@ -40,6 +40,13 @@
 .village-hill > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .village-hill > .village-spark { inset: auto; width: 9.2%; height: auto; margin: -4.6%; }
 
+/* The lamplighter on the road down from the castle. The corner of his box, which is as large as the hill, is under his feet. */
+.hill-way { position: absolute; inset: 0; transform-origin: 0 0; opacity: 0; pointer-events: none; }
+.hill-look { position: absolute; inset: 0; transform-origin: 0 0; }
+.hill-man { position: absolute; top: 0; left: 0; width: 10.5%; aspect-ratio: 300 / 350; overflow: clip; transform: translate(-40%, -96.5%); }
+.hill-man img { position: absolute; top: 0; left: 0; width: 700%; height: 100%; }
+.hill-look > .hill-flame { position: absolute; width: 26%; height: auto; transform: translate(-34%, -76%); }
+
 /* ---- a house with its sign ---- */
 
 /* --hang is how far below the top of the house its sign hangs. */
@@ -199,7 +206,7 @@ a.shop-front::after {
 
   .village-lamps .street-lamp { left: calc(var(--x) * var(--u)); }
   .village-lamps .lamplighter { left: 0; transform: translateX(calc(var(--x) * var(--u))); }
-  .village-lamps[data-gone] .lamplighter { opacity: 0; }
+  .village-lamps .lamplighter { opacity: 0; } /* at the end he is gone */
 }
 
 /* ---- the light comes with the scrolling ---- */
@@ -238,14 +245,29 @@ a.shop-front::after {
     /* His poses pass at the speed of his feet. */
     .lamplighter-walks img { animation-name: street-poses; animation-timing-function: steps(6); animation-iteration-count: var(--strides); }
 
+    .hill-way,
+    .hill-look,
+    .hill-man img {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: var(--line);
+      animation-range: var(--part) calc(var(--from) * 1svh) var(--part) calc(var(--to) * 1svh);
+    }
+
+    .hill-way { animation-name: hill-way, hill-seen; }
+    .hill-look { animation-name: hill-look; animation-timing-function: step-end; }
+    .hill-man img { animation-name: hill-poses; animation-timing-function: steps(6); animation-iteration-count: 16; }
+
     /* Small screens: every row, and the hill, lights up as it comes in from below. The times count from there. The lamps on
        the hill go down from the castle to the street, because that is the way the page goes. */
     .village { --part: cover; --line: --row; }
     .village-sky, .village-hill, .shop { view-timeline: --row block 0px; } /* without the 0, the page's scroll padding shifts it */
     .village-sky > * { --at: 30; --takes: 36; }
+    .village-hill { --from: 32; --to: 62; }
     .village-hill > * { --at: 24; --takes: 14; }
     .village-hill > .village-windows { --at: 28; --takes: 6; }
-    .village-hill > .village-spark { --at: calc(52 - var(--i) * 3); --takes: 4; }
+    .village-hill > .village-spark { --at: calc(var(--from) + var(--share) * (var(--to) - var(--from))); --takes: 4; }
     .shop > * { --at: 39; }
     .village .shop .lamplighter { visibility: visible; --strides: 19; }
     .shop :is(.lamplighter, .lamplighter-walks, .lamplighter-stands, .lamplighter-walks img) { animation-range: cover 20svh cover 71.25svh; }
@@ -263,7 +285,8 @@ a.shop-front::after {
     .village-scene { position: sticky; top: 0; }
 
     .village-sky > * { --at: calc(var(--stay) * 0.2); --takes: calc(var(--stay) * 0.6); }
-    .village-hill > * { --at: inherit; --takes: 30; }
+    .village-hill { --from: var(--gate); --to: var(--foot); }
+    .village-hill > * { --at: var(--castle); --takes: 30; }
     .village-hill > .village-windows { --at: var(--castle); --takes: 7; }
     .village-hill > .village-spark { --at: var(--turn); }
     .shop > * { --at: inherit; }
@@ -277,6 +300,8 @@ a.shop-front::after {
 
 @keyframes street-in { from { opacity: 0; } }
 @keyframes street-glow { from { opacity: 0; transform: scale(0.2); } }
+@keyframes hill-seen { from { opacity: 0; } 5%, 93% { opacity: 1; } to { opacity: 0; } }
+@keyframes hill-poses { to { transform: translateX(-85.714%); } }
 @keyframes street-poses { from { transform: translateX(0px); } to { transform: translateX(calc(-1800 * var(--u))); } }
 
 /* In from the left, up to the lamp, and on to the right. */
