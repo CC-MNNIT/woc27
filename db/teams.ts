@@ -6,7 +6,9 @@ import { Team } from "@/db/models/team";
 import { dashboardPage } from "@/content/dashboard";
 import type { EventId } from "@/content/types";
 import { teamId } from "@/lib/registration/rules";
+import { abstractPhase, currentTime, finalPhase, type Schedule } from "@/lib/teams/dates";
 import {
+  asksGithub,
   computeTeamStatus,
   fill,
   findEvent,
@@ -470,7 +472,7 @@ export async function verifyPortalMember(
       ) {
         errors.codeforces = text.repeatedHandle;
       }
-      if (event === "devjam" && update.github && (other.github ?? "").toLowerCase() === update.github.toLowerCase()) {
+      if (asksGithub(event) && update.github && (other.github ?? "").toLowerCase() === update.github.toLowerCase()) {
         errors.github = text.repeatedGithub;
       }
     });
@@ -504,7 +506,7 @@ export async function verifyPortalMember(
             personalEmail: update.personalEmail,
             phone: update.phone,
             ...(event === "codestart" ? { codeforces: update.codeforces } : {}),
-            ...(event === "devjam" ? { github: update.github } : {}),
+            ...(asksGithub(event) ? { github: update.github } : {}),
             verified: true,
             verifiedAt: now,
             declined: false,
@@ -578,6 +580,7 @@ export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
   sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal },
+  schedule: Schedule,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const team = await Team.findOne({ teamId: id }).lean<Team>();
   if (!team) return { errors: { form: text.teamNotFound } };
@@ -585,8 +588,10 @@ export async function saveTeamSubmission(
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
+  // The action could not know the event, so its dates and the code link's host are checked here.
+  if (sent.kind === "abstract" && abstractPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.abstractClosed } };
   if (sent.kind === "final") {
-    // The action could not know the event, so the code link's host is checked here.
+    if (finalPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.finalClosed } };
     const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);
     if (wrongHost) return { errors: { repoUrl: wrongHost } };
   }

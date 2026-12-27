@@ -55,7 +55,7 @@ export default function ShutBook({
 
   const phase = phaseProp !== undefined ? phaseProp : clientPhase;
   const closed = phase === "closed";
-  // Sealed shut until 7 January and while the client phase has not resolved yet.
+  // Sealed shut until registration opens, and while the client phase has not resolved yet.
   const locked = closed || phase === "before" || phase === null;
 
   useEffect(() => {

@@ -10,7 +10,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Out of the castle | Zoom out once, and the castle becomes a drawing on the map |
 | Map | The road and its stops draw themselves |
 | Speaker | A cloth comes off the painting |
-| Team | Your lantern lights the portraits, down the stairs |
+| Team | Light runs over a crowded wall, and the view glides down the stair to a door |
 | Sponsors | A lamplighter's light brings the colour |
 | FAQ | The owl brings the letters |
 | Registration | Sunrise, and a window lights up for the team |
@@ -31,6 +31,10 @@ Laptop only. Zoom in through the workshop's window as now. Then there is no blac
 2. The same from the hall to the library, but through the curved tower wall with a narrow spiral stair, so it doesn't look like a copy.
 3. After the library, zoom out once through its tower window until the whole castle is seen.
 
+The lamp on each stair is out when it comes in, and the stone is dark. When it is about a third of the way down the window, the flame catches, and then its light comes over the wall and the steps together. It is fully lit by the middle of the climb. On the first stair, the candle in the wall is lit just after it. It is quick and small, because the team's wall and the sponsors' street have the big light effects. The pictures with the lamp out (`climb-*-dark.webp`) lie over the lit ones and fade; `lib/climb.ts` has the timing.
+
+The lamplighter does it. He is already on the stair when it comes in, climbs up to the lamp, lifts his pole to it, and climbs on: past a sleeping cat on the first stair, and round behind the column on the spiral. When the page is scrolled back he comes down, lifts his pole to the burning lamp and puts it out, and the stone goes dark with it. `lib/climb.ts` says where he is when, and how much of the lamp is lit.
+
 Each room stays still long enough to read its parchment. Clicking a window on the castle still zooms straight into that room.
 
 ## 2. The castle becomes the map
@@ -40,24 +44,36 @@ Each room stays still long enough to read its parchment. Clicking a window on th
 3. As you scroll, the road is inked, the footprints walk along it, and each stop is drawn with its date. A stop is finished before it reaches the middle of the screen.
 4. At the end the whole map is drawn, and it stays drawn.
 
-The paper, its border and the compass are there from the start. The menu's Timeline link opens the finished map. The lantern still marks today.
+The paper, its border and the compass are there from the start. The menu's Timeline link opens the finished map. The lantern still marks today, and the lamplighter stands beside it.
 
 ## 3. Speaker: the covered painting
 
 The wall is almost dark, and a lantern's light finds one great frame. Until the speaker is confirmed, a heavy oxblood cloth covers it, with "To be announced" beside it. Once there is a speaker, scrolling makes the cloth slide off. The portrait appears as an ink sketch, then in watercolour, then as the real photo. A face is never changed.
 
-## 4. Team: down the portrait stairs
+## 4. Team: the portrait stair
 
-The stairs lead **down** as you scroll. A portrait is dark until the lantern reaches it. Then it lights up with the name and stays lit. Pointing at one makes it lean forward, and a click brings it close with that person's links. At the bottom, a door opens to the street. It must work for 1 to 30 people.
+Changed with Aryan on 27 December 2026. Laptop, about 2.5 screens of scrolling whatever the team size:
+
+1. The whole wall is in front of you in the dark: frames of all sizes, and a stair running down across them. At the far right is a shut door with a thin line of light around it.
+2. The lamplighter comes in at the top of the stair and walks down, step by step. The wall lights up behind and ahead of his flame until the whole team is lit. He waits by the door, and nothing moves. Links, the menu and the Tab key arrive here.
+3. The view follows him to the door, a little closer. Near things move more than far ones. It is not a zoom like the castle's.
+4. He pushes the door. It swings open, away from him, to a dark street. He goes out, getting smaller, and lights its lamp. Then the windows light one after another, and the light falls over the floor.
+5. Everything grows around the door until the night fills the window, and the sponsors' street comes out of that night. It already lies still under the wall by then.
+
+The scene glides after the page instead of being tied to it, so one notch of a mouse wheel is a movement and not a leap. If you stop he stops. Scrolling back turns him around and he walks back up, here and everywhere else he walks: he never walks backwards. From the street he comes in with his face to us. `lib/team-walk.ts` says what happens when.
+
+Pointing at a portrait makes it lean out with its name, and a click brings it close with that person's links. On phones there are two frames in a row, each lighting up as it comes in, and the door at the end: there he comes down the last steps, opens it and goes out. It must work for 1 to 30 people.
 
 ## 5. Sponsors: the lamplighter
 
-The street starts as a dark ink sketch. A lamplighter walks along it with a long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. At the end the lamps on the hill light up all the way to the castle. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
+On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. After the last lamp he walks away and is gone, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
 
 ## 6. Registration: sunrise and your window
 
+On the left shore, below the table with the book, the lamplighter sits on a bench with his back to us and looks at the lake. His flame is out, the cat of the stair is next to him, and so is a laptop with the WOC sign on its screen. Not on phones: there is no room.
+
 1. The night ends as you scroll here, and the sun rises over the lake.
-2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 13 January, 5 PM, the seal can't be broken any more and the candle beside it has burnt down.
+2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 14 January, 11 AM, the seal can't be broken any more and the candle beside it has burnt down.
 3. Each step of the form is a page that turns, quickly. The form itself stays plain and fast.
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
 5. Then a great window lights up in the castle above: that is their team.

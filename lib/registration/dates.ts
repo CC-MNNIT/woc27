@@ -1,6 +1,5 @@
-// Only the opening day is decided, not the hour, so it opens as the day starts in India.
-export const OPENS_AT = Date.parse("2027-01-07T00:00:00+05:30");
-export const CLOSES_AT = Date.parse("2027-01-13T17:00:00+05:30");
+export const OPENS_AT = Date.parse("2027-01-09T23:00:00+05:30");
+export const CLOSES_AT = Date.parse("2027-01-14T11:00:00+05:30");
 
 export type Phase = "before" | "open" | "closed";
 
@@ -27,7 +26,7 @@ export const daysUntil = (time: number, moment: number) => indiaDay(moment) - in
 export const untilNextDay = (time: number) => (indiaDay(time) + 1) * DAY_MS - INDIA_MS - time;
 
 /**
- * A pretend time for local testing: set REGISTRATION_NOW in `.env`, such as 2027-01-08T10:00:00+05:30.
+ * A pretend time for local testing: set REGISTRATION_NOW in `.env`, such as 2027-01-10T10:00:00+05:30.
  * Always null in production, so a forgotten setting can never open or close the real form.
  */
 export function pretendTime(env: Record<string, string | undefined>): number | null {

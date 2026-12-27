@@ -34,11 +34,11 @@ export const TIMES = {
   prints: { wide: 0.03, tall: 0.022 },
 } as const;
 
-/** Places between the gate and the castle, in the order stops use them. */
-const BETWEEN = ["rotunda", "tents", "forge", "owlery", "clock", "mill", "stones", "oak"];
+/** Places between the gate and the castle, in the order stops use them. With all ten spots in use, the low ones (stones, oak) must stand where words are just above them. */
+const BETWEEN = ["rotunda", "tents", "stones", "owlery", "clock", "oak", "forge", "mill"];
 
 /** Every stop with its spot on the road and its picture. The castle is part of the map, and notes have no picture. */
-export function placeStops(stops: TimelineStop[]) {
+export function placeStops<Stop extends TimelineStop>(stops: Stop[]) {
   const spots = spotsFor(stops.length);
   const names = [...BETWEEN];
   const placed = stops.map((stop, i) => {

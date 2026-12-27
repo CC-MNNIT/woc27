@@ -10,7 +10,7 @@ const unknown: Person = { name: speakerSection.unknown, role: "", about: [], pho
 const art = (src: string, className?: string, alt = "") => <img className={className} src={src} alt={alt} loading="lazy" decoding="async" />;
 
 // A lantern finds one great painting, and scrolling pulls the cloth off it. The portrait is drawn, painted, and then real. Until `speaker` is
-// filled in, or without a photo, a painted candle hangs there. The light itself belongs to the team's stair, where the walk goes on: styles/people.css
+// filled in, or without a photo, a painted candle hangs there. The light is one dark sheet with a bright hole: styles/people.css
 export default function Speaker({ speaker: person = confirmed }: { speaker?: Person | null }) {
   const speaker = person ?? unknown;
   const still = (kind: string) => `/people/${speaker.photo?.replace(/\.webp$/, `-${kind}.webp`)}`; // made by art/people/photo.mjs
@@ -33,6 +33,19 @@ export default function Speaker({ speaker: person = confirmed }: { speaker?: Per
             {strips.map((style, i) => (
               <i key={i} style={style as CSSProperties} />
             ))}
+          </div>
+        </div>
+      </div>
+      <div className="speaker-dark" aria-hidden="true">
+        <div className="speaker-hole">
+          <div className="speaker-light" />
+        </div>
+      </div>
+      <div className="speaker-hand" aria-hidden="true">
+        <div className="speaker-staff">
+          <div className="speaker-bob">
+            {art("/art/people-staff.webp", "speaker-crook")}
+            {art("/art/people-lantern.webp", "speaker-carried")}
           </div>
         </div>
       </div>

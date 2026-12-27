@@ -25,7 +25,7 @@ What happens on click:
 
 Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
-- **Text:** Weekend of Code 10.0. "Some spells compile." Registration closes on 13 January at 5 PM. MNNIT Allahabad.
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 9 January, 11 PM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
 - **Windows:** every window is lit, for everyone. A team lights its own window in the castle at the end of the page.
 - **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
@@ -44,7 +44,7 @@ The flicker must be slow and gentle: never more than three flashes in a second.
 
 Click a lit window and you fly inside, or scroll down from the castle. On a laptop, scrolling flies in through the workshop's window, climbs up to the duelling hall and the library, and flies out through the tower window. Then the castle shrinks into the map. On phones the rooms follow each other down the page. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
 
-Each room has **one parchment** with everything: what the event is, who can join, team size, dates and **Register**. Register opens the form with that event already selected. Arrows lead to the next room or back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
+Each room has **one parchment** with the short facts: what the event is, who can join, team size and dates. Its dark red button, **Details and rules**, turns the parchment over like a page. The other side is wider and lies partly over the painting. It has what the event is about, the dates, how it is judged and the rules; a part that isn't known yet is left out, and missing rules say "announced soon". **Turn back**, Escape or a click outside turns it back. On phones the other side fills the screen. Only the text on it scrolls. There is no Register button in the rooms: that is in the menu. All the words are in `content/events.ts`. Arrows lead to the previous and next room, and a link leads back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
 
 | Room | What you see | What moves by itself |
 |---|---|---|
@@ -54,7 +54,7 @@ Each room has **one parchment** with everything: what the event is, who can join
 
 Event descriptions, from last year's site:
 
-- **DevJam:** A development-focused event exclusively for first-year students. Channel your creativity to build impactful projects and learn new technologies.
+- **DevJam:** A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.
 - **CodeStart:** A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.
 - **Turing's Playground:** An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.
 
@@ -64,14 +64,17 @@ In the library, clicking the book opens `/ps`.
 
 An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
 
-1. Inaugural ceremony, 12 Jan, 7 PM, online
-2. CodeStart contest, 13 Jan, 8 PM
-3. Development period starts, 14 Jan, 9 AM
-4. Mentors announced, 17 Jan
-5. Mid evaluation, 18 Jan
-6. Final presentations, 25 and 26 Jan
+1. Registration opens, 9 Jan, 11 PM
+2. Inauguration, 14 Jan, 11 AM, on campus
+3. Development starts, 14 Jan, 11 AM (Turing's Playground at 9 AM)
+4. CodeStart contest, 17 Jan
+5. Mentors announced, 17 Jan
+6. Mid evaluation, 17 and 18 Jan for DevJam, 18 Jan for Turing's Playground
+7. DevJam Level 1 final evaluation, 20 and 21 Jan
+8. DevJam Round 2, 22 to 26 Jan
+9. Final presentations, 25 and 26 Jan for Turing's Playground, 26 and 27 Jan for DevJam
 
-"Registration closes, 13 Jan, 5 PM" is written along the path before stop 2. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
+"Registration closes, 14 Jan, 11 AM" is written along the path between stops 2 and 3. That fills all ten spots of the map. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
 
 ## 5. Speaker
 
@@ -79,7 +82,9 @@ One large painted portrait frame under a cloth, with the speaker's name, role, a
 
 ## 6. Team
 
-A staircase wall hung with portraits in mismatched frames. You walk down it with a lantern as you scroll, and at the bottom a door opens to the sponsors' street. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. Until the list is filled in, every frame does, with "Team member" and the club's own LinkedIn and Instagram under it. It must work for about 16 people, and for more or fewer.
+A tall stone wall crowded with portraits in mismatched frames, a stair with a balustrade running down across it, and a door at the bottom that opens to the sponsors' street. What scrolling does is in `06-journey.md`. Each frame has a photo with the same ink-wash colouring and the name on a brass plate. The links are in the close-up that a click opens, and on small screens also under the name. If someone has no photo, their frame holds a painted candle. Until the list is filled in, there are 16 such frames with "Team member" and the club's own LinkedIn and Instagram.
+
+It must work for 1 to 30 people. The frames get smaller as the team grows, and small ink drawings of the places on the map fill the gaps. `lib/team-wall.ts` works out where everything hangs. Short moving pictures of the members may come later: the opening of a frame holds one element, so a video can take the photo's place.
 
 Use a photo only if that person agrees. Leave out a link they haven't given.
 
@@ -97,7 +102,8 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 - Add the team size for each event.
 - CodeStart is held on Codeforces.
 - Where to find the PS, and that Turing teams need a PS number to register.
-- How to fix a mistake after registering: contact an organiser.
+- How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
+- DevJam's rounds, marks and hosting. Both piles have the same number of letters, and the last letter has the organisers' email address.
 
 ## 9. Sunrise, form and footer
 

@@ -8,7 +8,7 @@ export const faqSection = {
   // The last letter. It shows `answer` and the links from `contacts` below, or `soon` while `contacts` is empty.
   last: {
     question: "Didn't find your answer?",
-    answer: "Ask us, and an organiser will reply.", // draft
+    answer: "Write to us, and an organiser will reply.", // draft
     soon: "Soon you will be able to ask an organiser. The contact is coming, and it will be in this letter.", // draft
   },
 };
@@ -20,8 +20,11 @@ export const faqSection = {
 // `label` is what people read and click. `href` is where it goes: for one person's WhatsApp, write 91 and then the
 // 10-digit number, with no spaces.
 // This repo and the site are public. Add someone's number or email only if they agree to it.
-export const contacts: { label: string; href: string }[] = [];
+export const contacts: { label: string; href: string }[] = [
+  { label: "weekend.of.code@gmail.com", href: "mailto:weekend.of.code@gmail.com" },
+];
 
+// The first half hangs on the left and the rest on the right, with the contact letter last. An odd number here keeps both sides equal.
 export const faqs: FaqItem[] = [
   {
     question: "What is Weekend of Code?",
@@ -31,7 +34,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Who can participate?",
     answer:
-      "Only students of MNNIT Allahabad. DevJam is for 1st years. CodeStart and Turing's Playground are for 1st and 2nd years. You register with your college email.",
+      "Only students of MNNIT Allahabad. DevJam is for 1st years of BTech and MCA. CodeStart and Turing's Playground are for 1st and 2nd years. You register with your college email.",
   },
   {
     question: "How big can a team be?",
@@ -39,7 +42,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Is there a registration fee?",
-    answer: "No, it is free. You still have to register, before 13 January, 5\u00a0PM.",
+    answer: "No, it is free. You still have to register, before {closes}.",
   },
   {
     question: "Can I join more than one event?",
@@ -48,11 +51,29 @@ export const faqs: FaqItem[] = [
   {
     question: "Is it online or on campus?",
     answer:
-      "Both. The inaugural ceremony is online. The final presentations are on campus, on 25 and 26 January.",
+      "Both. The inauguration is on campus, on {inauguration}. DevJam's mid evaluation is online, and CodeStart is on Codeforces. Turing's Playground has its final presentations on campus.",
   },
   {
-    question: "Where is the CodeStart contest held?",
-    answer: "On Codeforces, on 13 January at 8\u00a0PM. Every member needs a Codeforces handle to register.",
+    question: "When and where is the CodeStart contest?",
+    answer: "On Codeforces, on {contest}.{untilContestTime: The time will be announced.} Every member needs a Codeforces handle to register.",
+  },
+  {
+    question: "What are the rounds of DevJam?",
+    answer:
+      "Level 1 is building your project, from {devjamStartsDay} to {devjamClosesDay}, with an online mid evaluation on {devjamMid}. Then comes Round 2, from {devjamRound2Starts}, which is a mystery for now. The top teams present their work on {devjamFinals}.",
+  },
+  {
+    question: "How is DevJam judged?",
+    answer:
+      "Level 1 has 50 marks: 10 each for the idea and problem, functionality, code quality, scalability and feasibility, and deployment with README and docs. The mid evaluation counts too.",
+  },
+  {
+    question: "Will my team be eliminated after Level 1?",
+    answer: "No. In DevJam, every team goes on to Round 2, and results are declared only after it.",
+  },
+  {
+    question: "Do we have to host our DevJam project?",
+    answer: "No, but hosted projects get extra points. After the development period, you can't commit to your repository any more.",
   },
   {
     question: "Where are the problem statements?",
@@ -60,19 +81,7 @@ export const faqs: FaqItem[] = [
       "On the Problem Statements page. They are only for Turing's Playground. Choose one before you register, because the form asks for its number.",
   },
   {
-    question: "Will there be mentors?",
-    answer: "Yes, for DevJam and Turing's Playground. They are announced on 17 January.",
-  },
-  {
-    question: "What are the prizes?",
-    answer: "Prizes, certificates and recognition for the winners. The organisers will announce the details.",
-  },
-  {
     question: "I made a mistake in my registration. How do I fix it?",
-    answer: "Contact an organiser and tell them your team ID. You can't edit a registration yourself.",
-  },
-  {
-    question: "How do I stay updated?",
-    answer: "Follow us on LinkedIn, Instagram and Discord. The links are at the bottom of this page.",
+    answer: "The team leader can change the team under My Team until registration closes. After that, write to the organisers with your team ID.",
   },
 ];
