@@ -58,7 +58,7 @@ At the bottom of the home page (`/#register`), as the castle's admission book.
 
 After submitting: a large **team ID**, such as `CS-014`, a note to take a screenshot, and the WhatsApp group link when we have one.
 
-If they came from a room, the event is already selected. If the chosen year can't join it, say so and let them pick again.
+A link such as `/?event=devjam#register` opens the form with that event already selected. If the chosen year can't join it, say so and let them pick again.
 
 ### Rules, checked in the browser and again on the server
 

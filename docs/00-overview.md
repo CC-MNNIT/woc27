@@ -152,6 +152,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The lamps between the rooms are out at first, and are lit as the climb passes them. Scrolling back puts them out | Agreed with Aryan on 27 December 2026. Small and quick, so it is not a copy of the team's lantern or the lamplighter |
+| The rooms have no Register button. A dark red button turns the parchment over, and the details and rules are on its back | Agreed with Aryan on 27 December 2026. Register is always in the menu, and yellow stays for Register only. The front stays short |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 | All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
 | Student login uses direct Google OAuth 2.0 (PKCE + signed HTTP-only cookies, zero extra dependencies) and restricts access to verified `@mnnit.ac.in` emails whose registration number starts with `2025` (2nd year) or `2026` (1st year) | Ensures only eligible 1st and 2nd year MNNIT students can register, matching the organiser auth pattern |

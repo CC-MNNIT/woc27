@@ -44,7 +44,7 @@ The flicker must be slow and gentle: never more than three flashes in a second.
 
 Click a lit window and you fly inside, or scroll down from the castle. On a laptop, scrolling flies in through the workshop's window, climbs up to the duelling hall and the library, and flies out through the tower window. Then the castle shrinks into the map. On phones the rooms follow each other down the page. Moving the mouse shifts the view slightly, so the room has depth. Nothing has to be found or solved.
 
-Each room has **one parchment** with everything: what the event is, who can join, team size, dates and **Register**. Register opens the form with that event already selected. Arrows lead to the previous and next room, and a link leads back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
+Each room has **one parchment** with the short facts: what the event is, who can join, team size and dates. Its dark red button, **Details and rules**, turns the parchment over like a page. The other side is wider and lies partly over the painting. It has what the event is about, the dates, how it is judged and the rules; a part that isn't known yet is left out, and missing rules say "announced soon". **Turn back**, Escape or a click outside turns it back. On phones the other side fills the screen. Only the text on it scrolls. There is no Register button in the rooms: that is in the menu. All the words are in `content/events.ts`. Arrows lead to the previous and next room, and a link leads back to the castle. Each room has its own link: `/#devjam`, `/#codestart`, `/#turing`.
 
 | Room | What you see | What moves by itself |
 |---|---|---|
