@@ -252,6 +252,18 @@ html:has(.room-over[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .room-dates > div { padding-block: 0.2rem; }
 }
 
+/* The last sight of the library, or of the 3D book, while the page under it changes. Below the menu, which stays. */
+.fly-still {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+  opacity: 0;
+}
+
+.fly-still canvas { position: absolute; }
+
 .fly-ink {
   position: fixed;
   z-index: 60;

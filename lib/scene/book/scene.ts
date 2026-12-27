@@ -24,9 +24,10 @@ import {
   type IUniform,
   type ShaderMaterialParameters,
 } from "three";
-import { loadBitmap, nextFrame, noiseTile } from "../gl";
+import { nextFrame, noiseTile } from "../gl";
 import type { Scene, Surface } from "../stage";
 import { buildBook, buildLoose, buildProps, buildSheet, buildSpread, footprint } from "./model";
+import { bookPicture, PICTURES, type Picture } from "./ready";
 import * as glsl from "./shaders";
 import { clamp, createPose, EYE, FAR, lerp, liftPose, smooth, step, TIMES, type Box, type Eye } from "./space";
 
@@ -34,8 +35,6 @@ import { clamp, createPose, EYE, FAR, lerp, liftPose, smooth, step, TIMES, type 
 const LOOSE = 46;
 /** The part of the picture of the library that shows, and how much of it is spare for moving */
 const ROOM = { width: 1200, height: 768, spare: 0.1 };
-const PICTURES = ["room", "desk", "leather", "paper", "edge", "fold", "props", "script"] as const;
-type Picture = (typeof PICTURES)[number];
 const REPEATS: Picture[] = ["leather", "paper", "fold"];
 /** These are stretched to fit, or shown at their own size, so smaller copies of them would only cost memory. */
 const PLAIN: Picture[] = ["edge", "fold"];
@@ -175,8 +174,10 @@ export class BookScene implements Scene {
 
   async load(surface: Surface, signal: AbortSignal) {
     const { canvas, gl } = surface;
-    const bitmaps = await Promise.all(PICTURES.map((name) => loadBitmap(`/book/${name}.webp`, signal)));
+    const bitmaps = await Promise.all(PICTURES.map(bookPicture));
     signal.throwIfAborted();
+    // Coming from the library the screen is dark, so nobody sees a long frame, and the book is there sooner.
+    const rest = this.options.arrive ? async () => signal.throwIfAborted() : () => nextFrame(signal);
 
     const renderer = (this.renderer = three ??= new WebGLRenderer({ canvas, context: gl }));
     renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
@@ -186,7 +187,7 @@ export class BookScene implements Scene {
     const u = this.uniforms;
     const pictures = {} as Record<Picture, IUniform<Texture>>;
     for (const [i, name] of PICTURES.entries()) {
-      await nextFrame(signal);
+      await rest();
       const texture = new Texture(bitmaps[i]);
       const mips = !PLAIN.includes(name);
       texture.flipY = false;
@@ -205,7 +206,7 @@ export class BookScene implements Scene {
       bitmaps[i].close();
       pictures[name] = { value: texture };
     }
-    await nextFrame(signal);
+    await rest();
     const tile = noiseTile();
     const noise = new DataTexture(tile, 256, 256);
     noise.wrapS = noise.wrapT = RepeatWrapping;
@@ -259,12 +260,12 @@ export class BookScene implements Scene {
     renderer.setRenderTarget(null);
     await renderer.compileAsync(this.screen, this.camera);
     for (const one of all) {
-      await nextFrame(signal);
+      await rest();
       for (const mesh of all) mesh.visible = mesh === one;
       this.draw();
     }
     for (const mesh of all) mesh.visible = true;
-    await nextFrame(signal);
+    await rest();
   }
 
   frame(surface: Surface, dt: number) {
@@ -291,7 +292,7 @@ export class BookScene implements Scene {
     look_[1] += (aim[1] - look_[1]) * follow;
     this.slip *= Math.exp(-9 * dt);
     if (Math.abs(this.slip) < 0.3) this.slip = 0;
-    const come = 1 - (1 - this.near) ** 3;
+    const come = this.near * this.near * (3 - 2 * this.near); // from rest, as the library is when it gives way
     eye.x = book.left + book.width / 2 + look_[0] * 70;
     eye.y = -(book.top + book.height * 0.62) - look_[1] * 34;
     eye.back = FAR * (1 - come) + 90 * smooth(this.away);

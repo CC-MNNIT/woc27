@@ -4,6 +4,7 @@ import { type MouseEvent, useEffect, useRef } from "react";
 import { psPage } from "@/content/problems-page";
 import { swipe } from "@/lib/ps";
 import { play } from "@/lib/sound";
+import { cameFrom, stepBack } from "@/lib/trail";
 
 type Turn = "previous" | "next" | "close";
 type Props = { previous?: string; next?: string };
@@ -16,11 +17,15 @@ let pressed: Turn | null = null;
 /** Jump to the end of the page turn and the ink. Leaves alone anything that is tied to scrolling. */
 export function finishMotion() {
   for (const animation of document.getAnimations()) {
-    if (animation instanceof CSSAnimation && animation.timeline === document.timeline) animation.finish();
+    const endless = animation.effect?.getComputedTiming().endTime === Infinity; // it has no end to jump to, and would throw
+    if (animation instanceof CSSAnimation && animation.timeline === document.timeline && !endless) animation.finish();
   }
 }
 
-/** Previous, Next and Close, as slips of paper on the edge of the page. Also the keys and swipes that do the same. */
+/**
+ * Previous, Next and Close, as slips of paper on the edge of the page. Also the keys and swipes that do the same.
+ * None of them adds to the history: from any problem, one step back is the contents, and one more is where people came from.
+ */
 export default function PageTabs({ previous, next }: Props) {
   const nav = useRef<HTMLElement>(null);
 
@@ -70,11 +75,15 @@ export default function PageTabs({ previous, next }: Props) {
       data-turn={turn}
       href={href}
       prefetch={true}
+      replace
       transitionTypes={[turn]}
       aria-keyshortcuts={key}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         play("page");
         pressed = event.detail === 0 && event.currentTarget === document.activeElement ? turn : null;
+        if (turn !== "close" || cameFrom() !== href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        stepBack();
       }}
     >
       {psPage.nav[turn]}

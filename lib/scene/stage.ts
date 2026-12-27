@@ -109,6 +109,19 @@ class Stage {
     return this.surface !== null && !this.surface.gl.isContextLost();
   }
 
+  /** The scene as it looks now, as a picture of its own that stays when the renderer moves on */
+  still(): HTMLCanvasElement | null {
+    const { show, surface } = this;
+    if (!show?.ready || !surface || surface.gl.isContextLost()) return null;
+    const picture = document.createElement("canvas");
+    picture.width = surface.canvas.width;
+    picture.height = surface.canvas.height;
+    // What is on the canvas is gone once the browser has shown it, so draw it again first.
+    show.scene.frame(surface, 0);
+    picture.getContext("2d")?.drawImage(surface.canvas, 0, 0);
+    return picture;
+  }
+
   /** The place the scene is in may have changed size just now: fit the canvas to it in the next frame, before it is painted. */
   refit() {
     this.resized = true;

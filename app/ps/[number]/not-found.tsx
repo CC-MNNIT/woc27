@@ -11,7 +11,7 @@ export default function MissingPage() {
           <h1>{psPage.missing.title}</h1>
           <p>{psPage.missing.text}</p>
           <p>
-            <Link className="dab-link" href="/ps" transitionTypes={["close"]}>
+            <Link className="dab-link" href="/ps" replace transitionTypes={["close"]}>
               {psPage.missing.link}
             </Link>
           </p>

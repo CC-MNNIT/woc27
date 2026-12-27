@@ -26,7 +26,8 @@ export default function TeamWalk() {
   const dark = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const section = dark.current!.closest<HTMLElement>(".team")!;
+    const cover = dark.current!; // React lets go of it a moment before this stops
+    const section = cover.closest<HTMLElement>(".team")!;
     const stop = new AbortController();
     const { signal } = stop;
     const light = () => (section.dataset.lit = "");
@@ -37,7 +38,7 @@ export default function TeamWalk() {
     const boxes = [...section.querySelectorAll<HTMLElement>(".team-man-box")];
     const gleam = section.querySelector<HTMLElement>(".team-gleam > img")!;
     const windows = [...section.querySelectorAll<HTMLElement>(".team-windows i")];
-    const moving = [...sheets, dark.current!, man, poses, leaves, ...boxes, night, leaf, lamp, spill, gleam, ...windows];
+    const moving = [...sheets, cover, man, poses, leaves, ...boxes, night, leaf, lamp, spill, gleam, ...windows];
 
     // How far each sheet goes when the view follows him to the door. It keeps its floor level and grows; the near ones grow more.
     let window = { height: 0, u: 1, edge: 0, ox: 0, oy: 0, door: [0, 0] };
@@ -83,8 +84,8 @@ export default function TeamWalk() {
       night.style.opacity = String(now.night * (1 - now.gone));
       section.toggleAttribute("data-gone", now.gone > 0);
       section.toggleAttribute("data-clear", now.dark.opacity === 0);
-      dark.current!.style.transform = `translate(${(now.dark.x - NOSE) * u}px, ${(now.dark.x * 0.56 - RISE) * u}px) scale(4)`;
-      dark.current!.style.opacity = String(now.dark.opacity);
+      cover.style.transform = `translate(${(now.dark.x - NOSE) * u}px, ${(now.dark.x * 0.56 - RISE) * u}px) scale(4)`;
+      cover.style.opacity = String(now.dark.opacity);
     };
 
     const clear = () => {

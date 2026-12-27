@@ -89,7 +89,7 @@ export default function Events() {
                   </dl>
                   <div className="room-actions">
                     <SheetBack id={event.id} name={event.name} details={dated(event.details)} />
-                    {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
+                    {event.id === "turing" && <Link href={rooms.book.href} prefetch={true}>{rooms.book.label}</Link>}
                   </div>
                   <nav className="room-ways" aria-label={rooms.label}>
                     <BackToCastle />

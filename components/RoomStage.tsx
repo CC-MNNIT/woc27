@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { rooms } from "@/content/events";
 import type { EventId } from "@/content/types";
+import { getBookReady } from "@/lib/scene/book/ready";
 import { comeFromLibrary, HAS_ROOM } from "@/lib/scene/book/when";
 import { calm, flyOut, flyToBook } from "@/lib/scene/fly";
 import { boxOnScreen } from "@/lib/scene/rooms/camera";
@@ -44,6 +45,7 @@ export default function RoomStage({ id }: { id: EventId }) {
       const scene = new RoomScene(id, painted, across);
       look = scene.look.bind(scene);
       await stage.open(scene, box);
+      if (place && !closed) getBookReady();
     };
     let sizes = new ResizeObserver(() => {});
     // The finished picture stays under the canvas, so the page still works if this fails.
@@ -83,23 +85,31 @@ export default function RoomStage({ id }: { id: EventId }) {
     };
   }, [id]);
 
-  /** On a laptop, move in on the book until it is the 3D one on its own page. */
-  const readBook = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || !matchMedia(HAS_ROOM).matches || !stage.available()) return;
-    event.preventDefault();
-    void import("@/lib/scene/book/scene").catch(() => {}); // a head start: it downloads while we move
-    void flyToBook(host.current!.closest<HTMLElement>(".room-view")!, event.currentTarget, () => {
-      const there = comeFromLibrary();
-      router.push(rooms.book.href);
-      return there;
-    });
-  };
+  // On a laptop, both links to the book move in on it until it is the 3D one on its own page.
+  useEffect(() => {
+    const view = host.current!.closest<HTMLElement>(".room-view")!;
+    const room = view.closest<HTMLElement>(".room")!;
+    const readBook = (event: MouseEvent) => {
+      const book = view.querySelector<HTMLElement>(".room-spot");
+      if (!book || !(event.target as Element).closest(`a[href="${rooms.book.href}"]`)) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !matchMedia(HAS_ROOM).matches || !stage.available()) return;
+      event.preventDefault(); // the link sees this, and leaves it to us
+      getBookReady(); // a head start, if they were too quick for the one above
+      void flyToBook(view, book, () => {
+        const there = comeFromLibrary();
+        router.push(rooms.book.href);
+        return there;
+      });
+    };
+    room.addEventListener("click", readBook);
+    return () => room.removeEventListener("click", readBook);
+  }, [router]);
 
   return (
     <>
       <div ref={host} className="room-canvas" />
       {spot && (
-        <Link className="room-spot" href={rooms.book.href} aria-label={rooms.book.label} style={spot} onClick={readBook}>
+        <Link className="room-spot" href={rooms.book.href} prefetch={true} aria-label={rooms.book.label} style={spot}>
           <span>{rooms.book.label}</span>
         </Link>
       )}

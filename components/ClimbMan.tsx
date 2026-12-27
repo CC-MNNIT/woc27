@@ -13,10 +13,11 @@ export default function ClimbMan({ stair }: { stair: Stair }) {
 
   useEffect(() => {
     if (!CSS.supports("animation-timeline: view()")) return;
-    const room = man.current!.closest<HTMLElement>(".room")!;
-    const box = man.current!.querySelector<HTMLElement>(".climb-man-box")!;
-    const poses = man.current!.querySelector("img")!;
-    const climb = man.current!.closest<HTMLElement>(".climb")!;
+    const figure = man.current!; // React lets go of it a moment before this stops
+    const room = figure.closest<HTMLElement>(".room")!;
+    const box = figure.querySelector<HTMLElement>(".climb-man-box")!;
+    const poses = figure.querySelector("img")!;
+    const climb = figure.closest<HTMLElement>(".climb")!;
     const [flames, darks, befores, candles] = ["flame", "dark", "before", "candle"].map((name) => [...climb.querySelectorAll<HTMLElement>(`.climb-${name}`)]);
     const show = (pictures: HTMLElement[], opacity: number) => pictures.forEach((picture) => (picture.style.opacity = String(opacity)));
     let unit = 1;
@@ -34,13 +35,13 @@ export default function ClimbMan({ stair }: { stair: Stair }) {
         show(befores, Math.max(0, lamp.light * 1.3 - 0.3)); // they are the lit ones, so they come after the light has begun
         show(candles, 1 - lamp.candle);
         const wide = now.side * now.size * (now.turns ? Math.abs(way) : 1);
-        man.current!.style.transform = `translate(${now.x * unit}px, ${(now.y + now.low) * unit}px) scale(${wide}, ${now.size})`;
+        figure.style.transform = `translate(${now.x * unit}px, ${(now.y + now.low) * unit}px) scale(${wide}, ${now.size})`;
         // The box moves up and he moves down in it: what sticks out below is behind the step.
         const up = now.hidden / now.size;
         box.style.transform = `translateY(${-up * unit}px)`;
         poses.style.transform = `translate(${((now.pose % SHEET.across) * -100) / SHEET.across}%, calc(${(Math.floor(now.pose / SHEET.across) * -100) / SHEET_ROWS}% + ${up * unit}px))`;
       },
-      clear: () => [man.current!, box, poses, ...flames, ...darks, ...befores, ...candles].forEach((part) => (part.style.transform = part.style.opacity = "")),
+      clear: () => [figure, box, poses, ...flames, ...darks, ...befores, ...candles].forEach((part) => (part.style.transform = part.style.opacity = "")),
       near: () => {
         if (!matchMedia(LAPTOP).matches) return;
         poses.loading = "eager";
