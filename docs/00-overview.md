@@ -61,9 +61,9 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Event | Who can join | Team size | Extra question in the form | Room |
 |---|---|---|---|---|
-| **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub username for each member | Workshop |
+| **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub profile for each member | Workshop |
 | **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
-| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number, and GitHub profile for each member | Library |
 
 - CodeStart is a contest on Codeforces.
 - Only Turing's Playground has problem statements.
@@ -164,4 +164,4 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | DevJam teams tick their stack (Web, App, AI/ML, Blockchain, Game, Other) and may name their tools | Lets organisers filter teams and match mentors |
 | Mentors (CC members) are added on `/organisers` with their WhatsApp number, the events they mentor (DevJam, Turing's Playground; never CodeStart) and the stacks they know. "Deal mentors" gives every confirmed team without one a mentor: only mentors of its event, DevJam teams preferring a shared stack, then the mentor with the fewest teams. Organisers can change any team's mentor by hand, and dealing again keeps those. Teams see their mentor's name and WhatsApp on `/dashboard` as soon as one is set | CodeStart is a 5-hour Codeforces contest, so it has no mentors. Hand picks stick so a reshuffle never undoes a decision |
 | Admins can open `/organisers` with "Sign in with Google" if their email is on the Admins list (edited in the Admins tab). Any Google account works, not only @mnnit.ac.in. The organiser password still works | Organisers include seniors and people using personal Gmail; the password stays as a fallback and to add the first admins |
-| Every DevJam member gives a GitHub username (a pasted `@name` or profile link is turned into the username). It must be unique inside the team, is shown on the team card and `/organisers`, and is in the downloads | DevJam projects live on GitHub, so organisers and mentors can find each member's work |
+| Every DevJam and Turing's Playground member gives their GitHub profile when registering; CodeStart members don't. They paste the profile link, or type the username, and the database keeps the username. It must be unique inside the team, is shown on the team card and `/organisers`, and is in the downloads as a full link | Turing's Playground added by Aryan on 27 December 2026. Projects live on GitHub, so organisers and mentors can find each member's work |

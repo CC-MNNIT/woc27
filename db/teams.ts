@@ -7,6 +7,7 @@ import { dashboardPage } from "@/content/dashboard";
 import type { EventId } from "@/content/types";
 import { teamId } from "@/lib/registration/rules";
 import {
+  asksGithub,
   computeTeamStatus,
   fill,
   findEvent,
@@ -470,7 +471,7 @@ export async function verifyPortalMember(
       ) {
         errors.codeforces = text.repeatedHandle;
       }
-      if (event === "devjam" && update.github && (other.github ?? "").toLowerCase() === update.github.toLowerCase()) {
+      if (asksGithub(event) && update.github && (other.github ?? "").toLowerCase() === update.github.toLowerCase()) {
         errors.github = text.repeatedGithub;
       }
     });
@@ -504,7 +505,7 @@ export async function verifyPortalMember(
             personalEmail: update.personalEmail,
             phone: update.phone,
             ...(event === "codestart" ? { codeforces: update.codeforces } : {}),
-            ...(event === "devjam" ? { github: update.github } : {}),
+            ...(asksGithub(event) ? { github: update.github } : {}),
             verified: true,
             verifiedAt: now,
             declined: false,

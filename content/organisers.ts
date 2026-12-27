@@ -154,7 +154,7 @@ export const organisersPage = {
       year: "Year",
       verified: "Member verified",
       codeforces: "Codeforces handle",
-      github: "GitHub username",
+      github: "GitHub profile",
       psNumber: "PS number",
       stack: "Stack",
       mentor: "Mentor",

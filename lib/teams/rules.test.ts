@@ -246,3 +246,29 @@ test("GitHub usernames for DevJam", () => {
   assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "octo" }, "devjam", "confirmed"), true);
   assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "other" }, "devjam", "confirmed"), false);
 });
+
+test("Turing's Playground asks every member for GitHub too", () => {
+  const team = (members: object[]) =>
+    validateTeamInput({ event: "turing", name: "Bletchley", psNumber: "1", members }, leader2026, [1]);
+  const ok = team([validMember(1), { ...validMember(2, 2025), github: "https://github.com/Someone" }]);
+  assert.ok("team" in ok, JSON.stringify(ok));
+  assert.equal(ok.team.members[1].github, "Someone");
+
+  const missing = team([{ ...validMember(1), github: "" }, validMember(2)]);
+  assert.ok("errors" in missing);
+  assert.equal(missing.errors["members.0.github"], dashboardPage.errors.github);
+
+  const twin = team([validMember(1), { ...validMember(2), github: "GH-USER-1" }]);
+  assert.ok("errors" in twin);
+  assert.equal(twin.errors["members.1.github"], dashboardPage.errors.repeatedGithub);
+
+  const self = { personalEmail: "me@example.com", phone: "9876543210" };
+  const without = validateMemberSelfUpdate(self, "m2.20260002@mnnit.ac.in", "turing");
+  assert.ok("errors" in without && without.errors.github);
+  const withLink = validateMemberSelfUpdate({ ...self, github: "github.com/octocat" }, "m2.20260002@mnnit.ac.in", "turing");
+  assert.ok("update" in withLink);
+  assert.equal(withLink.update.github, "octocat");
+
+  const prev = { name: "A", personalEmail: "a@x.com", phone: "9876543210", github: "Octo", verified: true };
+  assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "other" }, "turing", "confirmed"), false);
+});

@@ -83,6 +83,9 @@ export const fill = (sentence: string, values: Record<string, string | number>) 
 
 export const isProjectEvent = (event: EventId): boolean => event === "devjam" || event === "turing";
 
+/** The events that ask every member for their GitHub profile. */
+export const asksGithub = isProjectEvent;
+
 /** Where each project event's code may live: DevJam on GitHub, Turing's Playground on GitHub or Kaggle. */
 const CODE_HOSTS: Partial<Record<EventId, string[]>> = { devjam: ["github.com"], turing: ["github.com", "kaggle.com"] };
 
@@ -166,7 +169,7 @@ export function shouldKeepMemberVerified(
   if (prev.personalEmail.toLowerCase() !== next.personalEmail.toLowerCase()) return false;
   if (prev.phone !== next.phone) return false;
   if (event === "codestart" && (prev.codeforces ?? "") !== (next.codeforces ?? "")) return false;
-  if (event === "devjam" && (prev.github ?? "").toLowerCase() !== (next.github ?? "").toLowerCase()) return false;
+  if (asksGithub(event) && (prev.github ?? "").toLowerCase() !== (next.github ?? "").toLowerCase()) return false;
   return true;
 }
 
@@ -274,7 +277,7 @@ export function validateTeamInput(
       if (!codeforces) errors[`${at}codeforces`] = text.codeforces;
       else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors[`${at}codeforces`] = text.codeforcesForm;
     }
-    if (event?.id === "devjam") {
+    if (event && asksGithub(event.id)) {
       const problem = githubError(rawGithub);
       if (problem) errors[`${at}github`] = problem;
     }
@@ -286,7 +289,7 @@ export function validateTeamInput(
       phone,
       year,
       ...(event?.id === "codestart" ? { codeforces } : {}),
-      ...(event?.id === "devjam" ? { github: readGithub(rawGithub) ?? "" } : {}),
+      ...(event && asksGithub(event.id) ? { github: readGithub(rawGithub) ?? "" } : {}),
     };
   });
 
@@ -298,7 +301,7 @@ export function validateTeamInput(
       (i) => (errors[`members.${i}.codeforces`] ??= text.repeatedHandle),
     );
   }
-  if (event?.id === "devjam") {
+  if (event && asksGithub(event.id)) {
     repeats(members.map((m) => (m.github ?? "").toLowerCase())).forEach(
       (i) => (errors[`members.${i}.github`] ??= text.repeatedGithub),
     );
@@ -362,7 +365,7 @@ export function validateMemberSelfUpdate(
     if (!codeforces) errors.codeforces = text.codeforces;
     else if (!/^[\w.-]{3,24}$/.test(codeforces)) errors.codeforces = text.codeforcesForm;
   }
-  if (event === "devjam") {
+  if (asksGithub(event)) {
     const problem = githubError(rawGithub);
     if (problem) errors.github = problem;
   }
@@ -373,7 +376,7 @@ export function validateMemberSelfUpdate(
       personalEmail,
       phone,
       ...(event === "codestart" ? { codeforces } : {}),
-      ...(event === "devjam" ? { github: readGithub(rawGithub) ?? "" } : {}),
+      ...(asksGithub(event) ? { github: readGithub(rawGithub) ?? "" } : {}),
     },
   };
 }

@@ -54,6 +54,11 @@ test("one row per member, with the leader marked", () => {
   assert.ok(rows.every((row) => row.length === headings.length));
 });
 
+test("the download has the full link to each GitHub profile", () => {
+  const [row] = teamRows([{ ...team, members: [{ ...member, github: "asha-v" }] } as Team], { name: "x" });
+  assert.equal(row[headings.indexOf("GitHub profile")], "https://github.com/asha-v");
+});
+
 test("characters that break an Excel file are removed", () => {
   const [row] = teamRows([{ ...team, name: "a\u0000\u0001b\ud800" }], { name: "x" });
   assert.equal(row[1], "ab\ufffd");

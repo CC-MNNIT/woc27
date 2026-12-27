@@ -40,7 +40,7 @@ export function teamRows(teams: Team[], event: Pick<EventInfo, "name">, mentors 
         year: member.year,
         verified: memberVerified,
         codeforces: member.codeforces ?? "",
-        github: member.github ?? "",
+        github: member.github ? `https://github.com/${member.github}` : "",
         psNumber: team.psNumber ?? "",
         stack: [...(team.stack?.tags ?? []), team.stack?.tools].filter(Boolean).join(", "),
         mentor: (team.mentorId && mentors.get(team.mentorId)) || "",
