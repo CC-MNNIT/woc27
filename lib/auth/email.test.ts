@@ -32,15 +32,31 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
   });
 });
 
-test("accepts MCA registration numbers, such as 2026CA002, in any case", () => {
-  for (const email of ["asha.2026ca002@mnnit.ac.in", "Asha.2026CA002@mnnit.ac.in"]) {
-    assert.deepEqual(parseCollegeEmail(email), {
-      ok: true,
-      value: { email: "asha.2026ca002@mnnit.ac.in", regNo: "2026CA002", batch: 2026, year: 1 },
-    });
-  }
-  const second = parseCollegeEmail("ravi.2025ca014@mnnit.ac.in");
-  assert.ok(second.ok && second.value.year === 2);
+test("accepts first-year MCA students, however the college writes their number", () => {
+  const forms = {
+    "asha.2026ca002": "2026CA002",
+    "Asha.2026CA002": "2026CA002",
+    "asha.2026ca02": "2026CA02",
+    "asha.2026mca002": "2026MCA002",
+    "asha_2026ca002": "2026CA002",
+    "asha2026ca002": "2026CA002",
+    "asha.2026-ca-002": "2026CA002",
+    "asha.mca2026002": "MCA2026002",
+    "2026ca002": "2026CA002",
+  };
+  for (const [local, regNo] of Object.entries(forms))
+    assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: true, value: { email: `${local.toLowerCase()}@mnnit.ac.in`, regNo, batch: 2026, year: 1 } }, local);
+});
+
+test("MCA is for the first year only", () => {
+  for (const local of ["ravi.2025ca014", "ravi.2025mca014", "ravi.mca2025014", "senior.2020ca002", "future.2027ca002"])
+    assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: false, reason: "invalid_batch" }, local);
+});
+
+test("a name that ends in ca doesn't make a BTech student an MCA one", () => {
+  const monica = parseCollegeEmail("monica.20254082@mnnit.ac.in");
+  assert.ok(monica.ok && monica.value.regNo === "20254082" && monica.value.year === 2);
+  assert.equal(parseCollegeEmail("monica2026001@mnnit.ac.in").ok, false);
 });
 
 test("rejects non-@mnnit.ac.in emails and malformed addresses", () => {
@@ -69,9 +85,7 @@ test("rejects batches other than 2025 and 2026", () => {
     "short.2026@mnnit.ac.in",
     "short.202512@mnnit.ac.in",
     "alpha.2026abc1@mnnit.ac.in",
-    "senior.2020ca002@mnnit.ac.in",
     "short.2026ca@mnnit.ac.in",
-    "short.2026ca02@mnnit.ac.in",
     "mixed.2026ca002x@mnnit.ac.in",
   ]) {
     assert.deepEqual(parseCollegeEmail(bad), { ok: false, reason: "invalid_batch" }, bad);
