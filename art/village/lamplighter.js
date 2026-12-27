@@ -103,20 +103,35 @@ function limb(L, a, b, c, w, col) {
   pen(L, loop(shape), 1.6, { wob: 0.35, passes: 1 });
 }
 
+/** The knee between his hip and a foot. It bends forward. */
+function reach(foot, tip) {
+  const [long, short] = [38, 38];
+  const [dx, dy] = [foot[0] - HIP[0], foot[1] - HIP[1]];
+  const d = Math.min(Math.hypot(dx, dy), long + short - 0.5);
+  const bend = Math.acos((long * long + d * d - short * short) / (2 * long * d));
+  const way = Math.atan2(dy, dx) - bend;
+  return { knee: [HIP[0] + Math.cos(way) * long, HIP[1] + Math.sin(way) * long], foot, tip };
+}
+
 /** Where the knee and the foot are, `t` from 0 to 1 through the step of one leg. */
 function leg(t) {
-  const [long, short] = [38, 38];
   // half the time the foot stands and slides back under him, half the time it swings forward
   const on = t < 0.5;
   const u = on ? t * 2 : (t - 0.5) * 2;
   const x = on ? 27 - 54 * u : -27 + 54 * (0.5 - Math.cos(u * Math.PI) / 2);
   const y = on ? 0 : -Math.sin(u * Math.PI) * 12;
-  const foot = [HIP[0] + x, 330 + y];
-  const [dx, dy] = [foot[0] - HIP[0], foot[1] - HIP[1]];
-  const d = Math.min(Math.hypot(dx, dy), long + short - 0.5);
-  const bend = Math.acos((long * long + d * d - short * short) / (2 * long * d));
-  const way = Math.atan2(dy, dx) - bend;
-  return { knee: [HIP[0] + Math.cos(way) * long, HIP[1] + Math.sin(way) * long], foot, tip: on ? (u > 0.75 ? 0.5 : u < 0.12 ? -0.35 : 0) : u < 0.5 ? 0.6 : -0.2 };
+  return reach([HIP[0] + x, 330 + y], on ? (u > 0.75 ? 0.5 : u < 0.12 ? -0.35 : 0) : u < 0.5 ? 0.6 : -0.2);
+}
+
+/** The same down a stair whose steps are `run` long and `rise` high. His hip is `high` above the line through his footholds. */
+function legDown(t, { run, rise, high }) {
+  const on = t < 0.5;
+  const u = on ? t * 2 : (t - 0.5) * 2;
+  const along = on ? 0.5 - u : -0.5 + (0.5 - Math.cos(u * Math.PI) / 2);
+  // in the air the foot goes out over the edge first, and then down
+  const lift = on ? 0 : Math.sin(u * Math.PI) * (13 + rise * 0.3 * (1 - u));
+  const point = on ? (u > 0.7 ? (u - 0.7) * 1.9 : 0) : u < 0.45 ? 0.55 : 0.3;
+  return reach([HIP[0] + along * run, HIP[1] + high + along * rise - lift], point);
 }
 
 function boot(L, [x, y], turn, col) {
@@ -127,13 +142,13 @@ function boot(L, [x, y], turn, col) {
   pen(L, loop(p), 1.6, { passes: 1, wob: 0.3 });
 }
 
-/** `t` is how far through the walk he is, or null when he stands still and lights a lamp. */
-function man(L, t) {
+/** `t` is how far through the walk he is, or null when he stands still and lights a lamp. `pose` can put his legs elsewhere. */
+function man(L, t, pose = {}) {
   const still = t === null;
-  const legs = still ? [{ knee: [112, 298], foot: [103, 330], tip: 0 }, { knee: [128, 298], foot: [132, 330], tip: 0 }] : [leg((t + 0.5) % 1), leg(t)];
-  const bob = still ? -2 : Math.abs(Math.sin(t * TAU)) * -4;
+  const legs = pose.legs ?? (still ? [{ knee: [112, 298], foot: [103, 330], tip: 0 }, { knee: [128, 298], foot: [132, 330], tip: 0 }] : [leg((t + 0.5) % 1), leg(t)]);
+  const bob = pose.bob ?? (still ? -2 : Math.abs(Math.sin(t * TAU)) * -4);
   const up = (p) => p.map(([x, y]) => [x, y + bob]);
-  const swing = still ? 0 : Math.sin(t * TAU);
+  const swing = pose.swing ?? (still ? 0 : Math.sin(t * TAU));
   const [COAT, DARK] = ["#4c5d7e", "#2c3249"];
   const hand = still ? [160, 176] : [156, 214 + bob];
   // while he walks he holds the flame low enough to pass under the signs
@@ -210,6 +225,17 @@ function man(L, t) {
   return tip;
 }
 
+function flame(c, x, y) {
+  for (const [r, col] of [[8.5, "#ffb84f"], [5, "#fff0c4"]]) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(x, y - r * 2.1);
+    c.bezierCurveTo(x + r * 1.5, y - r * 0.2, x + r, y + r, x, y + r);
+    c.bezierCurveTo(x - r, y + r, x - r * 1.5, y - r * 0.2, x, y - r * 2.1);
+    c.fill();
+  }
+}
+
 /** All his poses in one row: the walk, then the one with the pole up. */
 export function paintLamplighter(scale) {
   const out = canvas(MAN.w * (MAN.steps + 1) * scale, MAN.h * scale);
@@ -228,17 +254,59 @@ export function paintLamplighter(scale) {
     c.fillStyle = g;
     c.fillRect(0, 0, MAN.w, MAN.h);
     c.globalCompositeOperation = "source-over";
-    const flame = (r, col) => {
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(x, y - r * 2.1);
-      c.bezierCurveTo(x + r * 1.5, y - r * 0.2, x + r, y + r, x, y + r);
-      c.bezierCurveTo(x - r, y + r, x - r * 1.5, y - r * 0.2, x, y - r * 2.1);
-      c.fill();
-    };
-    flame(8.5, "#ffb84f");
-    flame(5, "#fff0c4");
+    flame(c, x, y);
     o.drawImage(picture, Math.round(k * MAN.w * scale), 0);
   }
+  return out;
+}
+
+// ---- the same man inside the castle, on the team's stair (lib/team-walk.ts) ---------------------------------
+// Every pose is a box of 200 x 280, `CLIP` from the corner of his frame above. His own point is between his feet, at (120, 338).
+
+export const INDOORS = { w: 200, h: 280, across: 8, down: 16, land: 4, walk: 12 };
+const CLIP = [54, 84];
+const STAIR = { run: 67.4, rise: 37.7, high: 47 }; // the painted stair in his size
+const STAND = 68; // his hip above the floor
+
+const between = (a, b, k) => a + (b - a) * k;
+
+/** First his steps down, then how he straightens up on the floor, then the walk, in rows of eight. */
+export function paintIndoors(scale) {
+  const { w, h, across, down, land, walk } = INDOORS;
+  const poses = [];
+  for (let k = 0; k < down; k++) {
+    const t = (k + 0.5) / down;
+    // he sinks a little each time a foot takes his weight
+    poses.push([t, { legs: [legDown((t + 0.5) % 1, STAIR), legDown(t, STAIR)], bob: Math.cos(t * 2 * TAU) * 1.6, swing: Math.sin(t * TAU) * 0.8 }]);
+  }
+  for (let k = 1; k <= land; k++) {
+    const u = k / land;
+    const high = between(STAIR.high, STAND, u);
+    const other = [HIP[0] - 12 * Math.sin((u * Math.PI) / 2), HIP[1] + high - Math.sin(u * Math.PI) * 14];
+    poses.push([0.25, { legs: [reach(other, u < 1 ? 0.3 : 0), reach([HIP[0], HIP[1] + high], 0)], bob: 0, swing: 0.8 * (1 - u) }]);
+  }
+  for (let k = 0; k < walk; k++) poses.push([(k + 0.5) / walk, {}]);
+
+  const out = canvas(w * across * scale, (h * poses.length * scale) / across);
+  const o = out.getContext("2d");
+  poses.forEach(([t, pose], k) => {
+    const L = layer(Math.max(2, scale), 761, [MAN.w, MAN.h + 20]);
+    const tip = man(L, t, pose);
+    const painted = finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 });
+    const picture = canvas(painted.width, painted.height);
+    const c = picture.getContext("2d");
+    // This wall is lit, so he needs stronger ink and deeper colours than in the dark street.
+    c.filter = "brightness(0.93) contrast(1.2) saturate(0.95)";
+    c.drawImage(painted, 0, 0);
+    c.filter = "none";
+    warmed(picture, scale, tip, 210, 0.3);
+    // Thin paint would let the wall through.
+    c.globalCompositeOperation = "destination-over";
+    for (let coat = 0; coat < 3; coat++) c.drawImage(picture, 0, 0);
+    c.globalCompositeOperation = "source-over";
+    c.scale(scale, scale);
+    flame(c, tip[0], tip[1] - 9);
+    o.drawImage(picture, CLIP[0] * scale, CLIP[1] * scale, w * scale, h * scale, (k % across) * w * scale, Math.floor(k / across) * h * scale, w * scale, h * scale);
+  });
   return out;
 }
