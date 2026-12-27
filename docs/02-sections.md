@@ -25,7 +25,7 @@ What happens on click:
 
 Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
-- **Text:** Weekend of Code 10.0. "Some spells compile." Registration closes on 13 January at 5 PM. MNNIT Allahabad.
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 9 January, 11 PM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
 - **Windows:** every window is lit, for everyone. A team lights its own window in the castle at the end of the page.
 - **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
@@ -71,7 +71,7 @@ An old map of the castle grounds. Ink footprints walk from one stop to the next 
 5. Mid evaluation, 18 Jan
 6. Final presentations, 25 and 26 Jan
 
-"Registration closes, 13 Jan, 5 PM" is written along the path before stop 2. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
+"Registration closes, 14 Jan, 11 AM" is written along the path after stop 3. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
 
 ## 5. Speaker
 

@@ -39,7 +39,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Is there a registration fee?",
-    answer: "No, it is free. You still have to register, before 13 January, 5\u00a0PM.",
+    answer: "No, it is free. You still have to register, before 14 January, 11\u00a0AM.",
   },
   {
     question: "Can I join more than one event?",

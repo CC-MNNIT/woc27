@@ -51,7 +51,7 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 
 ## If the registration dates change
 
-Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM.
+Registration opens on 9 January 2027 at 11 PM and closes on 14 January 2027 at 11 AM.
 
 **What really opens and closes things** (teams, the abstract, the final submission) is set on `/organisers` under "Dates", no deploy needed. The home page's sealed book and the dashboard follow those dates by themselves. The defaults, used until an organiser saves dates, are `DEFAULT_SCHEDULE` in `lib/teams/dates.ts`.
 
@@ -64,6 +64,7 @@ The words below still name the dates, so change them too when a date moves:
 | `content/castle.ts` | `dates` |
 | `content/timeline.ts` | The "Registration closes" line: both `date` and `when` |
 | `content/faq.ts` | The answer about the registration fee |
+| `content/registration.ts` | The hour in `closesToday` |
 | `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt` | The link preview picture and its description. The picture is made from `art/preview/index.html` |
 
-The CodeStart contest is also on 13 January, at 8 PM. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
+The CodeStart contest is on 13 January, at 8 PM. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
