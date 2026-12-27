@@ -14,11 +14,14 @@ export const timelineSection = {
 // `when` is what people read. `date` is the same moment for the map, in India time: the day, and "T11:00" for 11 AM.
 // The map has room for 6 to 10 stops, in order. A `note` is written along the road instead of being a place.
 export const timeline: TimelineStop[] = [
-  { date: "2027-01-12T19:00", when: "12 January, 7 PM, online", title: "The Opening Feast" },
-  { date: "2027-01-13T20:00", when: "13 January, 8 PM", title: "The CodeStart duel" },
-  { date: "2027-01-14T09:00", when: "14 January, 9 AM", title: "Wands out: the build begins" },
+  { date: "2027-01-09T23:00", when: "9 January, 11 PM", title: "The book opens" },
+  { date: "2027-01-14T11:00", when: "14 January, 11 AM, on campus", title: "The Opening Feast" },
   { date: "2027-01-14T11:00", when: "14 January, 11 AM", title: "The admission book closes", note: true },
+  { date: "2027-01-14T11:00", when: "14 January, 11 AM (Turing's 9 AM)", title: "Wands out: the build begins" },
+  { date: "2027-01-17", when: "17 January", title: "The CodeStart duel" },
   { date: "2027-01-17", when: "17 January", title: "The Sorting of mentors" },
-  { date: "2027-01-18", when: "18 January", title: "O.W.L.s: mid evaluation" },
-  { date: "2027-01-25", when: "25 and 26 January, on campus", title: "N.E.W.T.s: final presentations" },
+  { date: "2027-01-17", when: "17 and 18 January", title: "O.W.L.s: mid evaluation" },
+  { date: "2027-01-20", when: "20 and 21 January", title: "DevJam's Level 1 judging" },
+  { date: "2027-01-22", when: "22 to 26 January", title: "DevJam's mystery round" },
+  { date: "2027-01-25", when: "25 to 27 January", title: "N.E.W.T.s: final presentations" },
 ];
