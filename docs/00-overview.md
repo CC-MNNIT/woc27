@@ -61,7 +61,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 
 | Event | Who can join | Team size | Extra question in the form | Room |
 |---|---|---|---|---|
-| **DevJam** | 1st year only | 2 to 4 | GitHub username for each member | Workshop |
+| **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub username for each member | Workshop |
 | **CodeStart** | 1st and 2nd year | 1 to 3 | Codeforces handle for each member | Duelling hall |
 | **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number | Library |
 
@@ -75,16 +75,19 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | Date | What happens |
 |---|---|
 | Sat 9, 11:00 PM | Registration opens |
-| Tue 12, 7:00 PM | Inaugural ceremony (online) |
-| Wed 13, 8:00 PM | CodeStart contest |
-| Thu 14, 9:00 AM | Development period starts (DevJam and Turing's Playground) |
-| Thu 14, 11:00 AM | Registration closes for all three events |
-| Sun 17 | Mentors announced |
-| Mon 18 | Mid evaluation (day 5 of development) |
-| Sun 24 | Development period ends (10 days) |
-| Mon 25 and Tue 26 | Final evaluation: presentations, on campus |
+| Thu 14, 9:00 AM | Development period starts (Turing's Playground) |
+| Thu 14, 11:00 AM | Registration closes for all three events. Inauguration, on campus. DevJam's development period starts |
+| Sun 17 | CodeStart contest, time to be decided. Mentors announced |
+| Sun 17 and Mon 18 | DevJam mid evaluation, online |
+| Mon 18 | Turing's Playground mid evaluation |
+| Wed 20, 11:00 AM | DevJam's development period ends, and projects are submitted |
+| Wed 20 and Thu 21 | DevJam Level 1 final evaluation |
+| Fri 22 to Tue 26 | DevJam Round 2. The briefing is on Fri 22, 11:00 AM |
+| Sun 24 | Turing's Playground development period ends |
+| Mon 25 and Tue 26 | Turing's Playground final presentations, on campus |
+| Tue 26 and Wed 27 | DevJam presentation round for the top teams |
 
-The registration, development and final evaluation dates come from the calendar shared in the club group. Aryan set the registration times on 27 December. The other dates and times are last year's, which we are keeping. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
+Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 December. The dates of Turing's Playground are unchanged until its plan is ready. That calendar shows 2026 weekdays; the weekdays above are correct for 2027.
 
 **Everything launches together. Registration opens on 9 January, 11 PM; until then the book stays sealed.** The leaderboard launches in its "waiting" state.
 
@@ -142,6 +145,7 @@ The registration, development and final evaluation dates come from the calendar 
 | The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
 | Speaker, team and sponsors are never hidden. They show placeholders until their file in `content/` has an entry; how to add one is written above each list, and how to add a photo is in `content/team.ts` | Asked for by Aryan: the details come later, and then nobody has to touch the code |
 | Registration opens on 9 January, 11 PM and closes on 14 January, 11 AM, India time. Before and after, the book stays sealed and the server rejects entries | Decided on 26 December, after the dates changed. It reverses the same day's decision to open at once. Aryan moved it from 7 to 13 January to these times on 27 December |
+| DevJam has a Round 2, and the site says so, but not what it is. Don't write it anywhere in this public repo before the briefing on 22 January | Asked for by Aryan on 27 December: it is a surprise |
 | The admission book opens when its seal is clicked, and stays open in that browser tab | Asked for by Aryan. Someone who comes back from a problem statement finds the form as they left it |
 | The sky turns from night to sunrise as the form comes near | The form is where the night ends |
 | Every window of the castle at the top is always lit. The number of teams is not shown anywhere | Asked for by Aryan, in place of one window per team. The home page needs no database |

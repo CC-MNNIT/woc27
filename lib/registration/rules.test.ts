@@ -134,7 +134,7 @@ test("DevJam is for 1st years only, every member", () => {
   const mate = errorsOf(draft("devjam", 2, { members: [member(1), member(2, { year: "2" })] }));
   assert.deepEqual(Object.keys(mate), ["members.1.year"]);
   const lead = errorsOf(draft("devjam", 2, { members: [member(1, { year: "2" }), member(2)] }));
-  assert.deepEqual(lead, { event: "DevJam is for 1st year only, and you chose 2nd year. Pick another event." });
+  assert.deepEqual(lead, { event: "DevJam is for 1st year only (BTech and MCA), and you chose 2nd year. Pick another event." });
   for (const event of ["codestart", "turing"] as const) {
     assert.deepEqual(errorsOf(draft(event, 2, { members: [member(1, { year: "2" }), member(2)] })), {});
   }

@@ -54,7 +54,7 @@ Each room has **one parchment** with everything: what the event is, who can join
 
 Event descriptions, from last year's site:
 
-- **DevJam:** A development-focused event exclusively for first-year students. Channel your creativity to build impactful projects and learn new technologies.
+- **DevJam:** A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.
 - **CodeStart:** A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.
 - **Turing's Playground:** An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.
 
@@ -64,14 +64,17 @@ In the library, clicking the book opens `/ps`.
 
 An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
 
-1. Inaugural ceremony, 12 Jan, 7 PM, online
-2. CodeStart contest, 13 Jan, 8 PM
-3. Development period starts, 14 Jan, 9 AM
-4. Mentors announced, 17 Jan
-5. Mid evaluation, 18 Jan
-6. Final presentations, 25 and 26 Jan
+1. Registration opens, 9 Jan, 11 PM
+2. Inauguration, 14 Jan, 11 AM, on campus
+3. Development starts, 14 Jan, 11 AM (Turing's Playground at 9 AM)
+4. CodeStart contest, 17 Jan
+5. Mentors announced, 17 Jan
+6. Mid evaluation, 17 and 18 Jan for DevJam, 18 Jan for Turing's Playground
+7. DevJam Level 1 final evaluation, 20 and 21 Jan
+8. DevJam Round 2, 22 to 26 Jan
+9. Final presentations, 25 and 26 Jan for Turing's Playground, 26 and 27 Jan for DevJam
 
-"Registration closes, 14 Jan, 11 AM" is written along the path after stop 3. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
+"Registration closes, 14 Jan, 11 AM" is written along the path between stops 2 and 3. That fills all ten spots of the map. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.
 
 ## 5. Speaker
 
@@ -97,7 +100,8 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 - Add the team size for each event.
 - CodeStart is held on Codeforces.
 - Where to find the PS, and that Turing teams need a PS number to register.
-- How to fix a mistake after registering: contact an organiser.
+- How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
+- DevJam's rounds, marks and hosting. Both piles have the same number of letters, and the last letter has the organisers' email address.
 
 ## 9. Sunrise, form and footer
 
