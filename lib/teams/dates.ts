@@ -1,48 +1,79 @@
 import type { EventId } from "../../content/types.ts";
 import { CLOSES_AT, OPENS_AT, phaseAt, pretendTime, type Phase } from "../registration/dates.ts";
 
-// The portal's dates. Organisers change them on /organisers; these defaults apply until they do.
+// All dates of the site. Organisers change them on /organisers; these defaults apply until they do.
 
 const INDIA_MS = 5.5 * 60 * 60_000;
 
-export type Schedule = {
-  opensAt: number; // team creation, edits, verification
-  closesAt: number;
-  abstractOpens: number;
-  abstractCloses: number;
-  devjamFinalOpens: number; // DevJam's final submission
-  devjamFinalCloses: number;
-  finalOpens: number; // Turing's Playground's final submission
-  finalCloses: number;
-};
+/** Every date, where it stands in the organisers' form. Two in a row are a start and an end. */
+export const SCHEDULE_GROUPS = {
+  all: [["opensAt", "closesAt"], ["inauguration"], ["mentors"]], // teams are created, edited and verified between the first two
+  devjam: [
+    ["devjamStarts"],
+    ["abstractOpens", "abstractCloses"], // DevJam's. It once was Turing's too, hence the name
+    ["devjamMidFrom", "devjamMidTo"],
+    ["devjamFinalOpens", "devjamFinalCloses"],
+    ["devjamJudgingFrom", "devjamJudgingTo"],
+    ["devjamRound2From", "devjamRound2To"],
+    ["devjamFinalsFrom", "devjamFinalsTo"],
+  ],
+  turing: [
+    ["turingStarts"],
+    ["turingAbstractOpens", "turingAbstractCloses"],
+    ["turingMidFrom", "turingMidTo"],
+    ["finalOpens", "finalCloses"], // Turing's final submission
+    ["turingFinalsFrom", "turingFinalsTo"],
+  ],
+  codestart: [["contest"]], // at midnight: the time is not known yet
+} as const;
 
-export const SCHEDULE_KEYS = [
-  "opensAt",
-  "closesAt",
-  "abstractOpens",
-  "abstractCloses",
-  "devjamFinalOpens",
-  "devjamFinalCloses",
-  "finalOpens",
-  "finalCloses",
-] as const;
+export type ScheduleKey = (typeof SCHEDULE_GROUPS)[keyof typeof SCHEDULE_GROUPS][number][number];
+export type Schedule = Record<ScheduleKey, number>;
+
+const ROWS: readonly (readonly ScheduleKey[])[] = Object.values(SCHEDULE_GROUPS).flat();
+export const SCHEDULE_KEYS: ScheduleKey[] = ROWS.flat();
+
+/** Whole days, saved as the midnight they start with */
+const DAYS = /^mentors$|(From|To)$/;
+export const isDay = (key: ScheduleKey) => DAYS.test(key);
+
+const day = (date: string) => Date.parse(`2027-01-${date}T00:00:00+05:30`);
 
 export const DEFAULT_SCHEDULE: Schedule = {
   opensAt: OPENS_AT,
   closesAt: CLOSES_AT,
+  inauguration: Date.parse("2027-01-14T11:00:00+05:30"),
+  mentors: day("17"),
+  devjamStarts: Date.parse("2027-01-14T11:00:00+05:30"),
   abstractOpens: CLOSES_AT,
   abstractCloses: Date.parse("2027-01-15T23:59:00+05:30"),
-  devjamFinalOpens: Date.parse("2027-01-20T00:00:00+05:30"),
+  devjamMidFrom: day("17"),
+  devjamMidTo: day("18"),
+  devjamFinalOpens: day("20"),
   devjamFinalCloses: Date.parse("2027-01-20T11:00:00+05:30"),
-  finalOpens: Date.parse("2027-01-24T00:00:00+05:30"),
+  devjamJudgingFrom: day("20"),
+  devjamJudgingTo: day("21"),
+  devjamRound2From: day("22"),
+  devjamRound2To: day("26"),
+  devjamFinalsFrom: day("26"),
+  devjamFinalsTo: day("27"),
+  turingStarts: Date.parse("2027-01-14T09:00:00+05:30"),
+  turingAbstractOpens: CLOSES_AT,
+  turingAbstractCloses: Date.parse("2027-01-15T23:59:00+05:30"),
+  turingMidFrom: day("18"),
+  turingMidTo: day("18"),
+  finalOpens: day("24"),
   finalCloses: Date.parse("2027-01-25T09:00:00+05:30"),
+  turingFinalsFrom: day("25"),
+  turingFinalsTo: day("26"),
+  contest: day("17"),
 };
 
 /** The saved dates as times. A date that was never saved falls back to its default. */
-export function scheduleFrom(saved: Partial<Record<keyof Schedule, Date | null>>): Schedule {
-  return Object.fromEntries(
-    SCHEDULE_KEYS.map((key) => [key, saved[key] ? new Date(saved[key]).getTime() : DEFAULT_SCHEDULE[key]]),
-  ) as Schedule;
+export function scheduleFrom(saved: Partial<Record<ScheduleKey, Date | null>>): Schedule {
+  // Both events shared one abstract window before.
+  const all = { ...saved, turingAbstractOpens: saved.turingAbstractOpens ?? saved.abstractOpens, turingAbstractCloses: saved.turingAbstractCloses ?? saved.abstractCloses };
+  return Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, all[key] ? new Date(all[key]).getTime() : DEFAULT_SCHEDULE[key]])) as Schedule;
 }
 
 /** Current time, honoring dev-only REGISTRATION_NOW when set. */
@@ -56,7 +87,15 @@ export function windowAt(now: number, start: number, end: number): Phase {
 }
 
 export const teamPhase = (now: number, s: Schedule) => windowAt(now, s.opensAt, s.closesAt);
-export const abstractPhase = (now: number, s: Schedule) => windowAt(now, s.abstractOpens, s.abstractCloses);
+
+/** When an event takes abstracts. */
+export const abstractWindow = (s: Schedule, event: EventId) =>
+  event === "devjam" ? { opens: s.abstractOpens, closes: s.abstractCloses } : { opens: s.turingAbstractOpens, closes: s.turingAbstractCloses };
+
+export function abstractPhase(now: number, s: Schedule, event: EventId): Phase {
+  const { opens, closes } = abstractWindow(s, event);
+  return windowAt(now, opens, closes);
+}
 
 /** When an event takes final submissions. DevJam ends earlier than Turing's Playground. */
 export const finalWindow = (s: Schedule, event: EventId) =>
@@ -69,10 +108,10 @@ export function finalPhase(now: number, s: Schedule, event: EventId): Phase {
   return windowAt(now, opens, closes);
 }
 
-/** Checks a schedule sent from the organisers' form: every date present, and each window opens before it shuts. */
-export function validateSchedule(input: Record<string, unknown>): { schedule: Schedule } | { bad: (keyof Schedule)[] } {
+/** Checks a schedule sent from the organisers' form: every date present, and nothing ends before it starts. */
+export function validateSchedule(input: Record<string, unknown>): { schedule: Schedule } | { bad: ScheduleKey[] } {
   const schedule = {} as Schedule;
-  const bad: (keyof Schedule)[] = [];
+  const bad: ScheduleKey[] = [];
   for (const key of SCHEDULE_KEYS) {
     const value = input[key];
     const time = typeof value === "number" ? value : Number.NaN;
@@ -80,10 +119,7 @@ export function validateSchedule(input: Record<string, unknown>): { schedule: Sc
     else bad.push(key);
   }
   if (bad.length) return { bad };
-  if (schedule.closesAt <= schedule.opensAt) bad.push("closesAt");
-  if (schedule.abstractCloses <= schedule.abstractOpens) bad.push("abstractCloses");
-  if (schedule.devjamFinalCloses <= schedule.devjamFinalOpens) bad.push("devjamFinalCloses");
-  if (schedule.finalCloses <= schedule.finalOpens) bad.push("finalCloses");
+  for (const [from, to] of ROWS) if (to && (isDay(to) ? schedule[to] < schedule[from] : schedule[to] <= schedule[from])) bad.push(to);
   return bad.length ? { bad } : { schedule };
 }
 
@@ -96,6 +132,9 @@ export function toIndiaInput(timestamp: number): string {
 export function fromIndiaInput(value: string): number {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? Date.parse(`${value}:00+05:30`) : Number.NaN;
 }
+
+/** The moment that a field of the organisers' form means: a day, or a day with a time. NaN when it isn't one. */
+export const readDate = (key: ScheduleKey, value: string) => fromIndiaInput(isDay(key) ? `${value}T00:00` : value);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

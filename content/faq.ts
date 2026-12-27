@@ -51,16 +51,16 @@ export const faqs: FaqItem[] = [
   {
     question: "Is it online or on campus?",
     answer:
-      "Both. The inauguration is on campus, on 14 January at 11\u00a0AM. DevJam's mid evaluation is online, and CodeStart is on Codeforces. Turing's Playground has its final presentations on campus.",
+      "Both. The inauguration is on campus, on {inauguration}. DevJam's mid evaluation is online, and CodeStart is on Codeforces. Turing's Playground has its final presentations on campus.",
   },
   {
     question: "When and where is the CodeStart contest?",
-    answer: "On Codeforces, on 17 January. The time will be announced. Every member needs a Codeforces handle to register.",
+    answer: "On Codeforces, on {contest}.{untilContestTime: The time will be announced.} Every member needs a Codeforces handle to register.",
   },
   {
     question: "What are the rounds of DevJam?",
     answer:
-      "Level 1 is building your project, from 14 January to {devjamClosesDay}, with an online mid evaluation on 17 and 18 January. Then comes Round 2, from 22 January, which is a mystery for now. The top teams present their work on 26 and 27 January.",
+      "Level 1 is building your project, from {devjamStartsDay} to {devjamClosesDay}, with an online mid evaluation on {devjamMid}. Then comes Round 2, from {devjamRound2Starts}, which is a mystery for now. The top teams present their work on {devjamFinals}.",
   },
   {
     question: "How is DevJam judged?",

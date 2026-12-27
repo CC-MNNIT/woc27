@@ -38,7 +38,7 @@ export const TIMES = {
 const BETWEEN = ["rotunda", "tents", "stones", "owlery", "clock", "oak", "forge", "mill"];
 
 /** Every stop with its spot on the road and its picture. The castle is part of the map, and notes have no picture. */
-export function placeStops(stops: TimelineStop[]) {
+export function placeStops<Stop extends TimelineStop>(stops: Stop[]) {
   const spots = spotsFor(stops.length);
   const names = [...BETWEEN];
   const placed = stops.map((stop, i) => {

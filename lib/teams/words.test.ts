@@ -1,44 +1,91 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { events } from "../../content/events.ts";
+import { faqs } from "../../content/faq.ts";
 import { timeline } from "../../content/timeline.ts";
-import { DEFAULT_SCHEDULE } from "./dates.ts";
-import { fillDates, timelineOn } from "./words.ts";
+import { DEFAULT_SCHEDULE, type Schedule } from "./dates.ts";
+import { fillDates, rowsOn, timelineOn } from "./words.ts";
 
-const at = (time: string) => Date.parse(`${time}+05:30`);
-const plain = (text: string) => text.replaceAll("\u00a0", " ");
-const moved = { ...DEFAULT_SCHEDULE, closesAt: at("2027-01-16T17:30"), abstractCloses: at("2027-01-18T00:00"), devjamFinalCloses: at("2027-01-21T09:00") };
+const at = (time: string) => Date.parse(`${time.includes("T") ? time : `${time}T00:00`}+05:30`);
+const fill = (text: string, changes: Partial<Schedule> = {}) => fillDates(text, { ...DEFAULT_SCHEDULE, ...changes }).replaceAll("\u00a0", " ");
 
-test("the dates of the backend are written the way the site writes them, in India time", () => {
-  assert.equal(plain(fillDates("From {opens} to {closes}.", DEFAULT_SCHEDULE)), "From 9 January, 11 PM to 14 January, 11 AM.");
-  assert.equal(plain(fillDates("{abstractCloses}, {devjamCloses}", DEFAULT_SCHEDULE)), "15 January, 11:59 PM, 20 January, 11 AM");
-  assert.equal(plain(fillDates("{closes}, {abstractCloses}, {devjamCloses}", moved)), "16 January, 5:30 PM, 18 January, 12 AM, 21 January, 9 AM");
-  assert.equal(fillDates("{opensDay} to {closesDay}", moved), "9 January to 16 January");
-});
-
-test("the hour stays on one line with AM or PM", () => {
+test("a moment is written the way the site writes it, in India time", () => {
+  assert.equal(fill("From {opens} to {closes}."), "From 9 January, 11 PM to 14 January, 11 AM.");
+  assert.equal(fill("{devjamAbstract}, {turingAbstract}", { turingAbstractCloses: at("2027-01-18") }), "15 January, 11:59 PM, 18 January, 12 AM");
+  assert.equal(fill("{opensDay} to {closesDay}", { closesAt: at("2027-01-16T17:30") }), "9 January to 16 January");
   assert.equal(fillDates("{closes}", DEFAULT_SCHEDULE), "14 January, 11\u00a0AM");
 });
 
-test("other words in braces, and text without any, are left alone", () => {
-  assert.equal(fillDates("The lantern stands at {date}. {opening}", DEFAULT_SCHEDULE), "The lantern stands at {date}. {opening}");
+test("days are written as one day, two days or a stretch", () => {
+  assert.equal(fill("{turingMid}; {devjamMid}; {devjamRound2}"), "18 January; 17 and 18 January; 22 to 26 January");
+  assert.equal(fill("{devjamRound2}", { devjamRound2From: at("2027-01-30"), devjamRound2To: at("2027-02-02") }), "30 January to 2 February");
+  assert.equal(fill("{devjamMid}", { devjamMidFrom: at("2027-01-31"), devjamMidTo: at("2027-02-01") }), "31 January and 1 February");
 });
 
-test("the map's stops get their moment and their words from the backend", () => {
+test("what both events have covers the first to the last day of either", () => {
+  assert.equal(fill("{midEvaluations}; {finals}"), "17 and 18 January; 25 to 27 January");
+  assert.equal(fill("{midEvaluations}", { turingMidFrom: at("2027-01-20"), turingMidTo: at("2027-01-20") }), "17 to 20 January");
+});
+
+test("a time alone only stands behind a date of the same day", () => {
+  assert.equal(fill("{devjamStarts} (Turing's {turingStartsTime})"), "14 January, 11 AM (Turing's 9 AM)");
+  assert.equal(fill("{devjamStarts} (Turing's {turingStartsTime})", { turingStarts: at("2027-01-15T09:00") }), "14 January, 11 AM (Turing's 15 January, 9 AM)");
+});
+
+test("midnight means that the contest has no time yet", () => {
+  const text = "On {contest}.{untilContestTime: The time will be announced.} Bring a handle.";
+  assert.equal(fill(text), "On 17 January. The time will be announced. Bring a handle.");
+  assert.equal(fill(text, { contest: at("2027-01-17T21:00") }), "On 17 January, 9 PM. Bring a handle.");
+});
+
+test("DevJam's length is counted", () => {
+  assert.equal(fill("{devjamDays} days"), "6 days");
+  assert.equal(fill("{devjamDays} days", { devjamFinalCloses: at("2027-01-22T09:00") }), "8 days");
+});
+
+test("other words in braces, and text without any, are left alone", () => {
+  assert.equal(fill("The lantern stands at {date}. {opening}"), "The lantern stands at {date}. {opening}");
+});
+
+test("the map's stops get their moment and their words", () => {
   const stops = timelineOn(timeline, DEFAULT_SCHEDULE);
   assert.deepEqual(stops.map(({ title }) => title), timeline.map(({ title }) => title));
   assert.equal(stops[0].date, "2027-01-09T23:00");
-  assert.equal(plain(stops[0].when), "9 January, 11 PM");
-  assert.ok(stops.every(({ date, when }) => !/[{}]/.test(date + when)));
+  assert.equal(stops[4].date, "2027-01-17");
 });
 
 test("a stop that moves past another one changes its place on the road", () => {
-  const titles = timelineOn(timeline, moved).map(({ title }) => title);
-  assert.deepEqual(titles.slice(0, 5), ["The book opens", "The Opening Feast", "Wands out: the build begins", "The admission book closes", "The CodeStart duel"]);
-  assert.equal(titles.length, timeline.length);
+  const titles = (changes: Partial<Schedule>) => timelineOn(timeline, { ...DEFAULT_SCHEDULE, ...changes }).map(({ title }) => title);
+  assert.deepEqual(titles({ closesAt: at("2027-01-16T17:30") }).slice(1, 4), ["The Opening Feast", "Wands out: the build begins", "The admission book closes"]);
+  assert.equal(titles({ contest: at("2027-01-19T21:00") })[6], "The CodeStart duel");
 });
 
-test("DevJam's and Turing's pages name no date themselves that the backend has", () => {
-  const written = JSON.stringify(events);
-  for (const date of ["11:59", "20 January, 11"]) assert.ok(!plain(written).includes(date), date);
+test("the rows of an event's dates stay in order, and a whole day comes after the hours in it", () => {
+  const rows = (changes: Partial<Schedule> = {}) => rowsOn(events[0].details.schedule!, { ...DEFAULT_SCHEDULE, ...changes }).map(({ what }) => what);
+  assert.deepEqual(rows(), events[0].details.schedule!.map(({ what }) => what));
+  const late = rows({ abstractCloses: at("2027-01-19T12:00") });
+  assert.ok(late.findIndex((what) => /abstract/.test(what)) > late.findIndex((what) => /Mid/.test(what)));
+});
+
+test("no text in content/ names a day itself, and every word in braces about a date is known", () => {
+  const folder = new URL("../../content/", import.meta.url);
+  for (const file of readdirSync(folder).filter((name) => name.endsWith(".ts"))) {
+    const text = readFileSync(new URL(file, folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    assert.doesNotMatch(text, /\d(?: |\\u00a0)(January|February|Jan|Feb)\b/, file);
+  }
+  const all = JSON.stringify([events, faqs, timeline]);
+  assert.doesNotMatch(fill(all), /[^\\]\{\w+\}/);
+});
+
+test("with the usual dates the texts read as before", () => {
+  const text = fill(JSON.stringify([events, faqs]));
+  for (const line of [
+    "Development from 14 January, 11 AM, to 20 January, 11 AM. Mid evaluation on 17 and 18 January. Round 2 from 22 January. Final round on 26 and 27 January.",
+    "Contest on Codeforces, 17 January. The time will be announced.",
+    "Development from 14 January, 9 AM, to 24 January. Mid evaluation on 18 January. Final presentations on 25 and 26 January.",
+    "On Codeforces, on 17 January. The time will be announced. Every member needs a Codeforces handle to register.",
+    "Then comes Round 2, from 22 January, which is a mystery for now. The top teams present their work on 26 and 27 January.",
+  ])
+    assert.ok(text.includes(line), line);
 });

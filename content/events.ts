@@ -37,21 +37,22 @@ export const events: EventInfo[] = [
     who: "1st year only (BTech and MCA)",
     team: { min: 2, max: 4 },
     size: "2 to 4",
-    dates: "Development from 14 January, 11\u00a0AM, to {devjamCloses}. Mid evaluation on 17 and 18 January. Round 2 from 22 January. Final round on 26 and 27 January.",
+    dates: "Development from {devjamStarts}, to {devjamCloses}. Mid evaluation on {devjamMid}. Round 2 from {devjamRound2Starts}. Final round on {devjamFinals}.",
     details: {
       story: "The laws of the workshop", // draft
       about: [
-        "Your team has six days to turn an idea into a working project. On the way there is an online mid evaluation, which carries marks and is also there to help teams that are stuck.",
+        "Your team has {devjamDays} days to turn an idea into a working project. On the way there is an online mid evaluation, which carries marks and is also there to help teams that are stuck.",
         "After Level 1 comes a second round. What it is stays a mystery until the briefing.",
       ],
       schedule: [
-        { when: "14 January, 11\u00a0AM", what: "Inauguration on campus, and development starts" },
-        { when: "{abstractCloses}", what: "Last moment for the abstract. The team leader sends it under My Team" },
-        { when: "17 and 18 January", what: "Mid evaluation, online" },
+        { when: "{inauguration}", what: "Inauguration on campus" },
+        { when: "{devjamStarts}", what: "Development starts" },
+        { when: "{devjamAbstract}", what: "Last moment for the abstract. The team leader sends it under My Team" },
+        { when: "{devjamMid}", what: "Mid evaluation, online" },
         { when: "{devjamCloses}", what: "Development ends, and projects are submitted" },
-        { when: "20 and 21 January", what: "Level 1 final evaluation" },
-        { when: "22 to 26 January", what: "Round 2, a mystery. A briefing will be conducted" },
-        { when: "26 and 27 January", what: "Presentation round for the top teams" },
+        { when: "{devjamJudging}", what: "Level 1 final evaluation" },
+        { when: "{devjamRound2}", what: "Round 2, a mystery. A briefing will be conducted" },
+        { when: "{devjamFinals}", what: "Presentation round for the top teams" },
       ],
       marks: {
         intro: "Level 1 has 50 marks, 10 for each of these:",
@@ -78,7 +79,7 @@ export const events: EventInfo[] = [
     who: "1st and 2nd year",
     team: { min: 1, max: 3 },
     size: "1 to 3",
-    dates: "Contest on Codeforces, 17 January. The time will be announced.",
+    dates: "Contest on Codeforces, {contest}.{untilContestTime: The time will be announced.}",
     details: {
       story: "The duelling code", // draft
       about: ["A competitive coding contest on Codeforces, for first and second-year students. Every member of the team needs a Codeforces handle."],
@@ -95,16 +96,17 @@ export const events: EventInfo[] = [
     who: "1st and 2nd year",
     team: { min: 2, max: 4 },
     size: "2 to 4",
-    dates: "Development from 14 January, 9\u00a0AM, to 24 January. Mid evaluation on 18 January. Final presentations on 25 and 26 January.",
+    dates: "Development from {turingStarts}, to {turingOpensDay}. Mid evaluation on {turingMid}. Final presentations on {turingFinals}.",
     details: {
       story: "The library's laws", // draft
       about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
       schedule: [
-        { when: "14 January, 9\u00a0AM", what: "Development starts" },
-        { when: "{abstractCloses}", what: "Last moment for the abstract. The team leader sends it under My Team" },
-        { when: "18 January", what: "Mid evaluation" },
-        { when: "24 January", what: "Development ends" },
-        { when: "25 and 26 January", what: "Final presentations" },
+        { when: "{turingStarts}", what: "Development starts" },
+        { when: "{turingAbstract}", what: "Last moment for the abstract. The team leader sends it under My Team" },
+        { when: "{turingMid}", what: "Mid evaluation" },
+        { when: "{turingOpensDay}", what: "Development ends" },
+        { when: "{turingCloses}", what: "Last moment for the final submission. The team leader sends it under My Team" },
+        { when: "{turingFinals}", what: "Final presentations" },
       ],
       rules: [], // one sentence per rule, as for DevJam above. Until then the page says that they are coming
     },

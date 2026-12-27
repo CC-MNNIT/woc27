@@ -7,7 +7,7 @@ import { dashboardPage } from "@/content/dashboard";
 import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
-import { abstractPhase, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
+import { abstractPhase, abstractWindow, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
 import { fill, isProjectEvent } from "@/lib/teams/rules";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
@@ -38,12 +38,11 @@ export default function DashboardClient({
   const { opensAt, closesAt: editDeadline } = schedule;
   const windowFor = (kind: "abstract" | "final", event: EventId) =>
     kind === "abstract"
-      ? { phase: abstractPhase(now, schedule), opens: schedule.abstractOpens, closes: schedule.abstractCloses }
+      ? { phase: abstractPhase(now, schedule, event), ...abstractWindow(schedule, event) }
       : { phase: finalPhase(now, schedule, event), ...finalWindow(schedule, event) };
-  // The abstract has the same dates for every event; each final submission has its own.
   const projectEvents = events.filter((event) => isProjectEvent(event.id) && event.years.includes(user.year));
   const windowLines = [
-    { kind: "abstract" as const, event: projectEvents[0] },
+    ...projectEvents.map((event) => ({ kind: "abstract" as const, event })),
     ...projectEvents.map((event) => ({ kind: "final" as const, event })),
   ];
   const [teams, setTeams] = useState<TeamDTO[]>(initialTeams);

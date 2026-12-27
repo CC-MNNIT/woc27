@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ClimbMan from "@/components/ClimbMan";
-import Dated from "@/components/Dated";
+import Dated, { DatedRows } from "@/components/Dated";
 import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import SheetBack from "@/components/SheetBack";
@@ -18,9 +18,10 @@ const climbs: Partial<Record<EventId, readonly [name: string, back: Stair, front
   turing: ["climb-tower", "spiral", "tower"],
 };
 
-const dated = ({ schedule, rules, ...details }: EventDetails) => ({
+const dated = ({ about, schedule, rules, ...details }: EventDetails) => ({
   ...details,
-  schedule: schedule?.map(({ when, what }) => ({ when: <Dated key={when} text={when} />, what })),
+  about: about.map((line) => <Dated key={line} text={line} />),
+  schedule: schedule && <DatedRows rows={schedule} />,
   rules: rules.map((rule) => <Dated key={rule} text={rule} />),
 });
 

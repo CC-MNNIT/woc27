@@ -20,7 +20,7 @@ import { registerSection } from "@/content/registration";
 import { isDevEmailBypassEnabled } from "@/lib/auth/email";
 import { clearStudentSession, getSession } from "@/lib/auth/session";
 import { getSchedule } from "@/db/queries/schedule";
-import { abstractPhase, currentTime, formatIndiaDateTime, teamPhase } from "@/lib/teams/dates";
+import { currentTime, formatIndiaDateTime, teamPhase } from "@/lib/teams/dates";
 import { type Errors, validateAbstract, validateFinal, validateTeamInput } from "@/lib/teams/rules";
 
 export type TeamActionResult = { team: TeamDTO } | { errors: Errors };
@@ -144,8 +144,6 @@ export async function declineInviteAction(teamId: string): Promise<TeamActionRes
 async function submit(kind: "abstract" | "final", teamId: string, input: unknown): Promise<TeamActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
-  const schedule = await getSchedule();
-  if (kind === "abstract" && abstractPhase(currentTime(), schedule) !== "open") return { errors: { form: text.abstractClosed } };
 
   // The widest rule (GitHub or Kaggle) here; the team's own event rule and dates are checked once the team is loaded.
   const checked = kind === "abstract" ? validateAbstract(input) : validateFinal(input, "turing");
@@ -153,8 +151,8 @@ async function submit(kind: "abstract" | "final", teamId: string, input: unknown
 
   try {
     await connectDB();
-    const sent = "abstract" in checked ? { kind: "abstract" as const, data: checked.abstract } : { kind: "final" as const, data: checked.final, schedule };
-    const result = await saveTeamSubmission(String(teamId).trim(), session.email, sent);
+    const sent = "abstract" in checked ? { kind: "abstract" as const, data: checked.abstract } : { kind: "final" as const, data: checked.final };
+    const result = await saveTeamSubmission(String(teamId).trim(), session.email, sent, await getSchedule());
     if ("team" in result) revalidatePath("/dashboard");
     return result;
   } catch (error) {

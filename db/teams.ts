@@ -6,7 +6,7 @@ import { Team } from "@/db/models/team";
 import { dashboardPage } from "@/content/dashboard";
 import type { EventId } from "@/content/types";
 import { teamId } from "@/lib/registration/rules";
-import { currentTime, finalPhase, type Schedule } from "@/lib/teams/dates";
+import { abstractPhase, currentTime, finalPhase, type Schedule } from "@/lib/teams/dates";
 import {
   asksGithub,
   computeTeamStatus,
@@ -579,7 +579,8 @@ export async function declinePortalInvite(
 export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
-  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal; schedule: Schedule },
+  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal },
+  schedule: Schedule,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const team = await Team.findOne({ teamId: id }).lean<Team>();
   if (!team) return { errors: { form: text.teamNotFound } };
@@ -587,9 +588,10 @@ export async function saveTeamSubmission(
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
+  // The action could not know the event, so its dates and the code link's host are checked here.
+  if (sent.kind === "abstract" && abstractPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.abstractClosed } };
   if (sent.kind === "final") {
-    // The action could not know the event, so its dates and the code link's host are checked here.
-    if (finalPhase(currentTime(), sent.schedule, team.event as EventId) !== "open") return { errors: { form: text.finalClosed } };
+    if (finalPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.finalClosed } };
     const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);
     if (wrongHost) return { errors: { repoUrl: wrongHost } };
   }

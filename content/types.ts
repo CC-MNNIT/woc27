@@ -28,7 +28,7 @@ export type EventDetails = {
 };
 
 /** `note` stops are written along the path instead of being a place on the map. */
-export type TimelineStop = { date: string; when: string; title: string; note?: boolean };
+export type TimelineStop = { date?: string; when: string; title: string; note?: boolean };
 
 export type FaqItem = { question: string; answer: string };
 

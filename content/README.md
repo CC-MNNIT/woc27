@@ -51,22 +51,25 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 
 ## If a date changes
 
-**These dates are set on `/organisers` under "Dates"**, no deploy needed. The page, the sealed book and the dashboard follow by themselves. In the texts they are words in braces. Keep them, and use them in a new text too:
+**Every date is set on `/organisers` under "Dates"**, no deploy needed, and the whole site follows. In the texts here the dates are words in braces. Never write a day such as "17 January" into a text: a test fails if you do.
 
 | Word | What the page shows |
 |---|---|
 | `{opens}`, `{closes}` | When registration opens and closes: "14 January, 11 AM" |
-| `{abstractCloses}` | When the abstract closes |
-| `{devjamCloses}` | When DevJam's final submission closes |
-| `{opensDay}`, `{closesDay}`, `{devjamClosesDay}` | Only the day: "14 January" |
+| `{inauguration}`, `{mentors}` | The inauguration, and the day teams get their mentors |
+| `{devjamStarts}`, `{turingStarts}` | When development starts |
+| `{devjamAbstract}`, `{turingAbstract}` | When the abstract closes |
+| `{devjamMid}`, `{turingMid}` | The days of the mid evaluation: "17 and 18 January" |
+| `{devjamCloses}` | When DevJam's development ends and its final submission closes |
+| `{turingOpens}`, `{turingCloses}` | When Turing's final submission opens and closes. Its development ends on the first of these days |
+| `{devjamJudging}`, `{devjamRound2}`, `{devjamRound2Starts}` | DevJam's Level 1 final evaluation, Round 2, and the first day of Round 2 |
+| `{devjamFinals}`, `{turingFinals}` | The final presentations |
+| `{contest}` | The CodeStart contest. `{untilContestTime: The time will be announced.}` shows those words until its time is set |
+| `{midEvaluations}`, `{finals}` | Both events together, from the first day to the last |
+| `{devjamDays}` | How many days DevJam's teams have: "6" |
 
-They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts`, in the dates and rules of `events.ts`, and in the two descriptions in `site.ts`. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
+Add `Day` for the day alone, as in `{closesDay}`, or `Time` for the time alone, as in `{turingStartsTime}`.
 
-Two things don't follow, so change them too:
+They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts` and `events.ts` (but not in an event's `description` or `marks`), and in the two descriptions in `site.ts`. The map and an event's dates put themselves in order. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
 
-- The link preview picture says "Register by 14 January": `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt`. It is made from `art/preview/index.html`.
-- `events.ts` says that a DevJam team has six days.
-
-All other dates, such as the inauguration, the evaluations and the finals, are plain words in `events.ts`, `timeline.ts` and `faq.ts`. If one of them moves past another, change their order too.
-
-The CodeStart contest is on 17 January. It is in `events.ts`, `timeline.ts` and `faq.ts`.
+One thing doesn't follow: the link preview picture says "Register by 14 January". It is `app/opengraph-image.jpg`, with `app/opengraph-image.alt.txt`, and is made from `art/preview/index.html`.

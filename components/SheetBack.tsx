@@ -6,7 +6,7 @@ import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 
 /** The dates in these come from the server. */
-type Details = Omit<EventDetails, "schedule" | "rules"> & { schedule?: { when: ReactNode; what: string }[]; rules: ReactNode[] };
+type Details = Omit<EventDetails, "about" | "schedule" | "rules"> & { about: ReactNode[]; schedule?: ReactNode; rules: ReactNode[] };
 type Props = { id: EventId; name: string; details: Details };
 
 const words = eventsSection.details;
@@ -145,21 +145,14 @@ export default function SheetBack({ id, name, details }: Props) {
               <div>
                 <section>
                   <h3>{words.about}</h3>
-                  {details.about.map((line) => (
-                    <p key={line}>{line}</p>
+                  {details.about.map((line, i) => (
+                    <p key={i}>{line}</p>
                   ))}
                 </section>
                 {details.schedule && (
                   <section>
                     <h3>{words.schedule}</h3>
-                    <dl className="room-dates">
-                      {details.schedule.map(({ when, what }) => (
-                        <div key={what}>
-                          <dt>{when}</dt>
-                          <dd>{what}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                    <dl className="room-dates">{details.schedule}</dl>
                   </section>
                 )}
               </div>

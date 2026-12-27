@@ -12,7 +12,7 @@ import { STACK_TAGS } from "@/lib/teams/rules";
 import { endSession, knownBrowser, organiserPassword, organiserSession, startSession } from "@/lib/organisers/access";
 import { type Scope, takeGuess, visitorAddress } from "@/lib/organisers/attempts";
 import { sameText, sign, signingKey } from "@/lib/organisers/token";
-import { fromIndiaInput, SCHEDULE_KEYS, validateSchedule } from "@/lib/teams/dates";
+import { readDate, SCHEDULE_GROUPS, SCHEDULE_KEYS, type ScheduleKey, validateSchedule } from "@/lib/teams/dates";
 
 const text = organisersPage.login;
 
@@ -51,15 +51,21 @@ export async function logOut() {
   await endSession();
 }
 
+/** "DevJam: Abstract closes" */
+function dateName(key: ScheduleKey) {
+  const [group] = Object.entries(SCHEDULE_GROUPS).find(([, rows]) => rows.some((row) => (row as readonly string[]).includes(key)))!;
+  return `${organisersPage.dates.groups[group as keyof typeof SCHEDULE_GROUPS]}: ${organisersPage.dates.fields[key]}`;
+}
+
 /** Saves the portal dates. Returns what to show under the form. */
 export async function saveDates(_before: string, form: FormData): Promise<string> {
   const words = organisersPage.dates;
   if (!(await organiserSession())) return organisersPage.needLogin;
   if (!(form instanceof FormData)) return words.invalid;
 
-  const input = Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, fromIndiaInput(String(form.get(key) ?? ""))]));
+  const input = Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, readDate(key, String(form.get(key) ?? ""))]));
   const checked = validateSchedule(input);
-  if ("bad" in checked) return words.invalid + " " + checked.bad.map((key) => words.fields[key]).join(", ");
+  if ("bad" in checked) return words.invalid + " " + checked.bad.map(dateName).join("; ") + ".";
 
   try {
     await saveSchedule(checked.schedule);
