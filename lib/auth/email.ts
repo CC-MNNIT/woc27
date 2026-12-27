@@ -1,5 +1,6 @@
 // Validates @mnnit.ac.in emails and extracts registration number + academic year.
 // Accepted format: <name>.<regNo>@mnnit.ac.in where <regNo> starts with 2025 (2nd year) or 2026 (1st year).
+// BTech numbers are digits only (20260001); MCA numbers have CA after the year (2026CA002).
 
 export type EligibleYear = 1 | 2;
 
@@ -15,7 +16,7 @@ export type EmailRejection = "invalid_domain" | "invalid_batch";
 const DOMAIN = "@mnnit.ac.in";
 const MAX_EMAIL_LENGTH = 254;
 const LOCAL_PART = /^[a-z0-9][a-z0-9._-]*$/;
-const ELIGIBLE_REG_NO = /^(2025|2026)\d{4,}$/;
+const ELIGIBLE_REG_NO = /^(2025|2026)(?:\d{4,}|ca\d{3,})$/;
 
 /**
  * Checks whether an email ends with exactly `@mnnit.ac.in`.
@@ -51,7 +52,7 @@ export function parseCollegeEmail(
 
   const batch = Number(match[1]) as 2025 | 2026;
   const year: EligibleYear = batch === 2026 ? 1 : 2;
-  return { ok: true, value: { email, regNo, batch, year } };
+  return { ok: true, value: { email, regNo: regNo.toUpperCase(), batch, year } };
 }
 
 /**

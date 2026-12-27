@@ -19,7 +19,7 @@ export const dashboardPage = {
     eligibilityRules: [
       "Only Google accounts ending with @mnnit.ac.in.",
       "Registration numbers starting with 2026 (1st year) or 2025 (2nd year).",
-      "Example format: name.20260001@mnnit.ac.in or name.20254082@mnnit.ac.in.",
+      "Example format: name.20260001@mnnit.ac.in, or name.2026ca002@mnnit.ac.in for MCA.",
     ],
     button: "Enter with MNNIT Google",
     notConfigured:
@@ -205,7 +205,7 @@ export const dashboardPage = {
     teamBig: "{event} allows at most {max} members. Remove a teammate.",
     name: "Type the full name.",
     collegeEmail: "Type the college email.",
-    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number (e.g. name.20260001@mnnit.ac.in).",
+    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number (e.g. name.20260001@mnnit.ac.in, or name.2026ca002@mnnit.ac.in for MCA).",
     memberYearNotAllowed: "{event} is for {who}, so every member must be from the 2026 batch.",
     personalEmail: "Type the personal email.",
     personalEmailForm: "This is not a valid email address.",

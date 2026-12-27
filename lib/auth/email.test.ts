@@ -32,6 +32,17 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
   });
 });
 
+test("accepts MCA registration numbers, such as 2026CA002, in any case", () => {
+  for (const email of ["asha.2026ca002@mnnit.ac.in", "Asha.2026CA002@mnnit.ac.in"]) {
+    assert.deepEqual(parseCollegeEmail(email), {
+      ok: true,
+      value: { email: "asha.2026ca002@mnnit.ac.in", regNo: "2026CA002", batch: 2026, year: 1 },
+    });
+  }
+  const second = parseCollegeEmail("ravi.2025ca014@mnnit.ac.in");
+  assert.ok(second.ok && second.value.year === 2);
+});
+
 test("rejects non-@mnnit.ac.in emails and malformed addresses", () => {
   for (const bad of [
     "",
@@ -58,6 +69,10 @@ test("rejects batches other than 2025 and 2026", () => {
     "short.2026@mnnit.ac.in",
     "short.202512@mnnit.ac.in",
     "alpha.2026abc1@mnnit.ac.in",
+    "senior.2020ca002@mnnit.ac.in",
+    "short.2026ca@mnnit.ac.in",
+    "short.2026ca02@mnnit.ac.in",
+    "mixed.2026ca002x@mnnit.ac.in",
   ]) {
     assert.deepEqual(parseCollegeEmail(bad), { ok: false, reason: "invalid_batch" }, bad);
   }
