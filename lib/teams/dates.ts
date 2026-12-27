@@ -8,6 +8,7 @@ const INDIA_MS = 5.5 * 60 * 60_000;
 /** Every date, where it stands in the organisers' form. Two in a row are a start and an end. */
 export const SCHEDULE_GROUPS = {
   all: [["opensAt", "closesAt"], ["inauguration"], ["mentors"]], // teams are created, edited and verified between the first two
+  codestart: [["contest"]], // at midnight: the time is not known yet
   devjam: [
     ["devjamStarts"],
     ["abstractOpens", "abstractCloses"], // DevJam's. It once was Turing's too, hence the name
@@ -24,7 +25,6 @@ export const SCHEDULE_GROUPS = {
     ["finalOpens", "finalCloses"], // Turing's final submission
     ["turingFinalsFrom", "turingFinalsTo"],
   ],
-  codestart: [["contest"]], // at midnight: the time is not known yet
 } as const;
 
 export type ScheduleKey = (typeof SCHEDULE_GROUPS)[keyof typeof SCHEDULE_GROUPS][number][number];

@@ -76,7 +76,7 @@ test("formats timestamps in India time", () => {
 test("every date has one place in the organisers' form", () => {
   assert.equal(new Set(SCHEDULE_KEYS).size, SCHEDULE_KEYS.length);
   assert.deepEqual([...SCHEDULE_KEYS].sort(), Object.keys(DEFAULT_SCHEDULE).sort());
-  assert.deepEqual(Object.keys(SCHEDULE_GROUPS), ["all", "devjam", "turing", "codestart"]);
+  assert.deepEqual(Object.keys(SCHEDULE_GROUPS), ["all", "codestart", "devjam", "turing"]);
 });
 
 test("DevJam and Turing's Playground each have their own abstract window", () => {

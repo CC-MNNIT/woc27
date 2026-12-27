@@ -51,10 +51,11 @@ export async function logOut() {
   await endSession();
 }
 
-/** "DevJam: Abstract closes" */
+/** "DevJam: Abstract" */
 function dateName(key: ScheduleKey) {
-  const [group] = Object.entries(SCHEDULE_GROUPS).find(([, rows]) => rows.some((row) => (row as readonly string[]).includes(key)))!;
-  return `${organisersPage.dates.groups[group as keyof typeof SCHEDULE_GROUPS]}: ${organisersPage.dates.fields[key]}`;
+  const { groups, rows } = organisersPage.dates;
+  for (const [group, list] of Object.entries(SCHEDULE_GROUPS))
+    for (const row of list) if ((row as readonly string[]).includes(key)) return `${groups[group as keyof typeof groups]}: ${rows[row[0]]}`;
 }
 
 /** Saves the portal dates. Returns what to show under the form. */
@@ -65,7 +66,7 @@ export async function saveDates(_before: string, form: FormData): Promise<string
 
   const input = Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, readDate(key, String(form.get(key) ?? ""))]));
   const checked = validateSchedule(input);
-  if ("bad" in checked) return words.invalid + " " + checked.bad.map(dateName).join("; ") + ".";
+  if ("bad" in checked) return words.invalid + " " + [...new Set(checked.bad.map(dateName))].join("; ") + ".";
 
   try {
     await saveSchedule(checked.schedule);
