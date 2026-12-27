@@ -137,10 +137,12 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | On the leaderboard, teams that tie share one banner: up to three names, then "and 2 more". Long names are cut on banners and shown in full in the table | The banners stay readable |
 | An event whose results aren't published sends no team names to the browser | Nobody can read them early in the page's code |
 | On the map, a lantern marks today. Before the inaugural ceremony it waits at the gate, and at the end it is at the castle | Footprints move a little every day, so the map is never empty and never wrong |
+| The lamplighter stands beside that lantern, where the footprints end | Agreed with Aryan, 27 December 2026 |
 | Each stop on the map takes its picture by order, and the castle is always last. The road has room for 10 stops | Changing the dates in `content/timeline.ts` needs no new art. More than 10 stops the build with a clear message |
 | Screens under 1200 px get the tall map | The wide map's text would be too small to read |
 | The team hangs on one crowded wall behind a stair. On a laptop the whole team is lit and in the window at once, then the view glides to a door that opens to the street, with the same scrolling for any team size. Phones get two frames in a row | Agreed with Aryan, 27 December 2026. Walking down past one portrait at a time took too long, and longer with every person |
 | The lamplighter of the sponsors' street comes down the team's stair with his flame, lights the wall and waits by the door. The scene glides after the page, and takes about 2 screens of scrolling in place of 1.5 | Agreed with Aryan on 27 December 2026: the wall felt laggy, because one notch of a mouse wheel opened the whole door. Both scenes now belong together |
+| He pushes the team's door open and goes out. On a laptop we follow him through the night into the sponsors' street, half a screen of scrolling more. On phones he comes in only at the door | Agreed with Aryan, 27 December 2026 |
 | Until the names are in, 16 empty frames hang on the wall | Asked for by Aryan on 27 December 2026 |
 | A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |
 | The admission book and the footer fit in one window on a laptop. The footer is low, with the shore standing behind the book | The book was cut at the end of the page |
@@ -154,6 +156,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Without JavaScript or with "reduce motion", the sunrise is simply finished | The form must work for everyone |
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The lamps between the rooms are out at first, and are lit as the climb passes them. Scrolling back puts them out | Agreed with Aryan on 27 December 2026. Small and quick, so it is not a copy of the team's lantern or the lamplighter |
+| The lamplighter climbs the stairs between the rooms and lights those lamps himself. Laptops only, like the climb | Agreed with Aryan, 27 December 2026. One man now leads through the whole castle: up the stairs, over the map, down the team's stair and into the street |
 | The rooms have no Register button. A dark red button turns the parchment over, and the details and rules are on its back | Agreed with Aryan on 27 December 2026. Register is always in the menu, and yellow stays for Register only. The front stays short |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 | All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
