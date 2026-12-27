@@ -72,13 +72,3 @@ export function walkAt(at: number, edge: number) {
     windows: Array.from({ length: WINDOWS.count }, (_, k) => part(at, [WINDOWS.from + k * WINDOWS.every, WINDOWS.from + k * WINDOWS.every + WINDOWS.takes])),
   };
 }
-
-const LAG = 0.12; // seconds the scene is behind the page
-const FAR = 90; // further than this it doesn't glide
-
-/** Glides after the page. The same on a 60 and a 120 Hz screen. */
-export function follow(shown: number, goal: number, dt: number) {
-  const left = goal - shown;
-  if (Math.abs(left) < 0.01 || Math.abs(left) > FAR) return goal;
-  return shown + left * (1 - Math.exp(-dt / LAG));
-}

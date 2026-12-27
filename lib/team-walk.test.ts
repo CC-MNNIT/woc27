@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { follow } from "./scene/glide.ts";
 import { FLOOR, FOOT, FALL } from "./team-wall.ts";
-import { follow, MAN, POSES, STAY, STILL, walkAt } from "./team-walk.ts";
+import { MAN, POSES, STAY, STILL, walkAt } from "./team-walk.ts";
 
 const EDGE = 0; // the window's left edge, on the wall
 const at = (time: number) => walkAt(time, EDGE);

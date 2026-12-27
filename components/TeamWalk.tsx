@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { follow, MAN, POSES, STILL, walkAt } from "@/lib/team-walk";
+import { glide } from "@/lib/scene/glide";
+import { MAN, POSES, STILL, walkAt } from "@/lib/team-walk";
 
 /** Where the scene plays. The same as "the walk down the team's stair" in styles/people.css */
 const LAPTOP = "(min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference)";
@@ -45,13 +46,8 @@ export default function TeamWalk() {
       });
     };
 
-    let shown = Number.NaN;
-    let frame = 0;
-    let last = 0;
-    const goal = () => (-section.getBoundingClientRect().top / window.height) * 100;
-
-    const draw = () => {
-      const now = walkAt(shown, window.edge);
+    const draw = (time: number) => {
+      const now = walkAt(time, window.edge);
       const { u } = window;
       ways.forEach(({ x, y, grow }, i) => {
         // The sheets are laid out as large as they get, so they are sharp at the end too.
@@ -68,51 +64,22 @@ export default function TeamWalk() {
       spill.style.opacity = String(now.spill);
       windows.forEach((pane, i) => (pane.style.opacity = String(now.windows[i])));
     };
-    const step = (time: number) => {
-      const to = goal();
-      const before = shown;
-      shown = Number.isNaN(shown) ? to : follow(shown, to, Math.min(0.05, (time - last) / 1000));
-      last = time;
-      if (shown !== before) draw();
-      frame = shown === to ? 0 : requestAnimationFrame(step);
-    };
-    const wake = () => {
-      if (frame || !laptop.matches) return;
-      last = performance.now();
-      frame = requestAnimationFrame(step);
-    };
-    const fit = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      shown = Number.NaN;
-      if (laptop.matches) {
-        measure();
-        wake();
-      } else for (const part of moving) part.style.transform = part.style.opacity = "";
-    };
 
-    // Far from the wall nothing listens, and nothing is kept ready on the graphics chip.
-    let around = false;
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting === around) return;
-        around = entry.isIntersecting;
-        section.toggleAttribute("data-around", around);
-        if (!around) return removeEventListener("scroll", wake);
-        addEventListener("scroll", wake, { signal, passive: true });
-        fit();
-        // The light in the street waits unseen until the door is open. By then it must be there, and ready to be shown.
+    const rest = glide(section, {
+      media: laptop,
+      margin: "100%",
+      measure,
+      goal: () => (-section.getBoundingClientRect().top / window.height) * 100,
+      draw,
+      clear: () => moving.forEach((part) => (part.style.transform = part.style.opacity = "")),
+      // The light in the street waits unseen until the door is open. By then it must be there, and ready to be shown.
+      near: () =>
         section.querySelectorAll("img").forEach((picture) => {
           if (!laptop.matches && picture.classList.contains("team-poses")) return;
           picture.loading = "eager";
           picture.decode().catch(() => {});
-        });
-      },
-      { rootMargin: "100%" },
-    );
-    near.observe(section);
-    addEventListener("resize", () => around && fit(), { signal });
-    laptop.addEventListener("change", () => around && fit(), { signal });
+        }),
+    });
 
     const enter = (event: FocusEvent) => {
       const target = event.target as Element;
@@ -126,8 +93,7 @@ export default function TeamWalk() {
     addEventListener("keydown", (event) => (event.key === "F3" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f")) && light(), { signal });
     return () => {
       stop.abort();
-      near.disconnect();
-      cancelAnimationFrame(frame);
+      rest();
     };
   }, []);
 
