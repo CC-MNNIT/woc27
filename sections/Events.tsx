@@ -1,10 +1,11 @@
 import Link from "next/link";
 import ClimbMan from "@/components/ClimbMan";
+import Dated from "@/components/Dated";
 import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import SheetBack from "@/components/SheetBack";
 import { events, eventsSection, rooms } from "@/content/events";
-import type { EventId } from "@/content/types";
+import type { EventDetails, EventId } from "@/content/types";
 import type { Stair } from "@/lib/climb";
 import { windowOf } from "@/lib/scene/castle/windows";
 
@@ -16,6 +17,12 @@ const climbs: Partial<Record<EventId, readonly [name: string, back: Stair, front
   codestart: ["climb-floor", "stairwell", "floor"],
   turing: ["climb-tower", "spiral", "tower"],
 };
+
+const dated = ({ schedule, rules, ...details }: EventDetails) => ({
+  ...details,
+  schedule: schedule?.map(({ when, what }) => ({ when: <Dated key={when} text={when} />, what })),
+  rules: rules.map((rule) => <Dated key={rule} text={rule} />),
+});
 
 // One room after another down the page. On a laptop scrolling climbs from one up to the next: styles/walk.css. The arrows and links such as /#devjam only scroll, so this works without JavaScript.
 // Flying in from the castle is added on top: lib/scene/fly.ts
@@ -75,10 +82,12 @@ export default function Events() {
                     <dt>{labels.size}</dt>
                     <dd>{event.size}</dd>
                     <dt>{labels.dates}</dt>
-                    <dd>{event.dates}</dd>
+                    <dd>
+                      <Dated text={event.dates} />
+                    </dd>
                   </dl>
                   <div className="room-actions">
-                    <SheetBack id={event.id} name={event.name} details={event.details} />
+                    <SheetBack id={event.id} name={event.name} details={dated(event.details)} />
                     {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
                   </div>
                   <nav className="room-ways" aria-label={rooms.label}>

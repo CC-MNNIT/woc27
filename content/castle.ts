@@ -6,7 +6,7 @@ export const castle = {
   title: "Weekend of Code",
   edition: "10.0",
   tagline: brand.tagline,
-  dates: "Registration starts from 9 January, 11\u00a0PM",
+  dates: "Registration starts from {opens}",
   place: "MNNIT Allahabad",
   register: { label: "Register", href: "/#register" },
   placesLabel: "Lit rooms of the castle",

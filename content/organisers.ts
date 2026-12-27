@@ -122,7 +122,7 @@ export const organisersPage = {
   },
   dates: {
     heading: "Dates",
-    intro: "All times are India time. Changes apply on the site within a few seconds, no deploy needed. The words on the home page (map, FAQ, letter) still name the old dates; change those in content/.",
+    intro: "All times are India time. Changes apply on the site within a few seconds, no deploy needed. The home page shows them too: when teams open and close, when the abstract closes, and when DevJam's final submission closes. Its other dates are words in content/.",
     fields: {
       opensAt: "Teams open (create, edit, verify)",
       closesAt: "Teams close",

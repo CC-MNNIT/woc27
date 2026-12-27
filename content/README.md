@@ -49,24 +49,24 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 2. Run `npm run lint && npm run typecheck && npm run build`, then `npm test`. An error usually means a missing quote or comma, and it names the file and the line.
 3. Open a pull request. Never push to `main`.
 
-## If the registration dates change
+## If a date changes
 
-Registration opens on 9 January 2027 at 11 PM and closes on 14 January 2027 at 11 AM.
+**These dates are set on `/organisers` under "Dates"**, no deploy needed. The page, the sealed book and the dashboard follow by themselves. In the texts they are words in braces. Keep them, and use them in a new text too:
 
-**What really opens and closes things** (teams, the abstract, the final submissions of DevJam and of Turing's Playground) is set on `/organisers` under "Dates", no deploy needed. The home page's sealed book and the dashboard follow those dates by themselves. The defaults, used until an organiser saves dates, are `DEFAULT_SCHEDULE` in `lib/teams/dates.ts`.
-
-The words below still name the dates, so change them too when a date moves:
-
-| File | What |
+| Word | What the page shows |
 |---|---|
-| `content/site.ts` | `description` and `ogDescription` |
-| `content/letter.ts` | `facts` |
-| `content/castle.ts` | `dates` |
-| `content/timeline.ts` | The lines about the admission book opening and closing: both `date` and `when` |
-| `content/faq.ts` | The answer about the registration fee |
-| `content/registration.ts` | The hour in `closesToday` |
-| `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt` | The link preview picture and its description. The picture is made from `art/preview/index.html` |
+| `{opens}`, `{closes}` | When registration opens and closes: "14 January, 11 AM" |
+| `{abstractCloses}` | When the abstract closes |
+| `{devjamCloses}` | When DevJam's final submission closes |
+| `{opensDay}`, `{closesDay}`, `{devjamClosesDay}` | Only the day: "14 January" |
 
-The abstract is due on 15 January at 11:59 PM. The details of DevJam and of Turing's Playground in `events.ts` name that date, so change it there too.
+They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts`, in the dates and rules of `events.ts`, and in the two descriptions in `site.ts`. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
 
-The CodeStart contest is on 17 January. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
+Two things don't follow, so change them too:
+
+- The link preview picture says "Register by 14 January": `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt`. It is made from `art/preview/index.html`.
+- `events.ts` says that a DevJam team has six days.
+
+All other dates, such as the inauguration, the evaluations and the finals, are plain words in `events.ts`, `timeline.ts` and `faq.ts`. If one of them moves past another, change their order too.
+
+The CodeStart contest is on 17 January. It is in `events.ts`, `timeline.ts` and `faq.ts`.

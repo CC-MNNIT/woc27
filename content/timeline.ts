@@ -12,11 +12,12 @@ export const timelineSection = {
 };
 
 // `when` is what people read. `date` is the same moment for the map, in India time: the day, and "T11:00" for 11 AM.
+// A stop with {opens} or {closes} gets its date from /organisers.
 // The map has room for 6 to 10 stops, in order. A `note` is written along the road instead of being a place.
 export const timeline: TimelineStop[] = [
-  { date: "2027-01-09T23:00", when: "9 January, 11 PM", title: "The book opens" },
+  { date: "{opens}", when: "{opens}", title: "The book opens" },
   { date: "2027-01-14T11:00", when: "14 January, 11 AM, on campus", title: "The Opening Feast" },
-  { date: "2027-01-14T11:00", when: "14 January, 11 AM", title: "The admission book closes", note: true },
+  { date: "{closes}", when: "{closes}", title: "The admission book closes", note: true },
   { date: "2027-01-14T11:00", when: "14 January, 11 AM (Turing's 9 AM)", title: "Wands out: the build begins" },
   { date: "2027-01-17", when: "17 January", title: "The CodeStart duel" },
   { date: "2027-01-17", when: "17 January", title: "The Sorting of mentors" },

@@ -1,17 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { timeline, timelineSection } from "@/content/timeline";
-import { DRAWN, MAPS, placeStops, SHAPES, TIMES, type Shape } from "@/lib/map/layout";
+import { timelineSection } from "@/content/timeline";
+import { DRAWN, MAPS, SHAPES, TIMES, type Shape } from "@/lib/map/layout";
 import { inkWhenNear } from "@/lib/map/near";
 import { followPen } from "@/lib/map/pen";
-import { dayInIndia, momentOf, reachedAt, stepsAt } from "@/lib/map/road";
+import { dayInIndia, momentOf, reachedAt, spotsFor, stepsAt } from "@/lib/map/road";
 
-const moments = timeline.map((stop) => momentOf(stop.date));
-const spots = placeStops(timeline).placed.map(({ spot }) => spot);
 const APART = { wide: 13, tall: 18 };
 
-/** Footprints from the edge of the map to today's place, and the lamplighter who stands there beside his lantern. */
-export default function MapWalk() {
+/** Footprints from the edge of the map to today's place, and the lamplighter who stands there beside his lantern. `dates` says when each stop is. */
+export default function MapWalk({ dates }: { dates: string[] }) {
+  const moments = dates.map(momentOf);
+  const spots = spotsFor(dates.length);
   const host = useRef<HTMLDivElement>(null);
   const pen = useRef<HTMLSpanElement>(null);
   // Unknown until the browser says what day it is. Until then, and without JavaScript, the whole road is walked.

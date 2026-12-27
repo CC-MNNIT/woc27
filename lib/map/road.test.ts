@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { timeline } from "../../content/timeline.ts";
+import { timeline as written } from "../../content/timeline.ts";
+import { DEFAULT_SCHEDULE } from "../teams/dates.ts";
+import { timelineOn } from "../teams/words.ts";
 import { dayInIndia, momentOf, reachedAt, spotsFor, stepsAt } from "./road.ts";
 
 const at = (time: string) => Date.parse(time);
@@ -57,13 +59,14 @@ test("any number of stops from 2 to 10 runs from the gate to the castle", () => 
 });
 
 test("the timeline in content/timeline.ts is in order, and its dates match what people read", () => {
+  const timeline = timelineOn(written, DEFAULT_SCHEDULE);
   const dates = timeline.map((stop) => momentOf(stop.date));
   assert.ok(dates.every((moment, i) => i === 0 || moment >= dates[i - 1]));
   spotsFor(timeline.length);
   for (const stop of timeline) {
     const time = new Date(momentOf(stop.date) + 5.5 * 3600_000);
     assert.equal(Number.parseInt(stop.when), time.getUTCDate(), stop.when);
-    const hour = /(\d+)(?::(\d+))? (AM|PM)/.exec(stop.when);
+    const hour = /(\d+)(?::(\d+))?\s(AM|PM)/.exec(stop.when);
     assert.equal(stop.date.includes("T"), hour !== null, stop.when);
     if (hour) assert.equal(time.getUTCHours() * 60 + time.getUTCMinutes(), ((Number(hour[1]) % 12) + (hour[3] === "PM" ? 12 : 0)) * 60 + Number(hour[2] ?? 0), stop.when);
   }

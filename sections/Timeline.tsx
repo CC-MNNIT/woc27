@@ -1,7 +1,11 @@
-import type { CSSProperties } from "react";
+import { io } from "next/cache";
+import { type CSSProperties, Suspense } from "react";
 import MapWalk from "@/components/MapWalk";
 import { timeline, timelineSection } from "@/content/timeline";
+import { getSchedule } from "@/db/queries/schedule";
 import { DRAWN, MAPS, PLACE, PLACE_SCALE, placeStops, type Shape, SHAPES, TIMES } from "@/lib/map/layout";
+import { DEFAULT_SCHEDULE, type Schedule } from "@/lib/teams/dates";
+import { timelineOn } from "@/lib/teams/words";
 
 // On a laptop the painted castle gets smaller and becomes the ink drawing beside the title. Then, as the page scrolls, the road,
 // the country and the stops are drawn. The stops are CSS (styles/map.css), the rest is one canvas (lib/map/ink.ts). Without them,
@@ -65,8 +69,47 @@ const view = Object.fromEntries(SHAPES.flatMap((shape) => ["x", "y", "w"].map((n
 
 const drawing = { src: "/art/map-view.webp", srcSet: "/art/map-view-small.webp 640w, /art/map-view.webp 1240w", loading: "lazy", decoding: "async" } as const;
 
+/** The places with their words, and the footprints to today's. When registration opens and closes is set on /organisers. */
+function Stops({ schedule }: { schedule: Schedule }) {
+  const { placed, spare } = placeStops(timelineOn(timeline, schedule));
+  return (
+    <>
+      {spare.map(({ spot, picture }) => picture && <Picture key={spot} name={picture} spot={spot} />)}
+      <MapWalk dates={placed.map(({ stop }) => stop.date)} />
+      <ol>
+        {placed.map(({ stop, spot, picture, last }) => (
+          <li key={stop.title} className="map-stop" data-note={stop.note}>
+            {picture && <Picture name={picture} spot={spot} />}
+            <div
+              className="map-words map-both map-fades"
+              style={{
+                ...boxes((shape) => {
+                  const { along, words } = MAPS[shape].spots[spot];
+                  const [x, y, w, side] = (stop.note && along ? [...along, "center"] : words) as [number, number, number, string];
+                  return { x, y, w, side };
+                }),
+                ...when(spot, last ? TIMES.castle.words : TIMES.words),
+                ...(stop.note && { "--wide-turn": `${MAPS.wide.spots[spot].turn}deg`, "--tall-turn": `${MAPS.tall.spots[spot].turn}deg` }),
+              }}
+            >
+              <h3>{stop.title}</h3>
+              <p>
+                <time dateTime={stop.date.includes("T") ? `${stop.date}+05:30` : stop.date}>{stop.when}</time>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+async function LiveStops() {
+  await io();
+  return <Stops schedule={await getSchedule()} />;
+}
+
 export default function Timeline() {
-  const { placed, spare } = placeStops(timeline);
   return (
     <section id="timeline" className="map-section" style={style({ ...view, "--wide-end": DRAWN.wide, "--tall-end": DRAWN.tall })}>
       <div className="map-scene">
@@ -87,32 +130,9 @@ export default function Timeline() {
           <div className="map-title">
             <h2>{timelineSection.title}</h2>
           </div>
-          {spare.map(({ spot, picture }) => picture && <Picture key={spot} name={picture} spot={spot} />)}
-          <MapWalk />
-          <ol>
-            {placed.map(({ stop, spot, picture, last }) => (
-              <li key={stop.title} className="map-stop" data-note={stop.note}>
-                {picture && <Picture name={picture} spot={spot} />}
-                <div
-                  className="map-words map-both map-fades"
-                  style={{
-                    ...boxes((shape) => {
-                      const { along, words } = MAPS[shape].spots[spot];
-                      const [x, y, w, side] = (stop.note && along ? [...along, "center"] : words) as [number, number, number, string];
-                      return { x, y, w, side };
-                    }),
-                    ...when(spot, last ? TIMES.castle.words : TIMES.words),
-                    ...(stop.note && { "--wide-turn": `${MAPS.wide.spots[spot].turn}deg`, "--tall-turn": `${MAPS.tall.spots[spot].turn}deg` }),
-                  }}
-                >
-                  <h3>{stop.title}</h3>
-                  <p>
-                    <time dateTime={stop.date.includes("T") ? `${stop.date}+05:30` : stop.date}>{stop.when}</time>
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Suspense fallback={<Stops schedule={DEFAULT_SCHEDULE} />}>
+            <LiveStops />
+          </Suspense>
         </div>
         {/* The castle the rooms ended with, and the same castle in ink under it */}
         <div className="map-plate" aria-hidden="true">

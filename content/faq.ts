@@ -42,7 +42,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Is there a registration fee?",
-    answer: "No, it is free. You still have to register, before 14 January, 11\u00a0AM.",
+    answer: "No, it is free. You still have to register, before {closes}.",
   },
   {
     question: "Can I join more than one event?",
@@ -60,7 +60,7 @@ export const faqs: FaqItem[] = [
   {
     question: "What are the rounds of DevJam?",
     answer:
-      "Level 1 is building your project, from 14 to 20 January, with an online mid evaluation on 17 and 18 January. Then comes Round 2, from 22 January, which is a mystery for now. The top teams present their work on 26 and 27 January.",
+      "Level 1 is building your project, from 14 January to {devjamClosesDay}, with an online mid evaluation on 17 and 18 January. Then comes Round 2, from 22 January, which is a mystery for now. The top teams present their work on 26 and 27 January.",
   },
   {
     question: "How is DevJam judged?",

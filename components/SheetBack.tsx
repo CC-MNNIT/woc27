@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { eventsSection } from "@/content/events";
 import type { EventDetails, EventId } from "@/content/types";
 import { calm } from "@/lib/scene/fly";
 import { play } from "@/lib/sound";
 
-type Props = { id: EventId; name: string; details: EventDetails };
+/** The dates in these come from the server. */
+type Details = Omit<EventDetails, "schedule" | "rules"> & { schedule?: { when: ReactNode; what: string }[]; rules: ReactNode[] };
+type Props = { id: EventId; name: string; details: Details };
 
 const words = eventsSection.details;
 
@@ -152,7 +154,7 @@ export default function SheetBack({ id, name, details }: Props) {
                     <h3>{words.schedule}</h3>
                     <dl className="room-dates">
                       {details.schedule.map(({ when, what }) => (
-                        <div key={when}>
+                        <div key={what}>
                           <dt>{when}</dt>
                           <dd>{what}</dd>
                         </div>
@@ -177,8 +179,8 @@ export default function SheetBack({ id, name, details }: Props) {
                   <h3>{words.rules}</h3>
                   {details.rules.length ? (
                     <ol className="room-rules">
-                      {details.rules.map((rule) => (
-                        <li key={rule}>{rule}</li>
+                      {details.rules.map((rule, i) => (
+                        <li key={i}>{rule}</li>
                       ))}
                     </ol>
                   ) : (
