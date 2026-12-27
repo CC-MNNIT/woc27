@@ -163,6 +163,7 @@
 .team-landing,
 .team-still,
 .team-candle,
+.team-walker,
 .team-dark { display: none; }
 
 .team-wall { position: absolute; z-index: -1; inset: 0 0 calc(300 * var(--end)); background: linear-gradient(var(--shade) 0 0), var(--wall); }
@@ -704,74 +705,87 @@
   }
 }
 
-/* The team's wall stays in the window while the page scrolls by --stay. The dark leaves it, first down the steps and then everywhere. It holds
-   still. Then the view goes down along the stair: every sheet keeps its floor level and grows around it, the near ones more, so they also move
-   more. Last the door opens and the street lights up. */
-@supports (animation-timeline: view()) {
-  @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .team {
-      --stay: 158svh;
-      --down: 82; /* when the view starts to go down, in hundredths of the window's height */
-      --part: contain;
-      --team-line: --team;
-      --opens: 120;
-      --open: -122deg;
-      height: calc(100svh + var(--under) + var(--stay));
-      view-timeline: --team block 0px; /* without the 0, the page's scroll padding shifts it */
-      scroll-margin-top: calc(-5rem - 56svh); /* links arrive when it is lit and still */
-      overflow: visible;
-    }
-
-    .team-scene { position: sticky; top: 0; }
-    .team-person { animation: none; }
-    .portrait-hook { scroll-margin-block: -3rem; } /* they are all in the window already */
-
-    .team-dark {
-      display: block;
-      position: absolute;
-      top: calc(var(--oy) - 1200 * var(--u));
-      left: calc(var(--ox) - 1050 * var(--u));
-      width: calc(2940 * var(--u));
-      height: calc(2340 * var(--u));
-      background: url("/art/people-dark.webp") 0 0 / 100% 100%;
-      pointer-events: none;
-      animation: team-dawn 1ms cubic-bezier(0.3, 0, 0.7, 1) both;
-      animation-timeline: --team;
-      animation-range: contain 3svh contain 40svh;
-    }
-
-    .team[data-lit] .team-dark { display: none; }
-
-    /* Where the middle of the door and the foot of the stair end up in the window */
-    .team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail {
-      --goal: calc(64vw - var(--ox));
-      --deep: calc(85svh - var(--oy) - var(--floor) * var(--grow) * var(--u));
-      --grow: 1.28;
-      --from: var(--door);
-      animation: team-down 1ms cubic-bezier(0.4, 0, 0.35, 1) both;
-      animation-timeline: --team;
-      animation-range: contain calc(var(--down) * 1svh) contain calc((var(--down) + 44) * 1svh);
-    }
-
-    .team-far { --grow: 1.3; }
-    .team-near, .team-text { --grow: 1.36; }
-
-    .team-stair, .team-rail {
-      --from: var(--foot);
-      --goal: calc(64vw - var(--ox) - (1.28 * (var(--door) - var(--foot)) + 90) * var(--u));
-      --grow: 1.4;
-      --lit: calc(var(--foot) + (1.28 * (var(--door) - var(--foot)) + 90) / 1.4);
-    }
-
-    .team-rail { --grow: 1.52; }
+/* ---- the walk down the team's stair ----
+   The wall stays in the window while the page scrolls by --stay. The lamplighter comes down the stair and the dark leaves the wall behind him.
+   It holds still. Then the view follows him to the door: every sheet keeps its floor level and grows around it, the near ones more, so they
+   also move more. Last the door opens and the street lights up. components/TeamWalk.tsx moves all of it, and lib/team-walk.ts says when. */
+@media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .team {
+    --stay: 214svh; /* STAY in lib/team-walk.ts */
+    height: calc(100svh + var(--under) + var(--stay));
+    scroll-margin-top: calc(-5rem - 94svh); /* links arrive when it is lit and still */
+    overflow: visible;
   }
+
+  .team-scene { position: sticky; top: 0; }
+  .portrait-hook { scroll-margin-block: -3rem; } /* they are all in the window already */
+
+  .team :is(.team-person, .team-gleam > img, .team-leaf, .team-lamp, .team-windows i, .team-spill) { animation: none; }
+
+  /* Each sheet is laid out as large as it gets, and starts smaller. Its --from comes to stand under --to, both in units of the wall. */
+  .team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-walker, .team-rail {
+    --grow: 1.28;
+    --from: 1384; /* the door */
+    --to: 0;
+    --u: calc(var(--end) * var(--grow));
+    transform: scale(calc(1 / var(--grow)));
+  }
+
+  .team-far { --grow: 1.3; }
+  .team-near, .team-text { --grow: 1.36; }
+
+  .team-stair, .team-walker, .team-rail {
+    --grow: 1.4;
+    --from: 800; /* the foot of the stair */
+    --to: -837.5; /* so far from the door that it is still in front of it */
+    --lit: 1398.2; /* and here, on the stair's own sheet, the door is then */
+  }
+
+  .team-rail { --grow: 1.52; }
+
+  .team-wall::before { top: calc(var(--oy) * var(--grow) * -1); height: calc(var(--oy) * var(--grow) + 860 * var(--u)); }
+  .team-landing { top: calc(var(--oy) * var(--grow) * -1 - 12 * var(--u)); }
+  .team-text p { font-size: max(1.36rem, 17 * var(--u)); }
+  .team-person h3 { font-size: max(19px, 14.5 * var(--u)); }
+
+  /* a quarter of its size, and drawn four times as large: it is soft anyway */
+  .team-dark {
+    display: block;
+    position: absolute;
+    top: var(--oy);
+    left: var(--ox);
+    width: calc(735 * var(--u));
+    height: calc(585 * var(--u));
+    background: url("/art/people-dark.webp") 0 0 / 100% 100%;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .team[data-lit] .team-dark { display: none; }
+
+  .team-walker { position: absolute; inset: var(--oy) auto auto var(--ox); z-index: 4; display: block; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+
+  /* His own point is between his feet. */
+  .team-man { --m: calc(var(--size) * var(--u)); position: absolute; top: 0; left: 0; }
+  .team-man-box { position: absolute; top: calc(-254 * var(--m)); left: calc(-66 * var(--m)); width: calc(200 * var(--m)); height: calc(280 * var(--m)); overflow: clip; }
+  .team-man-light {
+    position: absolute;
+    top: calc(-600 * var(--m));
+    left: calc(-300 * var(--m));
+    width: calc(840 * var(--m));
+    height: calc(840 * var(--m));
+    background: radial-gradient(closest-side, rgb(255 196 112 / 0.42), rgb(245 176 92 / 0.2) 22%, rgb(236 154 78 / 0.08) 55%, transparent);
+  }
+  .team-poses { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .team-man-box .team-poses { width: 800%; height: 400%; }
+
+  /* Only near the wall: each of these is a picture of its own on the graphics chip. */
+  .team[data-around] :is(.team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail, .team-dark, .team-man, .team-poses, .team-leaf) { will-change: transform; }
 }
 
 @keyframes team-lit { from { opacity: 0.2; } }
 @keyframes team-shut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes team-open { from { transform: none; } }
-@keyframes team-dawn { to { transform: translate(calc(2443 * var(--u)), calc(1368 * var(--u))); } }
-@keyframes team-down { to { transform: translate(calc(var(--goal) - var(--from) * var(--grow) * var(--u)), var(--deep)) scale(var(--grow)); } }
 @keyframes lantern-find { from { transform: translate(76vw, 122svh); } to { transform: translate(51vw, 78svh); } }
 @keyframes light-find { from { transform: translate(76vw, 122svh) scale(1); } to { transform: translate(51vw, 78svh) scale(1.32); } }
 @keyframes lantern-bob { to { transform: translateY(calc(9 * var(--u))); } }

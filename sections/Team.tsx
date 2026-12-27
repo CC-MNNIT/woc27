@@ -2,14 +2,14 @@ import type { CSSProperties } from "react";
 import Icon from "@/components/Icon";
 import Portrait from "@/components/Portrait";
 import PortraitUpClose, { type PersonLink } from "@/components/PortraitUpClose";
-import TeamDark from "@/components/TeamDark";
+import TeamWalk, { TeamMan } from "@/components/TeamWalk";
 import { socials } from "@/content/site";
 import { people, team, teamSection } from "@/content/team";
 import type { IconName, TeamMember } from "@/content/types";
 import { hang, type Hung, type Place } from "@/lib/team-wall";
 
 const SITES = ["linkedin", "instagram", "github"] as const;
-const EMPTY = 14; // frames on the wall while `team` is empty
+const EMPTY = 16; // frames on the wall while `team` is empty
 const TREADS = 2; // pieces of the painted stair, and of its balustrade
 const RAILS = 7;
 const WINDOWS = 5; // groups of windows in the street that light one after another
@@ -51,8 +51,8 @@ function Person({ member, place }: { member: TeamMember; place: Place }) {
   );
 }
 
-// The team's portraits on one crowded wall, with a stair down across it and a door to the street. On a laptop scrolling lights the wall,
-// glides down along the stair and opens the door. Everywhere else the frames follow each other down the page: styles/people.css
+// The team's portraits on one crowded wall, with a stair down across it and a door to the street. On a laptop the
+// lamplighter comes down the stair, lights the wall and opens the door: lib/team-walk.ts. Everywhere else the frames follow each other down the page: styles/people.css
 // Until `team` is filled in, every frame holds a candle and leads to the club's own accounts.
 export default function Team({ members = team }: { members?: TeamMember[] }) {
   const all = members.length > 0 ? members : Array<TeamMember>(EMPTY).fill(placeholder);
@@ -100,13 +100,14 @@ export default function Team({ members = team }: { members?: TeamMember[] }) {
             <div className="team-ground" />
             {art("people-spill", "team-spill")}
           </div>
+          <TeamMan />
           <div className="team-rail">
             {pieces(RAILS)}
             {art("people-newel", "team-newel")}
           </div>
           <div className="team-gleam">{art("people-crack")}</div>
         </div>
-        <TeamDark />
+        <TeamWalk />
       </div>
     </section>
   );

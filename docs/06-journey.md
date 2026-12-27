@@ -50,12 +50,15 @@ The wall is almost dark, and a lantern's light finds one great frame. Until the 
 
 ## 4. Team: the portrait stair
 
-Changed with Aryan on 27 December 2026. Laptop, about 1.5 screens of scrolling whatever the team size:
+Changed with Aryan on 27 December 2026. Laptop, about 2 screens of scrolling whatever the team size:
 
 1. The whole wall is in front of you in the dark: frames of all sizes, and a stair running down across them. At the far right is a shut door with a thin line of light around it.
-2. Light runs down the stair, and the frames light up in one quick wave until the whole team is lit. Then it holds still. Links, the menu and the Tab key arrive here.
-3. The view glides down along the stair and a little closer. Near things move more than far ones. It is not a zoom like the castle's.
-4. The door swings open to a dark street. Its lamp lights, then the windows one after another, and the light falls over the floor. It stays small, because the lamplighter comes next.
+2. The lamplighter comes in at the top of the stair and walks down, step by step. The wall lights up behind and ahead of his flame until the whole team is lit. He waits by the door, and nothing moves. Links, the menu and the Tab key arrive here.
+3. The view follows him to the door, a little closer. Near things move more than far ones. It is not a zoom like the castle's.
+4. The door swings open, away from him, to a dark street. Its lamp lights, then the windows one after another, and the light falls over the floor.
+5. Still to build: he pushes the door himself and goes out, and the sponsors' street begins there. On phones he only comes in at the door.
+
+The scene glides after the page instead of being tied to it, so one notch of a mouse wheel is a movement and not a leap. If you stop he stops, and scrolling back takes him back up. `lib/team-walk.ts` says what happens when.
 
 Pointing at a portrait makes it lean out with its name, and a click brings it close with that person's links. On phones there are two frames in a row, each lighting up as it comes in, and the door at the end. It must work for 1 to 30 people.
 

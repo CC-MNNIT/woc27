@@ -3,9 +3,9 @@
 // Lengths are in units of the wall, which is 1600 x 900. The same numbers for the stair and the door are in styles/people.css.
 
 const WALL = { w: 1600, h: 900 };
-const FLOOR = 850;
-const FOOT = 800; // where the stair reaches the floor
-const FALL = 0.56; // it goes down this much for every unit to the right
+export const FLOOR = 850;
+export const FOOT = 800; // where the stair reaches the floor
+export const FALL = 0.56; // it goes down this much for every unit to the right
 const stair = (x: number) => FLOOR - (FOOT - x) * FALL;
 
 /** Top left corner and width of a frame's picture, and which of the five frames it is. */
@@ -34,6 +34,8 @@ type Start = (typeof STARTS)[number];
 const TITLE: Box = [0, 0, 446, 246];
 const DOOR: Box[] = [[1262, 330, 1502, FLOOR], [1190, 446, 1568, FLOOR]]; // its round top, and below
 const POST: Box = [738, 536, 872, FLOOR];
+/** Where the lamplighter waits while the team is lit: lib/team-walk.ts */
+export const MAN_STANDS: Box = [1024, 622, 1190, FLOOR];
 const CANDLES = [{ x: 566, y: 214 }, { x: 1062, y: 560 }, { x: 1530, y: 176 }, { x: 236, y: 776 }];
 const candleBox = ({ x, y }: { x: number; y: number }): Box => [x - 26, y - 62, x + 26, y + 62];
 const CROWD = 16; // more people than this need the room of two of the candles
@@ -108,7 +110,7 @@ function tryAt(size: number, names: string[], start: Start) {
     const w = Math.round(size * (i < nearCount ? NEAR[i % NEAR.length] : FAR[(i - nearCount) % FAR.length]));
     return { i, w, near: i < nearCount, plate: plateFor(name, w) };
   });
-  const boxes = [TITLE, ...DOOR, POST, ...candlesFor(names.length).map(candleBox)];
+  const boxes = [TITLE, ...DOOR, POST, MAN_STANDS, ...candlesFor(names.length).map(candleBox)];
   const hung: (Place & { near: boolean })[] = [];
   for (const { i, w, near, plate } of sizes.toSorted((a, b) => b.w - a.w)) {
     const spot = place(w, plate, boxes, GAP, start);
