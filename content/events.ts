@@ -4,7 +4,7 @@ import type { EventInfo } from "./types";
 
 export const eventsSection = {
   title: "Three rooms are lit", // draft
-  labels: { who: "Who can join", size: "Team size", dates: "Dates", register: "Register" },
+  labels: { who: "Who can join", size: "Team size", dates: "Dates" },
   // The other side of each parchment
   details: {
     open: "Details and rules",

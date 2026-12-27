@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
+import SheetBack from "@/components/SheetBack";
 import { events, eventsSection, rooms } from "@/content/events";
 import type { EventId } from "@/content/types";
 import { windowOf } from "@/lib/scene/castle/windows";
@@ -57,36 +58,36 @@ export default function Events() {
                 )}
               </div>
               <div className="room-sheet">
-                <p className="story">{event.room}</p>
-                <h2 id={`${event.id}-name`}>{event.name}</h2>
-                <p>{event.description}</p>
-                <dl className="facts">
-                  <dt>{labels.who}</dt>
-                  <dd>{event.who}</dd>
-                  <dt>{labels.size}</dt>
-                  <dd>{event.size}</dd>
-                  <dt>{labels.dates}</dt>
-                  <dd>{event.dates}</dd>
-                </dl>
-                <p className="room-actions">
-                  <Link className="button" href={`/?event=${event.id}#register`} aria-label={`${labels.register}: ${event.name}`}>
-                    {labels.register}
-                  </Link>
-                  {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
-                </p>
-                <nav className="room-ways" aria-label={rooms.label}>
-                  <BackToCastle />
-                  {before && (
-                    <a href={`#${before.id}`} rel="prev" title={`${rooms.previous}: ${before.room}`} aria-label={`${rooms.previous}: ${before.room}`}>
-                      <Icon name="back" size={30} />
-                    </a>
-                  )}
-                  {after && (
-                    <a href={`#${after.id}`} rel="next" title={`${rooms.next}: ${after.room}`} aria-label={`${rooms.next}: ${after.room}`}>
-                      <Icon name="forward" size={30} />
-                    </a>
-                  )}
-                </nav>
+                <div className="room-leaf">
+                  <p className="story">{event.room}</p>
+                  <h2 id={`${event.id}-name`}>{event.name}</h2>
+                  <p>{event.description}</p>
+                  <dl className="facts">
+                    <dt>{labels.who}</dt>
+                    <dd>{event.who}</dd>
+                    <dt>{labels.size}</dt>
+                    <dd>{event.size}</dd>
+                    <dt>{labels.dates}</dt>
+                    <dd>{event.dates}</dd>
+                  </dl>
+                  <div className="room-actions">
+                    <SheetBack id={event.id} name={event.name} details={event.details} />
+                    {event.id === "turing" && <Link href={rooms.book.href}>{rooms.book.label}</Link>}
+                  </div>
+                  <nav className="room-ways" aria-label={rooms.label}>
+                    <BackToCastle />
+                    {before && (
+                      <a href={`#${before.id}`} rel="prev" title={`${rooms.previous}: ${before.room}`} aria-label={`${rooms.previous}: ${before.room}`}>
+                        <Icon name="back" size={30} />
+                      </a>
+                    )}
+                    {after && (
+                      <a href={`#${after.id}`} rel="next" title={`${rooms.next}: ${after.room}`} aria-label={`${rooms.next}: ${after.room}`}>
+                        <Icon name="forward" size={30} />
+                      </a>
+                    )}
+                  </nav>
+                </div>
               </div>
             </div>
           </article>
