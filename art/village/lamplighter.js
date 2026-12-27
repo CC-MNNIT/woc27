@@ -1,6 +1,6 @@
 // The street lamp with its light, and the man who lights it, in the poses of one walk.
 
-import { canvas, hatch, layer, pen, quad, TAU, wash } from "../castle/tools.js";
+import { canvas, hatch, layer, pen, quad, TAU, trace, wash } from "../castle/tools.js";
 import { ring } from "./houses.js";
 import { finished, sketch, warmed } from "./tools.js";
 
@@ -265,22 +265,25 @@ export function paintLamplighter(scale) {
 // ---- the same man inside the castle, on the team's stair (lib/team-walk.ts) ---------------------------------
 // Every pose is a box of 200 x 280, `CLIP` from the corner of his frame above. His own point is between his feet, at (120, 338).
 
-export const INDOORS = { w: 200, h: 280, across: 8, down: 16, land: 4, walk: 12 };
+export const INDOORS = { w: 200, h: 280, across: 8, down: 16, land: 4, walk: 12, up: 16 };
 const CLIP = [54, 84];
 const STAIR = { run: 67.4, rise: 37.7, high: 47 }; // the painted stair in his size
 const STAND = 68; // his hip above the floor
 
 const between = (a, b, k) => a + (b - a) * k;
 
-/** First his steps down, then how he straightens up on the floor, then the walk, in rows of eight. */
+/** One of `count` moments of his steps on a stair. He sinks a little each time a foot takes his weight, and rises when he goes up. */
+function onStair(k, count, stair) {
+  const t = (k + 0.5) / count;
+  const bob = Math.cos(t * 2 * TAU) * (stair.rise > 0 ? 1.6 : -1.6);
+  return [t, { legs: [legOnStair((t + 0.5) % 1, stair), legOnStair(t, stair)], bob, swing: Math.sin(t * TAU) * 0.8 }];
+}
+
+/** First his steps down, then how he straightens up on the floor, then the walk, and his steps up again, in rows of eight. */
 export function paintIndoors(scale) {
-  const { down, land, walk } = INDOORS;
+  const { down, land, walk, up } = INDOORS;
   const poses = [];
-  for (let k = 0; k < down; k++) {
-    const t = (k + 0.5) / down;
-    // he sinks a little each time a foot takes his weight
-    poses.push([t, { legs: [legOnStair((t + 0.5) % 1, STAIR), legOnStair(t, STAIR)], bob: Math.cos(t * 2 * TAU) * 1.6, swing: Math.sin(t * TAU) * 0.8 }]);
-  }
+  for (let k = 0; k < down; k++) poses.push(onStair(k, down, STAIR));
   for (let k = 1; k <= land; k++) {
     const u = k / land;
     const high = between(STAIR.high, STAND, u);
@@ -288,6 +291,7 @@ export function paintIndoors(scale) {
     poses.push([0.25, { legs: [reach(other, u < 1 ? 0.3 : 0), reach([HIP[0], HIP[1] + high], 0)], bob: 0, swing: 0.8 * (1 - u) }]);
   }
   for (let k = 0; k < walk; k++) poses.push([(k + 0.5) / walk, {}]);
+  for (let k = 0; k < up; k++) poses.push(onStair(k, up, { ...STAIR, rise: -STAIR.rise }));
 
   return inRows(poses.map(([t, pose]) => (L) => man(L, t, pose)), scale, INDOORS, CLIP);
 }
@@ -321,19 +325,17 @@ function inRows(poses, scale, { w, h, across }, clip) {
 // ---- up the stairs between the rooms (lib/climb.ts), and out of the door (lib/team-walk.ts) ----------------
 // The boxes are higher here, because he lifts his pole.
 
-export const CLIMBING = { w: 200, h: 328, across: 8, up: 16, raise: 4, push: 4, away: 8 };
+export const CLIMBING = { w: 200, h: 328, across: 8, up: 16, raise: 4, push: 4, away: 8, down: 16, towards: 8 };
 const HIGHER = [54, 36];
 const UP = { run: 65, rise: -47.5, high: 45 };
 
 const mixed = (a, b, k) => a.map((v, i) => between(v, b[i], k));
 
-/** First his steps up, then how he lifts the pole to a lamp, then how he pushes a door, then how he walks away from you. */
+/** First his steps up, then how he lifts the pole to a lamp, then how he pushes a door, then how he walks away
+ *  from you, then his steps down, and how he walks towards you. */
 export function paintClimbing(scale) {
   const poses = [];
-  for (let k = 0; k < CLIMBING.up; k++) {
-    const t = (k + 0.5) / CLIMBING.up;
-    poses.push((L) => man(L, t, { legs: [legOnStair((t + 0.5) % 1, UP), legOnStair(t, UP)], bob: Math.cos(t * 2 * TAU) * -1.6, swing: Math.sin(t * TAU) * 0.8 }));
-  }
+  for (let k = 0; k < CLIMBING.up; k++) poses.push((L) => man(L, ...onStair(k, CLIMBING.up, UP)));
   for (let k = 1; k <= CLIMBING.raise; k++) {
     const u = k / CLIMBING.raise;
     // one foot under him, the other already on the next step
@@ -348,11 +350,13 @@ export function paintClimbing(scale) {
     poses.push((L) => man(L, 0.25, { legs, bob: 2 * u, swing: 0, hand: mixed([156, 214], [146, 196], u), far: mixed([181, 200], [146, 188], u), tip: mixed([238, 158], [166, 74], u), palm: mixed([156, 214], [190, 186], u) }));
   }
   for (let k = 0; k < CLIMBING.away; k++) poses.push((L) => behind(L, (k + 0.5) / CLIMBING.away));
+  for (let k = 0; k < CLIMBING.down; k++) poses.push((L) => man(L, ...onStair(k, CLIMBING.down, { ...UP, rise: -UP.rise })));
+  for (let k = 0; k < CLIMBING.towards; k++) poses.push((L) => before(L, (k + 0.5) / CLIMBING.towards));
   return inRows(poses, scale, CLIMBING, HIGHER);
 }
 
-/** The same man seen from behind. `t` is how far through his walk he is. */
-function behind(L, t) {
+/** The same man seen from behind. `t` is how far through his walk he is, `head` paints his head. */
+function behind(L, t, head = headBehind, far = 178) {
   const [COAT, DARK] = ["#4c5d7e", "#2c3249"];
   const swing = Math.sin(t * TAU);
   const bob = Math.abs(swing) * -4;
@@ -365,7 +369,7 @@ function behind(L, t) {
     wash(L, boot2, "#2a2229", { blots: 0, lit: 0.4 });
     pen(L, loop(boot2), 1.6, { passes: 1, wob: 0.3 });
   }
-  const tip = [178 + swing * 1.5, 92 + bob];
+  const tip = [far + swing * 1.5, 92 + bob];
   const hand = [160, 198 + bob];
   // the pole over his right shoulder, the arm behind it
   const pole = [[153, 236 + bob], [159, 236 + bob], [tip[0] + 2.4, tip[1]], [tip[0] - 2.4, tip[1]]];
@@ -395,6 +399,53 @@ function behind(L, t) {
   wash(L, bag, "#6a4a3a", { blots: 3, warm: 0.8 });
   pen(L, loop(bag), 1.7, { wob: 0.4 });
 
+  head(L, up, swing);
+  pen(L, [[tip[0] - 7, tip[1] + 2], [tip[0] + 7, tip[1] + 2]], 2.6, { passes: 1, wob: 0.2 });
+  return tip;
+}
+
+/** He walks towards us: from behind and from the front he has the same outline, only the other way round. */
+function before(L, t) {
+  const around = (c) => {
+    c.translate(240, 0);
+    c.scale(-1, 1);
+  };
+  for (const c of [L.C, L.I]) {
+    c.save();
+    around(c);
+  }
+  const tip = behind(L, t, (_, up, swing) => {
+    // two rows of buttons on his chest
+    for (const y of [200, 216, 252]) for (const x of [112, 129]) wash(L, up(ring(x, y, 2.6, 2.6, 8)), "#c49a55", { blots: 0, lit: 0.2, dark: 0.2 });
+    face(L, up, swing);
+  }, 168);
+  for (const c of [L.C, L.I]) c.restore();
+  return [240 - tip[0], tip[1]];
+}
+
+/** His face, his beard, his scarf and his hat, from the front. */
+function face(L, up, swing) {
+  const skin = up(ring(120, 154, 15, 16, 20));
+  wash(L, skin, "#c4977a", { blots: 2, lit: 0.1, dark: 0.15 });
+  pen(L, loop(skin), 1.5, { passes: 1, wob: 0.3 });
+  const scarf = up([[100, 172], [140, 172], [143, 188], [97, 188]]);
+  wash(L, scarf, "#7d3a36", { blots: 3, warm: 0.7 });
+  pen(L, loop(scarf), 1.6, { wob: 0.4 });
+  const end = up([[124, 185], [136, 185], [140 - swing * 4, 220], [127 - swing * 4, 222]]);
+  wash(L, end, "#7d3a36", { blots: 2, warm: 0.7 });
+  pen(L, loop(end), 1.6, { wob: 0.4 });
+  const beard = up([[105, 157], [113, 161], [120, 159], [127, 161], [135, 157], [133, 171], [120, 182], [107, 171]]);
+  wash(L, beard, "#a9a4a4", { blots: 1, lit: 0.2, dark: 0.25 });
+  pen(L, loop(beard), 1.5, { passes: 1, wob: 0.4 });
+  const nose = up([[117, 149], [123, 149], [125, 159], [115, 159]]);
+  wash(L, nose, "#c98f72", { blots: 0, lit: 0.1, dark: 0.1 });
+  pen(L, loop(nose), 1.3, { passes: 1, wob: 0.3 });
+  for (const x of [112, 128]) pen(L, up(ring(x, 151, 1.3, 1.6, 6)), 1.8, { passes: 1, wob: 0, gap: 0 });
+  hat(L, up);
+}
+
+/** His hair, his scarf and his hat, from behind. */
+function headBehind(L, up, swing) {
   const hair = up(ring(120, 158, 15, 15, 20));
   wash(L, hair, "#a9a4a4", { blots: 2, lit: 0.2, dark: 0.3 });
   pen(L, loop(hair), 1.5, { passes: 1, wob: 0.4 });
@@ -404,16 +455,18 @@ function behind(L, t) {
   const end = up([[104, 184], [116, 184], [113 - swing * 4, 222], [99 - swing * 4, 220]]);
   wash(L, end, "#7d3a36", { blots: 2, warm: 0.7 });
   pen(L, loop(end), 1.6, { wob: 0.4 });
+  hat(L, up);
+}
+
+function hat(L, up) {
   const brim = up(ring(120, 142, 28, 7, 24));
   wash(L, brim, "#2b2836", { blots: 0, lit: 0.5 });
   pen(L, loop(brim), 1.8, { wob: 0.3 });
-  const hat = up([[103, 140], [99, 100], [105, 96], [135, 96], [141, 100], [137, 140]]);
-  wash(L, hat, "#2f2b3a", { blots: 4, lit: 0.4 });
-  hatch(L, hat, 0.1, 5, 0.5, 0.4);
-  pen(L, loop(hat), 2, { wob: 0.4 });
+  const top = up([[103, 140], [99, 100], [105, 96], [135, 96], [141, 100], [137, 140]]);
+  wash(L, top, "#2f2b3a", { blots: 4, lit: 0.4 });
+  hatch(L, top, 0.1, 5, 0.5, 0.4);
+  pen(L, loop(top), 2, { wob: 0.4 });
   wash(L, up([[103, 130], [137, 130], [137, 138], [103, 138]]), "#7d3a36", { blots: 0 });
-  pen(L, [[tip[0] - 7, tip[1] + 2], [tip[0] + 7, tip[1] + 2]], 2.6, { passes: 1, wob: 0.2 });
-  return tip;
 }
 
 /** The little man on the map, beside his lantern: 150 x 300, his own point is between his feet at (56, 290). Thin paint, as on the map. */
@@ -429,4 +482,150 @@ export function paintOnMap(scale) {
   o.filter = "brightness(1.05) contrast(1.15) sepia(0.3)";
   o.drawImage(picture, -64 * scale, -36 * scale);
   return out;
+}
+
+// ---- at the very end, on the shore: his work is done (sections/SiteFooter.tsx) ----------------------------------
+
+/** 404 x 270. He sits on a bench with his back to us. `tail` paints only the cat's tail, which moves. */
+export const REST = { w: 404, h: 270, seat: 186, ground: 252 };
+
+export const paintResting = (tail) => async (scale) => {
+  const L = layer(Math.max(2, scale), 907, [REST.w, REST.h]);
+  const { seat, ground } = REST;
+  if (tail) {
+    const long = quad([92, seat - 6], [82, seat + 26], [96, seat + 44], 14);
+    const curl = quad([96, seat + 44], [106, seat + 54], [114, seat + 42], 8);
+    const line = [...long, ...curl];
+    const wide = (i) => 5.2 - (i / line.length) * 1.8;
+    const shape = [...line.map(([x, y], i) => [x - wide(i), y + 1]), ...line.map(([x, y], i) => [x + wide(i), y + 2]).reverse()];
+    wash(L, shape, "#2b2632", { blots: 1, lit: 0.4, dark: 0.2 });
+    pen(L, loop(shape), 1.5, { passes: 1, wob: 0.3 });
+    return solid(finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 })).canvas;
+  }
+
+  // his boots, on the far side
+  for (const x of [204, 238]) {
+    const boot = [[x - 10, ground - 22], [x + 10, ground - 22], [x + 12, ground - 2], [x - 12, ground - 2]];
+    wash(L, boot, "#2a2229", { blots: 0, lit: 0.3 });
+    pen(L, loop(boot), 1.6, { passes: 1, wob: 0.3 });
+  }
+  // the bench: two trestles and a thick old plank
+  for (const [x, lean] of [[66, -7], [340, 7]]) {
+    const leg = [[x - 10, seat + 14], [x + 12, seat + 14], [x + 12 + lean, ground + 4], [x - 12 + lean, ground + 4]];
+    wash(L, leg, "#5c4a44", { blots: 3, warm: 0.5, lit: 0.1, dark: 0.3 });
+    hatch(L, leg, 0.3, 5, 0.4);
+    pen(L, loop(leg), 1.9, { wob: 0.5 });
+  }
+  const plank = [[26, seat], [384, seat - 2], [388, seat + 6], [385, seat + 19], [28, seat + 20], [22, seat + 9]];
+  wash(L, plank, "#76604f", { blots: 14, warm: 0.6, lit: 0.25, dark: 0.3 });
+  pen(L, loop(plank), 2.1, { wob: 0.6 });
+  for (const [x0, x1, y] of [[34, 150, 8], [250, 374, 7], [60, 210, 14], [240, 340, 13]]) pen(L, [[x0, seat + y], [x1, seat + y - 1]], 1, { passes: 1, a: 0.6, wob: 0.6 });
+
+  // The man. He is painted where he stands in the other pictures, and moved here.
+  for (const c of [L.C, L.I]) {
+    c.save();
+    c.translate(100, -70);
+  }
+  const up = (p) => p;
+  const COAT = "#4c5d7e";
+  limb(L, [100, 192], [84, 220], [62, 236], 15, COAT); // round the cat
+  limb(L, [140, 192], [157, 222], [158, 252], 15, COAT); // the other hand on the bench
+  const hand = ring(158, 254, 7, 5, 12);
+  wash(L, hand, "#c4977a", { blots: 0, lit: 0.1, dark: 0.1 });
+  pen(L, loop(hand), 1.4, { passes: 1, wob: 0.2 });
+  const coat = [
+    ...quad([98, 180], [90, 212], [87, 246], 8),
+    ...quad([87, 246], [80, 262], [76, 284], 8),
+    ...quad([76, 284], [120, 296], [166, 283], 12),
+    ...quad([166, 283], [160, 262], [153, 246], 8),
+    ...quad([153, 246], [150, 212], [142, 180], 8),
+  ];
+  wash(L, coat, COAT, { blots: 9, warm: 0.3, lit: 0.12, dark: 0.2 });
+  hatch(L, [[88, 206], [108, 206], [102, 286], [78, 284]], 0.1, 6, 0.45, 0.5);
+  pen(L, loop(coat), 2.1, { wob: 0.5 });
+  pen(L, quad([120, 236], [121, 262], [119, 289], 10), 1.5, { passes: 1 });
+  pen(L, [[88, 236], [152, 236]], 3, { passes: 1, wob: 0.4 });
+  pen(L, quad([142, 184], [122, 210], [96, 240], 8), 2, { passes: 1, wob: 0.3 });
+  headBehind(L, up, 0);
+  for (const c of [L.C, L.I]) c.restore();
+
+  // the cat, close to him, looking at the lake too
+  const body = [...quad([92, seat + 1], [84, seat - 28], [102, seat - 52], 9), ...quad([102, seat - 52], [114, seat - 58], [126, seat - 52], 6), ...quad([126, seat - 52], [146, seat - 28], [138, seat + 1], 9)];
+  wash(L, body, "#2b2632", { blots: 3, lit: 0.5, dark: 0.2 });
+  pen(L, loop(body), 1.8, { wob: 0.4 });
+  const face = [[99, seat - 52], [97, seat - 66], [98, seat - 84], [107, seat - 76], [121, seat - 76], [130, seat - 84], [131, seat - 66], [129, seat - 52], [114, seat - 46]];
+  wash(L, face, "#322c38", { blots: 1, lit: 0.6, dark: 0.1 });
+  pen(L, loop(face), 1.7, { wob: 0.3 });
+  pen(L, quad([115, seat - 42], [118, seat - 22], [115, seat - 6], 7), 1, { passes: 1, a: 0.5 });
+
+  // a laptop, open towards us
+  const base = [[274, seat - 5], [366, seat - 6], [372, seat + 1], [268, seat + 2]];
+  wash(L, base, "#565a68", { blots: 1, lit: 0.3, dark: 0.2 });
+  pen(L, loop(base), 1.7, { passes: 1, wob: 0.3 });
+  const lid = [[271, seat - 68], [367, seat - 70], [365, seat - 7], [275, seat - 6]];
+  wash(L, lid, "#3b3d49", { blots: 1, lit: 0.3, dark: 0.2 });
+  pen(L, loop(lid), 1.9, { wob: 0.3 });
+
+  // tufts of grass around the feet of the bench, and his
+  for (const middle of [14, 60, 74, 196, 246, 338, 352]) {
+    for (let k = 0; k < 5; k++) {
+      const [x, y] = [middle + L.R.r(-13, 13), REST.h - L.R.r(4, 14)];
+      const high = L.R.r(10, 26);
+      pen(L, quad([x, y], [x + L.R.r(-2, 2), y - high * 0.6], [x + L.R.r(-9, 9), y - high], 6), L.R.r(1.4, 2.4), { passes: 1, wob: 0.3 });
+    }
+  }
+
+  // his pole leans on the end of the bench
+  const pole = [[8, ground], [14, ground], [34.4, 34], [29.6, 34]];
+  wash(L, pole, "#7a5a44", { blots: 0, lit: 0.3, dark: 0.2 });
+  pen(L, loop(pole), 1.3, { passes: 1, wob: 0.2 });
+  pen(L, [[25, 34], [39, 34]], 2.6, { passes: 1, wob: 0.2 });
+  pen(L, [[32, 33], [32, 26]], 2.4, { passes: 1, wob: 0.2 });
+
+  const picture = finished(L, scale, { edge: 1, loose: 0.4 }, { grain: 0.5 });
+  const c = solid(picture);
+  c.scale(scale, scale);
+
+  // the screen, with the sign of Weekend of Code
+  const glass = [[277, seat - 63], [361, seat - 65], [359.5, seat - 12], [280, seat - 11]];
+  const g = c.createLinearGradient(0, seat - 65, 0, seat - 11);
+  g.addColorStop(0, "#24345f");
+  g.addColorStop(1, "#3d5788");
+  c.fillStyle = g;
+  trace(c, glass);
+  c.fill();
+  const logo = new Image();
+  logo.src = "/logo.png";
+  await logo.decode();
+  c.imageSmoothingQuality = "high";
+  c.drawImage(logo, 287, seat - 55, 64, 64 * (312 / 640));
+  // its light on the keys, the plank and his arm
+  const shine = c.createRadialGradient(320, seat - 30, 10, 320, seat - 30, 100);
+  shine.addColorStop(0, "rgba(140,170,230,.34)");
+  shine.addColorStop(1, "rgba(140,170,230,0)");
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = shine;
+  c.fillRect(214, seat - 130, 190, 200);
+  c.globalCompositeOperation = "source-over";
+
+  // the last smoke of his flame
+  c.lineCap = "round";
+  for (const [dx, w, a] of [[0, 3.4, 0.2], [1.5, 1.5, 0.34]]) {
+    c.strokeStyle = `rgba(226,216,214,${a})`;
+    c.lineWidth = w;
+    c.beginPath();
+    c.moveTo(32 + dx, 23);
+    c.bezierCurveTo(25 + dx, 16, 40 + dx, 11, 32 + dx, 2);
+    c.stroke();
+  }
+  return c.canvas;
+};
+
+/** Darker, for the early morning, and not see-through: the reeds are behind him. */
+function solid(picture) {
+  const c = canvas(picture.width, picture.height).getContext("2d");
+  c.filter = "brightness(0.82) contrast(1.2) saturate(0.9)";
+  for (let k = 0; k < 3; k++) c.drawImage(picture, 0, 0);
+  c.filter = "none";
+  return c;
 }

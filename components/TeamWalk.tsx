@@ -1,16 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { SHEET } from "@/lib/climb";
+import { SHEET_ROWS } from "@/lib/climb";
 import { glide } from "@/lib/scene/glide";
-import { CORNER, doorAt, MAN, OVER, POSES, STAY, STILL, walkAt } from "@/lib/team-walk";
+import { CORNER, doorAt, MAN, OVER, POSE_ROWS, POSES, STAY, STILL, walkAt } from "@/lib/team-walk";
 
 /** Where the scene plays. The same as "the walk down the team's stair" in styles/people.css */
 const LAPTOP = "(min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference)";
 const PHONE = `(prefers-reduced-motion: no-preference) and (not (${LAPTOP}))`;
 const PASSES = [44, 112]; // on a phone: how far the door has come up the window when he comes in, and when he is gone
 const SHEETS = ["wall", "text", "near", "far", "door", "gleam", "stair", "walker", "rail"];
-const ROWS = (POSES.down + POSES.land + POSES.walk) / POSES.across;
-const CLIMBER_ROWS = (SHEET.up + SHEET.raise + SHEET.push + SHEET.away) / SHEET.across;
 const OPEN = 76; // degrees
 const NOSE = 990; // how far into the picture of the dark the light reaches, and how far down, in units of the wall
 const RISE = 1240;
@@ -55,20 +53,24 @@ export default function TeamWalk() {
       });
     };
 
+    const stand = ({ x, y, low, size, side, turns }: ReturnType<typeof doorAt>["man"], way: number, unit: number) => {
+      const wide = side * size * (turns ? Math.abs(way) : 1);
+      man.style.transform = `translate(${x * unit}px, ${(y + low) * unit}px) scale(${wide}, ${size})`;
+    };
     // His pose, the door, and what lights up behind it
     const leave = (now: ReturnType<typeof doorAt>) => {
       boxes[0].style.opacity = now.man.climber ? "0" : "1";
       boxes[1].style.opacity = now.man.climber ? "1" : "0";
-      if (now.man.climber) pick(leaves, now.man.pose, CLIMBER_ROWS);
-      else pick(poses, now.man.pose, ROWS);
+      if (now.man.climber) pick(leaves, now.man.pose, SHEET_ROWS);
+      else pick(poses, now.man.pose, POSE_ROWS);
       leaf.style.transform = `rotateY(${now.door * OPEN}deg)`;
       gleam.style.opacity = String(now.gleam);
       lamp.style.opacity = String(now.lamp);
       spill.style.opacity = String(now.spill);
       windows.forEach((pane, i) => (pane.style.opacity = String(now.windows[i])));
     };
-    const draw = (time: number) => {
-      const now = walkAt(time, window.edge);
+    const draw = (time: number, way: number) => {
+      const now = walkAt(time, window.edge, way < 0);
       const { u, ox, oy, door } = window;
       const { zoom } = now;
       ways.forEach(({ x, y, grow }, i) => {
@@ -76,8 +78,7 @@ export default function TeamWalk() {
         const [left, top] = [(door[0] - ox) * (1 - zoom) + x * now.view * zoom, (door[1] - oy) * (1 - zoom) + y * now.view * zoom];
         sheets[i].style.transform = `translate(${left}px, ${top}px) scale(${((1 + (grow - 1) * now.view) / grow) * zoom})`;
       });
-      const near = ways[SHEETS.indexOf("walker")].grow * u;
-      man.style.transform = `translate(${now.man.x * near}px, ${(now.man.y + now.man.low) * near}px) scale(${now.man.size})`;
+      stand(now.man, way, ways[SHEETS.indexOf("walker")].grow * u);
       leave(now);
       night.style.opacity = String(now.night * (1 - now.gone));
       section.toggleAttribute("data-gone", now.gone > 0);
@@ -114,9 +115,9 @@ export default function TeamWalk() {
       margin: "50%",
       measure: () => (unit = Math.min(innerWidth / 560, innerHeight / 560, 1.5)),
       goal: () => Math.min(100, Math.max(0, (100 - (end.getBoundingClientRect().top / innerHeight) * 100 - PASSES[0]) / (PASSES[1] - PASSES[0]) * 100)),
-      draw: (time) => {
-        const now = doorAt(time);
-        man.style.transform = `translate(${(now.man.x - CORNER[0]) * unit}px, ${(now.man.y + now.man.low - CORNER[1]) * unit}px) scale(${now.man.size})`;
+      draw: (time, way) => {
+        const now = doorAt(time, way < 0);
+        stand({ ...now.man, x: now.man.x - CORNER[0], y: now.man.y - CORNER[1] }, way, unit);
         leave(now);
       },
       clear,

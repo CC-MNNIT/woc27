@@ -3,7 +3,7 @@
 // out of which the sponsors' street comes. Pure numbers: components/TeamWalk.tsx puts them on the page.
 // Times are hundredths of the window's height, counted from when the wall fills the window. Lengths are units of the wall, lib/team-wall.ts.
 
-import { SHEET } from "./climb.ts";
+import { AWAY, SHEET, TOWARDS } from "./climb.ts";
 import { FALL, FLOOR, FOOT } from "./team-wall.ts";
 
 /** How long the wall stays in the window. The same as --stay in styles/people.css */
@@ -21,8 +21,11 @@ const NIGHT = [214, STAY - OVER] as const;
 const LEAVING: Leaving = { push: [154, 161], door: [158, 184], out: [174, 222], lamp: [197, 202], spill: [198, 208], windows: { from: 202, every: 3, takes: 3 } };
 const WINDOWS = 5;
 
-/** His picture, painted in art/village/lamplighter.js: rows of eight poses, first down the stair, then straightening up, then walking. */
-export const POSES = { across: 8, down: 16, land: 4, walk: 12 };
+/** His picture, painted in art/village/lamplighter.js: rows of eight poses, first down the stair, then straightening up, then walking,
+ *  and last up the stair again. */
+export const POSES = { across: 8, down: 16, land: 4, walk: 12, up: 16 };
+export const POSE_ROWS = 6;
+const UP = POSES.down + POSES.land + POSES.walk;
 /** `size` is units of the wall for one of his own, `reach` how far his flame is in front of him. */
 export const MAN = { size: 0.95, reach: 116 };
 
@@ -43,21 +46,22 @@ const ease = (k: number) => k * k * (3 - 2 * k);
 const phase = (x: number, stride: number) => (((0.25 + (x - LANDS) / stride) % 1) + 1) % 1;
 
 /** Where he is after `way`, counted along the whole path. */
-function manAt(way: number, start: number, stops: number) {
+function manAt(way: number, start: number, stops: number, back: boolean): Man {
   const down = LANDS - start;
+  const looks = { size: 1, climber: false, side: back ? -1 : 1, turns: true } as const;
+  // On the way back his other foot is in the air, so that the one on the ground stays where it is.
+  const pose = (x: number, stride: number, count: number) => Math.min(count - 1, Math.floor((back ? (1.5 - phase(x, stride)) % 1 : phase(x, stride)) * count));
   if (way < down) {
     const x = start + way;
-    const pose = Math.min(POSES.down - 1, Math.floor(phase(x, TREAD * 2) * POSES.down));
-    return { x, y: FLOOR - (LANDS - x) * FALL, pose, low: (HIGH - LOW) * MAN.size };
+    return { x, y: FLOOR - (LANDS - x) * FALL, pose: (back ? UP : 0) + pose(x, TREAD * 2, POSES.down), low: (HIGH - LOW) * MAN.size, ...looks };
   }
   if (way < down + RISES) {
     const k = Math.min(POSES.land - 1, Math.floor(((way - down) / RISES) * POSES.land));
-    return { x: LANDS, y: FLOOR, pose: POSES.down + k, low: (HIGH - LOW) * (1 - (k + 1) / POSES.land) * MAN.size };
+    return { x: LANDS, y: FLOOR, pose: POSES.down + k, low: (HIGH - LOW) * (1 - (k + 1) / POSES.land) * MAN.size, ...looks };
   }
   const x = LANDS + way - down - RISES;
-  if (x >= stops - 0.01) return { x: stops, y: FLOOR, pose: POSES.down + POSES.land - 1, low: 0 };
-  const pose = POSES.down + POSES.land + Math.min(POSES.walk - 1, Math.floor(phase(x, STRIDE) * POSES.walk));
-  return { x, y: FLOOR, pose, low: 0 };
+  if (x >= stops - 0.01) return { x: stops, y: FLOOR, pose: POSES.down + POSES.land - 1, low: 0, ...looks };
+  return { x, y: FLOOR, pose: POSES.down + POSES.land + pose(x, STRIDE, POSES.walk), low: 0, ...looks };
 }
 
 type Man = {
@@ -70,22 +74,28 @@ type Man = {
   size: number;
   /** The pose is one of SHEET in lib/climb.ts, not of POSES. */
   climber: boolean;
+  /** -1 if he looks to the left */
+  side: 1 | -1;
+  /** He looks the way he goes. If not, the pose is the same on the way back, or he comes towards us. */
+  turns: boolean;
 };
 
 type Span = readonly [number, number];
 type Leaving = { push: Span; door: Span; out: Span; lamp: Span; spill: Span; windows: { from: number; every: number; takes: number } };
 
 /** He stands at the door at `x`, pushes it open and goes out. Null before that. */
-function manLeaves(at: number, { push, out }: Leaving, x: number): Man | null {
+function manLeaves(at: number, { push, out }: Leaving, x: number, back: boolean): Man | null {
+  const looks = { climber: true, side: 1, turns: false } as const;
   const gone = part(at, out);
   if (gone > 0) {
     const size = 1 + (FAR - 1) * gone;
-    const pose = SHEET.up + SHEET.raise + SHEET.push + (Math.floor(gone * 4 * SHEET.away) % SHEET.away);
-    return { x: x + THROUGH * Math.min(1, gone * 4), y: HORIZON + (FLOOR - HORIZON) * size, pose, low: 0, size, climber: true };
+    const walked = Math.floor(gone * 4 * SHEET.away) % SHEET.away;
+    const pose = back ? TOWARDS + SHEET.towards - 1 - walked : AWAY + walked;
+    return { x: x + THROUGH * Math.min(1, gone * 4), y: HORIZON + (FLOOR - HORIZON) * size, pose, low: 0, size, ...looks };
   }
   if (at < push[0]) return null;
   const pose = SHEET.up + SHEET.raise + Math.min(SHEET.push - 1, Math.floor(part(at, push) * SHEET.push));
-  return { x, y: FLOOR, pose, low: 0, size: 1, climber: true };
+  return { x, y: FLOOR, pose, low: 0, size: 1, ...looks };
 }
 
 /** What he sets going: the door, the lamp in the street, and the windows after it. */
@@ -99,18 +109,20 @@ const street = (at: number, { door, lamp, spill, windows }: Leaving) => ({
 });
 
 /** From the foot of the stair to the door. */
-function manGoes(at: number): Man {
+function manGoes(at: number, back: boolean): Man {
   const walked = part(at, GOES);
+  const strode = (0.75 + walked * 3) % 1;
   // Three strides, a little longer than those down the wall. He starts and ends with his feet together.
-  const pose = walked === 0 ? POSES.down + POSES.land - 1 : POSES.down + POSES.land + (Math.floor((0.75 + walked * 3) * POSES.walk) % POSES.walk);
-  return { x: STOPS + walked * (PUSHES - STOPS), y: FLOOR, pose, low: 0, size: 1, climber: false };
+  const pose = walked === 0 ? POSES.down + POSES.land - 1 : POSES.down + POSES.land + Math.min(POSES.walk - 1, Math.floor((back ? (1.5 - strode) % 1 : strode) * POSES.walk));
+  return { x: STOPS + walked * (PUSHES - STOPS), y: FLOOR, pose, low: 0, size: 1, climber: false, side: back ? -1 : 1, turns: true };
 }
 
-/** The whole scene at a time. `edge` is where the window's left edge lies on the wall. */
-export function walkAt(at: number, edge: number) {
+/** The whole scene at a time. `edge` is where the window's left edge lies on the wall. `back`: the page is scrolled back, and he goes
+ *  the other way. */
+export function walkAt(at: number, edge: number, back = false) {
   const start = edge - MAN.reach - 24;
   const walked = part(at, WALK);
-  const man: Man = at > STILL[1] ? (manLeaves(at, LEAVING, PUSHES) ?? manGoes(at)) : { ...manAt(walked * (STOPS + RISES - start), start, STOPS), size: 1, climber: false };
+  const man: Man = at > STILL[1] ? (manLeaves(at, LEAVING, PUSHES, back) ?? manGoes(at, back)) : manAt(walked * (STOPS + RISES - start), start, STOPS, back);
   // The light runs further and further ahead of him, until it has filled the wall.
   const lead = 60 + 900 * walked * walked;
   return {
@@ -133,7 +145,7 @@ export const CORNER = [FOOT - 118, FLOOR - 600] as const;
 const [ENTERS, STANDS] = [CORNER[0] - 130, CORNER[0] + 330];
 
 /** The door at the end of the page's wall on a phone. */
-export function doorAt(time: number) {
+export function doorAt(time: number, back = false) {
   const way = part(time, [0, PHONE.push[0]]) * (STANDS + RISES - ENTERS);
-  return { man: manLeaves(time, PHONE, STANDS) ?? { ...manAt(way, ENTERS, STANDS), size: 1, climber: false }, ...street(time, PHONE) };
+  return { man: manLeaves(time, PHONE, STANDS, back) ?? manAt(way, ENTERS, STANDS, back), ...street(time, PHONE) };
 }

@@ -6,8 +6,10 @@
 /** How long a climb takes. The same as --climb in styles/walk.css */
 export const CLIMB = 190;
 
-/** His picture, painted in art/village/lamplighter.js: rows of eight poses. He goes up a stair, lifts his pole, pushes a door, walks away. */
-export const SHEET = { across: 8, up: 16, raise: 4, push: 4, away: 8 };
+/** His picture, painted in art/village/lamplighter.js: rows of eight poses. He goes up a stair, lifts his pole, pushes a door,
+ *  walks away, goes down a stair, and walks towards us. */
+export const SHEET = { across: 8, up: 16, raise: 4, push: 4, away: 8, down: 16, towards: 8 };
+export const SHEET_ROWS = 7;
 
 export type Stair = "stairwell" | "spiral";
 
@@ -26,20 +28,24 @@ export type Climber = {
   size: number;
   /** -1 if he looks to the left */
   side: 1 | -1;
+  /** He looks the way he goes. If not, the pose is the same on the way back. */
+  turns: boolean;
   pose: number;
   /** How much of him, from his soles up, is behind the step in front */
   hidden: number;
 };
 
 const LOW = 23; // in his own units
-const AWAY = SHEET.up + SHEET.raise + SHEET.push;
+export const AWAY = SHEET.up + SHEET.raise + SHEET.push;
+const DOWN = AWAY + SHEET.away;
+export const TOWARDS = DOWN + SHEET.down;
 
 const part = (at: number, from: number, to: number) => Math.min(1, Math.max(0, (at - from) / (to - from)));
 const between = (a: number, b: number, k: number) => a + (b - a) * k;
 /** Starts and stops gently, and keeps one pace in the middle. */
 const walk = (k: number) => (k < 0.15 ? k * k / 0.3 : k > 0.85 ? 1 - ((1 - k) * (1 - k)) / 0.3 - 0.15 : k - 0.075) / 0.85;
-/** `steps` counts the steps he has climbed. At every whole one a foot is right under him. */
-const stepping = (steps: number) => Math.floor((((0.25 + steps / 2) % 1) + 1) % 1 * SHEET.up);
+/** `steps` counts the steps he has climbed. At every whole one a foot is right under him, whichever way he goes. */
+const stepping = (steps: number) => Math.floor(((((0.25 + steps / 2) % 1) + 1) % 1) * SHEET.up);
 
 /** The pole goes up before the lamp catches and comes down after it. Null while he walks. */
 function raising(share: number, lamp: number) {
@@ -47,35 +53,42 @@ function raising(share: number, lamp: number) {
   return up > 0 ? SHEET.up + Math.min(SHEET.raise - 1, Math.floor(up * SHEET.raise)) : null;
 }
 
-function onStairwell(share: number): Climber {
+function onStairwell(share: number, back: boolean): Climber {
   const lamp = LAMPS.stairwell.at;
   const [RUN, RISE, STOP] = [78, 57, 222]; // the lamp is within reach on the third step
   const x = share < lamp ? between(-50, STOP, walk(part(share, 0.19, lamp - 0.035))) : between(STOP, 690, walk(part(share, lamp + 0.04, 0.8)));
   const steps = (x - STOP) / RUN;
   const size = 1.2;
-  return { x, y: 706 - steps * RISE, low: LOW * size, size, side: 1, pose: raising(share, lamp) ?? stepping(steps), hidden: 0 };
+  const raised = raising(share, lamp);
+  const pose = raised ?? (back ? DOWN + stepping(-steps) : stepping(steps));
+  return { x, y: 706 - steps * RISE, low: LOW * size, size, side: back && raised === null ? -1 : 1, turns: raised === null, pose, hidden: 0 };
 }
 
-function onSpiral(share: number): Climber {
+function onSpiral(share: number, back: boolean): Climber {
   const lamp = LAMPS.spiral.at;
   // Round the column, in degrees: 0 is nearest to us, 90 at the left, 180 behind it.
   const turn = share < lamp ? between(-64, 0, walk(part(share, 0.24, lamp - 0.035))) : between(0, 172, walk(part(share, lamp + 0.04, 0.78)));
   const a = (turn * Math.PI) / 180;
   const size = 1.05 + 0.1 * Math.cos(a);
   const steps = turn / 24;
-  const back = turn > 58 && turn < 122;
+  const away = turn > 58 && turn < 122;
+  const raised = raising(share, lamp);
+  const ahead = turn < 90 && !away ? -1 : 1;
+  const step = stepping(back ? -steps : steps);
   return {
     x: 310 - 170 * Math.sin(a),
     y: 829 - (555 * turn) / 360 + 51 * Math.cos(a),
-    low: back ? 0 : LOW * size,
+    low: away ? 0 : LOW * size,
     size,
-    side: turn < 90 && !back ? -1 : 1,
-    pose: raising(share, lamp) ?? (back ? AWAY + Math.floor((stepping(steps) * SHEET.away) / SHEET.up) : stepping(steps)),
+    side: back && raised === null && !away ? (-ahead as 1 | -1) : ahead,
+    turns: raised === null && !away,
+    pose: raised ?? (away ? (back ? TOWARDS : AWAY) + Math.floor((step * SHEET.away) / SHEET.up) : (back ? DOWN : 0) + step),
     hidden: 46 * part(-turn, 0, 20),
   };
 }
 
-export function climberAt(stair: Stair, at: number): Climber {
+/** `back`: he goes down again, because the page is scrolled back. */
+export function climberAt(stair: Stair, at: number, back = false): Climber {
   const share = part(at, 0, CLIMB);
-  return stair === "stairwell" ? onStairwell(share) : onSpiral(share);
+  return stair === "stairwell" ? onStairwell(share, back) : onSpiral(share, back);
 }

@@ -5,6 +5,7 @@ import { hillFrames, planStreet, shares, turns } from "@/lib/street";
 import Picture from "./Picture";
 import Shop from "./Shop";
 import StreetLane, { StreetLamp } from "./StreetLane";
+import WayBack from "./WayBack";
 
 const EMPTY = 3; // houses on the street while there is no sponsor
 
@@ -24,6 +25,7 @@ export default function Street({ sponsors }: { sponsors: Sponsor[] }) {
       style={{ "--wide": street.wide, "--stay": street.stay } as CSSProperties}
       aria-labelledby="sponsors-title"
     >
+      <WayBack />
       <div className="village-walk">
         <div className="village-scene">
           <div className="village-sky">

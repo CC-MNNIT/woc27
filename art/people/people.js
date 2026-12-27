@@ -6,7 +6,7 @@ import * as door from "./door.js";
 import * as frames from "./frames.js";
 import * as stair from "./stair.js";
 import * as wall from "./wall.js";
-import { paintClimbing, paintIndoors, paintOnMap } from "../village/lamplighter.js";
+import { paintClimbing, paintIndoors, paintOnMap, paintResting } from "../village/lamplighter.js";
 
 /** name: [painter, pixels per unit, WebP quality] */
 const list = {
@@ -36,6 +36,8 @@ const list = {
   "people-walker": [paintIndoors, 1.8, 52],
   "people-climber": [paintClimbing, 1.7, 52],
   "map-man": [paintOnMap, 0.8, 70],
+  "shore-man": [paintResting(false), 1.7, 74],
+  "shore-tail": [paintResting(true), 1.7, 70],
   "people-candle": [wall.paintCandle, 1, 70],
   "people-glaze": [wall.paintGlaze, 0.8, 60],
   "speaker-lantern": [wall.paintLantern, 1.2, 74],
@@ -47,7 +49,7 @@ const ask = new URLSearchParams(location.search);
 const only = ask.get("only");
 for (const [name, [paint, scale, quality]] of Object.entries(list)) {
   if (only && !name.includes(only)) continue;
-  const picture = paint(scale);
+  const picture = await paint(scale);
   if (ask.has("save")) {
     const png = await new Promise((done) => picture.toBlob(done));
     await fetch(`/${name}@${quality}.png`, { method: "PUT", body: png });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { follow } from "./scene/glide.ts";
+import { follow, turn } from "./scene/glide.ts";
+import { SHEET } from "./climb.ts";
 import { FLOOR, FOOT, FALL } from "./team-wall.ts";
 import { doorAt, MAN, OVER, POSES, STAY, STILL, walkAt } from "./team-walk.ts";
 
@@ -96,6 +97,29 @@ test("on a phone he comes down the last steps, opens the door, and is out in the
     const [a, b] = [seen[i - 1].man, seen[i].man];
     assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 5, `a leap at ${i / 4}`);
   }
+});
+
+test("on the way back he turns around: up the stair, back from the door, and in from the street with his face to us", () => {
+  const up = POSES.down + POSES.land + POSES.walk;
+  const towards = SHEET.up + SHEET.raise + SHEET.push + SHEET.away + SHEET.down;
+  for (const time of times) {
+    const [on, back] = [at(time).man, walkAt(time, EDGE, true).man];
+    assert.deepEqual([back.x, back.y, back.size], [on.x, on.y, on.size]);
+    if (on.climber && on.size < 1) assert.ok(back.pose >= towards && back.pose < towards + SHEET.towards);
+    else if (on.climber) assert.deepEqual(back, on); // he pulls the door shut with the same hand
+    else assert.equal(back.side, -1);
+    if (!on.climber && on.pose < POSES.down) assert.ok(back.pose >= up && back.pose < up + POSES.up);
+    assert.equal(on.side, 1);
+  }
+  assert.equal(doorAt(20, true).man.side, -1);
+});
+
+test("he turns quickly, but not in one frame", () => {
+  let way = 1;
+  way = turn(way, -1, 1 / 60);
+  assert.ok(way < 1 && way > 0);
+  for (let i = 0; i < 20; i++) way = turn(way, -1, 1 / 60);
+  assert.equal(way, -1);
 });
 
 test("nothing leaps: one notch of a mouse wheel is 12 hundredths of the window", () => {

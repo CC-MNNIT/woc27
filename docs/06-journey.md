@@ -60,7 +60,7 @@ Changed with Aryan on 27 December 2026. Laptop, about 2.5 screens of scrolling w
 4. He pushes the door. It swings open, away from him, to a dark street. He goes out, getting smaller, and lights its lamp. Then the windows light one after another, and the light falls over the floor.
 5. Everything grows around the door until the night fills the window, and the sponsors' street comes out of that night. It already lies still under the wall by then.
 
-The scene glides after the page instead of being tied to it, so one notch of a mouse wheel is a movement and not a leap. If you stop he stops, and scrolling back takes him back up. `lib/team-walk.ts` says what happens when.
+The scene glides after the page instead of being tied to it, so one notch of a mouse wheel is a movement and not a leap. If you stop he stops. Scrolling back turns him around and he walks back up, here and everywhere else he walks: he never walks backwards. From the street he comes in with his face to us. `lib/team-walk.ts` says what happens when.
 
 Pointing at a portrait makes it lean out with its name, and a click brings it close with that person's links. On phones there are two frames in a row, each lighting up as it comes in, and the door at the end: there he comes down the last steps, opens it and goes out. It must work for 1 to 30 people.
 
@@ -69,6 +69,8 @@ Pointing at a portrait makes it lean out with its name, and a click brings it cl
 On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. After the last lamp he walks away and is gone, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
 
 ## 6. Registration: sunrise and your window
+
+On the left shore, below the table with the book, the lamplighter sits on a bench with his back to us and looks at the lake. His flame is out, the cat of the stair is next to him, and so is a laptop with the WOC sign on its screen. Not on phones: there is no room.
 
 1. The night ends as you scroll here, and the sun rises over the lake.
 2. The book is shut with a strap and a seal. A click on the seal breaks it, and the book opens at the form. After 14 January, 11 AM, the seal can't be broken any more and the candle beside it has burnt down.

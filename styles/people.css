@@ -701,7 +701,8 @@
     background: radial-gradient(closest-side, rgb(255 196 112 / 0.42), rgb(245 176 92 / 0.2) 22%, rgb(236 154 78 / 0.08) 55%, transparent);
   }
   .team-man-leaves { top: calc(-302 * var(--m)); height: calc(328 * var(--m)); opacity: 0; }
-  .team-man-box img { position: absolute; top: 0; left: 0; width: 800%; height: 400%; max-width: none; }
+  .team-man-box img { position: absolute; top: 0; left: 0; width: 800%; height: 600%; max-width: none; }
+  .team-man-leaves img { height: 700%; }
 }
 
 /* ---- the walk down the team's stair ----

@@ -24,7 +24,7 @@ for (const stair of ["stairwell", "spiral"] as const) {
   });
 
   test(`${stair}: every pose is one of his pictures`, () => {
-    const count = SHEET.up + SHEET.raise + SHEET.push + SHEET.away;
+    const count = SHEET.up + SHEET.raise + SHEET.push + SHEET.away + SHEET.down + SHEET.towards;
     for (const { pose } of all(stair)) assert.ok(Number.isInteger(pose) && pose >= 0 && pose < count, String(pose));
   });
 }
@@ -42,4 +42,26 @@ test("the steps in front hide his feet only while he comes towards us", () => {
   assert.ok(climberAt("spiral", 0.3 * CLIMB).hidden > 20);
   assert.equal(climberAt("spiral", 0.45 * CLIMB).hidden, 0);
   assert.ok(all("stairwell").every(({ hidden }) => hidden === 0));
+});
+
+test("on the way back he turns around and goes down facing the way he goes", () => {
+  const down = SHEET.up + SHEET.raise + SHEET.push + SHEET.away;
+  for (const stair of ["stairwell", "spiral"] as const)
+    for (let at = 0; at <= CLIMB; at += 0.5) {
+      const [up, back] = [climberAt(stair, at), climberAt(stair, at, true)];
+      assert.deepEqual([back.x, back.y, back.size], [up.x, up.y, up.size]);
+      if (up.pose >= SHEET.up && up.pose < SHEET.up + SHEET.raise) assert.deepEqual(back, up); // he still has to reach the lamp
+      else {
+        assert.ok(back.pose >= down && back.pose < down + SHEET.down + SHEET.towards, `pose ${back.pose} at ${at}`);
+        if (back.pose < down + SHEET.down) assert.equal(back.side, -up.side);
+      }
+    }
+});
+
+test("his poses run forwards while he goes back", () => {
+  const start = SHEET.up + SHEET.raise + SHEET.push + SHEET.away;
+  const seen: number[] = [];
+  for (let at = 0.6 * CLIMB; at > 0.55 * CLIMB; at -= 0.05) seen.push(climberAt("stairwell", at, true).pose - start);
+  const steps = seen.slice(1).map((pose, i) => (pose - seen[i] + SHEET.down) % SHEET.down);
+  assert.ok(steps.every((step) => step <= 2) && steps.some((step) => step > 0));
 });

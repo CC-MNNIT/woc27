@@ -216,7 +216,7 @@
       height: calc(700 * var(--p));
       background: radial-gradient(closest-side, rgb(255 196 112 / 0.34), rgb(245 176 92 / 0.16) 24%, rgb(236 154 78 / 0.06) 55%, transparent);
     }
-    .climb .climb-man-box img { width: 800%; height: 400%; }
+    .climb .climb-man-box img { width: 800%; height: 700%; }
     .room[data-around] :is(.climb-man, .climb-man-box, .climb-man-box img) { will-change: transform; }
 
     /* He walks behind these. They are the lit ones, so they come with the light. */

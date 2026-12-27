@@ -255,6 +255,13 @@ a.shop-front::after {
       animation-range: var(--part) calc(var(--from) * 1svh) var(--part) calc(var(--to) * 1svh);
     }
 
+    /* On the way back up the page he turns around on his feet, and his poses still run forwards. */
+    .hill-look,
+    .lamplighter-walks { transition: scale 0.18s; }
+    .lamplighter-walks { transform-origin: calc(120 * var(--u)) 0; }
+    .village[data-back] :is(.hill-look, .lamplighter-walks) { scale: -1 1; }
+    .village[data-back] :is(.hill-man, .lamplighter-walks) img { animation-direction: reverse; }
+
     .hill-way { animation-name: hill-way, hill-seen; }
     .hill-look { animation-name: hill-look; animation-timing-function: step-end; }
     .hill-man img { animation-name: hill-poses; animation-timing-function: steps(6); animation-iteration-count: 22; }
