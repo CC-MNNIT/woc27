@@ -6,7 +6,7 @@ import * as door from "./door.js";
 import * as frames from "./frames.js";
 import * as stair from "./stair.js";
 import * as wall from "./wall.js";
-import { paintIndoors } from "../village/lamplighter.js";
+import { paintClimbing, paintIndoors, paintOnMap } from "../village/lamplighter.js";
 
 /** name: [painter, pixels per unit, WebP quality] */
 const list = {
@@ -34,6 +34,8 @@ const list = {
   "people-plate": [wall.paintPlate, 1.6, 72],
   "people-dark": [wall.paintDark, 0.34, 50],
   "people-walker": [paintIndoors, 1.8, 52],
+  "people-climber": [paintClimbing, 1.7, 52],
+  "map-man": [paintOnMap, 0.8, 70],
   "people-candle": [wall.paintCandle, 1, 70],
   "people-glaze": [wall.paintGlaze, 0.8, 60],
   "speaker-lantern": [wall.paintLantern, 1.2, 74],

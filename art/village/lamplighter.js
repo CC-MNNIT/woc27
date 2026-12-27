@@ -123,13 +123,14 @@ function leg(t) {
   return reach([HIP[0] + x, 330 + y], on ? (u > 0.75 ? 0.5 : u < 0.12 ? -0.35 : 0) : u < 0.5 ? 0.6 : -0.2);
 }
 
-/** The same down a stair whose steps are `run` long and `rise` high. His hip is `high` above the line through his footholds. */
-function legDown(t, { run, rise, high }) {
+/** The same on a stair whose steps are `run` long and `rise` high, which is less than 0 if he goes up. His hip is `high` above the line
+ *  through his footholds. */
+function legOnStair(t, { run, rise, high }) {
   const on = t < 0.5;
   const u = on ? t * 2 : (t - 0.5) * 2;
   const along = on ? 0.5 - u : -0.5 + (0.5 - Math.cos(u * Math.PI) / 2);
-  // in the air the foot goes out over the edge first, and then down
-  const lift = on ? 0 : Math.sin(u * Math.PI) * (13 + rise * 0.3 * (1 - u));
+  // in the air the foot goes out over the edge first, and then down. Going up it is lifted over the edge.
+  const lift = on ? 0 : Math.sin(u * Math.PI) * (rise > 0 ? 13 + rise * 0.3 * (1 - u) : 10 - rise * 0.42 * (1.2 - u));
   const point = on ? (u > 0.7 ? (u - 0.7) * 1.9 : 0) : u < 0.45 ? 0.55 : 0.3;
   return reach([HIP[0] + along * run, HIP[1] + high + along * rise - lift], point);
 }
@@ -150,14 +151,14 @@ function man(L, t, pose = {}) {
   const up = (p) => p.map(([x, y]) => [x, y + bob]);
   const swing = pose.swing ?? (still ? 0 : Math.sin(t * TAU));
   const [COAT, DARK] = ["#4c5d7e", "#2c3249"];
-  const hand = still ? [160, 176] : [156, 214 + bob];
+  const hand = pose.hand ?? (still ? [160, 176] : [156, 214 + bob]);
   // while he walks he holds the flame low enough to pass under the signs
-  const tip = still ? [215, 66] : [238, 158 + bob * 0.6];
+  const tip = pose.tip ?? (still ? [215, 66] : [238, 158 + bob * 0.6]);
 
   limb(L, HIP, legs[0].knee, legs[0].foot, 15, DARK);
   boot(L, legs[0].foot, legs[0].tip, "#2a2229");
   // the far arm holds the pole higher up
-  limb(L, up([[116, 192]])[0], up([[136, 206]])[0], still ? [172, 152] : [181, 200 + bob], 13, "#2d3850");
+  limb(L, up([[116, 192]])[0], up([[136, 206]])[0], pose.far ?? (still ? [172, 152] : [181, 200 + bob]), 13, "#2d3850");
   limb(L, HIP, legs[1].knee, legs[1].foot, 16, "#30364d");
   boot(L, legs[1].foot, legs[1].tip, "#33272c");
 
@@ -216,8 +217,9 @@ function man(L, t, pose = {}) {
   const pole = [butt, tip].flatMap((p, i) => [-1, 1].map((d) => [p[0] + flat[0] * 2.7 * (i ? d : -d), p[1] + flat[1] * 2.7 * (i ? d : -d)]));
   wash(L, pole, "#7a5a44", { blots: 0, lit: 0.3, dark: 0.2 });
   pen(L, loop(pole), 1.3, { passes: 1, wob: 0.2 });
-  limb(L, up([[120, 190]])[0], up([[132, 220]])[0], hand, 15, COAT);
-  const fist = ring(...hand, 6.4, 6, 12);
+  const near = pose.palm ?? hand; // the near hand may let go of the pole
+  limb(L, up([[120, 190]])[0], pose.palm ? [(near[0] + 124) / 2, 212] : up([[132, 220]])[0], near, 15, COAT);
+  const fist = ring(...near, 6.4, 6, 12);
   wash(L, fist, "#c4977a", { blots: 0, lit: 0.1, dark: 0.1 });
   pen(L, loop(fist), 1.4, { passes: 1, wob: 0.2 });
   // a wire cup for the flame
@@ -272,12 +274,12 @@ const between = (a, b, k) => a + (b - a) * k;
 
 /** First his steps down, then how he straightens up on the floor, then the walk, in rows of eight. */
 export function paintIndoors(scale) {
-  const { w, h, across, down, land, walk } = INDOORS;
+  const { down, land, walk } = INDOORS;
   const poses = [];
   for (let k = 0; k < down; k++) {
     const t = (k + 0.5) / down;
     // he sinks a little each time a foot takes his weight
-    poses.push([t, { legs: [legDown((t + 0.5) % 1, STAIR), legDown(t, STAIR)], bob: Math.cos(t * 2 * TAU) * 1.6, swing: Math.sin(t * TAU) * 0.8 }]);
+    poses.push([t, { legs: [legOnStair((t + 0.5) % 1, STAIR), legOnStair(t, STAIR)], bob: Math.cos(t * 2 * TAU) * 1.6, swing: Math.sin(t * TAU) * 0.8 }]);
   }
   for (let k = 1; k <= land; k++) {
     const u = k / land;
@@ -287,11 +289,16 @@ export function paintIndoors(scale) {
   }
   for (let k = 0; k < walk; k++) poses.push([(k + 0.5) / walk, {}]);
 
+  return inRows(poses.map(([t, pose]) => (L) => man(L, t, pose)), scale, INDOORS, CLIP);
+}
+
+/** Paints him once for each of `poses`, in rows. Each pose returns where the tip of the pole is. */
+function inRows(poses, scale, { w, h, across }, clip) {
   const out = canvas(w * across * scale, (h * poses.length * scale) / across);
   const o = out.getContext("2d");
-  poses.forEach(([t, pose], k) => {
+  poses.forEach((pose, k) => {
     const L = layer(Math.max(2, scale), 761, [MAN.w, MAN.h + 20]);
-    const tip = man(L, t, pose);
+    const tip = pose(L);
     const painted = finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 });
     const picture = canvas(painted.width, painted.height);
     const c = picture.getContext("2d");
@@ -306,7 +313,120 @@ export function paintIndoors(scale) {
     c.globalCompositeOperation = "source-over";
     c.scale(scale, scale);
     flame(c, tip[0], tip[1] - 9);
-    o.drawImage(picture, CLIP[0] * scale, CLIP[1] * scale, w * scale, h * scale, (k % across) * w * scale, Math.floor(k / across) * h * scale, w * scale, h * scale);
+    o.drawImage(picture, clip[0] * scale, clip[1] * scale, w * scale, h * scale, (k % across) * w * scale, Math.floor(k / across) * h * scale, w * scale, h * scale);
   });
+  return out;
+}
+
+// ---- up the stairs between the rooms (lib/climb.ts), and out of the door (lib/team-walk.ts) ----------------
+// The boxes are higher here, because he lifts his pole.
+
+export const CLIMBING = { w: 200, h: 328, across: 8, up: 16, raise: 4, push: 4, away: 8 };
+const HIGHER = [54, 36];
+const UP = { run: 65, rise: -47.5, high: 45 };
+
+const mixed = (a, b, k) => a.map((v, i) => between(v, b[i], k));
+
+/** First his steps up, then how he lifts the pole to a lamp, then how he pushes a door, then how he walks away from you. */
+export function paintClimbing(scale) {
+  const poses = [];
+  for (let k = 0; k < CLIMBING.up; k++) {
+    const t = (k + 0.5) / CLIMBING.up;
+    poses.push((L) => man(L, t, { legs: [legOnStair((t + 0.5) % 1, UP), legOnStair(t, UP)], bob: Math.cos(t * 2 * TAU) * -1.6, swing: Math.sin(t * TAU) * 0.8 }));
+  }
+  for (let k = 1; k <= CLIMBING.raise; k++) {
+    const u = k / CLIMBING.raise;
+    // one foot under him, the other already on the next step
+    const other = [HIP[0] + 40 * u, HIP[1] + UP.high + UP.rise * u - Math.sin(u * Math.PI) * 10];
+    const legs = [reach(other, 0), reach([HIP[0], HIP[1] + UP.high], 0)];
+    poses.push((L) => man(L, 0.25, { legs, bob: 0, swing: 0.8 * (1 - u), hand: mixed([156, 214], [160, 176], u), tip: mixed([238, 158], [215, 66], u), far: mixed([181, 200], [172, 152], u) }));
+  }
+  for (let k = 1; k <= CLIMBING.push; k++) {
+    const u = k / CLIMBING.push;
+    // the far hand keeps the pole upright, the near one goes to the door, and he leans after it with a step
+    const legs = [reach([HIP[0] - 24 * u, 330], 0.4 * u), reach([HIP[0] + 14 * u, 330], 0)];
+    poses.push((L) => man(L, 0.25, { legs, bob: 2 * u, swing: 0, hand: mixed([156, 214], [146, 196], u), far: mixed([181, 200], [146, 188], u), tip: mixed([238, 158], [166, 74], u), palm: mixed([156, 214], [190, 186], u) }));
+  }
+  for (let k = 0; k < CLIMBING.away; k++) poses.push((L) => behind(L, (k + 0.5) / CLIMBING.away));
+  return inRows(poses, scale, CLIMBING, HIGHER);
+}
+
+/** The same man seen from behind. `t` is how far through his walk he is. */
+function behind(L, t) {
+  const [COAT, DARK] = ["#4c5d7e", "#2c3249"];
+  const swing = Math.sin(t * TAU);
+  const bob = Math.abs(swing) * -4;
+  const up = (p) => p.map(([x, y]) => [x + swing * 1.5, y + bob]);
+  // The foot that swings forward is lifted: from behind you see its sole.
+  for (const [side, high] of [[-1, Math.max(0, swing)], [1, Math.max(0, -swing)]]) {
+    const foot = [120 + side * 13, 330 - high * 17];
+    limb(L, [120 + side * 11, 262], [120 + side * 13, 297 - high * 6], foot, 16, DARK);
+    const boot2 = [[-9, -10], [9, -10], [11, 2 + high * 6], [8, 8 + high * 3], [-8, 8 + high * 3], [-11, 2 + high * 6]].map(([a, b]) => [foot[0] + a, foot[1] + b]);
+    wash(L, boot2, "#2a2229", { blots: 0, lit: 0.4 });
+    pen(L, loop(boot2), 1.6, { passes: 1, wob: 0.3 });
+  }
+  const tip = [178 + swing * 1.5, 92 + bob];
+  const hand = [160, 198 + bob];
+  // the pole over his right shoulder, the arm behind it
+  const pole = [[153, 236 + bob], [159, 236 + bob], [tip[0] + 2.4, tip[1]], [tip[0] - 2.4, tip[1]]];
+  wash(L, pole, "#7a5a44", { blots: 0, lit: 0.3, dark: 0.2 });
+  pen(L, loop(pole), 1.3, { passes: 1, wob: 0.2 });
+  limb(L, up([[142, 188]])[0], up([[158, 216]])[0], hand, 15, COAT);
+  limb(L, up([[98, 188]])[0], up([[86, 218]])[0], [90 + swing * 3, 244 + bob], 15, COAT);
+  const fist = ring(...hand, 6.4, 6, 12);
+  wash(L, fist, "#c4977a", { blots: 0, lit: 0.1, dark: 0.1 });
+  pen(L, loop(fist), 1.4, { passes: 1, wob: 0.2 });
+
+  const coat = up([
+    ...quad([97, 180], [92, 214], [90, 246], 8),
+    ...quad([90, 246], [84, 280], [78 - swing * 4, 306], 8),
+    ...quad([78 - swing * 4, 306], [120, 316], [162 - swing * 4, 306], 10),
+    ...quad([162 - swing * 4, 306], [156, 280], [150, 246], 8),
+    ...quad([150, 246], [148, 214], [143, 180], 8),
+  ]);
+  wash(L, coat, COAT, { blots: 9, warm: 0.3, lit: 0.12, dark: 0.2 });
+  hatch(L, up([[92, 206], [112, 206], [104, 306], [80, 304]]), 0.1, 6, 0.45, 0.5);
+  pen(L, loop(coat), 2.1, { wob: 0.5 });
+  pen(L, up(quad([120, 236], [121, 270], [119 - swing * 3, 310], 10)), 1.5, { passes: 1 });
+  pen(L, up([[91, 236], [149, 236]]), 3, { passes: 1, wob: 0.4 });
+  // the strap of the satchel, and the satchel
+  pen(L, up(quad([142, 184], [122, 210], [98, 240], 8)), 2, { passes: 1, wob: 0.3 });
+  const bag = up([[80, 238], [102, 240], [101, 265], [78, 262]]);
+  wash(L, bag, "#6a4a3a", { blots: 3, warm: 0.8 });
+  pen(L, loop(bag), 1.7, { wob: 0.4 });
+
+  const hair = up(ring(120, 158, 15, 15, 20));
+  wash(L, hair, "#a9a4a4", { blots: 2, lit: 0.2, dark: 0.3 });
+  pen(L, loop(hair), 1.5, { passes: 1, wob: 0.4 });
+  const scarf = up([[100, 170], [140, 170], [143, 187], [97, 187]]);
+  wash(L, scarf, "#7d3a36", { blots: 3, warm: 0.7 });
+  pen(L, loop(scarf), 1.6, { wob: 0.4 });
+  const end = up([[104, 184], [116, 184], [113 - swing * 4, 222], [99 - swing * 4, 220]]);
+  wash(L, end, "#7d3a36", { blots: 2, warm: 0.7 });
+  pen(L, loop(end), 1.6, { wob: 0.4 });
+  const brim = up(ring(120, 142, 28, 7, 24));
+  wash(L, brim, "#2b2836", { blots: 0, lit: 0.5 });
+  pen(L, loop(brim), 1.8, { wob: 0.3 });
+  const hat = up([[103, 140], [99, 100], [105, 96], [135, 96], [141, 100], [137, 140]]);
+  wash(L, hat, "#2f2b3a", { blots: 4, lit: 0.4 });
+  hatch(L, hat, 0.1, 5, 0.5, 0.4);
+  pen(L, loop(hat), 2, { wob: 0.4 });
+  wash(L, up([[103, 130], [137, 130], [137, 138], [103, 138]]), "#7d3a36", { blots: 0 });
+  pen(L, [[tip[0] - 7, tip[1] + 2], [tip[0] + 7, tip[1] + 2]], 2.6, { passes: 1, wob: 0.2 });
+  return tip;
+}
+
+/** The little man on the map, beside his lantern: 150 x 300, his own point is between his feet at (56, 290). Thin paint, as on the map. */
+export function paintOnMap(scale) {
+  const L = layer(Math.max(2, scale), 761, [MAN.w, MAN.h]);
+  const tip = man(L, null);
+  const picture = finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 });
+  const c = picture.getContext("2d");
+  c.scale(scale, scale);
+  flame(c, tip[0], tip[1] - 9);
+  const out = canvas(170 * scale, 310 * scale);
+  const o = out.getContext("2d");
+  o.filter = "brightness(1.05) contrast(1.15) sepia(0.3)";
+  o.drawImage(picture, -64 * scale, -36 * scale);
   return out;
 }
