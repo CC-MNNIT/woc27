@@ -10,7 +10,7 @@ const moments = timeline.map((stop) => momentOf(stop.date));
 const spots = placeStops(timeline).placed.map(({ spot }) => spot);
 const APART = { wide: 13, tall: 18 };
 
-/** Footprints from the edge of the map to today's place, and the lantern that stands there. */
+/** Footprints from the edge of the map to today's place, and the lamplighter who stands there beside his lantern. */
 export default function MapWalk() {
   const host = useRef<HTMLDivElement>(null);
   const pen = useRef<HTMLSpanElement>(null);
@@ -88,6 +88,8 @@ export default function MapWalk() {
                   <i data-left="" style={{ ...beside(-0.5), rotate: `${facing - 5}deg` }} />
                   <i style={{ ...beside(0.5), rotate: `${facing + 5}deg` }} />
                   <b style={lantern} />
+                  {/* He has just come up to it, and looks where the road goes on. On the tall map only the road has no words beside it. */}
+                  <b className="map-man" style={shape === "wide" ? lantern : place(x, y)} data-left={parseFloat(lantern.left) < (x / map.w) * 100 - 0.2 ? "" : undefined} />
                 </>
               )}
             </div>
