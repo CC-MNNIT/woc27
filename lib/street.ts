@@ -38,7 +38,7 @@ const COME = 380; // his walk to the first lamp
 const EDGE = 1850; // from here on he is outside most windows
 const GONE = 1000; // so far he walks on from the last lamp
 const CASTLE = 7;
-const DOWN = { from: 11, to: 42 };
+const DOWN = { from: 11, to: 68 };
 const TILES = 10; // stretches of the far row, enough for a very wide window
 
 /** The turns of the road up the hill, in percent of the picture. The same as ROAD in art/village/sky.js. */

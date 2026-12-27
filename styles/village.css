@@ -45,7 +45,7 @@
 .hill-look { position: absolute; inset: 0; transform-origin: 0 0; }
 .hill-man { position: absolute; top: 0; left: 0; width: 10.5%; aspect-ratio: 300 / 350; overflow: clip; transform: translate(-40%, -96.5%); }
 .hill-man img { position: absolute; top: 0; left: 0; width: 700%; height: 100%; }
-.hill-look > .hill-flame { position: absolute; width: 26%; height: auto; transform: translate(-34%, -76%); }
+.hill-flame { position: absolute; top: 0; left: 0; width: 24%; aspect-ratio: 1; transform: translate(-33%, -74%); background: radial-gradient(closest-side, rgb(255 206 107 / 0.6), rgb(233 160 82 / 0.32) 22%, rgb(233 160 82 / 0.1) 55%, transparent); }
 
 /* ---- a house with its sign ---- */
 
@@ -257,14 +257,14 @@ a.shop-front::after {
 
     .hill-way { animation-name: hill-way, hill-seen; }
     .hill-look { animation-name: hill-look; animation-timing-function: step-end; }
-    .hill-man img { animation-name: hill-poses; animation-timing-function: steps(6); animation-iteration-count: 16; }
+    .hill-man img { animation-name: hill-poses; animation-timing-function: steps(6); animation-iteration-count: 22; }
 
     /* Small screens: every row, and the hill, lights up as it comes in from below. The times count from there. The lamps on
        the hill go down from the castle to the street, because that is the way the page goes. */
     .village { --part: cover; --line: --row; }
     .village-sky, .village-hill, .shop { view-timeline: --row block 0px; } /* without the 0, the page's scroll padding shifts it */
     .village-sky > * { --at: 30; --takes: 36; }
-    .village-hill { --from: 32; --to: 62; }
+    .village-hill { --from: 30; --to: 76; }
     .village-hill > * { --at: 24; --takes: 14; }
     .village-hill > .village-windows { --at: 28; --takes: 6; }
     .village-hill > .village-spark { --at: calc(var(--from) + var(--share) * (var(--to) - var(--from))); --takes: 4; }

@@ -40,7 +40,7 @@ export default function Street({ sponsors }: { sponsors: Sponsor[] }) {
             <style>{hillFrames()}</style>
             <div className="hill-way">
               <div className="hill-look">
-                <Picture name="village-spark" className="hill-flame" />
+                <div className="hill-flame" />
                 <div className="hill-man">
                   <Picture name="village-lamplighter" />
                 </div>
