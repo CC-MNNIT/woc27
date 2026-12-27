@@ -4,8 +4,10 @@ import {
   abstractPhase,
   DEFAULT_SCHEDULE,
   finalPhase,
+  finalWindow,
   formatIndiaDateTime,
   fromIndiaInput,
+  scheduleFrom,
   teamPhase,
   toIndiaInput,
   validateSchedule,
@@ -21,9 +23,24 @@ test("the default windows", () => {
   assert.equal(abstractPhase(at("2027-01-14T10:59:59+05:30"), s), "before");
   assert.equal(abstractPhase(at("2027-01-14T11:00:00+05:30"), s), "open");
   assert.equal(abstractPhase(at("2027-01-15T23:59:00+05:30"), s), "closed");
-  assert.equal(finalPhase(at("2027-01-23T23:59:59+05:30"), s), "before");
-  assert.equal(finalPhase(at("2027-01-24T00:00:00+05:30"), s), "open");
-  assert.equal(finalPhase(at("2027-01-25T09:00:00+05:30"), s), "closed");
+});
+
+test("DevJam and Turing's Playground each have their own final submission window", () => {
+  const s = DEFAULT_SCHEDULE;
+  assert.equal(finalPhase(at("2027-01-20T10:59:59+05:30"), s, "devjam"), "before");
+  assert.equal(finalPhase(at("2027-01-20T11:00:00+05:30"), s, "devjam"), "open");
+  assert.equal(finalPhase(at("2027-01-20T23:59:00+05:30"), s, "devjam"), "closed");
+  assert.equal(finalPhase(at("2027-01-20T11:00:00+05:30"), s, "turing"), "before");
+  assert.equal(finalPhase(at("2027-01-24T00:00:00+05:30"), s, "turing"), "open");
+  assert.equal(finalPhase(at("2027-01-25T09:00:00+05:30"), s, "turing"), "closed");
+  assert.deepEqual(finalWindow(s, "devjam"), { opens: s.devjamFinalOpens, closes: s.devjamFinalCloses });
+});
+
+test("dates saved before DevJam had its own window keep working", () => {
+  const { devjamFinalOpens, devjamFinalCloses, ...older } = DEFAULT_SCHEDULE;
+  const moved = { ...older, finalCloses: at("2027-01-25T12:00:00+05:30") };
+  const saved = Object.fromEntries(Object.entries(moved).map(([key, time]) => [key, new Date(time)]));
+  assert.deepEqual(scheduleFrom(saved), { ...moved, devjamFinalOpens, devjamFinalCloses });
 });
 
 test("organisers' dates must be present and open before they close", () => {
@@ -31,6 +48,9 @@ test("organisers' dates must be present and open before they close", () => {
   assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, finalOpens: Number.NaN }), { bad: ["finalOpens"] });
   assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, closesAt: DEFAULT_SCHEDULE.opensAt }), { bad: ["closesAt"] });
   assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, abstractOpens: "soon" }), { bad: ["abstractOpens"] });
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, devjamFinalCloses: DEFAULT_SCHEDULE.devjamFinalOpens }), {
+    bad: ["devjamFinalCloses"],
+  });
 });
 
 test("datetime-local values are India time", () => {

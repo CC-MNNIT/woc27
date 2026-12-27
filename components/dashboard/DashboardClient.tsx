@@ -7,7 +7,7 @@ import { dashboardPage } from "@/content/dashboard";
 import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
-import { abstractPhase, finalPhase, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
+import { abstractPhase, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
 import { fill, isProjectEvent } from "@/lib/teams/rules";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
@@ -36,10 +36,16 @@ export default function DashboardClient({
   const phase = teamPhase(now, schedule);
   const canEdit = phase === "open";
   const { opensAt, closesAt: editDeadline } = schedule;
-  const windows = {
-    abstract: { phase: abstractPhase(now, schedule), opens: schedule.abstractOpens, closes: schedule.abstractCloses },
-    final: { phase: finalPhase(now, schedule), opens: schedule.finalOpens, closes: schedule.finalCloses },
-  };
+  const windowFor = (kind: "abstract" | "final", event: EventId) =>
+    kind === "abstract"
+      ? { phase: abstractPhase(now, schedule), opens: schedule.abstractOpens, closes: schedule.abstractCloses }
+      : { phase: finalPhase(now, schedule, event), ...finalWindow(schedule, event) };
+  // The abstract has the same dates for every event; each final submission has its own.
+  const projectEvents = events.filter((event) => isProjectEvent(event.id) && event.years.includes(user.year));
+  const windowLines = [
+    { kind: "abstract" as const, event: projectEvents[0] },
+    ...projectEvents.map((event) => ({ kind: "final" as const, event })),
+  ];
   const [teams, setTeams] = useState<TeamDTO[]>(initialTeams);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -148,11 +154,13 @@ export default function DashboardClient({
                 date: formatIndiaDateTime(editDeadline),
               })}
         </span>
-        {(["abstract", "final"] as const).map((kind) => {
-          const w = windows[kind];
+        {windowLines.map(({ kind, event }) => {
+          const w = windowFor(kind, event.id);
           const key = `${kind}${w.phase === "before" ? "Before" : w.phase === "open" ? "Open" : "Closed"}` as const;
           return (
-            <span key={kind}>{fill(scheduleText[key], { date: formatIndiaDateTime(w.phase === "before" ? w.opens : w.closes) })}</span>
+            <span key={`${kind}-${event.id}`}>
+              {fill(scheduleText[key], { event: event.name, date: formatIndiaDateTime(w.phase === "before" ? w.opens : w.closes) })}
+            </span>
           );
         })}
       </div>
@@ -339,7 +347,7 @@ export default function DashboardClient({
                               kind={kind}
                               team={team}
                               isLeader={isLeader}
-                              {...windows[kind]}
+                              {...windowFor(kind, team.event)}
                               onSaved={(updated) =>
                                 upsertTeam(updated, dashboardPage.notices[kind === "abstract" ? "abstractSaved" : "finalSaved"])
                               }

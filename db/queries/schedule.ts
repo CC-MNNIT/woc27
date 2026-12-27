@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/db";
 import { Schedule as ScheduleModel } from "@/db/models/schedule";
-import { DEFAULT_SCHEDULE, SCHEDULE_KEYS, type Schedule } from "@/lib/teams/dates";
+import { DEFAULT_SCHEDULE, SCHEDULE_KEYS, type Schedule, scheduleFrom } from "@/lib/teams/dates";
 
 export const SCHEDULE_TAG = "schedule";
 
@@ -13,7 +13,7 @@ async function readSchedule(): Promise<Schedule> {
   await connectDB();
   const saved = await ScheduleModel.findById("schedule").lean();
   if (!saved) return DEFAULT_SCHEDULE;
-  return Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, new Date(saved[key]).getTime()])) as Schedule;
+  return scheduleFrom(saved);
 }
 
 /** The portal dates. Public and the same for everyone, so cached; saving them on /organisers refreshes it. */

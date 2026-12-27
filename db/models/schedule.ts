@@ -8,6 +8,9 @@ const scheduleSchema = new Schema(
     closesAt: { type: Date, required: true },
     abstractOpens: { type: Date, required: true },
     abstractCloses: { type: Date, required: true },
+    // Added later, so documents saved before may not have these two.
+    devjamFinalOpens: Date,
+    devjamFinalCloses: Date,
     finalOpens: { type: Date, required: true },
     finalCloses: { type: Date, required: true },
   },

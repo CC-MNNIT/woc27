@@ -52,9 +52,9 @@ export const dashboardPage = {
     abstractBefore: "Abstract scrolls open on {date} (IST).",
     abstractOpen: "Abstract scrolls close on {date} (IST).",
     abstractClosed: "Abstract scrolls closed on {date} (IST).",
-    finalBefore: "Final scrolls open on {date} (IST).",
-    finalOpen: "Final scrolls close on {date} (IST).",
-    finalClosed: "Final scrolls closed on {date} (IST).",
+    finalBefore: "{event}: final scrolls open on {date} (IST).",
+    finalOpen: "{event}: final scrolls close on {date} (IST).",
+    finalClosed: "{event}: final scrolls closed on {date} (IST).",
   },
   invites: {
     heading: "Owls awaiting you",
