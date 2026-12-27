@@ -23,6 +23,6 @@ export const timeline: TimelineStop[] = [
   { when: "{mentors}", title: "The Sorting of mentors" },
   { when: "{midEvaluations}", title: "O.W.L.s: mid evaluation" },
   { when: "{devjamJudging}", title: "DevJam's Level 1 judging" },
-  { when: "{devjamRound2}", title: "DevJam's mystery round" },
+  { when: "{devjamRound2Day}", title: "DevJam's mystery round" },
   { when: "{finals}", title: "N.E.W.T.s: final presentations" },
 ];

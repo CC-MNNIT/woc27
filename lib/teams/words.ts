@@ -18,8 +18,8 @@ const WORDS: Record<string, ScheduleKey[]> = {
   devjamMid: ["devjamMidFrom", "devjamMidTo"],
   devjamCloses: ["devjamFinalCloses"],
   devjamJudging: ["devjamJudgingFrom", "devjamJudgingTo"],
-  devjamRound2: ["devjamRound2From", "devjamRound2To"],
-  devjamRound2Starts: ["devjamRound2From"],
+  devjamRound2: ["devjamRound2Starts", "devjamRound2Ends"],
+  devjamRound2Starts: ["devjamRound2Starts"],
   devjamFinals: ["devjamFinalsFrom", "devjamFinalsTo"],
   turingStarts: ["turingStarts"],
   turingAbstract: ["turingAbstractCloses"],
@@ -72,6 +72,7 @@ export function fillDates(text: string, schedule: Schedule) {
       const sameDay = before === dayOf(date.from);
       before = dayOf(date.from);
       if (date.whole) return days(date.from, date.to);
+      if (date.from !== date.to) return `${format.format(date.from)}, ${time(date.from)} to\u00a0${format.format(date.to).replace(" ", "\u00a0")}, ${time(date.to)}`;
       return suffix === "Time" && sameDay ? time(date.from) : `${format.format(date.from)}, ${time(date.from)}`;
     });
 }
