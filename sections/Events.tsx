@@ -8,6 +8,7 @@ import { windowOf } from "@/lib/scene/castle/windows";
 const { labels, title } = eventsSection;
 
 // What the climb passes on its way up into a room, drawn in art/climb: the stairwell behind, and the wall it is cut into.
+// Over each lies the same picture with the lamp out, which fades as the lamp is lit.
 const climbs: Partial<Record<EventId, readonly [name: string, back: string, front: string]>> = {
   codestart: ["climb-floor", "stairwell", "floor"],
   turing: ["climb-tower", "spiral", "tower"],
@@ -35,11 +36,23 @@ export default function Events() {
                 {climb && (
                   <div className={`climb ${climb[0]}`} aria-hidden="true">
                     <div className="climb-well">
-                      {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-                      <img className="climb-back" src={`/art/climb-${climb[1]}.webp`} alt="" loading="lazy" decoding="async" />
+                      <div className="climb-back">
+                        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                        <img src={`/art/climb-${climb[1]}.webp`} alt="" loading="lazy" decoding="async" />
+                        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                        <img className="climb-dark" src={`/art/climb-${climb[1]}-dark.webp`} alt="" loading="lazy" decoding="async" />
+                        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                        <img className="climb-flame" src={`/art/climb-${climb[1]}-flame.webp`} alt="" loading="lazy" decoding="async" />
+                      </div>
                     </div>
                     {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-                    <img className="climb-front" src={`/art/climb-${climb[2]}.webp`} alt="" loading="lazy" decoding="async" />
+                    <img src={`/art/climb-${climb[2]}.webp`} alt="" loading="lazy" decoding="async" />
+                    {climb[2] === "floor" && (
+                      // oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed
+                      <img className="climb-candle" src="/art/climb-floor-candle.webp" alt="" loading="lazy" decoding="async" />
+                    )}
+                    {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                    <img className="climb-dark" src={`/art/climb-${climb[2]}-dark.webp`} alt="" loading="lazy" decoding="async" />
                   </div>
                 )}
               </div>

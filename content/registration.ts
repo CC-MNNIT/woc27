@@ -8,7 +8,7 @@ export const registerSection = {
   seal: "Click the seal to open the book.",
   notOpen: "Registration opens on {opens} and closes on {closes} (India time), for all three events.",
   closes: "Registration closes on {closes} (India time), for all three events.",
-  closesToday: "Registration closes today at 5\u00a0PM, for all three events.",
+  closesToday: "Registration closes today at 11\u00a0AM, for all three events.",
   closed: "Registration is closed. It ended on {closes} (India time).",
   noScript: "The form needs JavaScript. Turn it on and reload this page.",
 

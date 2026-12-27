@@ -97,17 +97,16 @@ export function shine(c, x, y, r, a) {
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** An iron lantern standing at (x, y), y being its foot. Returns the middle of the flame. */
+/** An iron lantern standing at (x, y), y being its foot. Returns the middle of the flame. Unlit, it takes the same strokes. */
 export function lantern(L, x, y, s, lit = true) {
+  const [glass, glow, heart] = lit ? ["#e9a04a", CANDLE, "#fff0c4"] : ["#46506a", "#5d6a86", "#39415a"];
   const p = (u, v) => [x + u * s, y + v * s];
   const pane = [p(-17, -12), p(-20, -56), p(20, -57), p(17, -12)];
-  L.C.fillStyle = lit ? "#e9a04a" : "#2b3554";
+  L.C.fillStyle = glass;
   trace(L.C, pane);
   L.C.fill();
-  if (lit) {
-    puddle(L, ...p(0, -32), 15 * s, 19 * s, CANDLE, 0.9, 7);
-    puddle(L, ...p(0, -30), 7 * s, 12 * s, "#fff0c4", 1, 7);
-  }
+  puddle(L, ...p(0, -32), 15 * s, 19 * s, glow, 0.9, 7);
+  puddle(L, ...p(0, -30), 7 * s, 12 * s, heart, 1, 7);
   for (const part of [
     [p(-23, 0), p(-19, -13), p(19, -13), p(23, 0)],
     [p(-26, -54), p(-12, -74), p(12, -75), p(26, -56)],

@@ -9,7 +9,7 @@ Every heading, sentence, button, link, date and name on the site is in this fold
 | Site name, menu, social links, the text in Google and link previews, the "page not found" page | `site.ts` |
 | The letter people see on their first visit | `letter.ts` |
 | The first screen, with the big castle | `castle.ts` |
-| The three events: description, team size, who can join, dates | `events.ts` |
+| The three events: description, team size, who can join, dates, and the details and rules on the back | `events.ts` |
 | The map with the dates | `timeline.ts` |
 | The speaker | `speaker.ts` |
 | The team, and how to add a photo | `team.ts` |
@@ -41,7 +41,7 @@ title: "Owl post",
 - To add a person, a sponsor, a contact or results, follow the steps written above that list.
 - Don't change the names on the left (`title:`), or an `id`.
 
-This folder is public on GitHub. Never put a password, a student's details, an unreleased problem statement or an unannounced result here.
+This folder is public on GitHub. Never put a password, a student's details, an unreleased problem statement, what DevJam's Round 2 is, or an unannounced result here.
 
 ## Check it
 
@@ -51,7 +51,7 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 
 ## If the registration dates change
 
-Registration opens on 7 January 2027 and closes on 13 January 2027 at 5 PM.
+Registration opens on 9 January 2027 at 11 PM and closes on 14 January 2027 at 11 AM.
 
 **What really opens and closes things** (teams, the abstract, the final submission) is set on `/organisers` under "Dates", no deploy needed. The home page's sealed book and the dashboard follow those dates by themselves. The defaults, used until an organiser saves dates, are `DEFAULT_SCHEDULE` in `lib/teams/dates.ts`.
 
@@ -62,8 +62,9 @@ The words below still name the dates, so change them too when a date moves:
 | `content/site.ts` | `description` and `ogDescription` |
 | `content/letter.ts` | `facts` |
 | `content/castle.ts` | `dates` |
-| `content/timeline.ts` | The "Registration closes" line: both `date` and `when` |
+| `content/timeline.ts` | The lines about the admission book opening and closing: both `date` and `when` |
 | `content/faq.ts` | The answer about the registration fee |
+| `content/registration.ts` | The hour in `closesToday` |
 | `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt` | The link preview picture and its description. The picture is made from `art/preview/index.html` |
 
-The CodeStart contest is also on 13 January, at 8 PM. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
+The CodeStart contest is on 17 January. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.
