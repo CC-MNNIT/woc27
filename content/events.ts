@@ -42,14 +42,14 @@ export const events: EventInfo[] = [
       story: "The laws of the workshop", // draft
       about: [
         "Your team has six days to turn an idea into a working project. On the way there is an online mid evaluation, which carries marks and is also there to help teams that are stuck.",
-        "After Level 1 comes a second round. What it is stays a mystery until the briefing on 22 January.",
+        "After Level 1 comes a second round. What it is stays a mystery until the briefing.",
       ],
       schedule: [
         { when: "14 January, 11\u00a0AM", what: "Inauguration on campus, and development starts" },
         { when: "17 and 18 January", what: "Mid evaluation, online" },
         { when: "20 January, 11\u00a0AM", what: "Development ends, and projects are submitted" },
         { when: "20 and 21 January", what: "Level 1 final evaluation" },
-        { when: "22 to 26 January", what: "Round 2, a mystery. Full briefing on 22 January, 11\u00a0AM" },
+        { when: "22 to 26 January", what: "Round 2, a mystery. A briefing will be conducted" },
         { when: "26 and 27 January", what: "Presentation round for the top teams" },
       ],
       marks: {
