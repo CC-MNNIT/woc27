@@ -34,13 +34,17 @@ export function glide(section: HTMLElement, { media, margin, measure, goal, draw
   let shown = Number.NaN;
   let frame = 0;
   let last = 0;
+  let drawn = false;
 
   const step = (time: number) => {
     const to = goal();
     const before = shown;
     shown = Number.isNaN(shown) ? to : follow(shown, to, Math.min(0.05, (time - last) / 1000));
     last = time;
-    if (shown !== before) draw(shown);
+    if (shown !== before) {
+      draw(shown);
+      drawn = true;
+    }
     frame = shown === to ? 0 : requestAnimationFrame(step);
   };
   const wake = () => {
@@ -52,7 +56,11 @@ export function glide(section: HTMLElement, { media, margin, measure, goal, draw
     cancelAnimationFrame(frame);
     frame = 0;
     shown = Number.NaN;
-    if (!media.matches) return clear();
+    if (!media.matches) {
+      if (drawn) clear();
+      drawn = false;
+      return;
+    }
     measure?.();
     wake();
   };

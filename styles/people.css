@@ -563,26 +563,6 @@
     }
 
     .team-person:focus-within { animation: none; } /* whoever is reached with the Tab key stands in the light */
-
-    /* The door opens when it is well in view. */
-    .team-end { view-timeline: --end-seen block 0px; }
-
-    .team-gleam > img,
-    .team-leaf,
-    .team-lamp,
-    .team-windows i,
-    .team-spill {
-      animation: people-light 1ms linear both;
-      animation-timeline: var(--team-line);
-      animation-range: var(--part) calc(var(--at) * 1svh) var(--part) calc((var(--at) + var(--takes)) * 1svh);
-    }
-
-    .team { --team-line: --end-seen; --part: cover; --opens: 62; }
-    .team-gleam > img { animation-name: team-shut; --at: calc(var(--opens) + 1); --takes: 3; }
-    .team-leaf { animation-name: team-open; animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); --at: var(--opens); --takes: 20; }
-    .team-lamp { --at: calc(var(--opens) + 17); --takes: 4; }
-    .team-spill { --at: calc(var(--opens) + 18); --takes: 7; }
-    .team-windows i { --at: calc(var(--opens) + 22 + var(--k) * 2.6); --takes: 2; }
   }
 }
 
@@ -705,22 +685,53 @@
   }
 }
 
+/* The lamplighter comes down the stair and goes out through the door: on a phone just here, where the wall ends. He is the same in both. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .team-walker { position: absolute; top: 0; left: calc(50vw - 280 * var(--u)); display: block; width: 0; height: 0; pointer-events: none; }
+
+  /* His own point is between his feet. */
+  .team-man { --m: calc(var(--size) * var(--u)); position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .team-man-box { position: absolute; top: calc(-254 * var(--m)); left: calc(-66 * var(--m)); width: calc(200 * var(--m)); height: calc(280 * var(--m)); overflow: clip; }
+  .team-man-light {
+    position: absolute;
+    top: calc(-600 * var(--m));
+    left: calc(-300 * var(--m));
+    width: calc(840 * var(--m));
+    height: calc(840 * var(--m));
+    background: radial-gradient(closest-side, rgb(255 196 112 / 0.42), rgb(245 176 92 / 0.2) 22%, rgb(236 154 78 / 0.08) 55%, transparent);
+  }
+  .team-man-leaves { top: calc(-302 * var(--m)); height: calc(328 * var(--m)); opacity: 0; }
+  .team-man-box img { position: absolute; top: 0; left: 0; width: 800%; height: 400%; max-width: none; }
+}
+
 /* ---- the walk down the team's stair ----
    The wall stays in the window while the page scrolls by --stay. The lamplighter comes down the stair and the dark leaves the wall behind him.
    It holds still. Then the view follows him to the door: every sheet keeps its floor level and grows around it, the near ones more, so they
-   also move more. Last the door opens and the street lights up. components/TeamWalk.tsx moves all of it, and lib/team-walk.ts says when. */
+   also move more. He pushes the door open and goes out, and everything grows around the door until the night has filled the window. The
+   sponsors' street already lies still under it, and comes out of the night. components/TeamWalk.tsx moves all of it, and lib/team-walk.ts says when. */
 @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .team {
-    --stay: 214svh; /* STAY in lib/team-walk.ts */
+    --stay: 240svh; /* STAY and OVER in lib/team-walk.ts */
+    --over: 12svh;
+    position: relative;
+    z-index: 1; /* over the street */
+    pointer-events: none;
     height: calc(100svh + var(--under) + var(--stay));
     scroll-margin-top: calc(-5rem - 94svh); /* links arrive when it is lit and still */
     overflow: visible;
   }
 
-  .team-scene { position: sticky; top: 0; }
+  .team-scene { position: sticky; top: 0; pointer-events: auto; }
+  .team-night { display: block; position: absolute; inset: 0; z-index: 8; background: #1b2240; opacity: 0; pointer-events: none; } /* --dark in styles/village.css */
+  .team[data-gone] .team-scene { pointer-events: none; }
+  .team[data-gone] :is(.team-scene, .team-end, .team-people) > :not(.team-night, .team-end, .team-people) { opacity: 0 !important; }
+
+  .team + .village { margin-top: calc(-100svh - var(--over) - 296 * min(100vw / 1600, 100svh / 900)); --over: 12svh; }
+  .team + .village::before { content: none; }
+
   .portrait-hook { scroll-margin-block: -3rem; } /* they are all in the window already */
 
-  .team :is(.team-person, .team-gleam > img, .team-leaf, .team-lamp, .team-windows i, .team-spill) { animation: none; }
+  .team .team-person { animation: none; }
 
   /* Each sheet is laid out as large as it gets, and starts smaller. Its --from comes to stand under --to, both in units of the wall. */
   .team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-walker, .team-rail {
@@ -765,27 +776,17 @@
 
   .team-walker { position: absolute; inset: var(--oy) auto auto var(--ox); z-index: 4; display: block; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
 
-  /* His own point is between his feet. */
-  .team-man { --m: calc(var(--size) * var(--u)); position: absolute; top: 0; left: 0; }
-  .team-man-box { position: absolute; top: calc(-254 * var(--m)); left: calc(-66 * var(--m)); width: calc(200 * var(--m)); height: calc(280 * var(--m)); overflow: clip; }
-  .team-man-light {
-    position: absolute;
-    top: calc(-600 * var(--m));
-    left: calc(-300 * var(--m));
-    width: calc(840 * var(--m));
-    height: calc(840 * var(--m));
-    background: radial-gradient(closest-side, rgb(255 196 112 / 0.42), rgb(245 176 92 / 0.2) 22%, rgb(236 154 78 / 0.08) 55%, transparent);
-  }
-  .team-poses { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-  .team-man-box .team-poses { width: 800%; height: 400%; }
-
   /* Only near the wall: each of these is a picture of its own on the graphics chip. */
-  .team[data-around] :is(.team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail, .team-dark, .team-man, .team-poses, .team-leaf) { will-change: transform; }
+  .team[data-around] :is(.team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail, .team-dark, .team-man, .team-poses, .team-leaves, .team-leaf) { will-change: transform; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .team + .village { scroll-margin-top: calc(-5rem - (var(--stay) - 6) * 1svh); } /* as in styles/village.css, without the night above it */
+  }
 }
 
 @keyframes team-lit { from { opacity: 0.2; } }
-@keyframes team-shut { from { opacity: 1; } to { opacity: 0; } }
-@keyframes team-open { from { transform: none; } }
 @keyframes lantern-find { from { transform: translate(76vw, 122svh); } to { transform: translate(51vw, 78svh); } }
 @keyframes light-find { from { transform: translate(76vw, 122svh) scale(1); } to { transform: translate(51vw, 78svh) scale(1.32); } }
 @keyframes lantern-bob { to { transform: translateY(calc(9 * var(--u))); } }
