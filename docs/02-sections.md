@@ -79,7 +79,9 @@ One large painted portrait frame under a cloth, with the speaker's name, role, a
 
 ## 6. Team
 
-A staircase wall hung with portraits in mismatched frames. You walk down it with a lantern as you scroll, and at the bottom a door opens to the sponsors' street. Each frame has a photo with the same ink-wash colouring, the name and links. If someone has no photo, their frame holds a painted candle. Until the list is filled in, every frame does, with "Team member" and the club's own LinkedIn and Instagram under it. It must work for about 16 people, and for more or fewer.
+A tall stone wall crowded with portraits in mismatched frames, a stair with a balustrade running down across it, and a door at the bottom that opens to the sponsors' street. What scrolling does is in `06-journey.md`. Each frame has a photo with the same ink-wash colouring and the name on a brass plate. The links are in the close-up that a click opens, and on small screens also under the name. If someone has no photo, their frame holds a painted candle. Until the list is filled in, there are 14 such frames with "Team member" and the club's own LinkedIn and Instagram.
+
+It must work for 1 to 30 people. The frames get smaller as the team grows, and small ink drawings of the places on the map fill the gaps. `lib/team-wall.ts` works out where everything hangs. Short moving pictures of the members may come later: the opening of a frame holds one element, so a video can take the photo's place.
 
 Use a photo only if that person agrees. Leave out a link they haven't given.
 

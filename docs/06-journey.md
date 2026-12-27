@@ -10,7 +10,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Out of the castle | Zoom out once, and the castle becomes a drawing on the map |
 | Map | The road and its stops draw themselves |
 | Speaker | A cloth comes off the painting |
-| Team | Your lantern lights the portraits, down the stairs |
+| Team | Light runs over a crowded wall, and the view glides down the stair to a door |
 | Sponsors | A lamplighter's light brings the colour |
 | FAQ | The owl brings the letters |
 | Registration | Sunrise, and a window lights up for the team |
@@ -46,9 +46,16 @@ The paper, its border and the compass are there from the start. The menu's Timel
 
 The wall is almost dark, and a lantern's light finds one great frame. Until the speaker is confirmed, a heavy oxblood cloth covers it, with "To be announced" beside it. Once there is a speaker, scrolling makes the cloth slide off. The portrait appears as an ink sketch, then in watercolour, then as the real photo. A face is never changed.
 
-## 4. Team: down the portrait stairs
+## 4. Team: the portrait stair
 
-The stairs lead **down** as you scroll. A portrait is dark until the lantern reaches it. Then it lights up with the name and stays lit. Pointing at one makes it lean forward, and a click brings it close with that person's links. At the bottom, a door opens to the street. It must work for 1 to 30 people.
+Changed with Aryan on 27 December 2026. Laptop, about 1.5 screens of scrolling whatever the team size:
+
+1. The whole wall is in front of you in the dark: frames of all sizes, and a stair running down across them. At the far right is a shut door with a thin line of light around it.
+2. Light runs down the stair, and the frames light up in one quick wave until the whole team is lit. Then it holds still. Links, the menu and the Tab key arrive here.
+3. The view glides down along the stair and a little closer. Near things move more than far ones. It is not a zoom like the castle's.
+4. The door swings open to a dark street. Its lamp lights, then the windows one after another, and the light falls over the floor. It stays small, because the lamplighter comes next.
+
+Pointing at a portrait makes it lean out with its name, and a click brings it close with that person's links. On phones there are two frames in a row, each lighting up as it comes in, and the door at the end. It must work for 1 to 30 people.
 
 ## 5. Sponsors: the lamplighter
 
