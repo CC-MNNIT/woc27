@@ -31,9 +31,9 @@ Laptop only. Zoom in through the workshop's window as now. Then there is no blac
 2. The same from the hall to the library, but through the curved tower wall with a narrow spiral stair, so it doesn't look like a copy.
 3. After the library, zoom out once through its tower window until the whole castle is seen.
 
-The lamp on each stair is out when it comes in, and the stone is dark. When it is about a third of the way down the window, the flame catches, and then its light comes over the wall and the steps together. It is fully lit by the middle of the climb. On the first stair, the candle in the wall is lit just after it. Going back puts them out again. It is quick and small, because the team's wall and the sponsors' street have the big light effects. The pictures with the lamp out (`climb-*-dark.webp`) lie over the lit ones and fade; `styles/walk.css` has the timing.
+The lamp on each stair is out when it comes in, and the stone is dark. When it is about a third of the way down the window, the flame catches, and then its light comes over the wall and the steps together. It is fully lit by the middle of the climb. On the first stair, the candle in the wall is lit just after it. It is quick and small, because the team's wall and the sponsors' street have the big light effects. The pictures with the lamp out (`climb-*-dark.webp`) lie over the lit ones and fade; `lib/climb.ts` has the timing.
 
-The lamplighter does it. He is already on the stair when it comes in, climbs up to the lamp, lifts his pole to it, and climbs on: past a sleeping cat on the first stair, and round behind the column on the spiral. `lib/climb.ts` says where he is when; its lamps must catch when those in `styles/walk.css` do.
+The lamplighter does it. He is already on the stair when it comes in, climbs up to the lamp, lifts his pole to it, and climbs on: past a sleeping cat on the first stair, and round behind the column on the spiral. When the page is scrolled back he comes down, lifts his pole to the burning lamp and puts it out, and the stone goes dark with it. `lib/climb.ts` says where he is when, and how much of the lamp is lit.
 
 Each room stays still long enough to read its parchment. Clicking a window on the castle still zooms straight into that room.
 

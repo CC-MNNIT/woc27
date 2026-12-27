@@ -74,10 +74,6 @@
     .room-sheet,
     .climb,
     .climb-back,
-    .climb-dark,
-    .climb-flame,
-    .climb-before,
-    .climb-candle,
     .passage-scene,
     .passage-view,
     .passage-towers,
@@ -155,8 +151,8 @@
       --far: calc(var(--lift) * 0.56 + var(--off) * var(--p)); /* what sticks out of the stone must be out of sight too */
     }
 
-    .climb-floor { --h: 1000; --off: 20; --well-x: 870; --well-y: 140; --well-w: 860; --well-h: 680; --back-x: 770; --back-w: 1060; --lamp: 0.44; --flame-x: 218; --flame-y: 242; --flame-w: 280; }
-    .climb-tower { --h: 1220; --off: 50; --well-x: 1010; --well-y: 200; --well-w: 460; --well-h: 840; --back-x: 930; --back-w: 620; --lamp: 0.43; --flame-x: 78; --flame-y: 457; --flame-w: 220; }
+    .climb-floor { --h: 1000; --off: 20; --well-x: 870; --well-y: 140; --well-w: 860; --well-h: 680; --back-x: 770; --back-w: 1060; --flame-x: 218; --flame-y: 242; --flame-w: 280; }
+    .climb-tower { --h: 1220; --off: 50; --well-x: 1010; --well-y: 200; --well-w: 460; --well-h: 840; --back-x: 930; --back-w: 620; --flame-x: 78; --flame-y: 457; --flame-w: 220; }
 
     .climb-well {
       position: absolute;
@@ -181,28 +177,23 @@
 
     .climb img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 
-    /* The lamp is lit on the way past, as it comes a third of the way down the window: first the flame, then its light on the
-       wall and the stairs together, and on the first stair the candle in the wall last. --lamp is the share of the climb at
-       which the flame catches. The lit pictures lie at the bottom, so at the end nothing is left over them but the flame,
-       which is a piece of them. The places of the flame and the candle are the boxes in art/climb. */
+    /* The lamplighter lights the lamp on the way past, as it comes a third of the way down the window, and puts it out on the
+       way back: components/ClimbMan.tsx says how much is seen of each of these. Without him the lamp is lit. The lit pictures
+       lie at the bottom, so at the end nothing is left over them but the flame, which is a piece of them. The places of the
+       flame and the candle are the boxes in art/climb. */
     .climb-dark,
-    .climb-candle { animation-name: walk-dark; animation-fill-mode: forwards; }
-    .climb-dark { animation-range: contain calc(var(--in) * (var(--lamp) + 0.015)) contain calc(var(--in) * (var(--lamp) + 0.08)); }
+    .climb-candle { opacity: 0; }
 
     .climb img.climb-candle {
       inset: calc(168 * var(--p)) auto auto calc(118 * var(--p));
       width: calc(600 * var(--p));
       height: calc(600 * var(--p));
-      animation-range: contain calc(var(--in) * (var(--lamp) + 0.08)) contain calc(var(--in) * (var(--lamp) + 0.115));
     }
 
     .climb img.climb-flame {
       inset: calc(var(--flame-y) * var(--p)) auto auto calc(var(--flame-x) * var(--p));
       width: calc(var(--flame-w) * var(--p));
       height: calc(var(--flame-w) * var(--p));
-      animation-name: lamp-catch;
-      animation-fill-mode: backwards;
-      animation-range: contain calc(var(--in) * var(--lamp)) contain calc(var(--in) * (var(--lamp) + 0.03));
     }
 
     /* The lamplighter, who lights it: components/ClimbMan.tsx. His feet are at the corner of this box. */
@@ -218,9 +209,7 @@
     }
     .climb .climb-man-box img { width: 800%; height: 700%; }
     .room[data-around] :is(.climb-man, .climb-man-box, .climb-man-box img) { will-change: transform; }
-
-    /* He walks behind these. They are the lit ones, so they come with the light. */
-    .climb-before { animation-name: walk-light; animation-fill-mode: backwards; animation-range: contain calc(var(--in) * (var(--lamp) + 0.03)) contain calc(var(--in) * (var(--lamp) + 0.08)); }
+    .room[data-around] :is(.climb-dark, .climb-candle, .climb-flame, .climb-before) { will-change: opacity; }
 
     .climb,
     .climb-back { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
@@ -359,9 +348,6 @@
   from { transform: translateY(calc(var(--far) * -1)); }
   to { transform: translateY(var(--far)); }
 }
-
-/* Not from 0: the browser prepares a picture only once it can be seen, and that cost frames just as the flame caught. */
-@keyframes lamp-catch { from { opacity: 0.01; } }
 
 @keyframes sheet-open { from { opacity: 0; transform: translateY(2rem); } }
 @keyframes sheet-lower { from { transform: translateY(-112svh); } }

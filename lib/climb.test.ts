@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLIMB, climberAt, LAMPS, SHEET } from "./climb.ts";
+import { CLIMB, climberAt, lampAt, LAMPS, SHEET } from "./climb.ts";
 
 const all = (stair: "stairwell" | "spiral") => Array.from({ length: CLIMB * 4 + 1 }, (_, i) => ({ at: i / 4, ...climberAt(stair, i / 4) }));
 
@@ -65,3 +65,37 @@ test("his poses run forwards while he goes back", () => {
   const steps = seen.slice(1).map((pose, i) => (pose - seen[i] + SHEET.down) % SHEET.down);
   assert.ok(steps.every((step) => step <= 2) && steps.some((step) => step > 0));
 });
+
+const reaches = (stair: "stairwell" | "spiral", at: number, back: boolean) => climberAt(stair, at, back).pose === SHEET.up + SHEET.raise - 1;
+const parts = ["flame", "light", "candle"] as const;
+
+for (const stair of ["stairwell", "spiral"] as const) {
+  test(`${stair}: the lamp changes only once his stick is at it, on the way up and on the way back`, () => {
+    const dark = { flame: 0, light: 0, candle: 0 };
+    const lit = { flame: 1, light: 1, candle: 1 };
+    for (const way of [1, -1]) {
+      const times = Array.from({ length: CLIMB * 10 + 1 }, (_, i) => (way > 0 ? i / 10 : CLIMB - i / 10));
+      const first = times.findIndex((at) => reaches(stair, at, way < 0));
+      const start = way > 0 ? dark : lit;
+      for (const at of times.slice(0, first + 1)) assert.deepEqual(lampAt(stair, at, way), start, `too early at ${at}, way ${way}`);
+      assert.deepEqual(lampAt(stair, times[times.length - 1], way), way > 0 ? lit : dark);
+    }
+  });
+
+  test(`${stair}: on the way back the lamp is seen to go out while his stick is at it`, () => {
+    const there = Array.from({ length: CLIMB * 10 + 1 }, (_, i) => i / 10).filter((at) => reaches(stair, at, true));
+    // The lit wall has a burning lamp in it, so the flame is not seen to go before the light does.
+    const { flame, light, candle } = lampAt(stair, there[0], -1);
+    assert.equal(flame, 0);
+    assert.ok(light < 0.4, `light ${light}`);
+    assert.equal(candle, 1);
+  });
+
+  test(`${stair}: turning around anywhere never makes the lamp jump`, () => {
+    for (let at = 0; at <= CLIMB; at += 1)
+      for (const part of parts) {
+        const seen = Array.from({ length: 21 }, (_, i) => lampAt(stair, at, 1 - i / 10)[part]);
+        for (let i = 1; i < seen.length; i++) assert.ok(Math.abs(seen[i] - seen[i - 1]) <= 0.051, `${part} at ${at}`);
+      }
+  });
+}

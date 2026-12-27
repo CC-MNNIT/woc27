@@ -145,6 +145,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | He pushes the team's door open and goes out. On a laptop we follow him through the night into the sponsors' street, half a screen of scrolling more. On phones he comes in only at the door | Agreed with Aryan, 27 December 2026 |
 | In the sponsors' scene the light comes down from the castle: he walks down the hill and its lamps light as he passes, before he lights the street. At the end he walks away | Agreed with Aryan, 27 December 2026. Before, the hill lit last and he stood there at the end |
 | When the page is scrolled back, the lamplighter turns around and walks the other way, in every scene | Agreed with Aryan, 27 December 2026. Walking backwards looked wrong |
+| On the way back, a lamp between the rooms burns until his stick is at it again | Asked for by Aryan, 27 December 2026. The light went out before he reached it |
 | At the end of the page he rests on a bench on the left shore, with the cat and a laptop that shows the WOC sign | Agreed with Aryan, 27 December 2026, in place of a couple on a bench: his night's work is done, and no one else's characters are used |
 | Until the names are in, 16 empty frames hang on the wall | Asked for by Aryan on 27 December 2026 |
 | A portrait opens up close when clicked, unless that person has neither a photo nor links | There would be nothing more to see |

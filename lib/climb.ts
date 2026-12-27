@@ -13,7 +13,7 @@ export const SHEET_ROWS = 7;
 
 export type Stair = "stairwell" | "spiral";
 
-/** When the flame catches, as a share of the climb, which is --lamp in styles/walk.css, and where it burns. */
+/** When his stick is at the lamp, as a share of the climb, and where its flame burns. */
 export const LAMPS: Record<Stair, { at: number; flame: readonly [number, number] }> = {
   stairwell: { at: 0.44, flame: [357, 375] },
   spiral: { at: 0.43, flame: [188, 565] },
@@ -85,6 +85,16 @@ function onSpiral(share: number, back: boolean): Climber {
     pose: raised ?? (away ? (back ? TOWARDS : AWAY) + Math.floor((step * SHEET.away) / SHEET.up) : (back ? DOWN : 0) + step),
     hidden: 46 * part(-turn, 0, 20),
   };
+}
+
+/** How much of the lamp is lit: its flame, its light on the wall and the steps, and the candle in the wall of the first stair, which comes
+ *  last. His stick does it. On the way up the light follows the flame, and on the way back he puts it out and the dark comes at once.
+ *  `way` is 1 on the way up and -1 on the way back; in between, while he turns around, the one becomes the other. */
+export function lampAt(stair: Stair, at: number, way: number) {
+  const since = part(at, 0, CLIMB) - LAMPS[stair].at;
+  const back = (1 - way) / 2;
+  const lit = (up: [number, number], down: [number, number]) => between(part(since, ...up), part(since, ...down), back);
+  return { flame: lit([0, 0.03], [-0.012, 0.008]), light: lit([0.015, 0.08], [-0.03, 0.012]), candle: lit([0.08, 0.115], [-0.065, -0.03]) };
 }
 
 /** `back`: he goes down again, because the page is scrolled back. */
