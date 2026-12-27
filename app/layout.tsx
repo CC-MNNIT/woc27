@@ -3,6 +3,7 @@ import { Alegreya_Sans, IM_Fell_English } from "next/font/google";
 import "./globals.css";
 import Gramophone from "@/components/Gramophone";
 import Menu from "@/components/Menu";
+import Trail from "@/components/Trail";
 import Wand from "@/components/Wand";
 import { menu, meta } from "@/content/site";
 import { DEFAULT_SCHEDULE } from "@/lib/teams/dates";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#content">
           {menu.skipToContent}
         </a>
+        <Trail />
         <Menu />
         <main id="content">{children}</main>
         <Gramophone />
