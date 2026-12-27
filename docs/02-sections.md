@@ -71,7 +71,7 @@ An old map of the castle grounds. Ink footprints walk from one stop to the next 
 5. Mentors announced, 17 Jan
 6. Mid evaluation, 17 and 18 Jan for DevJam, 18 Jan for Turing's Playground
 7. DevJam Level 1 final evaluation, 20 and 21 Jan
-8. DevJam Round 2, 22 to 26 Jan
+8. DevJam Round 2, 22 to 25 Jan
 9. Final presentations, 25 and 26 Jan for Turing's Playground, 26 and 27 Jan for DevJam
 
 "Registration closes, 14 Jan, 11 AM" is written along the path between stops 2 and 3. That fills all ten spots of the map. Past stops are fully inked, and the footprints end at today's position. "Today" is always India time.

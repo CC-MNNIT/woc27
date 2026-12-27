@@ -62,7 +62,8 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 | `{devjamMid}`, `{turingMid}` | The days of the mid evaluation: "17 and 18 January" |
 | `{devjamCloses}` | When DevJam's development ends and its final submission closes |
 | `{turingOpens}`, `{turingCloses}` | When Turing's final submission opens and closes. Its development ends on the first of these days |
-| `{devjamJudging}`, `{devjamRound2}`, `{devjamRound2Starts}` | DevJam's Level 1 final evaluation, Round 2, and the first day of Round 2 |
+| `{devjamJudging}` | The days of DevJam's Level 1 final evaluation |
+| `{devjamRound2}`, `{devjamRound2Starts}` | DevJam's Round 2 from start to end, and only its start |
 | `{devjamFinals}`, `{turingFinals}` | The final presentations |
 | `{contest}` | The CodeStart contest. `{untilContestTime: The time will be announced.}` shows those words until its time is set |
 | `{midEvaluations}`, `{finals}` | Both events together, from the first day to the last |

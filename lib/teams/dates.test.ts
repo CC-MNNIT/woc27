@@ -108,3 +108,10 @@ test("something of one day may end on the day it starts, but not before", () => 
   assert.deepEqual(validateSchedule({ ...s, devjamFinalsTo: s.devjamFinalsFrom - 86_400_000 }), { bad: ["devjamFinalsTo"] });
   assert.deepEqual(validateSchedule({ ...s, turingAbstractCloses: s.turingAbstractOpens }), { bad: ["turingAbstractCloses"] });
 });
+
+test("DevJam's Round 2 has times", () => {
+  assert.equal(DEFAULT_SCHEDULE.devjamRound2Starts, at("2027-01-22T11:00:00+05:30"));
+  assert.equal(DEFAULT_SCHEDULE.devjamRound2Ends, at("2027-01-25T23:00:00+05:30"));
+  assert.ok(!isDay("devjamRound2Starts") && !isDay("devjamRound2Ends"));
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, devjamRound2Ends: DEFAULT_SCHEDULE.devjamRound2Starts }), { bad: ["devjamRound2Ends"] });
+});

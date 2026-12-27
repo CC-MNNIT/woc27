@@ -18,9 +18,13 @@ test("a moment is written the way the site writes it, in India time", () => {
 });
 
 test("days are written as one day, two days or a stretch", () => {
-  assert.equal(fill("{turingMid}; {devjamMid}; {devjamRound2}"), "18 January; 17 and 18 January; 22 to 26 January");
-  assert.equal(fill("{devjamRound2}", { devjamRound2From: at("2027-01-30"), devjamRound2To: at("2027-02-02") }), "30 January to 2 February");
+  assert.equal(fill("{turingMid}; {devjamMid}; {devjamRound2Day}"), "18 January; 17 and 18 January; 22 to 25 January");
+  assert.equal(fill("{devjamJudging}", { devjamJudgingFrom: at("2027-01-30"), devjamJudgingTo: at("2027-02-02") }), "30 January to 2 February");
   assert.equal(fill("{devjamMid}", { devjamMidFrom: at("2027-01-31"), devjamMidTo: at("2027-02-01") }), "31 January and 1 February");
+});
+
+test("a stretch with times names both of them", () => {
+  assert.equal(fill("{devjamRound2}"), "22 January, 11 AM to 25 January, 11 PM");
 });
 
 test("what both events have covers the first to the last day of either", () => {
@@ -81,11 +85,11 @@ test("no text in content/ names a day itself, and every word in braces about a d
 test("with the usual dates the texts read as before", () => {
   const text = fill(JSON.stringify([events, faqs]));
   for (const line of [
-    "Development from 14 January, 11 AM, to 20 January, 11 AM. Mid evaluation on 17 and 18 January. Round 2 from 22 January. Final round on 26 and 27 January.",
+    "Development from 14 January, 11 AM, to 20 January, 11 AM. Mid evaluation on 17 and 18 January. Round 2 from 22 January, 11 AM. Final round on 26 and 27 January.",
     "Contest on Codeforces, 17 January. The time will be announced.",
     "Development from 14 January, 9 AM, to 24 January. Mid evaluation on 18 January. Final presentations on 25 and 26 January.",
     "On Codeforces, on 17 January. The time will be announced. Every member needs a Codeforces handle to register.",
-    "Then comes Round 2, from 22 January, which is a mystery for now. The top teams present their work on 26 and 27 January.",
+    "Then comes Round 2, from 22 January, 11 AM, which is a mystery for now. The top teams present their work on 26 and 27 January.",
   ])
     assert.ok(text.includes(line), line);
 });

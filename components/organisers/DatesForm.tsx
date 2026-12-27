@@ -40,7 +40,7 @@ export default function DatesForm({ text, schedule }: { text: typeof organisersP
             <legend>{text.groups[group]}</legend>
             {SCHEDULE_GROUPS[group].map(([from, to]) => {
               const name = text.rows[from];
-              const [start, end] = isDay(from) ? [text.firstDay, text.lastDay] : [text.opens, text.closes];
+              const [start, end] = isDay(from) ? [text.firstDay, text.lastDay] : from === "devjamRound2Starts" ? [text.starts, text.ends] : [text.opens, text.closes];
               return (
                 <div key={from}>
                   <p>
