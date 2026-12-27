@@ -1,16 +1,18 @@
 import Link from "next/link";
+import ClimbMan from "@/components/ClimbMan";
 import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import SheetBack from "@/components/SheetBack";
 import { events, eventsSection, rooms } from "@/content/events";
 import type { EventId } from "@/content/types";
+import type { Stair } from "@/lib/climb";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 const { labels, title } = eventsSection;
 
 // What the climb passes on its way up into a room, drawn in art/climb: the stairwell behind, and the wall it is cut into.
 // Over each lies the same picture with the lamp out, which fades as the lamp is lit.
-const climbs: Partial<Record<EventId, readonly [name: string, back: string, front: string]>> = {
+const climbs: Partial<Record<EventId, readonly [name: string, back: Stair, front: string]>> = {
   codestart: ["climb-floor", "stairwell", "floor"],
   turing: ["climb-tower", "spiral", "tower"],
 };
@@ -24,6 +26,7 @@ export default function Events() {
         const before = events[i - 1];
         const after = events[i + 1];
         const climb = climbs[event.id];
+        const stair = climb?.[1];
         return (
           <article key={event.id} id={event.id} className="room" tabIndex={-1} aria-labelledby={`${event.id}-name`}>
             <div className="room-here" aria-hidden="true" />
@@ -44,6 +47,10 @@ export default function Events() {
                         <img className="climb-dark" src={`/art/climb-${climb[1]}-dark.webp`} alt="" loading="lazy" decoding="async" />
                         {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
                         <img className="climb-flame" src={`/art/climb-${climb[1]}-flame.webp`} alt="" loading="lazy" decoding="async" />
+                        {stair && <ClimbMan stair={stair} />}
+                        {/* What he walks behind: pieces of the same pictures */}
+                        {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+                        <img className="climb-before" src={`/art/climb-${climb[1]}-before.webp`} alt="" loading="lazy" decoding="async" />
                       </div>
                     </div>
                     {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}

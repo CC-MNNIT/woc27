@@ -76,6 +76,7 @@
     .climb-back,
     .climb-dark,
     .climb-flame,
+    .climb-before,
     .climb-candle,
     .passage-scene,
     .passage-view,
@@ -203,6 +204,23 @@
       animation-fill-mode: backwards;
       animation-range: contain calc(var(--in) * var(--lamp)) contain calc(var(--in) * (var(--lamp) + 0.03));
     }
+
+    /* The lamplighter, who lights it: components/ClimbMan.tsx. His feet are at the corner of this box. */
+    .climb-man { position: absolute; top: 0; left: 0; }
+    .climb-man-box { position: absolute; top: calc(-302 * var(--p)); left: calc(-66 * var(--p)); width: calc(200 * var(--p)); height: calc(328 * var(--p)); overflow: clip; }
+    .climb-man-light {
+      position: absolute;
+      top: calc(-560 * var(--p));
+      left: calc(-240 * var(--p));
+      width: calc(700 * var(--p));
+      height: calc(700 * var(--p));
+      background: radial-gradient(closest-side, rgb(255 196 112 / 0.34), rgb(245 176 92 / 0.16) 24%, rgb(236 154 78 / 0.06) 55%, transparent);
+    }
+    .climb .climb-man-box img { width: 800%; height: 400%; }
+    .room[data-around] :is(.climb-man, .climb-man-box, .climb-man-box img) { will-change: transform; }
+
+    /* He walks behind these. They are the lit ones, so they come with the light. */
+    .climb-before { animation-name: walk-light; animation-fill-mode: backwards; animation-range: contain calc(var(--in) * (var(--lamp) + 0.03)) contain calc(var(--in) * (var(--lamp) + 0.08)); }
 
     .climb,
     .climb-back { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }

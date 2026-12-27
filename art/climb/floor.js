@@ -336,6 +336,11 @@ export function paintStairwell(scale, lit = true) {
   return lit ? done.out : dim(done.out);
 }
 
+/** The lamplighter walks behind the cat. */
+export const BEFORE = [
+  [[1188, 545], [1190, 514], [1200, 521], [1216, 512], [1240, 508], [1262, 514], [1274, 530], [1276, 547]],
+];
+
 /** The lamp's own glass is brighter than anything it shines on. */
 export function burn(c, [x, y], s) {
   c.save();

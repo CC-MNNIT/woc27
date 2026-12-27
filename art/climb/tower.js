@@ -235,6 +235,9 @@ const LEAN = 0.3;
 const STEP = TAU / PER_TURN;
 const LAMP = [1118, 604, 1.15];
 
+/** The lamplighter walks behind the column and behind the steps on our side of it, once he is higher than the lamp. */
+export const BEFORE = [[[MID - PILLAR, 0], [MID + PILLAR, 0], [MID + PILLAR, 560], [MID - PILLAR, 560]]];
+
 /** As on the floor below: it lies over the dark stair when the flame catches. */
 export const FLAME = { box: [1008, 457, 220, 220] };
 
@@ -275,6 +278,7 @@ export function paintSpiral(scale, lit = true) {
     } else {
       wash(L, belly.map(([x, y]) => [x, y + 30]), "#3c3949", { blots: 2 });
       const end = [...curve(a, REACH, h), on(a + STEP, REACH, h - 30), ...curve(a, REACH, h - RISE - 30).reverse()];
+      if (k > 20) BEFORE.push(end, [on(a, PILLAR, h), ...curve(a, REACH + 6, h), on(a + STEP, PILLAR, h)]);
       wash(L, end, tone, { blots: 3, lit: 0.1, dark: 0.12 });
       pen(L, loop(end), 1.8, { wob: 0.4 });
     }

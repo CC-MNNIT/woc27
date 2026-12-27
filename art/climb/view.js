@@ -3,9 +3,9 @@
 // Run `node art/serve.mjs`, then open http://localhost:4110/climb/
 
 import { canvas } from "../castle/tools.js";
-import { CANDLE, FLAME, FLOOR, paintCandleOut, paintFloor, paintStairwell } from "./floor.js";
-import { spot } from "./tools.js";
-import { FLAME as FLAME_ABOVE, paintSpiral, paintTower, TOWER } from "./tower.js";
+import { BEFORE as CAT, CANDLE, FLAME, FLOOR, paintCandleOut, paintFloor, paintStairwell } from "./floor.js";
+import { piece, spot } from "./tools.js";
+import { BEFORE as COLUMN, FLAME as FLAME_ABOVE, paintSpiral, paintTower, TOWER } from "./tower.js";
 import { paintNear, paintTowers } from "./window.js";
 
 const ask = new URLSearchParams(location.search);
@@ -25,6 +25,7 @@ const pieces = {
       ["climb-stairwell", stairwell, FLOOR.well, 0.7],
       ["climb-stairwell-dark", paintStairwell(SCALE, false), FLOOR.well, 0.7, "dark"],
       ["climb-stairwell-flame", spot(stairwell, SCALE, FLOOR.well, FLAME.box, 0.2), FLAME.box, 0.7, "flame"],
+      ["climb-stairwell-before", piece(stairwell, SCALE, FLOOR.well, CAT), FLOOR.well, 0.7, "before"],
       ["climb-floor", paintFloor(SCALE), FLOOR.box, 0.7],
       ["climb-floor-candle", paintCandleOut(SCALE), CANDLE.box, 0.7, "dark"],
       ["climb-floor-dark", paintFloor(SCALE, { lamp: false, candle: false }), FLOOR.box, 0.7, "dark"],
@@ -36,6 +37,7 @@ const pieces = {
       ["climb-spiral", spiral, TOWER.well, 0.7],
       ["climb-spiral-dark", paintSpiral(SCALE, false), TOWER.well, 0.7, "dark"],
       ["climb-spiral-flame", spot(spiral, SCALE, TOWER.well, FLAME_ABOVE.box, 0.2), FLAME_ABOVE.box, 0.7, "flame"],
+      ["climb-spiral-before", piece(spiral, SCALE, TOWER.well, COLUMN), TOWER.well, 0.7, "before"],
       ["climb-tower", paintTower(SCALE), TOWER.box, 0.7],
       ["climb-tower-dark", paintTower(SCALE, false), TOWER.box, 0.7, "dark"],
     ]];

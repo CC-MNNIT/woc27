@@ -85,6 +85,21 @@ export function spot(picture, scale, whole, [x, y, w, h], hold) {
   return out;
 }
 
+/** Only what lies inside `shapes` of a picture that covers `whole`. */
+export function piece(picture, scale, whole, shapes) {
+  const out = canvas(whole[2] * scale, whole[3] * scale);
+  const c = out.getContext("2d");
+  c.scale(scale, scale);
+  c.translate(-whole[0], -whole[1]);
+  for (const shape of shapes) {
+    trace(c, shape);
+    c.fill();
+  }
+  c.globalCompositeOperation = "source-in";
+  c.drawImage(picture, ...whole);
+  return out;
+}
+
 /** Clears a shape out of both the paint and the ink. */
 export function cut(L, path) {
   for (const c of [L.C, L.I]) {
