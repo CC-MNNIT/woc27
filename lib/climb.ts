@@ -4,7 +4,7 @@
 // corner of the stairwell's own picture.
 
 /** How long a climb takes. The same as --climb in styles/walk.css */
-export const CLIMB = 145;
+export const CLIMB = 190;
 
 /** His picture, painted in art/village/lamplighter.js: rows of eight poses. He goes up a stair, lifts his pole, pushes a door, walks away. */
 export const SHEET = { across: 8, up: 16, raise: 4, push: 4, away: 8 };

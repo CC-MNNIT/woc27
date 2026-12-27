@@ -21,7 +21,7 @@
     }
 
     .rooms {
-      --climb: 145svh; /* scrolling from one room up to the next */
+      --climb: 190svh; /* scrolling from one room up to the next. The same as CLIMB in lib/climb.ts */
       --rest: 60svh; /* scrolling while a room holds still */
       --zoom: 170svh; /* out of the library's window */
 

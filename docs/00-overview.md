@@ -158,6 +158,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Every part of the home page has its own move, and none is used twice: `06-journey.md`. The rooms become a climb with one zoom in and one zoom out | Agreed with Aryan: zooming in and out for every room felt repeated |
 | The lamps between the rooms are out at first, and are lit as the climb passes them. Scrolling back puts them out | Agreed with Aryan on 27 December 2026. Small and quick, so it is not a copy of the team's lantern or the lamplighter |
 | The lamplighter climbs the stairs between the rooms and lights those lamps himself. Laptops only, like the climb | Agreed with Aryan, 27 December 2026. One man now leads through the whole castle: up the stairs, over the map, down the team's stair and into the street |
+| A climb from room to room takes 1.9 windows of scrolling, not 1.45 | Asked for by Aryan, 27 December 2026: someone who scrolls fast must still see the lamplighter |
 | The rooms have no Register button. A dark red button turns the parchment over, and the details and rules are on its back | Agreed with Aryan on 27 December 2026. Register is always in the menu, and yellow stays for Register only. The front stays short |
 | The memory game from the current site is dropped | It doesn't fit the new flow |
 | All text lives in `content/`, one file per part of the site, in place of `data/site.ts` | Asked for by Aryan: anyone can change the words without searching the code. `content/README.md` says which file is which |
