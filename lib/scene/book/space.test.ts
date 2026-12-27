@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { behind, createPose, EYE, inWindow, liftPose, swell, type Box, type Eye } from "./space.ts";
+import { behind, createPose, EYE, inWindow, liftPose, openBook, START, swell, type Box, type Eye } from "./space.ts";
 
 const book: Box = { left: 112, top: 122, width: 1216, height: 687 };
 const front: Box = { left: 184, top: 122, width: 1072, height: 900 };
@@ -58,4 +58,15 @@ test("a long or scrolled page is cut to the window, and a short one is left alon
   const long = inWindow({ ...front, top: -900, height: 4000 }, 800);
   assert.equal(long.top, -140);
   assert.equal(long.top + long.height, 1200);
+});
+
+test("the painted book of the library is laid over the 3D one", () => {
+  // At its full size it lies where styles/ps.css puts the open pages.
+  const full = openBook(1470, 800, 16, 1);
+  assert.deepEqual([full.x, full.width], [735, 1216]);
+  assert.ok(Math.abs(full.y - (121.6 + 598.4 / 2)) < 0.01);
+  // Further away it is smaller, and nearer to the height the eye is at.
+  const far = openBook(1470, 800, 16, START);
+  assert.ok(Math.abs(far.width - 1216 * START) < 0.01);
+  assert.ok(far.y > full.y);
 });

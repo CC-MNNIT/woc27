@@ -292,7 +292,7 @@ export class BookScene implements Scene {
     look_[1] += (aim[1] - look_[1]) * follow;
     this.slip *= Math.exp(-9 * dt);
     if (Math.abs(this.slip) < 0.3) this.slip = 0;
-    const come = 1 - (1 - this.near) ** 3;
+    const come = this.near * this.near * (3 - 2 * this.near); // from rest, as the library is when it gives way
     eye.x = book.left + book.width / 2 + look_[0] * 70;
     eye.y = -(book.top + book.height * 0.62) - look_[1] * 34;
     eye.back = FAR * (1 - come) + 90 * smooth(this.away);

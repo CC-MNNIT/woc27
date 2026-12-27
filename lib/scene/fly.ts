@@ -1,5 +1,8 @@
 // Flying from the castle through a lit window into a room, and back out. Only transform and opacity move.
 
+import { openBook, START } from "./book/space";
+import { stage } from "./stage";
+
 const IN_MS = 650;
 const OUT_MS = 550;
 /** To the book and back is walked often, so it is quicker. */
@@ -21,12 +24,12 @@ function arrive(id: string) {
   return place;
 }
 
-/** Runs `away`, hides the screen behind ink while `change` moves the page, then runs `toward`. A click jumps to the end. */
-async function throughInk(away: () => Animation[], change: () => Promise<unknown>, toward: () => Animation[], ms = { in: IN_MS, out: OUT_MS }) {
+/** Runs `away`, hides the screen behind ink, or behind `cover`, while `change` moves the page, then runs `toward`. A click jumps to the end. */
+async function throughInk(away: () => Animation[], change: () => Promise<unknown>, toward: () => Animation[], ms = { in: IN_MS, out: OUT_MS }, cover?: HTMLElement) {
   if (flying) return;
   flying = true;
-  const ink = document.body.appendChild(document.createElement("div"));
-  ink.className = "fly-ink";
+  const ink = document.body.appendChild(cover ?? document.createElement("div"));
+  if (!cover) ink.className = "fly-ink";
   let hurry = false;
   let running: Animation[] = [];
   const skip = () => {
@@ -43,7 +46,8 @@ async function throughInk(away: () => Animation[], change: () => Promise<unknown
     const leaving = away();
     await play([...leaving, ink.animate({ opacity: [0, 0, 1] }, { duration: ms.in, fill: "forwards" })]);
     await change();
-    leaving.forEach((animation) => animation.cancel());
+    // What covers the screen stays as it is until it is gone.
+    leaving.forEach((animation) => !(animation.effect instanceof KeyframeEffect && ink.contains(animation.effect.target)) && animation.cancel());
     await play([...toward(), ink.animate({ opacity: [1, 0] }, { duration: ms.out, easing: "ease-out", fill: "forwards" })]);
   } finally {
     removeEventListener("pointerdown", skip);
@@ -74,21 +78,48 @@ export function flyIn(castle: HTMLElement, from: readonly [number, number], room
   );
 }
 
+/** What the renderer shows in `place` right now, lying exactly over it, or nothing if it shows something else */
+function stillOf(place: HTMLElement) {
+  const { host } = stage;
+  const picture = host && place.contains(host) ? stage.still() : null;
+  if (!host || !picture) return null;
+  const { left, top, width, height } = host.getBoundingClientRect();
+  picture.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+  const cover = document.createElement("div");
+  cover.className = "fly-still";
+  cover.setAttribute("aria-hidden", "true");
+  cover.append(picture);
+  return { cover, picture };
+}
+
+/** The move that lays the painted book over the 3D one, when that is `near` times its full size. `origin` is the middle of the painted one. */
+function ontoBook(view: HTMLElement, spot: Element, near: number) {
+  const book = spot.getBoundingClientRect();
+  const box = view.getBoundingClientRect();
+  const [x, y] = [book.left + book.width / 2, book.top + book.height / 2];
+  const open = openBook(innerWidth, innerHeight, parseFloat(getComputedStyle(document.documentElement).fontSize), near);
+  return {
+    origin: `${x - box.left}px ${y - box.top}px`,
+    transform: `translate(${open.x - x}px, ${open.y - y}px) scale(${open.width / book.width})`,
+  };
+}
+
 /** From the library down to the open book on its desk. `spot` is the book, and `go` opens its page and waits for it. */
 export function flyToBook(view: HTMLElement, spot: HTMLElement, go: () => Promise<unknown>) {
-  const book = spot.getBoundingClientRect();
-  const room = view.getBoundingClientRect();
-  const [x, y] = [book.left + book.width / 2 - room.left, book.top + book.height / 2 - room.top];
+  const { origin, transform } = ontoBook(view, spot, START);
+  // The library stays in sight until the 3D book is there. Then one becomes the other.
+  const still = stillOf(view);
   return throughInk(
     () => {
-      view.style.transformOrigin = `${x}px ${y}px`;
-      const middle = `translate(${room.width / 2 - x}px, ${room.height / 2 - y}px)`;
-      const large = Math.min((room.width * 0.7) / book.width, (room.height * 0.8) / book.height);
+      const timing = { duration: BOOK.in, easing: "cubic-bezier(.5,0,.4,1)", fill: "forwards" } as const;
       const words = view.closest(".room")!.querySelector(".room-sheet")!;
-      return [
-        words.animate({ opacity: 0 }, { duration: BOOK.in / 2.5, fill: "forwards" }),
-        view.animate({ transform: `${middle} scale(${large})` }, { duration: BOOK.in, easing: "cubic-bezier(.5,0,.8,.7)", fill: "forwards" }),
-      ];
+      view.style.transformOrigin = origin;
+      const moves = [words.animate({ opacity: 0 }, { duration: BOOK.in / 2.5, fill: "forwards" }), view.animate({ transform }, timing)];
+      if (still) {
+        still.picture.style.transformOrigin = origin;
+        moves.push(still.picture.animate({ transform }, timing));
+      }
+      return moves;
     },
     async () => {
       await go();
@@ -96,6 +127,7 @@ export function flyToBook(view: HTMLElement, spot: HTMLElement, go: () => Promis
     },
     () => [],
     BOOK,
+    still?.cover,
   );
 }
 
@@ -116,7 +148,7 @@ function inSight(id: string) {
   return view?.getClientRects().length && Math.abs(view.getBoundingClientRect().top) < innerHeight / 2 ? view : null;
 }
 
-/** The way back from the book: ink, `go` changes the page, then the library pulls back from the book on its desk. The reverse of flyToBook. */
+/** The way back from the book: `go` changes the page under the 3D book, then the library pulls back from the one on its desk. The reverse of flyToBook. */
 export function flyFromBook(room: string, go: () => void) {
   return throughInk(
     () => [],
@@ -129,19 +161,14 @@ export function flyFromBook(room: string, go: () => void) {
       const view = inSight(room);
       const spot = view?.querySelector(".room-spot");
       if (!view || !spot) return zoom(view, 1.14);
-      const book = spot.getBoundingClientRect();
-      const box = view.getBoundingClientRect();
-      const [x, y] = [book.left + book.width / 2 - box.left, book.top + book.height / 2 - box.top];
-      const large = Math.min((box.width * 0.7) / book.width, (box.height * 0.8) / book.height);
-      view.style.transformOrigin = `${x}px ${y}px`;
-      const back = view.animate(
-        { transform: [`translate(${box.width / 2 - x}px, ${box.height / 2 - y}px) scale(${large})`, "none"] },
-        { duration: LEAVE.out + 340, easing: "cubic-bezier(.2,.6,.3,1)" },
-      );
+      const { origin, transform } = ontoBook(view, spot, 1);
+      view.style.transformOrigin = origin;
+      const back = view.animate({ transform: [transform, "none"] }, { duration: LEAVE.out + 340, easing: "cubic-bezier(.3,.2,.2,1)" });
       void back.finished.finally(() => (view.style.transformOrigin = "")).catch(() => {});
       return [back];
     },
     LEAVE,
+    stillOf(document.body)?.cover,
   );
 }
 
