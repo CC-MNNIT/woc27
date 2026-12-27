@@ -67,4 +67,6 @@ The words below still name the dates, so change them too when a date moves:
 | `content/registration.ts` | The hour in `closesToday` |
 | `app/opengraph-image.jpg` and `app/opengraph-image.alt.txt` | The link preview picture and its description. The picture is made from `art/preview/index.html` |
 
+The abstract is due on 15 January at 11:59 PM. The details of DevJam and of Turing's Playground in `events.ts` name that date, so change it there too.
+
 The CodeStart contest is on 17 January. That is a different date: it is in `events.ts`, `timeline.ts` and `faq.ts`.

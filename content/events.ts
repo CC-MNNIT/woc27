@@ -46,6 +46,7 @@ export const events: EventInfo[] = [
       ],
       schedule: [
         { when: "14 January, 11\u00a0AM", what: "Inauguration on campus, and development starts" },
+        { when: "15 January, 11:59\u00a0PM", what: "Last moment for the abstract. The team leader sends it under My Team" }, // the same as abstractCloses in lib/teams/dates.ts
         { when: "17 and 18 January", what: "Mid evaluation, online" },
         { when: "20 January, 11\u00a0AM", what: "Development ends, and projects are submitted" },
         { when: "20 and 21 January", what: "Level 1 final evaluation" },
@@ -98,6 +99,13 @@ export const events: EventInfo[] = [
     details: {
       story: "The library's laws", // draft
       about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
+      schedule: [
+        { when: "14 January, 9\u00a0AM", what: "Development starts" },
+        { when: "15 January, 11:59\u00a0PM", what: "Last moment for the abstract. The team leader sends it under My Team" }, // the same as abstractCloses in lib/teams/dates.ts
+        { when: "18 January", what: "Mid evaluation" },
+        { when: "24 January", what: "Development ends" },
+        { when: "25 and 26 January", what: "Final presentations" },
+      ],
       rules: [], // one sentence per rule, as for DevJam above. Until then the page says that they are coming
     },
   },
