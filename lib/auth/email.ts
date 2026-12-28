@@ -1,7 +1,6 @@
 // Validates @mnnit.ac.in emails and extracts registration number + academic year.
 // BTech: <name>.<regNo>@mnnit.ac.in, where <regNo> is digits and starts with 2025 (2nd year) or 2026 (1st year).
-// MCA: first year only. How the college writes their emails isn't confirmed yet, so anything that ends with 2026 and CA or MCA
-// next to each other, and a number, is accepted: asha.2026ca002, asha.2026mca02, mca2026002.
+// MCA (1st year only): <name>.2026ca<digits>@mnnit.ac.in (e.g. 2026ca012, 2026ca105).
 
 export type EligibleYear = 1 | 2;
 
@@ -18,7 +17,7 @@ const DOMAIN = "@mnnit.ac.in";
 const MAX_EMAIL_LENGTH = 254;
 const LOCAL_PART = /^[a-z0-9][a-z0-9._-]*$/;
 const BTECH_REG_NO = /^(2025|2026)\d{4,}$/;
-const MCA_REG_NO = /((?<!\d)2026[._-]?m?ca[._-]?\d+|(?<![a-z\d])m?ca[._-]?2026[._-]?\d+)$/;
+const MCA_REG_NO = /^2026ca\d{3,}$/;
 
 /**
  * Checks whether an email ends with exactly `@mnnit.ac.in`.
@@ -45,13 +44,14 @@ export function parseCollegeEmail(
   if (!email) return { ok: false, reason: "invalid_domain" };
 
   const local = email.slice(0, -DOMAIN.length);
-  const mca = MCA_REG_NO.exec(local);
-  if (mca) return { ok: true, value: { email, regNo: mca[1].replace(/[._-]/g, "").toUpperCase(), batch: 2026, year: 1 } };
-
   const dot = local.lastIndexOf(".");
   if (dot <= 0 || dot === local.length - 1) return { ok: false, reason: "invalid_batch" };
 
   const regNo = local.slice(dot + 1);
+  if (MCA_REG_NO.test(regNo)) {
+    return { ok: true, value: { email, regNo, batch: 2026, year: 1 } };
+  }
+
   const match = BTECH_REG_NO.exec(regNo);
   if (!match) return { ok: false, reason: "invalid_batch" };
 

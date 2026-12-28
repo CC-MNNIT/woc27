@@ -32,24 +32,39 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
   });
 });
 
-test("accepts first-year MCA students, however the college writes their number", () => {
+test("accepts confirmed first-year MCA registration numbers", () => {
   const forms = {
-    "asha.2026ca002": "2026CA002",
-    "Asha.2026CA002": "2026CA002",
-    "asha.2026ca02": "2026CA02",
-    "asha.2026mca002": "2026MCA002",
-    "asha_2026ca002": "2026CA002",
-    "asha2026ca002": "2026CA002",
-    "asha.2026-ca-002": "2026CA002",
-    "asha.mca2026002": "MCA2026002",
-    "2026ca002": "2026CA002",
+    "tanisha.2026ca105": "2026ca105",
+    "sanjana.2026ca091": "2026ca091",
+    "shaili.2026ca092": "2026ca092",
+    "anand.2026ca012": "2026ca012",
+    "dipsikha.2026ca034": "2026ca034",
+    "yogendra.2026ca115": "2026ca115",
+    "Asha.2026CA002": "2026ca002",
   };
   for (const [local, regNo] of Object.entries(forms))
-    assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: true, value: { email: `${local.toLowerCase()}@mnnit.ac.in`, regNo, batch: 2026, year: 1 } }, local);
+    assert.deepEqual(
+      parseCollegeEmail(`${local}@mnnit.ac.in`),
+      { ok: true, value: { email: `${local.toLowerCase()}@mnnit.ac.in`, regNo, batch: 2026, year: 1 } },
+      local,
+    );
 });
 
-test("MCA is for the first year only", () => {
-  for (const local of ["ravi.2025ca014", "ravi.2025mca014", "ravi.mca2025014", "senior.2020ca002", "future.2027ca002"])
+test("MCA is for the first year only and must match the confirmed format", () => {
+  for (const local of [
+    "adarsh.2025ca006",
+    "tarun.2025ca104",
+    "ravi.2025mca014",
+    "ravi.mca2025014",
+    "senior.2020ca002",
+    "future.2027ca002",
+    "asha.2026mca002",
+    "asha.mca2026002",
+    "asha.2026-ca-002",
+    "asha2026ca002",
+    "asha.2026ca12",
+    "2026ca002",
+  ])
     assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: false, reason: "invalid_batch" }, local);
 });
 
