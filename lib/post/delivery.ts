@@ -2,7 +2,7 @@
 // All times are ms after the click. lib/post/courier.ts flies it, and lib/post/letters.ts opens the letter.
 
 /** The first letter of a visit. The owl takes it out of the wall, drops it on the desk, and it can be read; the owl is gone later. */
-export const BRING = { grab: 190, drop: 500, read: 760, gone: 1750 };
+export const BRING = { grab: 180, drop: 455, read: 690, gone: 1700 };
 /** Every other letter lies open at once: the words can be read after `LETTER`, on a paper that is open after `OPENED`. */
 export const LETTER = 200;
 export const OPENED = 170;
