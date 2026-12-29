@@ -1,12 +1,41 @@
 import Dated from "@/components/Dated";
 import Owl from "@/components/Owl";
-import { faqs, faqSection } from "@/content/faq";
-import { subjects } from "@/content/owlery";
-import type { FaqItem } from "@/content/types";
+import OwlPost from "@/components/OwlPost";
+import { contacts, faqs, faqSection } from "@/content/faq";
 
-// So far only the place itself, with the first questions and one open letter to judge it by.
-const shown = faqs.slice(0, 6);
-const open = 2;
+const { title, intro, subjects, subjectsLabel, last } = faqSection;
+
+const sorted = subjects.map((subject) => ({
+  ...subject,
+  letters: faqs
+    .filter((faq) => faq.subject === subject.id)
+    .map(({ question, answer }) => ({
+      question,
+      answer: (
+        <p>
+          <Dated text={answer} />
+        </p>
+      ),
+    })),
+}));
+
+const contact = {
+  question: last.question,
+  answer: contacts.length ? (
+    <>
+      <p>{last.answer}</p>
+      <ul className="post-links">
+        {contacts.map(({ label, href }) => (
+          <li key={href}>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p>{last.soon}</p>
+  ),
+};
 
 /** A layer of the painting, for wide and for small screens. */
 function Layer({ name }: { name: string }) {
@@ -19,17 +48,7 @@ function Layer({ name }: { name: string }) {
   );
 }
 
-function Letter({ faq: { question, answer } }: { faq: FaqItem }) {
-  return (
-    <div className="owlery-letter">
-      <h3>{question}</h3>
-      <p>
-        <Dated text={answer} />
-      </p>
-    </div>
-  );
-}
-
+/** The owlery: the place is painted in art/owlery/ and laid out in styles/faq.css. */
 export default function Faq() {
   return (
     <section id="faq" className="owlery" aria-labelledby="faq-title">
@@ -42,23 +61,9 @@ export default function Faq() {
         </div>
       </div>
       <div className="owlery-words">
-        <h2 id="faq-title">{faqSection.title}</h2>
-        <p className="owlery-intro">{faqSection.intro}</p>
-        <ul className="owlery-subjects">
-          {subjects.map((subject, i) => (
-            <li key={subject} data-on={i === 0 || undefined}>
-              {subject}
-            </li>
-          ))}
-        </ul>
-        <ul className="owlery-rack">
-          {shown.map(({ question }, i) => (
-            <li key={question} data-open={i === open || undefined}>
-              <span>{question}</span>
-              {i === open && <Letter faq={shown[open]} />}
-            </li>
-          ))}
-        </ul>
+        <h2 id="faq-title">{title}</h2>
+        <p className="owlery-intro">{intro}</p>
+        <OwlPost subjects={sorted} last={contact} label={subjectsLabel} />
       </div>
     </section>
   );

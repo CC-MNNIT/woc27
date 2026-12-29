@@ -11,45 +11,25 @@ const PARTS = {
   pupils: [120, 126, 88, 32],
   shut: [112, 120, 104, 44],
   lids: [106, 114, 116, 36],
-  bundle: [86, 402, 156, 88],
 };
 
-// An open wing has a sheet of its own, 360 x 270, with its shoulder on the owl's.
-const OPEN = [360, 270];
-const WINGS = {
-  "arm-left": [150, 24, 200, 206],
-  "hand-left": [0, 24, 210, 236],
-  "arm-right": [10, 24, 200, 206],
-  "hand-right": [150, 24, 210, 236],
-};
-
-const place = ([x, y, w, h]: number[], [W, H]: number[]): CSSProperties => ({
-  left: `${(x / W) * 100}%`,
-  top: `${(y / H) * 100}%`,
-  width: `${(w / W) * 100}%`,
-  height: `${(h / H) * 100}%`,
+const place = ([x, y, w, h]: number[]): CSSProperties => ({
+  left: `${(x / SHEET[0]) * 100}%`,
+  top: `${(y / SHEET[1]) * 100}%`,
+  width: `${(w / SHEET[0]) * 100}%`,
+  height: `${(h / SHEET[1]) * 100}%`,
 });
 
-function Part({ name }: { name: keyof typeof PARTS | keyof typeof WINGS }) {
-  const style = name in WINGS ? place(WINGS[name as keyof typeof WINGS], OPEN) : place(PARTS[name as keyof typeof PARTS], SHEET);
+function Part({ name }: { name: keyof typeof PARTS }) {
   // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed
-  return <img className={`owl-${name}`} style={style} src={`/art/post/owl-${name}.webp`} alt="" loading="lazy" decoding="async" />;
+  return <img className={`owl-${name}`} style={place(PARTS[name])} src={`/art/post/owl-${name}.webp`} alt="" loading="lazy" decoding="async" />;
 }
 
 export default function Owl() {
   return (
     <div className="post-owl" aria-hidden="true">
-      {(["left", "right"] as const).map((side) => (
-        <span key={side} className={`owl-open owl-open-${side}`}>
-          <span className="owl-hand">
-            <Part name={`hand-${side}`} />
-          </span>
-          <Part name={`arm-${side}`} />
-        </span>
-      ))}
       <Part name="body" />
       <Part name="wings" />
-      <Part name="bundle" />
       <span className="owl-turn">
         <Part name="head" />
         <span className="owl-look">
