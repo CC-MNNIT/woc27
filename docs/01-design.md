@@ -42,9 +42,9 @@ The sky moves from dusk to deep night to sunrise down the page. Text must stay r
 ## Rules that keep it from looking generic
 
 - **Every section is a place or an object, not a grid of cards.** If a section could be moved to any other event site without changes, redo it.
-- **Two big moments only:** the ink splash at the start, and a page leaving the PS book. Everything else is quiet.
+- **Two big moments only:** the ink splash at the start, and a page leaving the PS book. Everything else is quiet. The owl that brings the first FAQ letter is a small third one: once per visit, and nobody waits longer than 0.8 seconds for the words.
 - No fade-up on every element as you scroll.
-- No floating particles as decoration. Things that move have a reason: smoke from a chimney, a candle flame, mist on the lake.
+- No floating particles as decoration. Things that move have a reason: smoke from a chimney, a candle flame, mist on the lake, one feather after an owl has flown.
 - No glowing borders, corner brackets or glass panels.
 - All art matches the castle. If a new piece looks like it came from somewhere else, it doesn't go in.
 - Write plainly. One short story line, then the facts.
@@ -56,6 +56,8 @@ The sky moves from dusk to deep night to sunrise down the page. Text must stay r
 | Full opening, letter to finished castle | About 12 seconds, with Skip from the first second |
 | Flying into a room | About 1.2 seconds |
 | PS page lifting out | About 1.5 seconds |
+| An owl brings the first FAQ letter | Readable within 0.8 seconds; the owl is gone after 1.7 |
+| Every later FAQ letter | Readable after about 0.2 seconds |
 | Buttons and small changes | Under 0.2 seconds |
 
 - A click during any animation jumps to its end.
