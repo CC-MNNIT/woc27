@@ -38,7 +38,6 @@
 
 .owlery-subjects { display: flex; justify-content: space-between; gap: 0.25rem; max-width: 40rem; margin-top: 0.5rem; }
 .owlery-subjects > button { min-width: 2.75rem; min-height: 2.75rem; white-space: nowrap; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
-.owlery-subjects > button:hover { text-decoration-line: underline; }
 .owlery-subjects > [aria-selected="true"] { color: var(--color-candle); text-decoration-line: underline; }
 .subject-long { display: none; }
 .rack-subject { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the subject above says it; screen readers can jump to it */
@@ -69,8 +68,11 @@
 
 .shelf { position: relative; z-index: 1; font: clamp(1.1875rem, calc(38 * var(--u)), 2rem) / 1.15 var(--font-story); }
 .shelf > button { display: flex; align-items: center; width: 100%; height: calc(var(--row) * var(--u)); padding: 0 calc(30 * var(--u)) calc(8 * var(--u)) calc(184 * var(--u)); color: inherit; font: inherit; text-align: left; text-wrap: balance; }
-.shelf > button:hover,
 .shelf > [aria-expanded="true"] { color: var(--color-candle); }
+@media (hover: hover) { /* after a tap, a phone would keep the colour on a question that was shut again */
+  .owlery-subjects > button:hover { text-decoration-line: underline; }
+  .shelf > button:hover { color: var(--color-candle); }
+}
 .shelf > button:focus-visible { outline: 3px solid var(--color-candle); outline-offset: calc(-12 * var(--u)); }
 .shelf-hole { position: absolute; top: 0; left: 0; width: calc(var(--hole) * var(--u)); height: 100%; background: var(--opened) 0 calc(var(--at) * -1 * var(--u)) / 100% auto no-repeat; opacity: 0; transition: opacity 0.15s; }
 .shelf-hole[data-read] { opacity: 1; }
