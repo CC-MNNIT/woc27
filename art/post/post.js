@@ -1,16 +1,7 @@
-// Owl post: old envelopes, the strap and wax that close them, the letter inside, and the owl that brought them.
-// Everything is blank. The page writes the questions and answers.
+// The owl of the owl post, with the letter in its beak. The place where it lives is in art/owlery/.
 
-import { bounds, hatch, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
+import { bounds, group, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
 import { paintLayer } from "../castle/watercolour.js";
-
-const papers = {
-  "envelope-1": { base: "#d6c49f", seed: 3, stain: "#94714c", mark: "wave" },
-  "envelope-2": { base: "#b9bab5", seed: 14, stain: "#656b78", mark: "round" },
-  "envelope-3": { base: "#cfb096", seed: 27, stain: "#855a48", mark: "none" },
-  "envelope-4": { base: "#c2b999", seed: 31, stain: "#736c50", mark: "wave" },
-};
-const waxes = { "seal-1": ["#7a2f30", 5], "seal-2": ["#2f4568", 8], "seal-3": ["#3f5647", 12], "seal-4": ["#553f69", 19] };
 
 /** One sheet of old paper: stained unevenly, darker where hands have held it. */
 function paper(L, pts, base, stain, o = {}) {
@@ -37,16 +28,6 @@ function paper(L, pts, base, stain, o = {}) {
   C.restore();
 }
 
-/** A sheet edge that was cut by hand. */
-function rough(L, corners, step = 46, by = 1.6) {
-  const { R } = L;
-  return corners.flatMap(([x, y], k) => {
-    const [bx, by_] = corners[(k + 1) % corners.length];
-    const n = Math.max(1, Math.round(Math.hypot(bx - x, by_ - y) / step));
-    return Array.from({ length: n }, (_, i) => [x + ((bx - x) * i) / n + (i ? R.r(-by, by) : 0), y + ((by_ - y) * i) / n + (i ? R.r(-by, by) : 0)]);
-  });
-}
-
 function shadow(L, pts, dx, dy, a) {
   const { C } = L;
   for (let k = 5; k > 0; k--) {
@@ -54,128 +35,6 @@ function shadow(L, pts, dx, dy, a) {
     trace(C, pts.map(([x, y]) => [x + dx * (k / 5), y + dy * (k / 5)]));
     C.fill();
   }
-}
-
-function envelope(scale, { base, seed, stain, mark }) {
-  const size = [620, 216];
-  const L = layer(scale, seed, size);
-  const { C, I, R } = L;
-  const e = rough(L, [[9, 8 + R.r(-3, 3)], [609, 7 + R.r(-3, 3)], [607 + R.r(-3, 3), 199], [11 + R.r(-3, 3), 200]]);
-  shadow(L, e, 4, 13, 0.75);
-  paper(L, e, base, stain);
-  // the folds of the back press through the front
-  const faint = { passes: 1, a: 0.24, gap: 0.2 };
-  pen(L, [[12, 12], [250, 132], [330, 134]], 1, faint);
-  pen(L, [[606, 12], [400, 128], [330, 134]], 1, faint);
-  pen(L, [[14, 188], [606, 187]], 1, { ...faint, a: 0.34 });
-  // a soft crease and a turned corner
-  const d = R.r(20, 32);
-  const [cx, cy] = [11, 200];
-  const fold = [[cx - 2, cy - d], [cx + d * 1.2, cy + 2], [cx + d * 0.9, cy - d * 0.8]];
-  C.fillStyle = mix(base, stain, 0.45);
-  trace(C, fold);
-  C.fill();
-  pen(L, [fold[1], fold[2], fold[0]], 1.2, { passes: 1 });
-  // where it was franked, in tired ink
-  const stamp = (draw) => {
-    I.save();
-    I.globalAlpha = 0.36;
-    draw();
-    I.restore();
-  };
-  if (mark === "wave") {
-    stamp(() => {
-      for (let k = 0; k < 5; k++) pen(L, Array.from({ length: 13 }, (_, i) => [356 + i * 10, 62 + k * 9 + Math.sin(i * 1.05 + k * 0.2) * 3.4]), 1.7, { passes: 1, gap: 0.12, wob: 0.4 });
-    });
-  }
-  if (mark === "round") {
-    stamp(() => {
-      const ring = (r) => pen(L, Array.from({ length: 30 }, (_, k) => [424 + Math.cos((k / 29) * TAU) * r, 88 + Math.sin((k / 29) * TAU) * r * 0.96]), 1.9, { passes: 1, gap: 0.1, wob: 0.5 });
-      ring(38);
-      ring(27);
-      pen(L, [[402, 82], [446, 80]], 1.8, { passes: 1, gap: 0.1 });
-      pen(L, [[402, 95], [446, 93]], 1.8, { passes: 1, gap: 0.1 });
-    });
-  }
-  for (let k = 0; k < 9; k++) {
-    I.fillStyle = `rgba(255,255,255,${R.r(0.2, 0.7)})`;
-    I.beginPath();
-    I.arc(R.r(30, 560), R.r(20, 190), R.r(0.6, 1.9), 0, TAU);
-    I.fill();
-  }
-  pen(L, [...e, e[0]], 1.7, { wob: 0.8 });
-  pen(L, [[24, 201], [600, 200]], 1.8, { passes: 1, a: 0.8 });
-  return paintLayer(L, scale, { edge: 0.7, loose: 0.35 });
-}
-
-/** The paper strap that comes up over the lower edge. */
-function strap(scale) {
-  const L = layer(scale, 6, [100, 130]);
-  const p = rough(L, [[15, 24], [30, 9], [70, 8], [85, 23], [87, 122], [13, 123]], 30, 1.2);
-  shadow(L, p, 4, 4, 0.4);
-  paper(L, p, "#b3966a", "#6e4c33", { spots: 8 });
-  pen(L, [[26, 26], [25, 121]], 1, { passes: 1, a: 0.5 });
-  pen(L, [[75, 25], [76, 121]], 1, { passes: 1, a: 0.5 });
-  pen(L, [...p, p[0]], 1.7);
-  hatch(L, p, 0.72, 6, 0.32);
-  return paintLayer(L, scale, { edge: 0.9, loose: 0.35 });
-}
-
-/** Wax, poured by hand and pressed with a little tower. */
-function seal(scale, [wax, seed]) {
-  const L = layer(scale, seed, [110, 110]);
-  const { C, I, R } = L;
-  const ph = R() * 9;
-  const blob = (r, wild) => Array.from({ length: 40 }, (_, k) => {
-    const t = (k / 40) * TAU;
-    const q = r + (Math.sin(t * 3 + ph) * 2.6 + Math.sin(t * 5 + ph * 2) * 1.9 + Math.sin(t * 2 + ph * 3) * 2) * wild;
-    return [54 + Math.cos(t) * q, 53 + Math.sin(t) * q];
-  });
-  const out = blob(41, 1.2);
-  shadow(L, out, 4, 7, 0.7);
-  wash(L, out, wax, { blots: 3, lit: 0.3, dark: 0.5, warm: 0.6 });
-  const dish = blob(28, 0.25);
-  C.fillStyle = rgba("#0c0a14", 0.28);
-  trace(C, dish);
-  C.fill();
-  C.lineWidth = 3;
-  C.strokeStyle = rgba(mix(wax, "#f0c9ae", 0.6), 0.7);
-  C.beginPath();
-  C.arc(54, 53, 35, 3.3, 4.9);
-  C.stroke();
-  C.lineWidth = 2;
-  C.strokeStyle = rgba(mix(wax, "#f0c9ae", 0.5), 0.6);
-  C.beginPath();
-  C.arc(54, 53, 28, 0.2, 1.7);
-  C.stroke();
-  const tower = [[43, 70], [45, 50], [41, 48], [41, 41], [46, 42], [46, 45], [51, 45], [51, 41], [57, 41], [57, 45], [62, 45], [62, 42], [67, 41], [67, 48], [63, 50], [65, 70]];
-  C.fillStyle = rgba(mix(wax, "#f0c9ae", 0.42), 0.85);
-  trace(C, tower.map(([x, y]) => [x, y - 2]));
-  C.fill();
-  pen(L, [...tower.map(([x, y]) => [x, y - 2]), [43, 68]], 1.2, { passes: 1, wob: 0.3, gap: 0.02 });
-  I.fillStyle = "#fff";
-  I.beginPath();
-  I.ellipse(54, 61, 3, 6, 0, 0, TAU);
-  I.fill();
-  pen(L, [...dish, dish[0]], 1.2, { passes: 1, wob: 0.4 });
-  pen(L, [...out, out[0]], 1.9, { wob: 0.5 });
-  hatch(L, out, 0.78, 5, 0.42);
-  return paintLayer(L, scale, { edge: 1.2, loose: 0.3 });
-}
-
-/** The answer's sheet. Only its foot is ever fully seen: the top stays under the envelope. */
-function letter(scale) {
-  const L = layer(scale, 41, [580, 560]);
-  const p = rough(L, [[10, 4], [570, 3], [573, 541], [8, 544]], 40, 2.2);
-  shadow(L, p, 4, 10, 0.7);
-  paper(L, p, "#e9dcc0", "#b58f60", { spots: 22, rim: 0.3 });
-  for (const y of [186, 366]) {
-    pen(L, [[12, y], [568, y - 3]], 1, { passes: 1, a: 0.26, gap: 0.2 });
-    L.C.fillStyle = "rgba(120,92,60,.1)";
-    L.C.fillRect(10, y, 560, 16);
-  }
-  pen(L, [...p, p[0]], 1.6);
-  return paintLayer(L, scale, { edge: 0.6, loose: 0.35 });
 }
 
 /** What the owl carries. */
@@ -194,8 +53,8 @@ function parcel(L) {
 }
 
 // ---- the owl ----------------------------------------------------------------------------------
-// It is painted in parts, so the page can turn its head, move its eyes and flap its wings.
-// All parts but the open wings share one sheet of 330 x 490 units, where its feet stand at (170, 404).
+// It is painted in parts, so the page can turn its head and move its eyes.
+// All parts share one sheet of 330 x 490 units, where its feet stand at (170, 404).
 
 const BROWN = "#5e4a40";
 const BUFF = "#a88d70";
@@ -216,7 +75,7 @@ function plume(L, x, y, w, h, tilt, a = 0.7) {
   pen(L, [at(-0.5, 0), at(-0.42, 0.55), at(0, 1), at(0.42, 0.55), at(0.5, 0)], 1.1, { passes: 1, a, wob: 0.4, gap: 0.05 });
 }
 
-/** `bare` is the owl in the air: no folded wing hides its right side. */
+/** `bare` has its right side painted too, which a folded wing hides. */
 function trunk(L, bare = false) {
   const { C, R } = L;
   const tail = [[196, 340], [250, 420], [262, 470], [236, 478], [206, 462], [168, 380]];
@@ -448,6 +307,19 @@ function openWing(L, hand, flip) {
   pen(L, arm, 2.1);
 }
 
+/** The whole owl in the air with a letter, its wings open. The owlery's roof has some, far away. */
+export function flying(L) {
+  const shoulder = (dx, draw) => group(L, { px: 0, py: 0, s: 1, dx, dy: 122 }, draw);
+  for (const [dx, flip] of [[-248, false], [192, true]]) shoulder(dx, () => (openWing(L, true, flip), openWing(L, false, flip)));
+  trunk(L, true);
+  skull(L);
+  for (const eye of EYES) for (const part of [disc, iris, pupil, rim, lid]) part(L, eye);
+  brow(L);
+  beak(L);
+  feet(L);
+  bundle(L);
+}
+
 const SHEET = [330, 490];
 const face = (L) => {
   for (const eye of EYES) for (const part of [disc, iris, rim]) part(L, eye);
@@ -466,24 +338,13 @@ const parts = {
   "owl-pupils": { view: [120, 126, 88, 32], draw: both(pupil) },
   "owl-lids": { view: [106, 114, 116, 36], draw: both(lid) },
   "owl-shut": { view: [112, 120, 104, 44], draw: both(shutEye) },
-  "owl-bundle": { view: [86, 402, 156, 88], draw: bundle },
-  "owl-arm-left": { size: OPEN, view: [150, 24, 200, 206], draw: (L) => openWing(L, false, false) },
-  "owl-hand-left": { size: OPEN, view: [0, 24, 210, 236], draw: (L) => openWing(L, true, false) },
-  "owl-arm-right": { size: OPEN, view: [10, 24, 200, 206], draw: (L) => openWing(L, false, true) },
-  "owl-hand-right": { size: OPEN, view: [150, 24, 210, 236], draw: (L) => openWing(L, true, true) },
 };
 
-function owlPart(scale, { size = SHEET, view, draw }) {
-  const L = layer(scale, 23, size);
-  draw(L);
-  return paintLayer(L, scale, { edge: 1.1, loose: 0.4 }, { view });
-}
-
-export const names = [...Object.keys(papers), "strap", ...Object.keys(waxes), "letter", ...Object.keys(parts)];
+export const names = Object.keys(parts);
 
 export function postPicture(scale, name) {
-  if (name in papers) return envelope(scale, papers[name]);
-  if (name in waxes) return seal(scale, waxes[name]);
-  if (name in parts) return owlPart(scale, parts[name]);
-  return { strap, letter }[name](scale);
+  const { view, draw } = parts[name];
+  const L = layer(scale, 23, SHEET);
+  draw(L);
+  return paintLayer(L, scale, { edge: 1.1, loose: 0.4 }, { view });
 }

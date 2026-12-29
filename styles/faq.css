@@ -1,187 +1,183 @@
-/* Owl post: two piles of old envelopes. The papers, wax and owl are painted in art/post. How they arrive and
-   how the owl looks about: lib/post. */
+/* Owl post: the FAQ. The place is painted in art/owlery/, in layers, and the owl in art/post/. How the letters move and how the
+   owl looks about: lib/post. --u is one unit of the paintings. */
 
-.place > .post-intro { margin-top: -1.75rem; }
-
-/* A falling letter may swing past the edge of a small screen: that must not make the page wider. */
-@media (max-width: 82rem) {
-  #faq { overflow-x: clip; }
-}
-
-.post {
-  --tuck: 3.6rem; /* how far each envelope reaches under the one above it */
+.owlery {
+  --u: calc(100vw / 780);
+  --roof: 418; /* how far the roof stands above the room */
   position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  margin-top: clamp(5rem, 9vw, 7rem);
+  z-index: 2; /* over the end of the street above it, and the sky below */
+  margin: calc(-7rem - 20 * var(--u)) 0 calc(-150 * var(--u));
+  padding-bottom: calc(410 * var(--u));
+  overflow-x: clip;
+  scroll-margin-top: calc((var(--roof) + 350) * -1 * var(--u)); /* links arrive at the owl in its window, with the questions below */
 }
 
-.post-pile { position: relative; }
-.post-pile > li { position: relative; }
-.post-pile > li + li { margin-top: calc(var(--tuck) * -1); }
-
-/* The owl stands on the top envelope. It is put together from parts: components/Owl.tsx */
-.post-owl {
-  position: absolute;
-  z-index: 40; /* over every letter, also one in the air */
-  right: 9%;
-  bottom: calc(100% - 2.1rem);
-  width: clamp(6.5rem, 12vw, 10.5rem);
-  aspect-ratio: 330 / 490;
-  transform-origin: 51.5% 83%; /* its feet */
-  pointer-events: none;
-}
-
-.post-owl img { position: absolute; max-width: none; }
-.owl-turn, .owl-look, .owl-hand { position: absolute; inset: 0; }
-.owl-turn { transform-origin: 50% 42%; } /* its neck */
-.owl-look { transform-origin: 50% 30%; }
-
-/* An open wing is hung by its shoulder, and its hand by the wrist. */
-.owl-open { position: absolute; top: 24.9%; width: 109.1%; aspect-ratio: 360 / 270; opacity: 0; }
-.owl-open-left { right: 66.06%; transform-origin: 91.7% 31.1%; }
-.owl-open-left .owl-hand { transform-origin: 48.9% 21.5%; }
-.owl-open-right { left: 58.18%; transform-origin: 8.3% 31.1%; }
-.owl-open-right .owl-hand { transform-origin: 51.1% 21.5%; }
-.owl-shut, .owl-bundle { opacity: 0; }
-
-/* Before it comes, and in the air. The place of a letter never moves, so it can always be clicked. */
-.post:not([data-post]) .owl-open { display: none; }
-
-@media screen {
-  .post[data-post="waiting"] .post-owl { visibility: hidden; }
-  .post-pile > li[data-air] .post-item { will-change: transform, opacity; }
-  .post-pile > li[data-air]:not([data-air="tuck"]) { z-index: auto !important; }
-  .post-pile > li[data-air]:not([data-air="tuck"]) .post-item { z-index: var(--air, 0); pointer-events: none; }
-  .post-pile > li[data-air="wait"] .post-item { opacity: 0; }
-}
-
-.post-item { position: relative; isolation: isolate; }
-.post-item h3 { position: relative; z-index: 1; font-size: clamp(1.25rem, 1.75vw, 1.5rem); line-height: 1.2; }
-
-.post-item[data-tilt="0"] { --tilt: -0.8deg; --nudge: 0.3rem; }
-.post-item[data-tilt="1"] { --tilt: 1.3deg; --nudge: -0.5rem; }
-.post-item[data-tilt="2"] { --tilt: -1.7deg; --nudge: 0.6rem; }
-.post-item[data-tilt="3"] { --tilt: 0.6deg; --nudge: -0.2rem; }
-.post-item[data-tilt="4"] { --tilt: 1.8deg; --nudge: 0.4rem; }
-
-.envelope {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 10.25rem;
-  padding: calc(var(--tuck) + 0.35rem) 7.75rem 1.5rem 2.25rem;
-  color: var(--color-ink);
-  text-align: left;
-  transform: translateX(var(--nudge)) rotate(var(--tilt));
-  transition: transform 0.18s;
-}
-
-.envelope:hover { transform: translate(var(--nudge), 0.25rem) rotate(var(--tilt)); }
-
-/* Keeps the question readable while the paper loads. */
-.envelope::before {
+/* The wall goes on behind the questions, down to the sill. */
+.owlery::before {
   content: "";
   position: absolute;
-  inset: 5% 2.5% 9%;
-  background: #b9a583;
+  inset: calc((var(--roof) + 820) * var(--u)) calc(-20 * var(--u)) calc(210 * var(--u));
+  background: url("/art/owlery-tall-stones.webp") 0 0 / 100% auto;
 }
 
-.envelope-address { position: relative; text-wrap: balance; }
+.owlery-room { position: absolute; inset: calc(var(--roof) * var(--u)) 0 0; pointer-events: none; }
+.owlery-room img { max-width: none; }
+.owlery-room > picture > img { position: absolute; top: calc(-30 * var(--u)); left: calc(-20 * var(--u)); width: calc(820 * var(--u)); height: calc(1050 * var(--u)); }
+.owlery-room > .owlery-sky > img { top: calc(200 * var(--u)); left: calc(240 * var(--u)); width: calc(420 * var(--u)); height: calc(440 * var(--u)); }
+.owlery-room > .owlery-roof > img { top: calc(-440 * var(--u)); height: calc(500 * var(--u)); }
+.owlery-room > .owlery-front > img { top: auto; bottom: 0; height: calc(510 * var(--u)); }
+.owlery-room > .owlery-near { display: none; } /* a part of the wall */
+.owlery-owl { position: absolute; top: calc(372 * var(--u)); left: calc(262 * var(--u)); width: calc(200 * var(--u)); }
 
-.envelope:focus-visible { outline: none; }
-.envelope:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: calc(var(--tuck) + 0.1rem) 1rem 1.35rem;
-  outline: 3px solid var(--color-ink);
+.owlery-words { position: relative; padding: calc((var(--roof) + 700) * var(--u)) calc(30 * var(--u)) 0; }
+.owlery-words > h2 { font-size: calc(72 * var(--u)); }
+.owlery-intro { margin-top: 0.35rem; }
+.owlery-intro, .owlery-subjects { font-size: clamp(1rem, calc(32 * var(--u)), 1.625rem); }
+
+/* ---- the subjects ---- */
+
+.owlery-subjects { display: flex; justify-content: space-between; gap: 0.25rem; max-width: 40rem; margin-top: 0.5rem; }
+.owlery-subjects > button { min-width: 2.75rem; min-height: 2.75rem; white-space: nowrap; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.owlery-subjects > button:hover { text-decoration-line: underline; }
+.owlery-subjects > [aria-selected="true"] { color: var(--color-candle); text-decoration-line: underline; }
+.subject-long { display: none; }
+.rack-subject { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the subject above says it; screen readers can jump to it */
+
+/* Too narrow for all in a row: three and two, so that none stands alone. */
+@media (max-width: 22.4rem) {
+  .owlery-subjects { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1.5rem; }
+  .owlery-subjects > button { text-align: left; }
 }
 
-/* The flap comes up over the lower edge, and the wax holds it. */
-.envelope-flap {
-  position: absolute;
-  right: 1.75rem;
-  bottom: 6%;
-  width: 5.1rem;
-  height: 7.1rem;
-  transform-origin: 50% 100%;
-  transition: transform 0.16s 0.2s ease-in;
+/* ---- the letter rack ----
+   One picture: the top, five shelves, the shelf of the letter to the organisers, and the foot. Every question shows one shelf of it,
+   so the rack is as long as the subject needs. A second picture has the pigeonholes with their letters read. */
+
+.owlery-rack { --cap: 48; --row: 148; --foot: 40; --hole: 152; --shelves: url("/art/owlery-tall-rack.webp"); --opened: url("/art/owlery-tall-rack-read.webp"); margin-top: 0.75rem; }
+.owlery-rack::before,
+.rack-foot,
+.shelf > button { background: var(--shelves) 0 calc(var(--at, 0) * -1 * var(--u)) / 100% auto no-repeat; }
+.owlery-rack::before { content: ""; display: block; height: calc(var(--cap) * var(--u)); }
+.rack-foot { --at: calc(var(--cap) + 6 * var(--row)); height: calc(var(--foot) * var(--u)); }
+
+[data-shelf] { --at: calc(var(--cap) + var(--shelf, 0) * var(--row)); isolation: isolate; }
+[data-shelf]:nth-child(5n + 2) { --shelf: 1; }
+[data-shelf]:nth-child(5n + 3) { --shelf: 2; }
+[data-shelf]:nth-child(5n + 4) { --shelf: 3; }
+[data-shelf]:nth-child(5n + 5) { --shelf: 4; }
+.rack-last[data-shelf] { --shelf: 5; }
+
+.shelf { position: relative; z-index: 1; font: clamp(1.1875rem, calc(38 * var(--u)), 2rem) / 1.15 var(--font-story); }
+.shelf > button { display: flex; align-items: center; width: 100%; height: calc(var(--row) * var(--u)); padding: 0 calc(30 * var(--u)) calc(8 * var(--u)) calc(184 * var(--u)); color: inherit; font: inherit; text-align: left; text-wrap: balance; }
+.shelf > button:hover,
+.shelf > [aria-expanded="true"] { color: var(--color-candle); }
+.shelf > button:focus-visible { outline: 3px solid var(--color-candle); outline-offset: calc(-12 * var(--u)); }
+.shelf-hole { position: absolute; top: 0; left: 0; width: calc(var(--hole) * var(--u)); height: 100%; background: var(--opened) 0 calc(var(--at) * -1 * var(--u)) / 100% auto no-repeat; opacity: 0; transition: opacity 0.15s; }
+.shelf-hole[data-read] { opacity: 1; }
+
+/* ---- a letter ---- */
+
+/* It comes out from under its shelf. It is hung from its foot, so a short answer shows only the end of the sheet. */
+.post-box { overflow-y: clip; overflow-x: visible; }
+.post-letter { position: relative; isolation: isolate; padding: calc(30 * var(--u)) calc(60 * var(--u)) calc(66 * var(--u)); background: url("/art/owlery-tall-back.webp") 0 0 / 100% auto; color: var(--color-ink); font-size: clamp(1rem, calc(33 * var(--u)), 1.625rem); line-height: 1.45; }
+.post-paper { position: absolute; z-index: -1; inset: calc(-34 * var(--u)) calc(14 * var(--u)) 0; background: url("/art/owlery-tall-letter.webp") bottom / 100% auto no-repeat; }
+.post-title { display: none; } /* it is the shelf right above it */
+.post-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.post-links a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
+.post-letter a:focus-visible { outline-color: var(--color-ink); }
+
+/* Until the script has run, only what will be open then is there. Without a script every letter lies open. */
+@media (scripting: enabled) {
+  .owlery-rack:not([data-ready]) :is(.post-box, [data-panel] ~ [data-panel]) { display: none; }
 }
 
-.envelope-strap { position: absolute; right: 0.35rem; bottom: 0; width: 4.4rem; height: auto; }
-.envelope-wax { position: absolute; width: 5.1rem; height: 5.1rem; transition: transform 0.11s cubic-bezier(0.2, 1.6, 0.5, 1); }
-.envelope > .envelope-wax { z-index: 1; right: 1.75rem; bottom: calc(6% + 2rem); }
-.envelope-flap .envelope-wax { top: 0; left: 0; }
+/* Where words need the whole width, the gramophone steps aside while they are in its corner: lib/post/aside.ts */
+[data-reading] .gramophone:not(:focus-visible) { transform: translateX(9rem); }
 
-/* One seal, drawn as two halves that part along a crack. */
-.envelope > .envelope-wax { clip-path: polygon(0 0, 58% 0, 47% 22%, 56% 41%, 44% 60%, 52% 79%, 43% 100%, 0 100%); }
-.envelope-flap .envelope-wax { clip-path: polygon(57.5% 0, 100% 0, 100% 100%, 42.5% 100%, 51.5% 79%, 43.5% 60%, 55.5% 41%, 46.5% 22%); }
+/* ---- a laptop: the letters lie on the writing desk ---- */
 
-/* Read: the halves never meet again. */
-[data-broken] .envelope > .envelope-wax { transform: translate(-0.3rem, 0.12rem) rotate(-8deg); }
-[data-broken] .envelope-flap .envelope-wax { transform: translate(0.32rem, -0.06rem) rotate(9deg); }
-[data-broken] .envelope-flap { transform: perspective(26rem) rotateX(0deg) rotate(1.5deg); }
+@media (min-width: 72rem) {
+  /* Title, questions and letter fit under the menu together: 940 units. In a low window more of the wall shows at the sides. */
+  .owlery {
+    --u: min(calc(100vw / 1920), max(calc((100svh - 4rem) / 940), calc(100vw / 2380)));
+    --roof: 478;
+    height: calc(1682 * var(--u));
+    margin: calc(-7rem - 24 * var(--u)) 0 calc(-190 * var(--u));
+    padding: 0;
+    scroll-margin-top: calc((var(--roof) + 152) * -1 * var(--u) - 1rem); /* links arrive with the beam right under the menu */
+  }
 
-/* The flap lifts towards you, until only its edge is left. The paper then covers where it goes. */
-[aria-expanded="true"] .envelope-flap { transform: perspective(26rem) rotateX(-92deg) rotate(1.5deg); transition: transform 0.16s 0.05s cubic-bezier(0.4, 0, 0.8, 0.7), visibility 0s 0.21s; visibility: hidden; }
+  .owlery::before { content: none; }
+  .owlery-room, .owlery-words { right: auto; left: calc(50% - 960 * var(--u)); width: calc(1920 * var(--u)); }
+  .owlery-room > picture > img,
+  .owlery-room > .owlery-front > img { top: calc(-30 * var(--u)); bottom: auto; left: calc(-240 * var(--u)); width: calc(2400 * var(--u)); height: calc(1294 * var(--u)); }
+  .owlery-room > .owlery-sky > img { top: calc(150 * var(--u)); left: calc(960 * var(--u)); width: calc(1000 * var(--u)); height: calc(640 * var(--u)); }
+  .owlery-room > .owlery-roof > img { top: calc(-520 * var(--u)); height: calc(580 * var(--u)); }
+  .owlery-room > .owlery-near { display: inline; }
+  .owlery-room > .owlery-front > img { z-index: 2; } /* the sill is nearer than the rack */
+  .owlery-owl { z-index: 4; top: calc(252 * var(--u)); left: calc(1030 * var(--u)); width: calc(222 * var(--u)); }
 
-/* ---- the letter ---- */
+  .owlery-words { position: absolute; top: calc(var(--roof) * var(--u)); padding: 0; }
+  .owlery-words > * { position: absolute; left: calc(118 * var(--u)); margin: 0; }
+  .owlery-words > h2 { top: calc(206 * var(--u)); font-size: calc(68 * var(--u)); }
+  .owlery-intro { top: calc(284 * var(--u)); width: calc(552 * var(--u)); font-size: clamp(1.0625rem, calc(23 * var(--u)), 1.4rem); line-height: 1.35; }
+  .owlery-subjects { justify-content: start; gap: calc(26 * var(--u)); max-width: none; top: calc(354 * var(--u) - 1.375rem); font-size: clamp(1.0625rem, calc(24 * var(--u)), 1.5rem); }
+  .subject-long { display: inline; }
+  .subject-short { display: none; }
 
-.answer {
-  position: relative;
-  margin: -1.6rem 4% 0 3%;
-  overflow-x: visible;
-  overflow-y: clip;
+  .owlery-rack { --cap: 40; --row: 80; --foot: 34; --hole: 142; --shelves: url("/art/owlery-rack.webp"); --opened: url("/art/owlery-rack-read.webp"); top: calc(392 * var(--u)); left: calc(100 * var(--u)); width: calc(690 * var(--u)); }
+  .shelf { font-size: clamp(1.0625rem, calc(26 * var(--u)), 1.625rem); line-height: 1.12; }
+  .shelf > button { padding: 0 calc(30 * var(--u)) calc(6 * var(--u)) calc(174 * var(--u)); }
+  [data-shelf] { isolation: auto; }
+
+  /* As high as its answer needs. The sheet hangs from its foot, and a piece with the upper edge lies over its top. */
+  .post-box { position: absolute; z-index: 3; top: calc(154 * var(--u)); left: calc(845 * var(--u)); width: calc(740 * var(--u)); overflow: visible; }
+  .post-letter { padding: calc(54 * var(--u)) calc(62 * var(--u)) calc(64 * var(--u)); background: none; }
+  .post-paper { inset: 0; background: none; transform-origin: 50% 0; }
+  .post-paper::before { content: ""; position: absolute; inset: calc(124 * var(--u)) 0 0; background: url("/art/owlery-letter.webp") bottom / 100% auto no-repeat; }
+  .post-paper::after { content: ""; position: absolute; inset: 0; background: url("/art/owlery-letter-head.webp") 0 0 / 100% auto no-repeat; }
+  .post-title { display: block; max-width: calc(520 * var(--u)); font: clamp(1.5rem, calc(38 * var(--u)), 2.5rem) / 1.12 var(--font-story); text-wrap: balance; }
+  .post-words { font-size: clamp(1.0625rem, calc(27 * var(--u)), 1.6rem); line-height: 1.42; }
+  .post-title + * { margin-top: 0.5em; }
+
+  .owlery-rack:not([data-ready]) > [data-panel]:first-child li:first-child > .post-box { display: block; }
 }
 
-/* An empty box would still pull the pile up by its margin. */
-.answer[hidden] { margin-block: 0; }
-
-.answer-sheet {
-  position: relative;
-  padding: 2.6rem clamp(1.4rem, 3vw, 2.25rem) 2.4rem;
-  color: var(--color-ink);
+/* Without a script the rack goes on for as long as the letters need, each under its question. */
+@media (scripting: none) {
+  .owlery-subjects { display: none; }
+  .rack-subject { position: static; width: auto; height: auto; padding: 0.75rem calc(44 * var(--u)); clip-path: none; background: url("/art/owlery-tall-back.webp") 0 0 / 100% auto; }
 }
 
-/* Hung from its foot, so a short answer shows only the end of the sheet. */
-.answer-top, .answer-foot {
-  position: absolute;
-  inset: 0 0 0.4rem;
-  background: url("/art/post/letter.webp") bottom / 100% auto no-repeat;
-}
-
-/* The sheet is one picture, except while it unfolds: then its lower half hangs on the fold. */
-.answer-foot { visibility: hidden; clip-path: inset(50% 0 0); }
-[data-folded] { perspective: 60rem; }
-[data-folded] .answer-top { clip-path: inset(0 0 calc(50% - 1px)); }
-[data-folded] .answer-foot { visibility: visible; }
-.answer-shade { position: absolute; inset: 0 1.7%; background: linear-gradient(#1b1210, #1b1210) 50% / 100% 5px no-repeat, #6d5236; opacity: 0; } /* the line is the fold */
-
-.answer-words { position: relative; }
-.answer-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.5rem; }
-.answer-links a { display: inline-block; padding-block: 0.4rem; font-weight: 700; text-decoration: underline; }
-.answer a:focus-visible { outline-color: var(--color-ink); }
-
-@media (max-width: 54rem) {
-  .post { --tuck: 3.1rem; grid-template-columns: 1fr; gap: 0; margin-top: 7.75rem; }
-  .post-pile + .post-pile { margin-top: calc(var(--tuck) * -1); }
-  .post-owl { right: 6%; bottom: calc(100% - 1.6rem); width: 5.75rem; }
-  .envelope { min-height: 8.75rem; padding: calc(var(--tuck) + 0.3rem) 6.25rem 1.3rem 1.5rem; }
-  .envelope-flap { right: 1.1rem; width: 4.3rem; height: 5.9rem; }
-  .envelope-strap { right: 0.3rem; width: 3.7rem; }
-  .envelope-wax { width: 4.3rem; height: 4.3rem; }
-  .envelope > .envelope-wax { right: 1.1rem; bottom: calc(6% + 1.6rem); }
+@media (scripting: none) and (min-width: 72rem) {
+  .owlery { height: auto; padding-bottom: calc(700 * var(--u)); }
+  .owlery::before { content: ""; inset: calc((var(--roof) + 800) * var(--u)) 0 calc(260 * var(--u)); background-size: calc(820 * var(--u)) auto; }
+  .owlery-room { bottom: 0; }
+  .owlery-room > .owlery-wall { mask: linear-gradient(#000 calc(800 * var(--u)), transparent calc(1000 * var(--u))); position: absolute; inset: 0 calc(-240 * var(--u)); }
+  .owlery-room > .owlery-wall > img { left: 0; }
+  .owlery-room > .owlery-front > img { top: auto; bottom: 0; }
+  .owlery-words { position: relative; top: 0; padding-top: calc((var(--roof) + 392) * var(--u)); }
+  .owlery-words > h2 { top: calc((var(--roof) + 206) * var(--u)); }
+  .owlery-intro { top: calc((var(--roof) + 284) * var(--u)); }
+  .owlery-rack { position: relative; top: 0; }
+  [data-shelf] { isolation: isolate; }
+  .post-box { position: relative; z-index: 0; top: 0; left: 0; width: auto; }
+  .post-letter { padding: calc(24 * var(--u)) calc(60 * var(--u)) calc(58 * var(--u)); background: url("/art/owlery-tall-back.webp") 0 0 / 100% auto; }
+  .post-paper { inset: calc(-30 * var(--u)) calc(14 * var(--u)) 0; background: url("/art/owlery-tall-letter.webp") bottom / 100% auto no-repeat; }
+  .post-paper::before, .post-paper::after { content: none; }
+  .post-title { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .envelope-flap { transition-delay: 0s !important; }
+  .shelf-hole { transition: none; }
 }
 
-/* Before the script runs the letters stay in; without it they all lie open. */
-@media (scripting: enabled) {
-  .post-item:not([data-broken]) .answer:not([hidden]) { display: none; }
-}
+/* ---- the owl ----
+   It is put together from parts: components/Owl.tsx */
+
+.post-owl { position: relative; width: 100%; aspect-ratio: 330 / 490; pointer-events: none; }
+.post-owl img { position: absolute; max-width: none; }
+.owl-turn, .owl-look { position: absolute; inset: 0; }
+.owl-turn { transform-origin: 50% 42%; } /* its neck */
+.owl-look { transform-origin: 50% 30%; }
+.owl-shut { opacity: 0; }
