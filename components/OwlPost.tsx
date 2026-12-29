@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { keepCornerFree } from "@/lib/post/aside";
+import { courier } from "@/lib/post/courier";
 import { lying, nextTab, press } from "@/lib/post/desk";
 import { watch } from "@/lib/post/gaze";
 import { letterRack, type How } from "@/lib/post/letters";
@@ -29,12 +30,14 @@ function Shelf({ letter: { question, answer }, as: Heading, open, read, onPress 
       <Heading className="shelf">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onPress}>
           <span className="shelf-hole" data-read={open || read || undefined} />
-          {question}
+          <span className="shelf-words">{question}</span>
         </button>
       </Heading>
       <div id={id} className="post-box" data-letter={question}>
         <div className="post-letter">
           <span className="post-paper" />
+          <span className="post-shade" />
+          <span className="post-feather" />
           <div className="post-words">
             <p className="post-title" aria-hidden="true">
               {question}
@@ -57,7 +60,9 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
 
   const rack = useRef<HTMLDivElement>(null);
   const letters = useRef<ReturnType<typeof letterRack>>(null);
+  const owl = useRef<ReturnType<typeof courier>>(null);
   const how = useRef<How>("now");
+  const flies = useRef<"bring" | "leave" | null>(null); // what the owl does about the letter that opens next
 
   const { id: subject, letters: here } = subjects[at];
   const room = { desk, first: here[0].question };
@@ -67,7 +72,15 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
   // This effect owns every `hidden` in the rack: React can't write hidden="until-found".
   useLayoutEffect(() => {
     letters.current ??= letterRack(rack.current!);
+    owl.current ??= courier(rack.current!.closest("section")!.querySelector<HTMLElement>(".owlery-room")!);
     letters.current.arrange({ subject, open: JSON.parse(lies), desk, how: how.current });
+    const box = Array.from(rack.current!.querySelectorAll<HTMLElement>("[data-letter]")).find(({ dataset }) => dataset.letter === JSON.parse(lies)[0]);
+    if (flies.current && box) {
+      const letter = box.querySelector<HTMLElement>(".post-letter")!.getBoundingClientRect();
+      if (flies.current === "leave") owl.current.leave(letter);
+      else owl.current.bring(box.closest("[data-shelf]")!.querySelector(".shelf-hole")!.getBoundingClientRect(), letter);
+    } else if (how.current !== "press") owl.current.vanish();
+    flies.current = null;
     how.current = "now";
   }, [subject, lies, desk]);
 
@@ -76,6 +89,7 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
     return () => {
       stop();
       letters.current?.settle();
+      owl.current?.stop();
     };
   }, []);
 
@@ -106,9 +120,14 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
     const next = press(opened[subject], question, room);
     play(read.includes(question) ? "page" : "seal");
     if (!owlCalled) play("owl");
+    if (desk && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const does = owl.current!.press(!owlCalled);
+      if (does === "vanish") owl.current!.vanish();
+      else if (does !== "keep") flies.current = does;
+    }
     owlCalled = true;
     remember(question, ...open);
-    how.current = "press";
+    how.current = flies.current === "bring" ? "bring" : "press";
     setOpened({ ...opened, [subject]: next });
   }
 
