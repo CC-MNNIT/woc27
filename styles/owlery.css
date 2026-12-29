@@ -50,7 +50,7 @@
 .owlery-rack { position: relative; }
 .owlery-rack::after { bottom: auto; height: calc(var(--cap) * var(--u)); }
 .rack-foot { position: relative; }
-.post-shade { position: absolute; z-index: -1; inset: calc(6 * var(--u)) calc(12 * var(--u)); background: rgb(14 18 44 / 0.4); box-shadow: 0 0 calc(8 * var(--u)) calc(3 * var(--u)) rgb(14 18 44 / 0.4); opacity: 0; }
+.post-shade { position: absolute; z-index: -1; inset: calc(6 * var(--u)) calc(12 * var(--u)); background: rgb(14 18 44 / 0.2); box-shadow: 0 0 calc(8 * var(--u)) calc(3 * var(--u)) rgb(14 18 44 / 0.2); opacity: 0; }
 .shelf > button { position: relative; }
 .shelf-words { position: relative; z-index: 1; }
 .shelf-words::before { content: ""; --k: calc(0.86 * var(--u)); position: absolute; top: 50%; left: calc(-108 * var(--u)); width: calc(68 * var(--k)); height: calc(40 * var(--k)); margin: calc(-14 * var(--k)) 0 0 calc(-34 * var(--k)); background: 0 0 / 300% 100% no-repeat; background-position-x: calc(var(--shelf, 0) * 100%); opacity: 0; }
@@ -104,7 +104,8 @@
 .owlery-room { z-index: auto; }
 
 .falling { position: absolute; top: 0; left: 0; width: calc(84 * var(--u)); height: calc(42 * var(--u)); background: 0 0 / 100% 100% no-repeat; opacity: 0; }
-.post-feather { position: absolute; z-index: -1; top: 0; left: calc(40 * var(--u)); width: calc(88 * var(--u)); height: calc(44 * var(--u)); background: 0 0 / 100% 100% no-repeat; opacity: 0; }
+.shelf-hole { overflow: clip; }
+.post-feather { position: absolute; top: 0; left: 0; width: calc(88 * var(--u)); height: calc(44 * var(--u)); background: 0 0 / 100% 100% no-repeat; opacity: 0; }
 [data-near] :is(.falling, .post-feather) { background-image: url("/art/owlery-feather.webp"); }
 
 /* ---- owls in the air ----
@@ -171,7 +172,12 @@
   .toy-owl { top: calc(270 * var(--u)); left: calc(1064 * var(--u)); width: calc(160 * var(--u)); height: calc(262 * var(--u)); }
 }
 
-@media (scripting: none) { .owlery-toys { display: none; } }
+@media (scripting: none) {
+  .owlery-toys { display: none; }
+  /* The room is longer then, and its floor lies at the end. */
+  @media (min-width: 72rem) { .at[data-low] { top: auto; bottom: calc((1264 - var(--y)) * var(--u)); } }
+}
+@media (prefers-reduced-motion: reduce) { .owlery *, .owlery ::before, .owlery ::after { transition-delay: 0s !important; } }
 
 /* ---- what never stops while the room is in sight ---- */
 
