@@ -90,7 +90,7 @@ Use a photo only if that person agrees. Leave out a link they haven't given.
 
 ## 7. Sponsors
 
-A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath if they have one. The address of the site appears on a small plank under the sign when the mouse or the keyboard is on the house, and always on touch screens. CodeCrafters is the first sponsor. It must look right with one sponsor or with ten. While the list is empty, three houses have "Coming soon" on their signs. Don't carry over last year's sponsors.
+A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath if they have one. The address of the site appears on a small plank under the sign when the mouse or the keyboard is on the house, and always on touch screens. CodeCrafters is the first sponsor. It must look right with one sponsor or with ten. With fewer than three sponsors there are still three houses, and the others have "Coming soon" on their signs. Don't carry over last year's sponsors.
 
 ## 8. FAQ
 

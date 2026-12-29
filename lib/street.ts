@@ -91,10 +91,17 @@ function lane(widths: number[], left: number, start: number, extra: boolean, las
   };
 }
 
+const FEWEST = 3; // houses in the street
+
+/** Whose house each one is. Those without a sponsor (null) are coming soon. */
+export const housesFor = <T>(sponsors: T[]): (T | null)[] => [...sponsors, ...Array.from({ length: Math.max(0, FEWEST - sponsors.length) }, () => null)];
+
+/** Houses are listed in the order of the sponsors, so the main one is the first, wherever it stands. */
 export function planStreet(count: number): Street {
   // with two lanes the one behind is short, which leaves the right side free for the hill
   const front = count <= 5 ? count : Math.ceil(count / 2) + 1;
-  const widths = Array.from({ length: front }, (_, i) => (i ? CELL : FIRST));
+  const middle = front === 3 ? 1 : 0; // of three houses the main sponsor's is in the middle, otherwise on the left
+  const widths = Array.from({ length: front }, (_, i) => (i === middle ? FIRST : CELL));
   const long = widths.reduce((sum, w) => sum + w, 0);
   const behind = Array.from({ length: count - front }, () => CELL);
 
@@ -105,6 +112,8 @@ export function planStreet(count: number): Street {
   const extra = count <= 2;
 
   const lanes = [lane(widths, left, DOWN.to, extra, !behind.length)];
+  const { houses } = lanes[0];
+  houses.unshift(...houses.splice(middle, 1));
   const last = () => {
     const { walk } = lanes[lanes.length - 1];
     return walk[walk.length - 1].at;
