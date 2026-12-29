@@ -1,11 +1,106 @@
 /* Owl post: two piles of old envelopes. The papers, wax and owl are painted in art/post. How they arrive and
    how the owl looks about: lib/post. */
 
-.place > .post-intro { margin-top: -1.75rem; }
 
 /* A falling letter may swing past the edge of a small screen: that must not make the page wider. */
 @media (max-width: 82rem) {
   #faq { overflow-x: clip; }
+}
+
+/* ---- the owlery ----
+   The place itself is painted in art/owlery/, in layers. --u is one unit of the paintings. */
+
+.owlery {
+  --u: calc(100vw / 780);
+  --roof: 418; /* how far the roof stands above the room */
+  position: relative;
+  z-index: 2; /* over the end of the street above it, and the sky below */
+  margin: calc(-7rem - 20 * var(--u)) 0 calc(-150 * var(--u));
+  padding-bottom: calc(410 * var(--u));
+  overflow-x: clip;
+}
+
+/* The wall goes on behind the questions, down to the sill. */
+.owlery::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--roof) + 820) * var(--u)) calc(-20 * var(--u)) calc(210 * var(--u));
+  background: url("/art/owlery-tall-stones.webp") 0 0 / 100% auto;
+}
+
+.owlery-room { position: absolute; inset: calc(var(--roof) * var(--u)) 0 0; pointer-events: none; }
+.owlery-room img { max-width: none; }
+.owlery-room > picture > img { position: absolute; top: calc(-30 * var(--u)); left: calc(-20 * var(--u)); width: calc(820 * var(--u)); height: calc(1050 * var(--u)); }
+.owlery-room > .owlery-sky > img { top: calc(200 * var(--u)); left: calc(240 * var(--u)); width: calc(420 * var(--u)); height: calc(440 * var(--u)); }
+.owlery-room > .owlery-roof > img { top: calc(-440 * var(--u)); height: calc(500 * var(--u)); }
+.owlery-room > .owlery-front > img { top: auto; bottom: 0; height: calc(510 * var(--u)); }
+.owlery-room > .owlery-near { display: none; } /* a part of the wall */
+
+.owlery-owl { position: absolute; top: calc(372 * var(--u)); left: calc(262 * var(--u)); width: calc(200 * var(--u)); }
+.owlery .post-owl { position: relative; inset: auto; width: 100%; }
+.owlery .owl-open { display: none; }
+
+.owlery-words { position: relative; padding: calc((var(--roof) + 700) * var(--u)) calc(30 * var(--u)) 0; }
+.owlery-intro { margin-top: 0.35rem; }
+.owlery-words > h2 { font-size: calc(72 * var(--u)); }
+.owlery-intro, .owlery-subjects { font-size: clamp(1rem, calc(32 * var(--u)), 1.625rem); }
+.owlery-subjects { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1rem; }
+.owlery-subjects > [data-on] { color: var(--color-candle); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+
+/* The rack is one picture with six shelves; each question shows one of them. */
+.owlery-rack { --cap: 48; --row: 148; --foot: 40; --shelves: url("/art/owlery-tall-rack.webp"); margin-top: 1rem; }
+.owlery-rack::before,
+.owlery-rack::after,
+.owlery-rack > li > span { background: var(--shelves) 0 calc(var(--at, 0) * -1 * var(--u)) / 100% auto no-repeat; }
+.owlery-rack::before { content: ""; display: block; height: calc(var(--cap) * var(--u)); }
+.owlery-rack::after { --at: calc(var(--cap) + 6 * var(--row)); content: ""; display: block; height: calc(var(--foot) * var(--u)); }
+.owlery-rack > li > span { --at: calc(var(--cap) + var(--shelf, 0) * var(--row)); display: flex; align-items: center; height: calc(var(--row) * var(--u)); padding: 0 calc(34 * var(--u)) calc(8 * var(--u)) calc(184 * var(--u)); font: clamp(1.1875rem, calc(38 * var(--u)), 2rem) / 1.15 var(--font-story); text-wrap: balance; }
+.owlery-rack > li:nth-child(6n + 2) { --shelf: 1; }
+.owlery-rack > li:nth-child(6n + 3) { --shelf: 2; }
+.owlery-rack > li:nth-child(6n + 4) { --shelf: 3; }
+.owlery-rack > li:nth-child(6n + 5) { --shelf: 4; }
+.owlery-rack > li:nth-child(6n + 6) { --shelf: 5; }
+.owlery-rack > [data-open] > span { color: var(--color-candle); }
+
+/* The open letter hangs out from under its shelf. It is hung from its foot, so a short answer shows only the end of the sheet. */
+.owlery-rack > li { isolation: isolate; }
+.owlery-rack > li > span { position: relative; z-index: 1; }
+.owlery-rack > [data-open] { background: url("/art/owlery-tall-back.webp") 0 0 / 100% auto; }
+.owlery-letter { position: relative; margin: calc(-34 * var(--u)) calc(14 * var(--u)) 0; padding: calc(64 * var(--u)) calc(46 * var(--u)) calc(66 * var(--u)); font-size: clamp(1rem, calc(33 * var(--u)), 1.625rem); line-height: 1.45; background: url("/art/owlery-tall-letter.webp") bottom / 100% auto no-repeat; color: var(--color-ink); }
+.owlery-letter > h3 { display: none; } /* it is the shelf right above it */
+
+@media (min-width: 72rem) {
+  .owlery {
+    --u: calc(100vw / 1920);
+    --roof: 478;
+    height: calc(1778 * var(--u));
+    margin: calc(-7rem - 24 * var(--u)) 0 calc(-190 * var(--u));
+    padding: 0;
+  }
+
+  .owlery::before { content: none; }
+  .owlery-room > picture > img,
+  .owlery-room > .owlery-front > img { top: calc(-30 * var(--u)); bottom: auto; left: calc(-40 * var(--u)); width: calc(2000 * var(--u)); height: calc(1390 * var(--u)); }
+  .owlery-room > .owlery-sky > img { top: calc(150 * var(--u)); left: calc(960 * var(--u)); width: calc(1000 * var(--u)); height: calc(640 * var(--u)); }
+  .owlery-room > .owlery-roof > img { top: calc(-520 * var(--u)); height: calc(580 * var(--u)); }
+  .owlery-room > .owlery-near { display: inline; }
+
+  .owlery-owl { top: calc(330 * var(--u)); left: calc(1050 * var(--u)); width: calc(222 * var(--u)); }
+
+  .owlery-words { position: absolute; inset: calc(var(--roof) * var(--u)) 0 0; padding: 0; }
+  .owlery-words > * { position: absolute; left: calc(118 * var(--u)); margin: 0; }
+  .owlery-words > h2 { top: calc(214 * var(--u)); font-size: calc(68 * var(--u)); }
+  .owlery-intro { top: calc(296 * var(--u)); width: calc(552 * var(--u)); font-size: clamp(1.0625rem, calc(23 * var(--u)), 1.4rem); line-height: 1.35; }
+  .owlery-subjects { flex-wrap: nowrap; gap: calc(26 * var(--u)); top: calc(376 * var(--u)); font-size: clamp(1.0625rem, calc(24 * var(--u)), 1.5rem); white-space: nowrap; }
+
+  .owlery-rack { --cap: 40; --row: 80; --foot: 34; --shelves: url("/art/owlery-rack.webp"); top: calc(424 * var(--u)); left: calc(100 * var(--u)); width: calc(720 * var(--u)); }
+  .owlery-rack > li > span { padding: 0 calc(34 * var(--u)) calc(6 * var(--u)) calc(174 * var(--u)); font-size: clamp(1.0625rem, calc(26 * var(--u)), 1.625rem); line-height: 1.12; }
+
+  .owlery-rack > li { isolation: auto; }
+  .owlery-rack > [data-open] { background: none; }
+  .owlery-letter { position: absolute; top: calc(208 * var(--u)); left: calc(886 * var(--u)); width: calc(800 * var(--u)); height: calc(480 * var(--u)); margin: 0; padding: calc(64 * var(--u)) calc(74 * var(--u)); background: url("/art/owlery-letter.webp") 0 0 / 100% 100% no-repeat; transform: rotate(-0.7deg); }
+  .owlery-letter > h3 { display: block; max-width: calc(500 * var(--u)); font-size: clamp(1.5rem, calc(40 * var(--u)), 2.5rem); }
+  .owlery-letter > p { margin-top: 0.6em; font-size: clamp(1.0625rem, calc(27 * var(--u)), 1.6rem); line-height: 1.45; }
 }
 
 .post {
