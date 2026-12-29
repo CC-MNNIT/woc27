@@ -122,16 +122,29 @@ a.shop-front::after {
 .shop-plank + .shop-plank { margin-top: calc(-4 * var(--s)); }
 .shop-address { text-decoration: underline; }
 
-/* With a mouse it comes out from behind the sign. Its place is always kept, so nothing moves aside. Touch screens always show it. */
-@media (hover: hover) and (pointer: fine) {
-  .shop-address { opacity: 0; transform: translateY(-35%); transition: opacity 0.2s, transform 0.2s ease-out; }
-  .shop-front:is(:hover, :focus-visible) .shop-address { opacity: 1; transform: none; }
+/* It hangs behind the sign until the windows of its house are lit (components/sponsors/Drop.tsx), and then it drops. Its place is always
+   kept, so nothing moves aside. Without a script, and for those who want no motion, it hangs there from the start. */
+.shop-sign { z-index: 1; }
+.shop-address { transform-origin: 18% 0; } /* its left hook */
+
+@supports (animation-timeline: view()) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .shop:not([data-down]) .shop-front:not(:focus-visible) .shop-address { opacity: 0; transition: opacity 0.15s; }
+    .shop[data-down] .shop-address { animation: plank-drop 1.5s linear backwards; }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shop-address { transition: rotate 0.25s ease-out; }
+  .shop-front:hover .shop-address { rotate: 1.6deg; }
 }
 
 /* In the lane behind there is room for one plank above the roofs in front, so there the address takes the place of the tier. */
 @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (hover: hover) and (pointer: fine) {
   .shop[data-back] .shop-plank { grid-area: 2 / 1; align-self: start; transition: opacity 0.2s, transform 0.2s ease-out; }
   .shop[data-back] .shop-address { margin-top: calc(-12 * var(--s)); }
+  .shop[data-back] .shop-front .shop-address { opacity: 0; transform: translateY(-35%); rotate: none; animation: none; }
+  .shop[data-back] .shop-front:is(:hover, :focus-visible) .shop-address { opacity: 1; transform: none; }
   .shop[data-back] .shop-front:is(:hover, :focus-visible) .shop-plank:not(.shop-address) { opacity: 0; }
 }
 
@@ -318,6 +331,19 @@ a.shop-front::after {
     .village-lamps .lamplighter-stands { animation-name: var(--stands); animation-range: contain; }
     .village-lamps .lamplighter-walks img { animation-range: contain calc(var(--from) * 1svh) contain calc(var(--to) * 1svh); }
   }
+}
+
+/* It falls askew. The left chain catches it first, then the right end comes down, jumps on its chain, and the plank swings out. */
+@keyframes plank-drop {
+  from { transform: translate(0%, -125%) rotate(-2deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  20% { transform: translate(0%, 0%) rotate(-7deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  31% { transform: translate(1.6%, -5%) rotate(1.4deg); animation-timing-function: ease-out; }
+  41% { transform: translate(0.6%, 0%) rotate(-3.4deg); animation-timing-function: ease-in; }
+  51% { transform: translate(-1.2%, -1.5%) rotate(0.7deg); animation-timing-function: ease-out; }
+  61% { transform: translate(-0.4%, 0%) rotate(-1.4deg); animation-timing-function: ease-in-out; }
+  72% { transform: translate(0.7%, 0%) rotate(0.4deg); animation-timing-function: ease-in-out; }
+  85% { transform: translate(-0.3%, 0%) rotate(-0.4deg); animation-timing-function: ease-in-out; }
+  to { transform: none; }
 }
 
 @keyframes street-in { from { opacity: 0; } }
