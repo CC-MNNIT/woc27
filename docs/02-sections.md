@@ -25,7 +25,7 @@ What happens on click:
 
 Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
-- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 9 January, 11 PM. MNNIT Allahabad.
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 10 January, 9 AM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
 - **Windows:** every window is lit, for everyone. A team lights its own window in the castle at the end of the page.
 - **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
@@ -64,7 +64,7 @@ In the library, clicking the book opens `/ps`.
 
 An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
 
-1. Registration opens, 9 Jan, 11 PM
+1. Registration opens, 10 Jan, 9 AM
 2. Inauguration, 14 Jan, 11 AM, on campus
 3. Development starts, 14 Jan, 11 AM (Turing's Playground at 9 AM)
 4. CodeStart contest, 17 Jan

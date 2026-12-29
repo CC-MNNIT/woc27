@@ -1,4 +1,4 @@
-export const OPENS_AT = Date.parse("2027-01-09T23:00:00+05:30");
+export const OPENS_AT = Date.parse("2027-01-10T09:00:00+05:30");
 export const CLOSES_AT = Date.parse("2027-01-14T11:00:00+05:30");
 
 export type Phase = "before" | "open" | "closed";
