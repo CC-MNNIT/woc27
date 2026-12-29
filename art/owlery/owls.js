@@ -2,6 +2,7 @@
 
 import { bounds, hatch, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
 import { ring } from "../people/frames.js";
+import { quill } from "../post/post.js";
 import { loop, shadow } from "../climb/tools.js";
 import { smooth } from "./space.js";
 
@@ -13,11 +14,26 @@ const KINDS = {
   little: { coat: "#74614f", breast: "#c0ab8c", disc: "#b3a084", iris: "#f3c451", mark: "#4b3b32", w: 1.2, tufts: 0, brow: true },
 };
 
+/** An open wing of an owl that faces us, behind its body. */
+function openWing(L, p, d, spread, s, K) {
+  const at = p(d * 16, -56);
+  const wrist = p(d * (16 + 22 * spread), -56 - 13 * spread);
+  const dir = (deg) => { const a = (deg * Math.PI) / 180; return d > 0 ? a : Math.PI - a; };
+  const dark = mix(K.coat, "#17142a", 0.12);
+  for (let k = 0; k < 5; k++) quill(L, at[0] + ((wrist[0] - at[0]) * k) / 5, at[1] + ((wrist[1] - at[1]) * k) / 5, dir(82 - k * 5), (36 + k * 2) * s, 12 * s, dark, K.breast, 0.2);
+  for (let k = 0; k < 7; k++) quill(L, wrist[0], wrist[1], dir(66 - k * (8 + 11 * spread)), (45 - Math.abs(k - 3) * 2) * s, 10.5 * s, mix(dark, K.coat, k / 6), K.breast, 0.2);
+  const arm = smooth([p(d * 12, -62), p(d * (18 + 11 * spread), -65 - 8 * spread), [wrist[0] + d * 5 * s, wrist[1] - 5 * s], [wrist[0] + d * 6 * s, wrist[1] + 7 * s], p(d * (22 + 8 * spread), -50 - 4 * spread), p(d * 12, -44)]);
+  wash(L, arm, K.coat, { blots: 3, warm: 0.6, lit: 0.22, dark: 0.3, pale: false });
+  pen(L, loop(arm), 1.2, { passes: 1, wob: 0.3 });
+}
+
 /**
  * An owl that sits facing us, 100 units tall at `s` 1, its feet at (x, y).
- * `eyes`: "open", "half" or "shut". `look` moves its pupils and `turn` its whole face, both from -1 (left) to 1 (right).
+ * `eyes`: "open", "half", "shut" or "wide". `look` moves its pupils and `turn` its whole face, both from -1 (left) to 1 (right).
+ * `part` paints only the "body" or only the "head", for owls that turn it. `puff` ruffles the feathers of the body, and `spread`
+ * opens the wings, both from 0 to 1.
  */
-export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt = 0, feet = true, low = 0 } = {}) {
+export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt = 0, feet = true, low = 0, part = "all", puff = 0, spread = 0 } = {}) {
   const { C, I, R } = L;
   const K = KINDS[kind];
   const w = K.w;
@@ -26,6 +42,11 @@ export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt 
   const ink = (pts, wide, o = {}) => pen(L, pts, wide * fine, { passes: 1, wob: 0.35 * fine, gap: 0.03, ...o });
   const paint = (pts, col, o) => wash(L, pts, col, { blots: 4, warm: 0.6, lit: 0.22, dark: 0.34, pale: false, ...o });
 
+  if (part !== "head") trunk();
+  if (part === "body") return;
+
+  function trunk() {
+  if (spread) for (const d of [-1, 1]) openWing(L, p, d, spread, s, K);
   // tail and body
   if (feet) {
     const tail = [p(-9, -8), p(9, -8), p(11, 17), p(3, 20), p(-7, 18)];
@@ -33,7 +54,23 @@ export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt 
     for (const u of [-3, 3]) ink([p(u, -4), p(u * 1.3, 17)], 1, { a: 0.7 });
     ink(tail, 1.5);
   }
-  const body = smooth([p(-17, -62), p(-26, -40), p(-25, -16), p(-13, -1), p(0, 1), p(13, -1), p(25, -16), p(26, -40), p(17, -62), p(0, -68)]);
+  const b = (u, v) => p(u * (1 + puff * 0.3), v + puff * 2);
+  const body = smooth([b(-17, -62), b(-26, -40), b(-25, -16), b(-13, -1), b(0, 1), b(13, -1), b(25, -16), b(26, -40), b(17, -62), b(0, -68)]);
+  const tufts = (line) => {
+    // feathers that stand off, more and more towards the ground. What is painted next hides where they grow.
+    for (const [a, e] of line) {
+      const out = Math.atan2(e - (y - 40 * s), a - x);
+      const turn = out + Math.atan2(Math.sin(Math.PI / 2 - out), Math.cos(Math.PI / 2 - out)) * 0.4 + R.r(-0.2, 0.2);
+      const [co, si] = [Math.cos(turn), Math.sin(turn)];
+      const q = (u, v) => [a + (u * co - v * si) * s, e + (u * si + v * co) * s];
+      const long = R.r(5, 9) * puff;
+      const tip = [q(-7, -4.6), q(long * 0.5, -4.2), q(long, -0.6), q(long * 0.62, 3.6), q(-7, 4.6)];
+      paint(tip, mix(K.coat, K.breast, R.r(0.1, 0.55)), { blots: 0 });
+      ink(tip.slice(1, 4), 1.1, { a: 0.8 });
+      ink([q(-2, 0), q(long * 0.8, -0.3)], 0.7, { a: 0.5 });
+    }
+  };
+  if (puff) tufts(body);
   shadow(L, body, 0.4, 5 * s, 4 * s, 3 * s);
   paint(body, K.breast);
   // the breast: rows of small feathers, each with its dark middle
@@ -59,20 +96,21 @@ export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt 
   }
   C.restore();
   // folded wings, one over each side
-  for (const d of [-1, 1]) {
-    const wing = smooth([p(d * 15, -62), p(d * 25, -52), p(d * 29.5, -32), p(d * 27, -12), p(d * 17, 5), p(d * 17, -14), p(d * 17.5, -34)]);
+  if (!spread) for (const d of [-1, 1]) {
+    const wing = smooth([b(d * 15, -62), b(d * 25, -52), b(d * 29.5, -32), b(d * 27, -12), b(d * 17, 5), b(d * 17, -14), b(d * 17.5, -34)]);
+    if (puff) tufts(wing.slice(4, 24));
     paint(wing, mix(K.coat, "#17142a", d > 0 ? 0.24 : 0.06), { blots: 5 });
     for (let k = 0; k < 3; k++) for (let r = 0; r < 4; r++) {
-      const [a, b] = p(d * (18.5 + k * 3), -50 + r * 8 + k * 2);
-      if (s > 0.8) ink([[a - 2 * s, b], [a, b + 3.4 * s], [a + 2 * s, b]], 0.8, { a: 0.65 });
+      const [a, e] = b(d * (18.5 + k * 3), -50 + r * 8 + k * 2);
+      if (s > 0.8) ink([[a - 2 * s, e], [a, e + 3.4 * s], [a + 2 * s, e]], 0.8, { a: 0.65 });
       if (R() < 0.4) {
         C.fillStyle = rgba(mix(K.breast, "#fff4dc", 0.4), 0.55);
         C.beginPath();
-        C.ellipse(a, b + 2 * s, 1.3 * s, 0.9 * s, 0, 0, TAU);
+        C.ellipse(a, e + 2 * s, 1.3 * s, 0.9 * s, 0, 0, TAU);
         C.fill();
       }
     }
-    for (let k = 0; k < 3; k++) ink(quad(p(d * (27 - k * 3), -26 + k * 3), p(d * (26 - k * 3), -10), p(d * (18.5 - k * 0.4), 3 - k * 3), 6), 1, { a: 0.8 });
+    for (let k = 0; k < 3; k++) ink(quad(b(d * (27 - k * 3), -26 + k * 3), b(d * (26 - k * 3), -10), b(d * (18.5 - k * 0.4), 3 - k * 3), 6), 1, { a: 0.8 });
     ink(loop(wing), 1.5);
   }
   ink(loop(body).slice(12, 48), 1.4, { a: 0.8 });
@@ -80,6 +118,7 @@ export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt 
     const toe = [p(u + d - 1.4, -3), p(u + d + 1.4, -3), p(u + d * 1.2 + 1.3, 4), p(u + d * 1.2 - 1.3, 4)];
     paint(toe, "#94795a", { blots: 0 });
     ink([toe[0], toe[3], [toe[3][0] + 1.2 * s, toe[3][1] + 2.4 * s], toe[2], toe[1]], 1.1);
+  }
   }
 
   // the head can turn and tilt on its own
@@ -153,7 +192,7 @@ export function owl(L, x, y, s, kind, { eyes = "open", look = 0, turn = 0, tilt 
     C.arc(px - r * 0.3, py - r * 0.32, r * 0.26, 0, TAU);
     C.fill();
     ink(loop(ring(ax, ay, r, r, 18)), 1.5, { gap: 0 });
-    if (eyes === "half" || K.brow || t) {
+    if (eyes !== "wide" && (eyes === "half" || K.brow || t)) {
       const deep = eyes === "half" ? 0.15 : -0.45;
       const lid = [[ax - r * 1.15, ay + r * (deep - (d < 0 ? 0.3 : -0.2))], [ax + r * 1.15, ay + r * (deep - (d < 0 ? -0.2 : 0.3))], [ax + r * 1.1, ay - r * 1.25], [ax - r * 1.1, ay - r * 1.25]];
       paint(lid, mix(K.disc, K.coat, 0.6), { blots: 0 });

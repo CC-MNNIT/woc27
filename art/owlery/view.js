@@ -5,6 +5,8 @@
 import { canvas } from "../castle/tools.js";
 import { finish, sheet } from "../climb/tools.js";
 import { BOX, LAYERS } from "./room.js";
+import { paintFlight, paintPost, POSES } from "./flight.js";
+import * as life from "./life.js";
 import { LETTERS, paintHead, paintLetter } from "./letter.js";
 import { paintRack, RACKS } from "./rack.js";
 import { paintRoof, ROOFS } from "./roof.js";
@@ -37,6 +39,22 @@ pieces.racktall = () => paintRack(SCALE, RACKS.tall);
 pieces.read = () => paintRack(SCALE, RACKS.wide, { read: true });
 pieces.readtall = () => paintRack(SCALE, RACKS.tall, { read: true });
 pieces.roof = () => paintRoof(SCALE, ROOFS.wide);
+pieces.flight = () => paintFlight(SCALE);
+pieces.post = () => paintPost(SCALE);
+for (const where of ["wide", "tall"]) {
+  const end = where === "tall" ? "tall" : "";
+  pieces["heads" + end] = () => life.paintHeads(where, SCALE);
+  pieces["puffs" + end] = () => life.paintPuffs(where, SCALE);
+  pieces["hop" + end] = () => life.paintHop(where, SCALE);
+  for (const piece of [0, 1, 2]) pieces["dark" + piece + end] = () => life.paintDark(where, piece, SCALE);
+}
+pieces.shine = () => life.paintShine(SCALE);
+pieces.flames = () => life.paintFlames(SCALE);
+pieces.smoke = () => life.paintSmoke(SCALE);
+pieces.clouds = () => life.paintClouds(SCALE);
+pieces.feather = () => life.paintFeather(SCALE);
+pieces.wax = () => life.paintWax(SCALE);
+pieces.places = () => (console.log(life.places()), canvas(1, 1));
 pieces.letter = () => paintLetter(SCALE, LETTERS.wide);
 pieces.lettertall = () => paintLetter(SCALE, LETTERS.tall, true);
 
@@ -51,6 +69,18 @@ const EXPORTS = [
   ["owlery-rack-read", () => paintRack(1.3, RACKS.wide, { read: true }), 0.7],
   ["owlery-letter", () => paintLetter(1.3, LETTERS.wide), 0.7],
   ["owlery-letter-head", () => paintHead(1.3), 0.7],
+  ["owlery-flight", () => paintFlight(0.84), 0.52],
+  ["owlery-post", () => paintPost(1.3), 0.7],
+  ["owlery-heads", () => life.paintHeads("wide", 1.1), 0.46],
+  ["owlery-puffs", () => life.paintPuffs("wide", 1.1), 0.5],
+  ["owlery-hop", () => life.paintHop("wide", 1.05), 0.52],
+  ["owlery-shine", () => life.paintShine(1.7), 0.6],
+  ["owlery-flames", () => life.paintFlames(1.4), 0.6],
+  ["owlery-smoke", () => life.paintSmoke(1), 0.5],
+  ["owlery-clouds", () => life.paintClouds(0.75), 0.5],
+  ["owlery-feather", () => life.paintFeather(1.5), 0.7],
+  ["owlery-wax", () => life.paintWax(1.5), 0.7],
+  ...[0, 1, 2].map((piece) => [`owlery-dark-${piece}`, () => life.paintDark("wide", piece, 0.2), 0.5]),
   ["owlery-tall-sky", () => paintSkyTall(1.2), 0.7],
   ["owlery-tall-wall", () => paintWallTall(1.35), 0.62],
   ["owlery-tall-stones", () => paintTile(1.2), 0.55],
@@ -59,6 +89,10 @@ const EXPORTS = [
   ["owlery-tall-rack", () => paintRack(1.35, RACKS.tall), 0.66],
   ["owlery-tall-rack-read", () => paintRack(1.35, RACKS.tall, { read: true }), 0.66],
   ["owlery-tall-back", () => paintRack(1, RACKS.tall, { bare: true }), 0.6],
+  ["owlery-tall-flight", () => paintFlight(0.44, POSES.slice(0, 9)), 0.5],
+  ["owlery-tall-heads", () => life.paintHeads("tall", 1.05), 0.42],
+  ["owlery-tall-hop", () => life.paintHop("tall", 1), 0.46],
+  ...[0, 1, 2].map((piece) => [`owlery-tall-dark-${piece}`, () => life.paintDark("tall", piece, 0.2), 0.5]),
   ["owlery-tall-letter", () => paintLetter(1.35, LETTERS.tall, true), 0.6],
 ];
 pieces.save = async () => {
