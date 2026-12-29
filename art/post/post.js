@@ -1,7 +1,7 @@
 // Owl post: old envelopes, the strap and wax that close them, the letter inside, and the owl that brought them.
 // Everything is blank. The page writes the questions and answers.
 
-import { bounds, hatch, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
+import { bounds, group, hatch, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
 import { paintLayer } from "../castle/watercolour.js";
 
 const papers = {
@@ -446,6 +446,19 @@ function openWing(L, hand, flip) {
     C.fill();
   }
   pen(L, arm, 2.1);
+}
+
+/** The whole owl in the air with a letter, its wings open. The owlery's roof has some, far away. */
+export function flying(L) {
+  const shoulder = (dx, draw) => group(L, { px: 0, py: 0, s: 1, dx, dy: 122 }, draw);
+  for (const [dx, flip] of [[-248, false], [192, true]]) shoulder(dx, () => (openWing(L, true, flip), openWing(L, false, flip)));
+  trunk(L, true);
+  skull(L);
+  for (const eye of EYES) for (const part of [disc, iris, pupil, rim, lid]) part(L, eye);
+  brow(L);
+  beak(L);
+  feet(L);
+  bundle(L);
 }
 
 const SHEET = [330, 490];
