@@ -1,12 +1,14 @@
 // Opens and shuts the letters of the owl post. The page takes its new shape at once, and what moves only catches up with it:
 // transform and opacity, nothing else. How each part looks: styles/faq.css.
 
-const FLY = 480; // ms: out of the wall, over to the desk, and open
-const BACK = 260;
+import { BRING, LETTER, OPENED } from "./delivery.ts";
+
+const BACK = 260; // ms
 const SLIDE = 300; // on a phone: out from under its shelf
 const FADE = 150;
 
-export type How = "now" | "press" | "turn";
+/** "bring": the owl is on its way with the letter, so it opens a little later: delivery.ts */
+export type How = "now" | "press" | "bring" | "turn";
 type Wanted = { subject: string; open: string[]; desk: boolean; how: How };
 
 /** Shut, but the browser's search still finds the words and opens it. Browsers that don't know the value simply hide it. */
@@ -29,35 +31,56 @@ export function letterRack(rack: HTMLElement) {
     moves.push(element.animate(frames, { duration, fill: "both" }));
   };
 
-  /** Where the sheet starts: small and folded, in the pigeonhole of its shelf. */
-  function inWall(box: HTMLElement, sheet: Element) {
-    const hole = box.closest("[data-shelf]")!.querySelector(".shelf-hole")!.getBoundingClientRect();
-    const desk = sheet.getBoundingClientRect();
-    const size = (hole.width * 0.7) / desk.width;
-    const x = hole.left + hole.width / 2 - (desk.left + desk.width / 2);
-    return `translate(${x}px, ${hole.top + hole.height * 0.3 - desk.top}px) rotate(-7deg) scale(${size}, ${(hole.height * 0.4) / desk.height})`;
-  }
-
-  function toDesk(box: HTMLElement) {
+  /** The owl has just put it down, still folded, and it opens. */
+  function unfold(box: HTMLElement) {
     const [sheet, words] = [box.querySelector(".post-paper")!, box.querySelector(".post-words")!];
-    const wall = inWall(box, sheet);
     move(
       sheet,
       [
-        { transform: wall, opacity: 0, offset: 0, easing: "cubic-bezier(0.4, 0.1, 0.25, 1)" },
-        { opacity: 1, offset: 0.1 },
-        { transform: "translate(0, 0) rotate(0deg) scale(1, 0.36)", offset: 0.58, easing: "cubic-bezier(0.3, 0, 0.2, 1)" }, // still folded
-        { transform: "none", opacity: 1, offset: 1 },
+        { transform: "translateY(-3%) rotate(-1.2deg) scale(0.96, 0.42)", opacity: 0, easing: "cubic-bezier(0.2, 0.5, 0.2, 1)" },
+        { opacity: 1, offset: 0.25 },
+        { transform: "none", opacity: 1 },
       ],
-      FLY,
+      OPENED,
     );
-    move(words, [{ opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }], FLY);
+    move(words, [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], LETTER);
   }
 
-  function toWall(box: HTMLElement) {
+  /** The owl drops it as an envelope. Its seal breaks, and it unfolds: first to both sides, then down. */
+  function dropped(box: HTMLElement) {
     const [sheet, words] = [box.querySelector(".post-paper")!, box.querySelector(".post-words")!];
-    move(words, [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }], BACK);
-    move(sheet, [{ transform: "none", opacity: 1, easing: "cubic-bezier(0.5, 0, 0.7, 0.6)" }, { opacity: 1, offset: 0.8 }, { transform: inWall(box, sheet), opacity: 0 }], BACK);
+    const { width, height } = sheet.getBoundingClientRect();
+    const unit = width / 740;
+    const at = (ms: number) => ms / BRING.read;
+    const folded = `translate(${-20 * unit}px, ${34 * unit}px) rotate(-3deg) scale(0.15, ${(62 * unit) / height})`;
+    move(
+      sheet,
+      [
+        { transform: folded, opacity: 0, offset: 0 },
+        { transform: folded, opacity: 0, offset: at(BRING.drop + 30), easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
+        { transform: `translate(0, ${8 * unit}px) rotate(0.6deg) scale(1.01, ${(120 * unit) / height})`, opacity: 1, offset: at(BRING.drop + 130), easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+        { transform: "none", opacity: 1, offset: at(BRING.read - 30) },
+        { transform: "none", opacity: 1, offset: 1 },
+      ],
+      BRING.read,
+    );
+    move(words, [{ opacity: 0 }, { opacity: 0, offset: at(BRING.read - 120) }, { opacity: 1 }], BRING.read);
+  }
+
+  /** One light feather that the owl lost: down through the pigeonhole and behind the letter, never over words. Nobody waits for it. */
+  function feather(box: HTMLElement) {
+    const hole = box.closest("[data-shelf]")!.querySelector<HTMLElement>(".shelf-hole")!;
+    const [w, h] = [hole.offsetWidth, hole.offsetHeight];
+    const at = (x: number, y: number, turn: number) => `translate(${x * w}px, ${y * h}px) rotate(${turn}deg)`;
+    hole.firstElementChild!.animate(
+      [
+        { transform: at(0.1, -0.2, -24), opacity: 0, easing: "ease-out" },
+        { transform: at(0.34, 0.08, 14), opacity: 1, offset: 0.25, easing: "ease-in-out" },
+        { transform: at(0.08, 0.42, -16), opacity: 1, offset: 0.6, easing: "ease-in-out" },
+        { transform: at(0.3, 1.04, 12), opacity: 1 },
+      ],
+      1300,
+    );
   }
 
   /** The letter and all that lies below it on the rack, from under the shelf or back. */
@@ -92,14 +115,17 @@ export function letterRack(rack: HTMLElement) {
         continue;
       }
       if (wanted) {
-        if (desk) toDesk(box);
-        else underShelf(box, true);
+        if (!desk) {
+          underShelf(box, true);
+          feather(box);
+        } else if (how === "bring") dropped(box);
+        else unfold(box);
         continue;
       }
-      // It is on its way out: another one takes its place, or it goes back where it came from.
+      // It is on its way out: on a desk another one takes its place.
       if (!desk) underShelf(box, false);
-      else if (open.length) move(box, [{ opacity: 1 }, { opacity: 0 }], FADE);
-      else toWall(box);
+      else if (how === "bring") move(box, [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0, offset: 0.85 }, { opacity: 0 }], BRING.drop);
+      else move(box, [{ opacity: 1 }, { opacity: 0 }], FADE);
       finish.push(() => shut(box));
     }
     // Nothing is kept once it lies still, so the browser can forget the layers.

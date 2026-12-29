@@ -1,6 +1,6 @@
 // The owl of the owl post, with the letter in its beak. The place where it lives is in art/owlery/.
 
-import { bounds, group, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
+import { bounds, canvas, layer, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
 import { paintLayer } from "../castle/watercolour.js";
 
 /** One sheet of old paper: stained unevenly, darker where hands have held it. */
@@ -132,6 +132,26 @@ function foldedWings(L) {
   pen(L, far, 2);
 }
 
+/** The big owl with its feathers ruffled. It lies over the calm body and wings, so it is wider than they are. */
+function ruffled(L) {
+  const { R } = L;
+  const round = (r, k0, k1, n) => Array.from({ length: n }, (_, k) => {
+    const a = k0 + ((k1 - k0) * k) / (n - 1);
+    return [166 + Math.cos(a) * r * 1.02, 300 + Math.sin(a) * r * 1.16];
+  });
+  // from the outside in, so that each row lies over the one before
+  for (const [r, n, long, wide, tone] of [[104, 40, 34, 19, mix(BROWN, "#1c2033", 0.12)], [92, 36, 32, 20, BROWN], [76, 30, 32, 21, mix(BROWN, BUFF, 0.3)], [58, 24, 30, 21, mix(BROWN, BUFF, 0.62)], [40, 17, 28, 20, BUFF], [22, 10, 26, 19, BUFF]]) {
+    if (r === 104) {
+      const base = round(100, 0, TAU, 40);
+      wash(L, base, BROWN, { blots: 8, warm: 0.6, lit: 0.3, dark: 0.5 });
+    }
+    round(r - long * 0.35, -Math.PI / 2 + R.r(0, 0.1), Math.PI * 1.5, n).forEach(([x, y]) => {
+      const out = Math.atan2(y - 270, x - 166);
+      quill(L, x, y, out + (Math.PI / 2 - out) * 0.22 * (Math.cos(out) > -2 ? 1 : 0) + R.r(-0.16, 0.16), long * R.r(0.85, 1.1), wide, mix(tone, R.pick([BUFF, BROWN]), R.r(0, 0.25)), "#c8b08f", 0.26);
+    });
+  }
+}
+
 /** The head without its face: round, with two ragged tufts. */
 function skull(L) {
   const { R } = L;
@@ -231,93 +251,25 @@ export function owl(L, post = true) {
   feet(L);
 }
 
-/** The letters it brings, tied with string and held in its claws. */
-function bundle(L) {
-  const sheets = [
-    [[96, 424], [226, 416], [231, 478], [101, 487], "#cfb096", "#855a48"],
-    [[104, 418], [232, 424], [229, 484], [100, 477], "#b9bab5", "#656b78"],
-    [[100, 414], [228, 413], [230, 473], [101, 475], "#d6c49f", "#94714c"],
-  ];
-  for (const [a, b, c, d, base, stain] of sheets) {
-    const p = [a, b, c, d];
-    shadow(L, p, 2, 5, 0.5);
-    paper(L, p, base, stain, { spots: 6 });
-    pen(L, [...p, a], 1.8);
-  }
-  pen(L, [[100, 414], [164, 450], [228, 413]], 1.3, { passes: 1, a: 0.7 });
-  pen(L, [[162, 412], [165, 475]], 2.6, { passes: 1, wob: 0.4, gap: 0 });
-  pen(L, [[99, 445], [231, 443]], 2.6, { passes: 1, wob: 0.4, gap: 0 });
-  for (const d of [-1, 1]) pen(L, quad([164, 444], [164 + d * 20, 428], [164 + d * 17, 446], 8), 1.9, { passes: 1, wob: 0.3, gap: 0 });
-}
-
 /** One long flight feather, barred. It grows from (x, y) towards `turn`. */
-function quill(L, x, y, turn, long, wide, base) {
+export function quill(L, x, y, turn, long, wide, base, bars = "#c8b08f", deep = 0.4) {
   const { C, R } = L;
   const [c, s] = [Math.cos(turn), Math.sin(turn)];
   const at = (u, v) => [x + u * long * c - v * wide * s, y + u * long * s + v * wide * c];
   const vane = [at(0, -0.25), at(0.3, -0.48), at(0.72, -0.5), at(0.93, -0.3), at(1, 0.02), at(0.93, 0.32), at(0.7, 0.5), at(0.3, 0.46), at(0, 0.25)];
-  wash(L, vane, base, { blots: 3, warm: 0.6, lit: 0.3, dark: 0.4 });
+  wash(L, vane, base, { blots: 3, warm: 0.6, lit: 0.3, dark: deep });
   C.save();
   trace(C, vane);
   C.clip();
   C.lineWidth = long * 0.07;
   for (let u = 0.3 + R.r(-0.03, 0.03); u < 0.95; u += 0.2) {
-    C.strokeStyle = rgba("#c8b08f", R.r(0.28, 0.45));
+    C.strokeStyle = rgba(bars, R.r(0.28, 0.45));
     trace(C, [at(u, -0.6), at(u + 0.05, 0), at(u, 0.6), at(u + 0.05, 0)]);
     C.stroke();
   }
   C.restore();
   pen(L, [at(0.05, 0), at(0.97, 0.02)], 1.1, { passes: 1, a: 0.8, wob: 0.5 });
   pen(L, vane, 1.7, { wob: 0.6 });
-}
-
-// An open wing, in two parts that bend at the wrist. Sheet of 360 x 270 units: the shoulder is at (330, 84) and the
-// wrist at (176, 58). `flip` paints the owl's other wing, so the light still comes from the left.
-const OPEN = [360, 270];
-
-function openWing(L, hand, flip) {
-  const { C, R } = L;
-  const x = (v) => (flip ? OPEN[0] - v : v);
-  const feather = (px, py, turn, long, wide, base) => quill(L, x(px), py, flip ? Math.PI - turn : turn, long, wide, base);
-  const rad = (deg) => (deg * Math.PI) / 180;
-  const dark = mix(BROWN, "#1c2033", 0.22);
-  const down = (from, to, n, draw) => Array.from({ length: n }, (_, k) => draw(from + ((to - from) * k) / (n - 1), k / (n - 1)));
-  if (hand) {
-    down(98, 176, 8, (deg, t) => feather(176 - t * 34, 66 - t * 6, rad(deg), 128 + Math.sin(t * 2.4) * 38, 31 - t * 5, mix(dark, BROWN, t)));
-    down(108, 172, 6, (deg, t) => feather(178 - t * 26, 62 - t * 6, rad(deg), 76 + t * 14, 27, mix(BROWN, BUFF, 0.18)));
-  } else {
-    down(84, 100, 7, (deg, t) => feather(322 - t * 142, 92 - t * 26, rad(deg), 112 + t * 24, 33, mix(dark, BROWN, 1 - t * 0.5)));
-    down(86, 104, 7, (deg, t) => feather(324 - t * 144, 86 - t * 26, rad(deg), 70 + t * 6, 29, mix(BROWN, BUFF, 0.16)));
-  }
-  // the arm under its short feathers
-  const top = hand ? [...quad([190, 42], [132, 34], [74, 66], 10), [66, 74], ...quad([84, 84], [140, 84], [188, 96], 8)] : [...quad([338, 62], [262, 68], [178, 40], 12), [164, 48], [168, 86], ...quad([180, 96], [262, 104], [338, 122], 12)];
-  const arm = top.map(([a, b]) => [x(a), b]);
-  wash(L, arm, mix(BROWN, BUFF, 0.1), { blots: 6, warm: 0.6, lit: 0.36, dark: 0.45 });
-  for (let k = 0; k < (hand ? 12 : 22); k++) {
-    const t = R();
-    const [px, py] = hand ? [92 + t * 92, 64 + (1 - t) * 6 + R.r(-8, 16) * (0.4 + t * 0.6)] : [186 + t * 142, 60 + t * 18 + R.r(-6, 26)];
-    plume(L, x(px), py, 13, 11, 0.1, 0.75);
-  }
-  C.fillStyle = rgba("#c8b08f", 0.35);
-  for (let k = 0; k < 5; k++) {
-    C.beginPath();
-    C.ellipse(x(hand ? 100 + k * 18 : 200 + k * 26), hand ? 72 : 78 + k * 5, 5, 3, 0.4, 0, TAU);
-    C.fill();
-  }
-  pen(L, arm, 2.1);
-}
-
-/** The whole owl in the air with a letter, its wings open. The owlery's roof has some, far away. */
-export function flying(L) {
-  const shoulder = (dx, draw) => group(L, { px: 0, py: 0, s: 1, dx, dy: 122 }, draw);
-  for (const [dx, flip] of [[-248, false], [192, true]]) shoulder(dx, () => (openWing(L, true, flip), openWing(L, false, flip)));
-  trunk(L, true);
-  skull(L);
-  for (const eye of EYES) for (const part of [disc, iris, pupil, rim, lid]) part(L, eye);
-  brow(L);
-  beak(L);
-  feet(L);
-  bundle(L);
 }
 
 const SHEET = [330, 490];
@@ -336,13 +288,29 @@ const parts = {
   "owl-head": { view: [72, 44, 180, 184], draw: skull },
   "owl-face": { view: [82, 90, 164, 170], draw: face },
   "owl-pupils": { view: [120, 126, 88, 32], draw: both(pupil) },
+  "owl-ruffled": { view: [34, 160, 264, 270], draw: ruffled },
   "owl-lids": { view: [106, 114, 116, 36], draw: both(lid) },
   "owl-shut": { view: [112, 120, 104, 44], draw: both(shutEye) },
 };
 
-export const names = Object.keys(parts);
+/** The dark that lies over the owl when there is no light: the shape of its body and of its head, and nothing else. */
+const nights = { "owl-body-night": ["owl-body", "owl-wings"], "owl-head-night": ["owl-head", "owl-face"] };
+
+export const names = [...Object.keys(parts), ...Object.keys(nights)];
 
 export function postPicture(scale, name) {
+  if (nights[name]) {
+    const [a, b] = nights[name].map((part) => parts[part].view);
+    const view = [Math.min(a[0], b[0]), Math.min(a[1], b[1])];
+    view.push(Math.max(a[0] + a[2], b[0] + b[2]) - view[0], Math.max(a[1] + a[3], b[1] + b[3]) - view[1]);
+    const out = canvas(view[2] * scale, view[3] * scale);
+    const c = out.getContext("2d");
+    nights[name].forEach((part, i) => c.drawImage(postPicture(scale, part), ([a, b][i][0] - view[0]) * scale, ([a, b][i][1] - view[1]) * scale));
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = "rgba(10,12,28,.86)";
+    c.fillRect(0, 0, out.width, out.height);
+    return out;
+  }
   const { view, draw } = parts[name];
   const L = layer(scale, 23, SHEET);
   draw(L);

@@ -11,7 +11,11 @@ const PARTS = {
   pupils: [120, 126, 88, 32],
   shut: [112, 120, 104, 44],
   lids: [106, 114, 116, 36],
+  // the dark over it, when there is no light
+  "body-night": [60, 176, 220, 314],
+  "head-night": [72, 44, 180, 216],
 };
+const SHINE = [99, 102, 130, 76];
 
 const place = ([x, y, w, h]: number[]): CSSProperties => ({
   left: `${(x / SHEET[0]) * 100}%`,
@@ -30,6 +34,7 @@ export default function Owl() {
     <div className="post-owl" aria-hidden="true">
       <Part name="body" />
       <Part name="wings" />
+      <Part name="body-night" />
       <span className="owl-turn">
         <Part name="head" />
         <span className="owl-look">
@@ -38,6 +43,8 @@ export default function Owl() {
           <Part name="shut" />
           <Part name="lids" />
         </span>
+        <Part name="head-night" />
+        <i className="shine owl-shine" style={place(SHINE)} />
       </span>
     </div>
   );

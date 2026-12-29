@@ -2,10 +2,9 @@
 // the mist, and the owlery's own great roof, under which the room begins.
 
 import { pine } from "../castle/buildings.js";
-import { arc, group, hatch, mix, pen, puddle, quad, rgba, trace, wash } from "../castle/tools.js";
+import { arc, hatch, mix, pen, puddle, quad, rgba, trace, wash } from "../castle/tools.js";
 import { burn } from "../climb/floor.js";
 import { finish, light, loop, shadow, sheet, STONES } from "../climb/tools.js";
-import { flying } from "../post/post.js";
 import { owl, straw } from "./owls.js";
 import { ivy } from "./wall.js";
 import { even, opening, space } from "./space.js";
@@ -16,13 +15,11 @@ export const ROOFS = {
     box: [-240, -520, 2400, 580], W: 1920, eye: [960, 580], drum: 1320, turnBy: 0.36, tip: [1236, -452], bow: [[660, -30], [1600, -40]], eave: 22,
     dormers: [[560, -34, 0.95, "barn", {}], [1010, -96, 0.86, null, {}], [1560, -40, 1, "tawny", { look: -0.7, turn: -0.5 }]],
     back: [[-196, 128, -262, -0.3], [-80, 104, -346, 0.2], [60, 120, -300, 0.3], [205, 96, -205, 0], [330, 150, -330, -0.4], [505, 110, -235, 0.2], [640, 130, -350, 0.3], [800, 100, -250, 0], [1660, 126, -330, -0.3], [1790, 104, -230, 0.2], [1900, 140, -345, 0.3], [2030, 110, -258, -0.2], [2134, 126, -318, 0.3]],
-    fliers: [[900, -318, 0.3, 0.14], [250, -392, 0.17, -0.12], [1600, -350, 0.21, -0.16]],
   },
   tall: {
     box: [-20, -440, 820, 500], W: 780, eye: [390, 860], drum: 640, turnBy: 0.34, tip: [500, -372], bow: [[300, -36], [610, -30]], eave: 22,
     dormers: [[236, -46, 0.92, "barn", {}], [548, -74, 0.84, null, {}]],
     back: [[40, 116, -268, 0.3], [150, 100, -205, 0], [270, 120, -290, -0.4], [690, 112, -250, 0.3], [768, 100, -190, 0]],
-    fliers: [[170, -330, 0.24, 0.14], [690, -340, 0.17, -0.14]],
   },
 };
 
@@ -95,7 +92,7 @@ function underEave(c, S, [x0, x1], eave) {
   }
 }
 
-export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, dormers, back, fliers }) {
+export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, dormers, back }) {
   const S = space({ eye, drum, turnBy });
   const L = sheet(scale, 1011, box);
   const { C, R } = L;
@@ -243,18 +240,8 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   pen(L, [[tx - 34, ty - 22], [tx + 38, ty - 25]], 2.4, { gap: 0, wob: 0.3 });
   pen(L, [[tx + 28, ty - 33], [tx + 40, ty - 25], [tx + 29, ty - 17]], 2.2, { passes: 1, gap: 0 });
 
-  // owls come home with letters, small and far away: they are painted large, so that their lines stay fine
-  for (const [x, y, s, turn] of fliers) group(L, { px: 165, py: 260, s, dx: x - 165, dy: y - 260 }, () => {
-    for (const k of [C, L.I]) {
-      k.translate(165, 260);
-      k.rotate(turn);
-      k.translate(-165, -260);
-    }
-    flying(L);
-  });
-
   const done = finish(L, scale);
-  light(done, "#6f738f", [[W * 0.62, -560, W * 0.75, "#9fb2e6", 0.3, 0.8], ...lights.map(([x, y, w]) => [x, y, w * 3.2, "#ffab5c", 0.85]), ...fliers.map(([x, y, s]) => [x, y, s * 420, "#efe4d8", 1.15])]);
+  light(done, "#6f738f", [[W * 0.62, -560, W * 0.75, "#9fb2e6", 0.3, 0.8], ...lights.map(([x, y, w]) => [x, y, w * 3.2, "#ffab5c", 0.85])]);
   for (const [x, y, w, big] of lights) if (!big) burn(done.c, [x, y], w / 72);
   const c = done.c;
   c.save();

@@ -1,5 +1,5 @@
 /* Owl post: the FAQ. The place is painted in art/owlery/, in layers, and the owl in art/post/. How the letters move and how the
-   owl looks about: lib/post. --u is one unit of the paintings. */
+   owl looks about: lib/post. Everybody else who moves, and the light: owlery.css. --u is one unit of the paintings. */
 
 .owlery {
   --u: calc(100vw / 780);
@@ -22,7 +22,7 @@
 
 .owlery-room { position: absolute; inset: calc(var(--roof) * var(--u)) 0 0; pointer-events: none; }
 .owlery-room img { max-width: none; }
-.owlery-room > picture > img { position: absolute; top: calc(-30 * var(--u)); left: calc(-20 * var(--u)); width: calc(820 * var(--u)); height: calc(1050 * var(--u)); }
+.owlery-layer > img { position: absolute; top: calc(-30 * var(--u)); left: calc(-20 * var(--u)); width: calc(820 * var(--u)); height: calc(1050 * var(--u)); }
 .owlery-room > .owlery-sky > img { top: calc(200 * var(--u)); left: calc(240 * var(--u)); width: calc(420 * var(--u)); height: calc(440 * var(--u)); }
 .owlery-room > .owlery-roof > img { top: calc(-440 * var(--u)); height: calc(500 * var(--u)); }
 .owlery-room > .owlery-front > img { top: auto; bottom: 0; height: calc(510 * var(--u)); }
@@ -111,23 +111,22 @@
 
   .owlery::before { content: none; }
   .owlery-room, .owlery-words { right: auto; left: calc(50% - 960 * var(--u)); width: calc(1920 * var(--u)); }
-  .owlery-room > picture > img,
+  .owlery-room > .owlery-layer > img,
   .owlery-room > .owlery-front > img { top: calc(-30 * var(--u)); bottom: auto; left: calc(-240 * var(--u)); width: calc(2400 * var(--u)); height: calc(1294 * var(--u)); }
   .owlery-room > .owlery-sky > img { top: calc(150 * var(--u)); left: calc(960 * var(--u)); width: calc(1000 * var(--u)); height: calc(640 * var(--u)); }
   .owlery-room > .owlery-roof > img { top: calc(-520 * var(--u)); height: calc(580 * var(--u)); }
   .owlery-room > .owlery-near { display: inline; }
-  .owlery-room > .owlery-front > img { z-index: 2; } /* the sill is nearer than the rack */
   .owlery-owl { z-index: 4; top: calc(252 * var(--u)); left: calc(1030 * var(--u)); width: calc(222 * var(--u)); }
 
   .owlery-words { position: absolute; top: calc(var(--roof) * var(--u)); padding: 0; }
-  .owlery-words > * { position: absolute; left: calc(118 * var(--u)); margin: 0; }
+  .owlery-words > * { position: absolute; z-index: 2; left: calc(118 * var(--u)); margin: 0; }
   .owlery-words > h2 { top: calc(206 * var(--u)); font-size: calc(68 * var(--u)); }
   .owlery-intro { top: calc(284 * var(--u)); width: calc(552 * var(--u)); font-size: clamp(1.0625rem, calc(23 * var(--u)), 1.4rem); line-height: 1.35; }
   .owlery-subjects { justify-content: start; gap: calc(26 * var(--u)); max-width: none; top: calc(354 * var(--u) - 1.375rem); font-size: clamp(1.0625rem, calc(24 * var(--u)), 1.5rem); }
   .subject-long { display: inline; }
   .subject-short { display: none; }
 
-  .owlery-rack { --cap: 40; --row: 80; --foot: 34; --hole: 142; --shelves: url("/art/owlery-rack.webp"); --opened: url("/art/owlery-rack-read.webp"); top: calc(392 * var(--u)); left: calc(100 * var(--u)); width: calc(690 * var(--u)); }
+  .owlery-rack { --cap: 40; --row: 80; --foot: 34; --hole: 142; --shelves: url("/art/owlery-rack.webp"); --opened: url("/art/owlery-rack-read.webp"); z-index: auto; top: calc(392 * var(--u)); left: calc(100 * var(--u)); width: calc(690 * var(--u)); }
   .shelf { font-size: clamp(1.0625rem, calc(26 * var(--u)), 1.625rem); line-height: 1.12; }
   .shelf > button { padding: 0 calc(30 * var(--u)) calc(6 * var(--u)) calc(174 * var(--u)); }
   [data-shelf] { isolation: auto; }
