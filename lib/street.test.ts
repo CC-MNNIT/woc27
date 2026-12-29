@@ -20,14 +20,14 @@ test("houses in a lane stand side by side", () => {
     }
 });
 
-test("the street never has fewer than three houses, and those without a sponsor are coming soon", () => {
+test("the street never has fewer than three houses, and those still coming soon are the first ones", () => {
   assert.deepEqual(housesFor([]), [null, null, null]);
-  assert.deepEqual(housesFor(["a"]), ["a", null, null]);
-  assert.deepEqual(housesFor(["a", "b"]), ["a", "b", null]);
+  assert.deepEqual(housesFor(["a"]), [null, null, "a"]);
+  assert.deepEqual(housesFor(["a", "b"]), [null, "a", "b"]);
   assert.deepEqual(housesFor(["a", "b", "c", "d"]), ["a", "b", "c", "d"]);
 });
 
-test("of three houses the main sponsor's stands in the middle", () => {
+test("of three houses the main one stands in the middle", () => {
   const [main, left, right] = planStreet(3).lanes[0].houses;
   assert.equal(main.x, 0);
   assert.ok(left.x < 0 && right.x === -left.x);
