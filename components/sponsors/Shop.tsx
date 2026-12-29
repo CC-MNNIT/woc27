@@ -1,12 +1,26 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { sponsorsSection } from "@/content/sponsors";
 import type { Sponsor } from "@/content/types";
+import { addressOf } from "@/lib/street";
 import Picture from "./Picture";
 import { Lamplighter, StreetLamp } from "./StreetLane";
 
 const HOUSES = [1, 3, 2, 4, 3, 4, 1, 2, 3]; // the pictures, mixed so that neighbours differ. The first sponsor's is "main"
 
 type Props = { sponsor: Sponsor | null; place: { x: number; at: number; back: boolean }; index: number; count: number };
+
+/** A small board that hangs under the sign */
+const Plank = ({ className, children }: { className?: string; children: ReactNode }) => (
+  <span className={`shop-plank ${className ?? ""}`}>
+    <Picture name="village-plank-ink" />
+    <Picture name="village-plank" className="shop-lit" />
+    <span>{children}</span>
+  </span>
+);
+
+/** What the link says aloud: whose site it opens, and what they are to us */
+const nameOf = ({ name, href, tier }: Sponsor) =>
+  [sponsorsSection.visit.replace("{name}", name).replace("{address}", addressOf(href)), tier].filter(Boolean).join(". ");
 
 /** One sponsor's house with its sign. On small screens the houses stand in pairs, the first one alone, and every row
     has a lamp and a lamplighter of its own. */
@@ -52,13 +66,10 @@ export default function Shop({ sponsor, place, index, count }: Props) {
         <Picture name={`village-house-${house}-windows`} className="shop-windows" />
       </div>
       {sponsor ? (
-        <a className="shop-front" href={sponsor.href}>
-          {sign}{" "}
-          <span className="shop-tier">
-            <Picture name="village-plank-ink" />
-            <Picture name="village-plank" className="shop-lit" />
-            <span>{sponsor.tier}</span>
-          </span>
+        <a className="shop-front" href={sponsor.href} aria-label={nameOf(sponsor)}>
+          {sign}
+          {sponsor.tier && <Plank>{sponsor.tier}</Plank>}
+          <Plank className="shop-address">{addressOf(sponsor.href)}</Plank>
         </a>
       ) : (
         <div className="shop-front">{sign}</div>

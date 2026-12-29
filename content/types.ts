@@ -44,4 +44,4 @@ export type Speaker = { name: string; role: string; about: string[]; photo?: str
 export type TeamMember = { name: string; photo?: string; linkedin?: string; instagram?: string; github?: string };
 
 /** `logo` is a file in public/sponsors/. */
-export type Sponsor = { name: string; tier: string; logo: string; href: string };
+export type Sponsor = { name: string; tier?: string; logo: string; href: string };
