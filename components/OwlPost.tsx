@@ -102,6 +102,7 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
   }, [subject, subjects]);
 
   function pressLetter(question: string) {
+    if (desk && open.includes(question)) return; // it lies there already
     const next = press(opened[subject], question, room);
     play(read.includes(question) ? "page" : "seal");
     if (!owlCalled) play("owl");

@@ -17,10 +17,11 @@ test("without a desk every letter opens under its question, and nothing is open 
   assert.deepEqual(press(["b"], "a", { desk: false, first }), ["b", "a"]);
 });
 
-test("pressing an open letter puts it away, and the desk stays empty", () => {
-  assert.deepEqual(press(undefined, "a", { desk: true, first }), []);
-  assert.deepEqual(lying([], { desk: true, first }), []);
+test("pressing an open letter shuts it on a phone, but leaves it on the desk, which is never empty", () => {
   assert.deepEqual(press(["b", "a"], "b", { desk: false, first }), ["a"]);
+  assert.deepEqual(press(undefined, "a", { desk: true, first }), ["a"]);
+  assert.deepEqual(press(["b"], "b", { desk: true, first }), ["b"]);
+  assert.deepEqual(lying([], { desk: true, first }), ["a"]);
 });
 
 test("a window that gets wider keeps the last letter that was opened", () => {
