@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hillFrames, planStreet, turns, walkFrames } from "./street.ts";
+import { addressOf, hillFrames, planStreet, turns, walkFrames } from "./street.ts";
 
 const counts = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -61,4 +61,9 @@ test("keyframes stay between 0 and 100 percent", () => {
     for (const lane of lanes)
       for (const [, percent] of walkFrames("a", lane, stay).matchAll(/([\d.-]+)%/g)) assert.ok(Number(percent) >= 0 && Number(percent) <= 100);
   }
+});
+
+test("a sponsor's sign shows the short address of their site", () => {
+  assert.equal(addressOf("https://codecrafters.io"), "codecrafters.io");
+  assert.equal(addressOf("https://www.example.com/in/?utm_source=woc"), "example.com");
 });

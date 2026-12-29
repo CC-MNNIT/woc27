@@ -148,3 +148,6 @@ export function hillFrames() {
   const look = road.slice(0, -1).map(({ x, share }, i) => `${round(share * 100)}% { transform: scaleX(${road[i + 1].x < x ? -1 : 1}); }`);
   return `@keyframes hill-way { ${place.join(" ")} }\n@keyframes hill-look { ${look.join(" ")} }`;
 }
+
+/** A sponsor's address as it is written on the plank under their sign. */
+export const addressOf = (href: string) => new URL(href).hostname.replace(/^www\./, "");
