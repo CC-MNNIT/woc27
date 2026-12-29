@@ -8,14 +8,15 @@ import { lantern } from "../people/wall.js";
 import { space } from "./space.js";
 import { arch, courses, envelope, eyes, feather, hole, ivy, owl, paintNight, scroll, straw } from "./wall.js";
 
-/** What every layer covers: the page and a margin, because they may shift against each other. */
-export const BOX = [-40, -30, 2000, 1390];
-const S = space({ eye: [960, 580] });
+/** What every layer covers. The page is 1920 wide, and more of the wall shows at both sides in a low window. */
+export const BOX = [-240, -30, 2400, 1294];
+const ENDS = [-260, 2180];
+const S = space({ eye: [960, 580], drum: 1320, turnBy: 0.36 });
 const A = { x: 1284, foot: 742, w: 400, h: 500 };
-const B = { x: 1808, foot: 742, w: 250, h: 478 };
+const B = { x: 1822, foot: 742, w: 250, h: 478 };
 export const MOON = [1306, 366, 56];
-const FLAME = [1590, 470];
-const CANDLE = [612, 1010];
+const FLAME = [1590, 396];
+const CANDLE = [860, 914];
 
 // Every layer is lit by the same lamps
 const LAMPS = [
@@ -29,70 +30,77 @@ const DARK = "#3f4569";
 
 export const paintSky = (scale) => paintNight(scale, { box: [960, 150, 1000, 640], moon: MOON, hills: 580 });
 
-export function oakRing(L, S, W) {
+export function oakRing(L, S, [x0, x1]) {
   const { R } = L;
   // the ring of oak that carries the roof
-  shadow(L, [...S.course(-60, W + 60, 40), ...S.course(-60, W + 60, 126).reverse()], 0.75, 14);
-  for (let x = -50; x < W + 60; x += 118) {
-    const [x0, x1] = [x, x + 54];
+  shadow(L, [...S.course(x0, x1, 40), ...S.course(x0, x1, 126).reverse()], 0.75, 14);
+  for (let x = x0 + 10; x < x1; x += 118) {
     const v = S.bend(x, 74);
-    const end = [[x0, v - 8], [x1, v - 8], [x1, v + 36], [x0, v + 36]];
+    const end = [[x, v - 8], [x + 54, v - 8], [x + 54, v + 36], [x, v + 36]];
     wash(L, end, "#7a604d", { blots: 3, warm: 0.7 });
     pen(L, loop(end), 1.9);
-    pen(L, Array.from({ length: 11 }, (_, k) => [(x0 + x1) / 2 + Math.cos((k / 10) * TAU) * 14, v + 14 + Math.sin((k / 10) * TAU) * 10]), 1, { passes: 1, a: 0.6 });
+    pen(L, Array.from({ length: 11 }, (_, k) => [x + 27 + Math.cos((k / 10) * TAU) * 14, v + 14 + Math.sin((k / 10) * TAU) * 10]), 1, { passes: 1, a: 0.6 });
   }
-  const oak = [...S.course(-60, W + 60, -60), ...S.course(-60, W + 60, 76).reverse()];
+  const oak = [...S.course(x0, x1, -60), ...S.course(x0, x1, 76).reverse()];
   wash(L, oak, "#76594a", { blots: 40, warm: 0.7, lit: 0.05, dark: 0.1, size: 0.8 });
   pen(L, loop(oak), 2.3);
-  for (let i = 0; i < W / 21; i++) {
-    const x = R.r(-40, W - 100);
+  for (let i = 0; i < (x1 - x0) / 21; i++) {
+    const x = R.r(x0 + 20, x1 - 160);
     pen(L, S.course(x, x + R.r(60, 190), R.r(-20, 68)), 0.9, { passes: 1, a: 0.5, gap: 0.1 });
   }
-  for (let x = 240; x < W; x += 470) pen(L, [[x, S.bend(x, -20)], [x + 3, S.bend(x, 26)], [x - 5, S.bend(x, 26)], [x, S.bend(x, 76)]], 1.8, { passes: 1 });
+  for (let x = x0 + 300; x < x1; x += 470) pen(L, [[x, S.bend(x, -20)], [x + 3, S.bend(x, 26)], [x - 5, S.bend(x, 26)], [x, S.bend(x, 76)]], 1.8, { passes: 1 });
 }
 
 export function paintWall(scale) {
   const L = sheet(scale, 920, BOX);
-  courses(L, S, { x0: -60, x1: 1980, y0: 60, y1: 1010, calm: [110, 420, 840, 1010] });
+  courses(L, S, { x0: ENDS[0], x1: ENDS[1], y0: 60, y1: 914, calm: [110, 390, 800, 914] });
 
   arch(L, S, A);
   arch(L, S, B);
 
   const kids = (kind, s, o) => (x, y) => owl(L, x, y + 2, s, kind, o);
-  hole(L, S, 905, 372, 92, 112, kids("little", 0.92, { eyes: "shut", low: 5 }));
-  hole(L, S, 950, 526, 88, 108, (x, y) => {
+  hole(L, S, 905, 345, 92, 112, kids("little", 0.92, { eyes: "shut", low: 5 }));
+  hole(L, S, 878, 492, 86, 104, (x, y) => {
     envelope(L, x - 12, y - 30, 78, 46, -0.42, { back: false });
     envelope(L, x + 10, y - 25, 82, 48, 0.3, { wax: "#7a2f30" });
   });
-  hole(L, S, 892, 694, 104, 130, kids("barn", 1.16, { look: -0.6, turn: -0.7 }));
-  hole(L, S, 1590, 346, 86, 104, (x, y) => eyes(L, x, y - 50, 1, 0.4), { perch: false });
-  hole(L, S, 734, 340, 88, 106, kids("tawny", 0.86, { eyes: "half", low: 3 }));
+  hole(L, S, 860, 652, 74, 94, (x, y) => eyes(L, x, y - 46, 0.95, -0.6));
+  // behind the rack: they are seen when a subject has few questions, and nothing of them hangs out below a longer one
+  const low = { perch: false, mess: false };
+  hole(L, S, 250, 742, 88, 104, kids("barn", 0.94, { look: 0.6, turn: 0.6 }), low);
+  hole(L, S, 446, 742, 84, 100, (x, y) => {
+    envelope(L, x + 10, y - 28, 78, 46, 0.36, { back: false });
+    envelope(L, x - 8, y - 24, 80, 46, -0.18, { wax: "#3f5647" });
+  }, low);
+  hole(L, S, 640, 742, 88, 104, kids("snowy", 0.84, { eyes: "half", low: 3 }), low);
+  hole(L, S, -104, 560, 84, 108, kids("eared", 0.84, { eyes: "shut", low: 3 }));
+  hole(L, S, 734, 330, 88, 106, kids("tawny", 0.86, { eyes: "half", low: 3 }));
   hole(L, S, 44, 420, 80, 110, (x, y) => eyes(L, x + 6, y - 50, 0.95, 0.8));
 
-  ivy(L, [[1975, 880], [1948, 700], [1962, 520], [1936, 380], [1880, 262], [1800, 226]], { n: 120, size: 12, spread: 20 });
+  ivy(L, [[2070, 860], [2030, 700], [2046, 520], [2010, 370], [1930, 262], [1830, 222]], { n: 150, size: 12, spread: 20 });
 
   // the floor behind the sill
-  const back = S.course(-60, 1980, 1000);
-  const floor = [...back, [1980, 1170], [-60, 1170]];
+  const back = S.course(...ENDS, 904);
+  const floor = [...back, [ENDS[1], 1074], [ENDS[0], 1074]];
   wash(L, floor, "#5d4a40", { blots: 40, warm: 0.6, lit: 0.05, dark: 0.1, size: 0.12 });
-  for (let k = -16; k <= 16; k++) pen(L, [[960 + k * 92, S.bend(960 + k * 92, 1000)], [960 + k * 150, 1180]], 1.5, { passes: 1, a: 0.8 });
+  for (let k = -14; k <= 14; k++) pen(L, [[960 + k * 92, S.bend(960 + k * 92, 904)], [960 + k * 150, 1084]], 1.5, { passes: 1, a: 0.8 });
   shadow(L, [...back.map(([x, y]) => [x, y - 10]), ...back.slice().reverse().map(([x, y]) => [x, y + 30])], 0.7, 12);
-  straw(L, 0, 1920, 1050, 260, 40, { drop: 0.1, high: 44 });
+  straw(L, -240, 2160, 954, 320, 40, { drop: 0.1, high: 44 });
 
-  oakRing(L, S, 1920);
+  oakRing(L, S, ENDS);
 
   const done = finish(L, scale);
-  light(done, DARK, [...LAMPS, [910, 560, 300, "#c9a98c", 0.34], [800, 300, 240, "#a79cb4", 0.3]]);
+  light(done, DARK, [...LAMPS, [880, 420, 300, "#d0b8a4", 0.5], [734, 270, 210, "#c4b8cc", 0.62], [-104, 510, 200, "#a79cb4", 0.4], [446, 690, 420, "#d6b496", 0.42]]);
   const c = done.c;
   halo(c, FLAME, 460, 0.42);
   halo(c, CANDLE, 340, 0.36);
   c.save();
   c.globalCompositeOperation = "source-atop";
-  let g = c.createLinearGradient(-40, 0, 1960, 0);
-  for (const [t, a] of [[0, 0.7], [0.1, 0.3], [0.3, 0.12], [0.5, 0], [0.88, 0], [1, 0.5]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
+  let g = c.createLinearGradient(-240, 0, 2160, 0);
+  for (const [t, a] of [[0, 0.74], [0.1, 0.52], [0.18, 0.26], [0.32, 0.08], [0.5, 0], [0.8, 0], [0.92, 0.42], [1, 0.7]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
   c.fillStyle = g;
   c.fillRect(...BOX);
-  g = c.createLinearGradient(0, 880, 0, 1180);
+  g = c.createLinearGradient(0, 800, 0, 1084);
   g.addColorStop(0, "rgba(9,9,20,0)");
   g.addColorStop(1, "rgba(9,9,20,.7)");
   c.fillStyle = g;
@@ -122,14 +130,14 @@ export function halo(c, [x, y], r, a) {
   c.restore();
 }
 
-export function crossbeam(L, W, y) {
+export function crossbeam(L, [x0, x1], y) {
   const { C } = L;
-  timber(L, -60, y, W + 60, y + 54, "#7a5d49");
+  timber(L, x0, y, x1, y + 54, "#7a5d49");
   C.fillStyle = "rgba(8,8,16,.4)";
-  C.fillRect(-60, y + 36, W + 120, 20);
+  C.fillRect(x0, y + 36, x1 - x0, 20);
   C.fillStyle = "rgba(230,206,176,.16)";
-  C.fillRect(-60, y + 1, W + 120, 8);
-  for (let x = 330; x < W; x += 640) {
+  C.fillRect(x0, y + 1, x1 - x0, 8);
+  for (let x = x0 + 390; x < x1; x += 640) {
     pen(L, [[x, y + 4], [x + 16, y + 16], [x + 6, y + 30], [x + 20, y + 50]], 1.4, { passes: 1 });
     pen(L, [[x + 60, y + 18], [x + 74, y + 24], [x + 60, y + 30], [x + 47, y + 24], [x + 60, y + 18]], 1.3, { passes: 1 });
   }
@@ -148,11 +156,11 @@ export function hang(L, x, flame, s, top) {
 /** What hangs in the room: the beam with three owls, and the lantern on its chain. */
 export function paintNear(scale) {
   const L = sheet(scale, 931, BOX);
-  crossbeam(L, 1920, 142);
+  crossbeam(L, ENDS, 142);
   owl(L, 1010, 144, 1.16, "eared", { look: -0.7, turn: -0.5 });
   owl(L, 1092, 143, 0.98, "tawny", { eyes: "shut", tilt: 0.12 });
   owl(L, 1764, 143, 1.22, "snowy", { look: -0.8, turn: -0.8 });
-  shadow(L, [[-60, 196], [1980, 196], [1980, 210], [-60, 210]], 0.35, 6);
+  shadow(L, [[ENDS[0], 196], [ENDS[1], 196], [ENDS[1], 210], [ENDS[0], 210]], 0.35, 6);
   straw(L, 960, 1160, 147, 26, 34, { drop: 0.5 });
   straw(L, 1700, 1830, 147, 18, 34, { drop: 0.5 });
 
@@ -165,17 +173,17 @@ export function paintNear(scale) {
 }
 
 /** The broad sill in front, its top at `y`, on carved blocks. Returns how high a point on it is seen. */
-export function ledge(L, W, y, drop = 34) {
+export function ledge(L, [from, to], mid, y, drop = 34) {
   const { C, R } = L;
   // this side of the round wall curves the other way
-  const N = (x, v) => v - drop * ((x - W / 2) / (W / 2 + 40)) ** 2;
+  const N = (x, v) => v - drop * ((x - mid) / (mid + 40)) ** 2;
   const band = (x0, x1, y0, y1) => {
     const n = Math.max(2, Math.round((x1 - x0) / 26));
     const q = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
     return [...q.map((x) => [x, N(x, y0)]), ...q.slice().reverse().map((x) => [x, N(x, y1)])];
   };
   const row = (y0, y1, wide, tone, o = {}) => {
-    for (let x = -60 - R.r(0, 80); x < W + 60; ) {
+    for (let x = from - R.r(0, 80); x < to; ) {
       const w = R.r(...wide);
       const p = band(x, x + w, y0, y1);
       wash(L, p, mix(tone, R.pick(STONES), R.r(0.1, 0.6)), { blots: 6, lit: 0.12, dark: 0.18, warm: 0.45, ...o });
@@ -190,28 +198,32 @@ export function ledge(L, W, y, drop = 34) {
       x += w;
     }
   };
-  // carved blocks under the ledge
-  for (let x = -20; x < W + 60; x += 132) {
+  // carved blocks under the ledge, cut by hand: no two are alike, and some have broken off
+  for (let x = from + R.r(0, 60); x < to; x += R.r(96, 190)) {
     const b = N(x, y + 176);
-    const p = [[x, b - 10], [x + 58, b - 10], [x + 56, b + 26], ...quad([x + 56, b + 26], [x + 30, b + 66], [x + 3, b + 28], 8)];
-    wash(L, p, mix("#7d7886", R.pick(STONES), R.r(0, 0.5)), { blots: 3 });
+    const w = R.r(46, 78);
+    const h = R() < 0.18 ? R.r(4, 12) : R.r(22, 38);
+    const low = h * R.r(1.5, 2.4);
+    const p = [[x, b - 10], [x + w, b - 10 + R.r(-2, 2)], [x + w - R.r(0, 5), b + h], ...quad([x + w - 3, b + h], [x + w * R.r(0.4, 0.62), b + low + 6], [x + R.r(1, 6), b + h + R.r(-4, 4)], 8)];
+    wash(L, p, mix("#7d7886", R.pick(STONES), R.r(0, 0.6)), { blots: 3 });
+    if (h > 20) pen(L, [[x + 5, b + h * 0.45], [x + w * 0.5, b + h * 0.5 + 2], [x + w - 6, b + h * 0.42]], 1.2, { passes: 1, a: 0.6 });
     pen(L, loop(p), 2);
   }
   row(y + 110, y + 178, [150, 270], "#86808c");
   row(y + 86, y + 114, [180, 320], "#9a949d");
   row(y, y + 88, [190, 330], "#b4aba9", { lit: 0.08, dark: 0.08 });
-  shadow(L, band(-60, W + 60, y + 90, y + 106), 0.4, 5);
+  shadow(L, band(from, to, y + 90, y + 106), 0.4, 5);
   return N;
 }
 
 /** The writing slope: where its board and the letter lie. */
-export const SLOPE = { l: 985, r: 1785, top: 610, foot: 1112, in: 26 };
+export const SLOPE = { l: 930, r: 1700, top: 530, foot: 1034, in: 26 };
 
 /** The broad sill in front, and everything on it. */
 export function paintFront(scale) {
   const L = sheet(scale, 947, BOX);
   const { R } = L;
-  const N = ledge(L, 1920, 1086);
+  const N = ledge(L, ENDS, 960, 990);
 
   // the slope stands on the sill
   const { l, r, top, foot, in: inn } = SLOPE;
@@ -220,10 +232,10 @@ export function paintFront(scale) {
   wash(L, cheek, "#5a4236", { blots: 6, warm: 0.7 });
   pen(L, loop(cheek), 2);
   const board = [[l + inn, top], [r - inn, top], [r, foot], [l, foot]];
-  wash(L, board, "#8a6549", { blots: 26, warm: 0.8, lit: 0.1, dark: 0.16, size: 0.22, pale: false });
+  wash(L, board, "#7c5f4b", { blots: 9, warm: 1, lit: 0.1, dark: 0.16, size: 0.3, pale: false });
   const at = (u, v) => [l + inn * (1 - v) + (r - l - 2 * inn * (1 - v)) * u, top + (foot - top) * v];
   for (const u of [0.24, 0.5, 0.77]) pen(L, [at(u, 0), at(u + 0.002, 0.5), at(u, 1)], 1.8, { passes: 1 });
-  for (let k = 0; k < 90; k++) {
+  for (let k = 0; k < 190; k++) {
     const [u, v] = [R.r(0.01, 0.99), R.r(0, 0.85)];
     pen(L, [at(u, v), at(u + R.r(-0.004, 0.004), v + 0.07), at(u + R.r(-0.004, 0.004), v + R.r(0.1, 0.15))], 0.9, { passes: 1, a: 0.5, gap: 0.1 });
   }
@@ -243,31 +255,31 @@ export function paintFront(scale) {
 
   candle(L, CANDLE[0], CANDLE[1] + 22);
   // ink, a quill, a stick of wax
-  inkwell(L, 1862, 1118);
+  inkwell(L, 1806, 1022);
   // letters that came tonight, on the left
-  bundle(L, 196, 1106);
-  scroll(L, 372, 1118, 150, 15, -0.05, "#cdb58c", "#2f4568");
-  envelope(L, 470, 1132, 120, 40, 0.05, { back: false });
-  feather(L, 640, 1140, 96, -0.25);
-  feather(L, 860, 1126, 74, 0.2, "#8a7360");
-  straw(L, -40, 620, 1128, 110, 46, { drop: 0.25, high: 26, at: (x) => N(x, 0) });
-  straw(L, 600, 1960, 1160, 70, 38, { drop: 0.3, high: 34, at: (x) => N(x, 0) });
-  straw(L, -40, 1960, 1188, 60, 44, { drop: 0.9, high: 8, at: (x) => N(x, 0) });
-  owl(L, 66, 1112, 1.3, "little", { look: 0.8, turn: 0.8 });
+  bundle(L, 206, 1034);
+  scroll(L, 380, 1022, 150, 15, -0.05, "#cdb58c", "#2f4568");
+  envelope(L, 486, 1036, 120, 40, 0.05, { back: false });
+  feather(L, 640, 1046, 96, -0.25);
+  feather(L, 744, 1022, 64, 0.2, "#8a7360");
+  straw(L, -240, 640, 1032, 140, 46, { drop: 0.25, high: 26, at: (x) => N(x, 0) });
+  straw(L, 600, 2160, 1064, 84, 38, { drop: 0.3, high: 34, at: (x) => N(x, 0) });
+  straw(L, -240, 2160, 1092, 72, 44, { drop: 0.9, high: 8, at: (x) => N(x, 0) });
+  owl(L, 50, 1018, 1.3, "little", { look: 0.8, turn: 0.8 });
 
-  for (const [x, long] of [[34, 165], [98, 96], [392, 70], [1846, 110], [1912, 175]]) ivy(L, [[x, N(x, 1186)], [x + 8, 1220], [x - 6, 1220 + long * 0.5], [x + 5, 1210 + long]], { n: 30 + long / 3, size: 12, spread: 22 });
+  for (const [x, long] of [[-170, 130], [-96, 70], [22, 160], [84, 92], [430, 66], [1392, 58], [1846, 104], [1920, 170], [2070, 120]]) ivy(L, [[x, N(x, 1090)], [x + 8, 1124], [x - 6, 1124 + long * 0.45], [x + 5, 1108 + long * 0.85]], { n: 30 + long / 3, size: 12, spread: 22 });
 
   const done = finish(L, scale);
-  light(done, DARK, [...LAMPS, [1400, 800, 620, "#ffb878", 0.6], [130, 1040, 300, "#c9a184", 0.5]]);
+  light(done, DARK, [...LAMPS, [1330, 730, 620, "#ffb878", 0.6], [130, 950, 300, "#c9a184", 0.6]]);
   const c = done.c;
   burn(c, CANDLE, 0.9);
   c.save();
   c.globalCompositeOperation = "source-atop";
-  let g = c.createLinearGradient(-40, 0, 1960, 0);
-  for (const [t, a] of [[0, 0.5], [0.2, 0.2], [0.45, 0], [1, 0.1]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
+  let g = c.createLinearGradient(-240, 0, 2160, 0);
+  for (const [t, a] of [[0, 0.6], [0.12, 0.4], [0.26, 0.12], [0.45, 0], [0.85, 0.02], [1, 0.4]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
   c.fillStyle = g;
   c.fillRect(...BOX);
-  g = c.createLinearGradient(0, 1170, 0, 1330);
+  g = c.createLinearGradient(0, 1074, 0, 1234);
   g.addColorStop(0, "rgba(14,17,36,0)");
   g.addColorStop(1, "rgba(14,17,36,.8)");
   c.fillStyle = g;

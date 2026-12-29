@@ -5,7 +5,7 @@
 import { canvas } from "../castle/tools.js";
 import { finish, sheet } from "../climb/tools.js";
 import { BOX, LAYERS } from "./room.js";
-import { LETTERS, paintLetter } from "./letter.js";
+import { LETTERS, paintHead, paintLetter } from "./letter.js";
 import { paintRack, RACKS } from "./rack.js";
 import { paintRoof, ROOFS } from "./roof.js";
 import { paintFootTall, paintSkyTall, paintTile, paintWallTall } from "./tall.js";
@@ -34,6 +34,8 @@ const pieces = {
 };
 pieces.rack = () => paintRack(SCALE, RACKS.wide);
 pieces.racktall = () => paintRack(SCALE, RACKS.tall);
+pieces.read = () => paintRack(SCALE, RACKS.wide, { read: true });
+pieces.readtall = () => paintRack(SCALE, RACKS.tall, { read: true });
 pieces.roof = () => paintRoof(SCALE, ROOFS.wide);
 pieces.letter = () => paintLetter(SCALE, LETTERS.wide);
 pieces.lettertall = () => paintLetter(SCALE, LETTERS.tall, true);
@@ -46,14 +48,17 @@ const EXPORTS = [
   ["owlery-front", () => LAYERS.front(1.1), 0.68],
   ["owlery-roof", () => paintRoof(1, ROOFS.wide), 0.66],
   ["owlery-rack", () => paintRack(1.3, RACKS.wide), 0.7],
+  ["owlery-rack-read", () => paintRack(1.3, RACKS.wide, { read: true }), 0.7],
   ["owlery-letter", () => paintLetter(1.3, LETTERS.wide), 0.7],
+  ["owlery-letter-head", () => paintHead(1.3), 0.7],
   ["owlery-tall-sky", () => paintSkyTall(1.2), 0.7],
   ["owlery-tall-wall", () => paintWallTall(1.35), 0.62],
   ["owlery-tall-stones", () => paintTile(1.2), 0.55],
   ["owlery-tall-front", () => paintFootTall(1.35), 0.64],
   ["owlery-tall-roof", () => paintRoof(1.3, ROOFS.tall), 0.62],
   ["owlery-tall-rack", () => paintRack(1.35, RACKS.tall), 0.66],
-  ["owlery-tall-back", () => paintRack(1, RACKS.tall, true), 0.6],
+  ["owlery-tall-rack-read", () => paintRack(1.35, RACKS.tall, { read: true }), 0.66],
+  ["owlery-tall-back", () => paintRack(1, RACKS.tall, { bare: true }), 0.6],
   ["owlery-tall-letter", () => paintLetter(1.35, LETTERS.tall, true), 0.6],
 ];
 pieces.save = async () => {

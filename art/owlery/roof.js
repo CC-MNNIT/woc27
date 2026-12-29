@@ -13,9 +13,9 @@ import { even, opening, space } from "./space.js";
 /** `box` is what the picture covers, `tip` the top of the roof, `eave` its foot. `W` is the width of the page's picture. */
 export const ROOFS = {
   wide: {
-    box: [-40, -520, 2000, 580], W: 1920, eye: [960, 580], tip: [1236, -452], bow: [[720, -30], [1500, -40]], eave: 22,
+    box: [-240, -520, 2400, 580], W: 1920, eye: [960, 580], drum: 1320, turnBy: 0.36, tip: [1236, -452], bow: [[660, -30], [1600, -40]], eave: 22,
     dormers: [[560, -34, 0.95, "barn", {}], [1010, -96, 0.86, null, {}], [1560, -40, 1, "tawny", { look: -0.7, turn: -0.5 }]],
-    back: [[60, 120, -300, 0.3], [205, 96, -205, 0], [330, 150, -330, -0.4], [505, 110, -235, 0.2], [640, 130, -350, 0.3], [800, 100, -250, 0], [1660, 126, -330, -0.3], [1790, 104, -230, 0.2], [1900, 140, -345, 0.3]],
+    back: [[-196, 128, -262, -0.3], [-80, 104, -346, 0.2], [60, 120, -300, 0.3], [205, 96, -205, 0], [330, 150, -330, -0.4], [505, 110, -235, 0.2], [640, 130, -350, 0.3], [800, 100, -250, 0], [1660, 126, -330, -0.3], [1790, 104, -230, 0.2], [1900, 140, -345, 0.3], [2030, 110, -258, -0.2], [2134, 126, -318, 0.3]],
     fliers: [[900, -318, 0.3, 0.14], [250, -392, 0.17, -0.12], [1600, -350, 0.21, -0.16]],
   },
   tall: {
@@ -87,9 +87,9 @@ function dormer(L, S, [x, y, s, kind, how], lights) {
   lights.push([x, y - 46 * s, 62 * s, true]);
 }
 
-function underEave(c, S, W, eave) {
+function underEave(c, S, [x0, x1], eave) {
   for (let k = 0; k < 9; k++) {
-    trace(c, [...S.course(-70, W + 70, eave - 2 - k * 5), [W + 70, 200], [-70, 200]]);
+    trace(c, [...S.course(x0, x1, eave - 2 - k * 5), [x1, 200], [x0, 200]]);
     c.fillStyle = "rgba(9,9,20,.1)";
     c.fill();
   }
@@ -100,6 +100,7 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   const L = sheet(scale, 1011, box);
   const { C, R } = L;
   const [bx, by, bw, bh] = box;
+  const [x0, x1] = [bx - 30, bx + bw + 30];
   const lights = [];
 
   // the wall that holds up the street, and the wooded slope under it, with mist between the trees
@@ -108,11 +109,20 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   for (let k = 0; k < bw / 14; k++) puddle(L, R.r(bx, bx + bw), R.r(by, 0), R.r(80, 240), R.r(16, 50), R.pick(["#3f4a70", "#7482a6", "#4b557a", "#5f5a7e", "#8b96b2"]), R.r(0.2, 0.42), 7);
   const slopeAt = (x, k) => by + 96 + k * 74 + Math.sin(x * 0.0047 + k * 2.3) * 22 + Math.sin(x * 0.013 + k) * 8;
   for (let k = 0; k < 4; k++) {
-    const col = mix("#2b3555", "#5e6b90", k * 0.24); // mist makes the lower trees paler
-    for (let n = 0; n < bw / (15 + k * 5); n++) {
-      const x = R.r(bx, bx + bw);
-      if (Math.sin(x * 0.009 + k * 1.9) < R.r(-1.3, 0.5)) continue;
-      pine(L, x, slopeAt(x, k) + R.r(4, 60), R.r(54, 118), col);
+    const col = mix("#253050", "#66739a", k * 0.27); // mist makes the lower trees paler
+    // woods, not single trees: they stand close together, tall in the middle and young at the edges, with bare ground between
+    for (let x = bx - R.r(0, 200); x < bx + bw; x += R.r(150, 420)) {
+      const wide = R.r(40, 150);
+      const tall = R.r(70, 138);
+      const trees = [];
+      for (let n = 0; n < wide / 6.5; n++) {
+        const u = R.r(-1, 1);
+        trees.push([x + u * wide, R.r(0, 34), tall * (1 - 0.62 * u * u) * R.r(0.55, 1.08)]);
+      }
+      trees.sort((a, b) => a[1] - b[1]);
+      for (const [tx, down, h] of trees) pine(L, tx, slopeAt(tx, k) + 26 + down, h, mix(col, "#8a94b4", R.r(0, 0.16)));
+      // the mist lies between their feet
+      for (let n = 0; n < wide / 22; n++) puddle(L, x + R.r(-1.2, 1.2) * wide, slopeAt(x, k) + R.r(48, 78), R.r(50, 130), R.r(8, 20), R.pick(["#7886a8", "#6b799f", "#929bb6"]), R.r(0.35, 0.6), 6);
     }
     for (let n = 0; n < bw / 60; n++) puddle(L, R.r(bx, bx + bw), slopeAt(R.r(bx, bx + bw), k) + R.r(50, 90), R.r(80, 200), R.r(9, 26), R.pick(["#7f8cab", "#6b799f", "#98a0b8"]), R.r(0.2, 0.42), 6);
   }
@@ -162,9 +172,9 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   C.restore();
 
   // the great roof
-  const left = quad([-70, eave - 26], bow[0], tip, 40);
-  const right = quad(tip, bow[1], [W + 70, eave - 26], 40);
-  const foot = S.course(-70, W + 70, eave);
+  const left = quad([x0, eave - 26], bow[0], tip, 40);
+  const right = quad(tip, bow[1], [x1, eave - 26], 40);
+  const foot = S.course(x0, x1, eave);
   const shape = [...left, ...right.slice(1), ...foot.slice().reverse()];
   shadow(L, shape, 0.5, 20, 0, -6);
   wash(L, shape, "#6a5d72", { blots: 60, lit: 0.16, dark: 0.3, warm: 0.4, size: 0.5 });
@@ -184,7 +194,7 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
     // the courses of slates bend like the eave and get narrower to the tip
     const t = 1 - Math.pow(1 - r / rows, 1.35);
     const [a, b] = [on(left, t), on(right, 1 - t)];
-    const sag = (eave - S.bend(-70, eave)) * (1 - t) + 16 * (1 - t) + 6;
+    const sag = (eave - S.bend(x0, eave)) * (1 - t) + 16 * (1 - t) + 6;
     return (u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u) * 0.9];
   };
   for (let r = rows - 1; r >= 0; r--) {
@@ -244,13 +254,13 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   });
 
   const done = finish(L, scale);
-  light(done, "#6f738f", [[W * 0.62, -560, W * 0.75, "#9fb2e6", 0.3, 0.8], ...lights.map(([x, y, w]) => [x, y, w * 3.2, "#ffab5c", 0.85]), ...fliers.map(([x, y, s]) => [x, y, s * 330, "#d3d3e2", 0.7])]);
+  light(done, "#6f738f", [[W * 0.62, -560, W * 0.75, "#9fb2e6", 0.3, 0.8], ...lights.map(([x, y, w]) => [x, y, w * 3.2, "#ffab5c", 0.85]), ...fliers.map(([x, y, s]) => [x, y, s * 420, "#efe4d8", 1.15])]);
   for (const [x, y, w, big] of lights) if (!big) burn(done.c, [x, y], w / 72);
   const c = done.c;
   c.save();
   // the roof hangs over the room and is darkest at its edge
   c.globalCompositeOperation = "source-atop";
-  underEave(c, S, W, eave);
+  underEave(c, S, [x0, x1], eave);
   // the top comes out of the dark under the street
   c.globalCompositeOperation = "destination-out";
   let g = c.createLinearGradient(0, by, 0, by + 120);
@@ -259,7 +269,7 @@ export function paintRoof(scale, { box, W, eye, drum, turnBy, tip, bow, eave, do
   c.fillStyle = g;
   c.fillRect(bx, by, bw, bh);
   // below the eave the room begins
-  trace(c, [...S.course(-70, W + 70, eave + 9).map(([x, y]) => [x, Math.max(y, -20)]), [W + 70, 200], [-70, 200]]);
+  trace(c, [...S.course(x0, x1, eave + 9).map(([x, y]) => [x, Math.max(y, -20)]), [x1, 200], [x0, 200]]);
   c.fillStyle = "#000";
   c.fill();
   c.restore();
