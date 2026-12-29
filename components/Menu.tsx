@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import Icon from "@/components/Icon";
 import { brand, menu } from "@/content/site";
-import logo from "@/public/woc-logo-gold.png";
+import logo from "@/public/woc-logo-white.png";
 
 export default function Menu() {
   // A native modal dialog: it traps focus, closes on Escape and returns focus to the button.
