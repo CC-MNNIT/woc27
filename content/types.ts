@@ -36,7 +36,11 @@ export type EventDetails = {
 /** `note` stops are written along the path instead of being a place on the map. */
 export type TimelineStop = { date?: string; when: string; title: string; note?: boolean };
 
-export type FaqItem = { question: string; answer: string };
+export type FaqSubjectId = "general" | EventId | "registration";
+
+export type FaqSubject = { id: FaqSubjectId; name: string; short?: string };
+
+export type FaqItem = { subject: FaqSubjectId; question: string; answer: string };
 
 /** Teams can share a rank. Leave `score` out if a team has none. */
 export type RankedTeam = { rank: number; name: string; score?: number };

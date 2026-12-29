@@ -1,7 +1,9 @@
-// The owl on its perch: it blinks now and then, its eyes follow the mouse, and its head turns to the letter that is opened.
+// The owl on its perch: it blinks now and then, its eyes follow the mouse, and its head turns to the shelf that is pressed
+// and then to the open letter.
 // Nothing runs while it is still, off screen, or with "reduce motion" on.
 
-const HOLD = 2600; // ms it keeps looking at an opened letter
+const FIRST = 420; // ms it looks at the shelf that was pressed
+const HOLD = 2200; // and then at the open letter
 const BLINK = { duration: 170, easing: "linear" };
 
 export function watch(post: HTMLElement) {
@@ -103,13 +105,16 @@ export function watch(post: HTMLElement) {
   post.addEventListener(
     "click",
     (event) => {
-      const item = (event.target as Element).closest("button")?.closest("li");
-      if (!item) return;
-      letter = item.querySelector("h3");
+      const shelf = (event.target as Element).closest("button")?.closest("[data-shelf]");
+      if (!shelf) return;
+      const look = (at: Element | null) => ((letter = at), wake());
+      look(shelf.querySelector("button"));
       if (shown) blink();
-      wake();
       clearTimeout(back);
-      back = window.setTimeout(() => ((letter = null), wake()), HOLD);
+      back = window.setTimeout(() => {
+        look(shelf.querySelector("[data-letter]:not([hidden]) .post-words"));
+        back = window.setTimeout(() => look(null), HOLD);
+      }, FIRST);
     },
     { signal },
   );
