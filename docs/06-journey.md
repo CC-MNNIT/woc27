@@ -66,7 +66,7 @@ Pointing at a portrait makes it lean out with its name, and a click brings it cl
 
 ## 5. Sponsors: the lamplighter
 
-On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. After the last lamp he walks away and is gone, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
+On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. Then a plank with the sponsor's address drops out from behind the sign: one chain catches it first, the other end comes down, and it swings until it hangs still. After the last lamp he walks away and is gone, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
 
 ## 6. Registration: sunrise and your window
 

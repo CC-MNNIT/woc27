@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { sponsorsSection } from "@/content/sponsors";
 import type { Sponsor } from "@/content/types";
 import { addressOf } from "@/lib/street";
+import Drop from "./Drop";
 import Picture from "./Picture";
 import { Lamplighter, StreetLamp } from "./StreetLane";
 
@@ -70,6 +71,7 @@ export default function Shop({ sponsor, place, index, count }: Props) {
           {sign}
           {sponsor.tier && <Plank>{sponsor.tier}</Plank>}
           <Plank className="shop-address">{addressOf(sponsor.href)}</Plank>
+          <Drop />
         </a>
       ) : (
         <div className="shop-front">{sign}</div>
