@@ -90,11 +90,11 @@ Use a photo only if that person agrees. Leave out a link they haven't given.
 
 ## 7. Sponsors
 
-A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath if they have one. The address of the site appears on a small plank under the sign when the mouse or the keyboard is on the house, and always on touch screens. CodeCrafters is the first sponsor. It must look right with one sponsor or with ten. With fewer than three sponsors there are still three houses: the first ones have "Coming soon" on their signs, and the sponsors are on the right. Don't carry over last year's sponsors.
+A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath if they have one. The address of the site appears on a small plank under the sign when the mouse or the keyboard is on the house, and always on touch screens. CodeCrafters is the first sponsor. It must look right with one sponsor or with ten. With fewer than three sponsors there are still three houses: the first sponsor has the big one in the middle, and those without a sponsor have "Coming soon" on their signs. Don't carry over last year's sponsors.
 
 ## 8. FAQ
 
-Owl post: a stack of envelopes, each with a question on the front. Clicking one opens it and slides out the answer. The questions are real buttons, and the browser's search should find text in closed answers.
+Owl post: the inside of a round stone owl tower at night. The questions stand in a letter rack on the wall, sorted by subject: General, DevJam, CodeStart, Turing's Playground, Registration. Clicking one takes its letter out of the rack and opens it on the writing desk; on phones the answer opens right under its question. The questions are real buttons, and the browser's search finds text in closed answers, of other subjects too. Without JavaScript all answers lie open under headings.
 
 Start from the FAQ in `content/faq.ts`, with these changes:
 
@@ -103,7 +103,7 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 - CodeStart is held on Codeforces. How its teams are ranked, how the penalty is counted, and who can be in a team.
 - Where to find the PS, and that Turing teams need a PS number to register.
 - How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
-- DevJam's rounds, marks and hosting. Both piles have the same number of letters, and the last letter has the organisers' email address.
+- DevJam's rounds, marks and hosting. The last letter of every subject has the organisers' email address.
 
 ## 9. Sunrise, form and footer
 

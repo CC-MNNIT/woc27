@@ -14,7 +14,7 @@ Every heading, sentence, button, link, date and name on the site is in this fold
 | The speaker | `speaker.ts` |
 | The team, and how to add a photo | `team.ts` |
 | The sponsors | `sponsors.ts` |
-| The FAQ, and how to contact an organiser | `faq.ts` |
+| The FAQ with its subjects, and how to contact an organiser | `faq.ts` |
 | The registration form, its error messages and the WhatsApp group links | `registration.ts` |
 | The student portal (`/dashboard`): Google login, team management, verification, submissions | `dashboard.ts` |
 | The problem statements | `problems.ts` |
@@ -71,6 +71,6 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 
 Add `Day` for the day alone, as in `{closesDay}`, or `Time` for the time alone, as in `{turingStartsTime}`.
 
-They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts` and `events.ts` (but not in an event's `description` or `marks`), and in the two descriptions in `site.ts`. The map and an event's dates put themselves in order. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
+They work in `castle.ts`, `letter.ts`, `faq.ts`, `timeline.ts` and `events.ts` (but not in an event's `description` or `marks`), in `waiting.when` in `leaderboard-page.ts`, and in the two descriptions in `site.ts`. The map and an event's dates put themselves in order. Until an organiser saves dates, `DEFAULT_SCHEDULE` in `lib/teams/dates.ts` counts.
 
 One thing doesn't follow: the link preview picture says "Register by 14 January". It is `app/opengraph-image.jpg`, with `app/opengraph-image.alt.txt`, and is made from `art/preview/index.html`.

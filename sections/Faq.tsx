@@ -1,55 +1,70 @@
-import type { ReactNode } from "react";
 import Dated from "@/components/Dated";
-import Envelope from "@/components/Envelope";
+import Owl from "@/components/Owl";
 import OwlPost from "@/components/OwlPost";
 import { contacts, faqs, faqSection } from "@/content/faq";
 
-const { last } = faqSection;
+const { title, intro, subjects, subjectsLabel, last } = faqSection;
 
-const letters: { question: string; answer: ReactNode }[] = [
-  ...faqs.map(({ question, answer }) => ({ question, answer: <p><Dated text={answer} /></p> })),
-  {
-    question: last.question,
-    answer: contacts.length ? (
-      <>
-        <p>{last.answer}</p>
-        <ul className="answer-links">
-          {contacts.map(({ label, href }) => (
-            <li key={href}>
-              <a href={href}>{label}</a>
-            </li>
-          ))}
-        </ul>
-      </>
-    ) : (
-      <p>{last.soon}</p>
-    ),
-  },
-];
+const sorted = subjects.map((subject) => ({
+  ...subject,
+  letters: faqs
+    .filter((faq) => faq.subject === subject.id)
+    .map(({ question, answer }) => ({
+      question,
+      answer: (
+        <p>
+          <Dated text={answer} />
+        </p>
+      ),
+    })),
+}));
 
-// Two piles side by side on a laptop, one after the other on a phone.
-const half = Math.ceil(letters.length / 2);
-const piles = [letters.slice(0, half), letters.slice(half)];
+const contact = {
+  question: last.question,
+  answer: contacts.length ? (
+    <>
+      <p>{last.answer}</p>
+      <ul className="post-links">
+        {contacts.map(({ label, href }) => (
+          <li key={href}>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p>{last.soon}</p>
+  ),
+};
 
+/** A layer of the painting, for wide and for small screens. */
+function Layer({ name }: { name: string }) {
+  return (
+    <picture className={`owlery-${name}`}>
+      {name !== "near" && <source media="(max-width: 71.99rem)" srcSet={`/art/owlery-tall-${name}.webp`} />}
+      {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
+      <img src={`/art/owlery-${name}.webp`} alt="" loading="lazy" decoding="async" />
+    </picture>
+  );
+}
+
+/** The owlery: the place is painted in art/owlery/ and laid out in styles/faq.css. */
 export default function Faq() {
   return (
-    <section id="faq" className="place">
-      <h2>{faqSection.title}</h2>
-      <p className="post-intro">{faqSection.intro}</p>
-      <OwlPost>
-        {piles.map((pile, p) => (
-          <ul key={p} className="post-pile">
-            {pile.map(({ question, answer }, i) => (
-              // Each envelope lies on top of the next, so the letter that slides out of it does too.
-              <li key={question} style={{ zIndex: letters.length - p * half - i }}>
-                <Envelope question={question} look={p * half + i}>
-                  {answer}
-                </Envelope>
-              </li>
-            ))}
-          </ul>
+    <section id="faq" className="owlery" aria-labelledby="faq-title">
+      <div className="owlery-room">
+        {["sky", "wall", "roof", "near", "front"].map((name) => (
+          <Layer key={name} name={name} />
         ))}
-      </OwlPost>
+        <div className="owlery-owl">
+          <Owl />
+        </div>
+      </div>
+      <div className="owlery-words">
+        <h2 id="faq-title">{title}</h2>
+        <p className="owlery-intro">{intro}</p>
+        <OwlPost subjects={sorted} last={contact} label={subjectsLabel} />
+      </div>
     </section>
   );
 }
