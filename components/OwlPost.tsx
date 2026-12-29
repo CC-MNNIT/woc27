@@ -63,7 +63,7 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
   const letters = useRef<ReturnType<typeof letterRack>>(null);
   const owl = useRef<ReturnType<typeof courier>>(null);
   const how = useRef<How>("now");
-  const flies = useRef<"bring" | "leave" | null>(null); // what the owl does about the letter that opens next
+  const brings = useRef(false); // the owl brings the letter that opens next
 
   const { id: subject, letters: here } = subjects[at];
   const room = { desk, first: here[0].question };
@@ -76,12 +76,10 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
     owl.current ??= courier(rack.current!.closest("section")!.querySelector<HTMLElement>(".owlery-room")!);
     letters.current.arrange({ subject, open: JSON.parse(lies), desk, how: how.current });
     const box = Array.from(rack.current!.querySelectorAll<HTMLElement>("[data-letter]")).find(({ dataset }) => dataset.letter === JSON.parse(lies)[0]);
-    if (flies.current && box) {
-      const letter = box.querySelector<HTMLElement>(".post-letter")!.getBoundingClientRect();
-      if (flies.current === "leave") owl.current.leave(letter);
-      else owl.current.bring(box.closest("[data-shelf]")!.querySelector(".shelf-hole")!.getBoundingClientRect(), letter);
+    if (brings.current && box) {
+      owl.current.bring(box.closest("[data-shelf]")!.querySelector(".shelf-hole")!.getBoundingClientRect(), box.querySelector(".post-letter")!.getBoundingClientRect());
     } else if (how.current !== "press") owl.current.vanish();
-    flies.current = null;
+    brings.current = false;
     how.current = "now";
   }, [subject, lies, desk]);
 
@@ -124,11 +122,11 @@ export default function OwlPost({ subjects, last, label }: { subjects: Subject[]
     if (desk && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const does = owl.current!.press(!owlCalled);
       if (does === "vanish") owl.current!.vanish();
-      else if (does !== "keep") flies.current = does;
+      brings.current = does === "bring";
     }
     owlCalled = true;
     remember(question, ...open);
-    how.current = flies.current === "bring" ? "bring" : "press";
+    how.current = brings.current ? "bring" : "press";
     setOpened({ ...opened, [subject]: next });
   }
 

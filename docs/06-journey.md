@@ -87,7 +87,7 @@ Below the sponsors' street stands the roof of the owl tower. Under it the page i
 3. The owls live: one at a time blinks, turns its head, ruffles its feathers or hops out of its hole. Eyes open in a dark hole when the mouse comes near, on touch screens by themselves. The owl on the desk follows the mouse with its eyes. The flames flicker, and clouds pass the moon.
 4. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.
 5. The first question of a visit: an owl swoops down, takes the letter out of the rack and drops it on the desk. The seal cracks and the letter unfolds, readable within 0.8 seconds. The owl leaves through the window, and one feather comes down.
-6. Every later question: the letter is open after 0.2 seconds, and an owl flies off behind it. A click never waits for an owl: the newest letter opens, and a flight that is under way ends. The paper is as long as the answer needs.
+6. Every later question: the letter is open after 0.2 seconds, and no owl comes. A click during the first flight ends it, and the newest letter opens. The paper is as long as the answer needs.
 7. The envelope of a letter that was read stays open in the rack for this visit.
 8. On phones the letter slides out from under its shelf at once, right under the question, and pushes the rest of the rack down. A feather falls through the pigeonhole.
 9. The last shelf has paper and ink: "Didn't find your answer?" gives the organisers' contact.
