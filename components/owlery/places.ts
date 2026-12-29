@@ -58,8 +58,8 @@ export const ALL_EYES: Eyes[] = [
   ...many(true, true, [[250, -96, 0.6, 0], [392, -78, 0.74, 1], [660, -98, 0.62, 2], [724, -30, 0.7, 0], [452, 26, 0.56, 2], [306, 88, 0.62, 1], [656, 74, 0.6, 1]]),
 ];
 
-/** `at` for CSS: styles/owlery.css picks the numbers for this window. */
+/** `at` for CSS: styles/owlery.css picks the numbers for this window. `low`: it stands on the floor of the wide room. */
 export function place({ wide, tall }: Both, more: Record<string, number | undefined> = {}) {
   const numbers = { "--wx": wide?.x, "--wy": wide?.y, "--ws": wide?.s, "--tx": tall?.x, "--ty": tall?.y, "--ts": tall?.s, ...more };
-  return { "data-only": wide && tall ? undefined : wide ? "wide" : "tall", "data-foot": tall?.foot || undefined, style: numbers as CSSProperties };
+  return { "data-only": wide && tall ? undefined : wide ? "wide" : "tall", "data-foot": tall?.foot || undefined, "data-low": (wide && wide.y > 900) || undefined, style: numbers as CSSProperties };
 }
