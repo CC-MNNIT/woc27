@@ -12,7 +12,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Speaker | A cloth comes off the painting |
 | Team | Light runs over a crowded wall, and the view glides down the stair to a door |
 | Sponsors | A lamplighter's light brings the colour |
-| FAQ | The owl brings the letters |
+| FAQ | We look into the owl tower, and letters open on its desk |
 | Registration | Sunrise, and a window lights up for the team |
 
 ## Rules for every part
@@ -78,14 +78,18 @@ On the left shore, below the table with the book, the lamplighter sits on a benc
 4. After sending, a pen writes the team's name in ink and a wax seal is stamped beside it.
 5. Then a great window lights up in the castle above: that is their team.
 
-## 7. FAQ: the owl brings the letters
+## 7. FAQ: inside the owl tower
 
-All the letters stay on one page, and no question is hidden.
+Below the sponsors' street stands the roof of the owl tower, with owls coming home. Under it the page is inside: moon and hills through the arches, owls in the wall, a lantern, a candle on the sill. Under the sill the sky turns to sunrise.
 
-1. As you scroll in, the owl flies in and the letters drop one after another, each a little crooked. After that they lie still.
-2. The owl blinks, its eyes follow the mouse, and it turns its head to the letter that is clicked.
-3. The seal cracks, the flap lifts, and the paper unfolds with the answer, in under half a second. The seal stays broken, so read letters can be told apart.
-4. One last letter, "Didn't find your answer?", opens the WhatsApp group or an organiser's contact. Until there is one, it says that the contact is coming soon.
+1. The place is still when you arrive. The owl on the desk blinks, and its eyes follow the mouse.
+2. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.
+3. A click on a question: the owl looks at it, and the letter comes out of the wall, over to the desk, and unfolds, in under half a second. The letter that lay there fades. The paper is as long as the answer needs.
+4. The envelope of a letter that was read stays open in the rack for this visit.
+5. On phones the letter slides out from under its shelf, right under the question, and pushes the rest of the rack down.
+6. The last shelf has paper and ink: "Didn't find your answer?" gives the organisers' contact.
+
+The title, all questions of a subject, the owl and the whole letter fit in one laptop window under the menu, down to 1152 wide and 640 high. The painters are in `art/owlery/`, and `lib/post/` moves the letters and the owl.
 
 ## Build order
 
