@@ -1,4 +1,4 @@
-import type { EventId } from "./types.ts";
+import type { Course, EventId } from "./types.ts";
 
 // The student portal (/dashboard): Google sign-in, team management, member verification, and submissions.
 // Words in {braces} are filled in by the code. Keep them when you change a sentence.
@@ -42,6 +42,7 @@ export const dashboardPage = {
     signedInAs: "Signed in as",
     regNo: "Reg. no.",
     year: { 1: "1st year", 2: "2nd year" } as Record<number, string>,
+    course: { btech: "BTech", mca: "MCA" } as Record<Course, string>,
     logOut: "Leave the castle",
     organisers: "Enter the staff room",
     backHome: "Back to home",
@@ -112,7 +113,7 @@ export const dashboardPage = {
     eventLabel: "Choose your challenge",
     eventMeta: "{who}, {size} members",
     eventJoined: "You already have a house here",
-    eventIneligible: "{who} (your account is {year})",
+    eventIneligible: "{who} (your account is {account})",
     teamName: "House name",
     teamNameHint: "No other house in this challenge may share it.",
     stack: "Your stack",
@@ -200,7 +201,7 @@ export const dashboardPage = {
   },
   errors: {
     event: "Pick an event.",
-    eventNotAllowed: "{event} is for {who}, and your account is {year}.",
+    eventNotAllowed: "{event} is for {who}, and your account is {account}.",
     teamName: "Type a team name.",
     teamSmall: "{event} needs at least {min} members. Add a teammate.",
     teamBig: "{event} allows at most {max} members. Remove a teammate.",
@@ -208,6 +209,8 @@ export const dashboardPage = {
     collegeEmail: "Type the college email.",
     collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number, such as name.20260001@mnnit.ac.in. From MCA only 1st years can take part, with an email such as name.2026ca002@mnnit.ac.in.",
     memberYearNotAllowed: "{event} is for {who}, so every member must be from the 2026 batch.",
+    memberCourseNotAllowed: "{event} is for {who}, and this is an MCA student's email.",
+    mixedYears: "Everyone in a {event} team must be from the same year, and you are in {year}.",
     personalEmail: "Type the personal email.",
     personalEmailForm: "This is not a valid email address.",
     personalEmailSame: "Use a different email from the college email.",

@@ -34,6 +34,8 @@ export const events: EventInfo[] = [
     description:
       "A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.",
     years: [1],
+    courses: ["btech", "mca"],
+    oneYear: true,
     who: "1st year only (BTech and MCA)",
     team: { min: 2, max: 4 },
     size: "2 to 4",
@@ -76,7 +78,9 @@ export const events: EventInfo[] = [
     description:
       "A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.",
     years: [1, 2],
-    who: "1st and 2nd year",
+    courses: ["btech"],
+    oneYear: true,
+    who: "1st and 2nd year BTech students",
     team: { min: 1, max: 3 },
     size: "1 to 3",
     dates: "Contest on Codeforces, {contest}.{untilContestTime: The time will be announced.}",
@@ -93,6 +97,8 @@ export const events: EventInfo[] = [
     description:
       "An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.",
     years: [1, 2],
+    courses: ["btech", "mca"],
+    oneYear: false,
     who: "1st and 2nd year",
     team: { min: 2, max: 4 },
     size: "2 to 4",

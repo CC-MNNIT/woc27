@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dashboardPage } from "../../content/dashboard.ts";
+import { events } from "../../content/events.ts";
 import {
+  barredBy,
   computeTeamStatus,
   isMemberVerified,
   readGithub,
@@ -117,6 +119,47 @@ test("rejects 2024 or invalid teammate emails and duplicate fields", () => {
   assert.ok("errors" in dup);
   assert.equal(dup.errors["members.1.phone"], dashboardPage.errors.repeatedPhone);
   assert.equal(dup.errors["members.1.codeforces"], dashboardPage.errors.repeatedHandle);
+});
+
+const mca2026 = { name: "Meera Test", email: "meera.2026ca901@mnnit.ac.in", year: 1 as const };
+const mcaMember = (n: number) => ({ ...validMember(n), collegeEmail: `m${n}.2026ca90${n}@mnnit.ac.in` });
+const errorsFor = (leader: typeof leader2026 | typeof leader2025, event: string, members: object[]) => {
+  const result = validateTeamInput({ event, name: "Test Team", psNumber: "1", stack: { tags: ["web"] }, members }, leader, [1]);
+  return "errors" in result ? result.errors : {};
+};
+
+test("says what keeps a student out of an event", () => {
+  const barred = (student: { email: string; year: 1 | 2 }) => Object.fromEntries(events.map((event) => [event.id, barredBy(event, student)]));
+  assert.deepEqual(barred(leader2026), { devjam: null, codestart: null, turing: null });
+  assert.deepEqual(barred(leader2025), { devjam: "2nd year", codestart: null, turing: null });
+  assert.deepEqual(barred(mca2026), { devjam: null, codestart: "MCA", turing: null });
+  // A test account of local development has no registration number.
+  assert.equal(barred({ email: "friend@gmail.com", year: 1 }).codestart, null);
+});
+
+test("CodeStart is for BTech only: the leader and every member", () => {
+  const { event, ...rest } = errorsFor(mca2026, "codestart", [validMember(1)]);
+  assert.equal(event, "CodeStart is for 1st and 2nd year BTech students, and your account is MCA.");
+  assert.deepEqual(rest, {});
+  assert.deepEqual(errorsFor(leader2026, "codestart", [validMember(1), validMember(2), mcaMember(3)]), {
+    "members.2.collegeEmail": "CodeStart is for 1st and 2nd year BTech students, and this is an MCA student's email.",
+  });
+});
+
+test("a CodeStart team is from one year", () => {
+  const only = (field: string, year: string) => ({ [field]: `Everyone in a CodeStart team must be from the same year, and you are in ${year}.` });
+  assert.deepEqual(errorsFor(leader2026, "codestart", [validMember(1), validMember(2, 2025)]), only("members.1.collegeEmail", "1st year"));
+  assert.deepEqual(errorsFor(leader2025, "codestart", [validMember(1), validMember(2, 2025), validMember(3)]), only("members.2.collegeEmail", "2nd year"));
+  assert.deepEqual(errorsFor(leader2026, "codestart", [validMember(1), validMember(2), validMember(3)]), {});
+  assert.deepEqual(errorsFor(leader2025, "codestart", [validMember(1), validMember(2, 2025)]), {});
+  assert.deepEqual(errorsFor(leader2025, "codestart", [validMember(1)]), {});
+});
+
+test("DevJam takes MCA students, and Turing's Playground takes them and mixed years", () => {
+  assert.deepEqual(errorsFor(mca2026, "devjam", [validMember(1), validMember(2)]), {});
+  assert.deepEqual(errorsFor(leader2026, "devjam", [validMember(1), mcaMember(2)]), {});
+  assert.deepEqual(errorsFor(leader2025, "turing", [validMember(1), validMember(2), mcaMember(3)]), {});
+  assert.deepEqual(errorsFor(mca2026, "turing", [validMember(1), validMember(2, 2025)]), {});
 });
 
 test("computes team status based on verification", () => {

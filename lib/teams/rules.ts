@@ -1,6 +1,6 @@
 import { dashboardPage } from "../../content/dashboard.ts";
 import { events } from "../../content/events.ts";
-import type { EventId } from "../../content/types.ts";
+import type { Course, EventId, EventInfo } from "../../content/types.ts";
 import { type EligibleYear, parseCollegeEmail } from "../auth/email.ts";
 import { nameKey, readPhone, readPsNumber } from "../registration/rules.ts";
 
@@ -102,6 +102,30 @@ export function codeLinkError(event: EventId, url: string): string | null {
 export const isEventId = (value: unknown): value is EventId => events.some((event) => event.id === value);
 
 export const findEvent = (id: EventId | "") => events.find((event) => event.id === id);
+
+/** The course an email belongs to. Test accounts of local development have no registration number and count as BTech. */
+function courseOf(email: string): Course {
+  const parsed = parseCollegeEmail(email);
+  return parsed.ok ? parsed.value.course : "btech";
+}
+
+/** What keeps a student out of an event, in the words of the page ("2nd year", "MCA"), or null if they can join. */
+export function barredBy(event: EventInfo, student: { email: string; year: EligibleYear }): string | null {
+  if (!event.years.includes(student.year)) return dashboardPage.header.year[student.year];
+  const course = courseOf(student.email);
+  return event.courses.includes(course) ? null : dashboardPage.header.course[course];
+}
+
+/** The error for a teammate who can't be in this leader's team, or null. */
+function teammateError(event: EventInfo, member: { year: EligibleYear; course: Course }, leader: LeaderIdentity): string | null {
+  const names = { event: event.name, who: event.who };
+  if (!event.years.includes(member.year)) return fill(text.memberYearNotAllowed, names);
+  if (!event.courses.includes(member.course)) return fill(text.memberCourseNotAllowed, names);
+  if (event.oneYear && member.year !== leader.year) {
+    return fill(text.mixedYears, { ...names, year: dashboardPage.header.year[leader.year] });
+  }
+  return null;
+}
 
 /** Returns true if the URL is a valid http:// or https:// address. */
 export function readHttpUrl(raw: string): string | null {
@@ -207,16 +231,12 @@ export function validateTeamInput(
 
   const eventId = isEventId(raw.event) ? raw.event : "";
   const event = findEvent(eventId);
-  const allowedYears: number[] = event?.years ?? [1, 2];
+  const barred = event && barredBy(event, leader);
 
   if (!event) {
     errors.event = text.event;
-  } else if (!allowedYears.includes(leader.year)) {
-    errors.event = fill(text.eventNotAllowed, {
-      event: event.name,
-      who: event.who,
-      year: dashboardPage.header.year[leader.year],
-    });
+  } else if (barred) {
+    errors.event = fill(text.eventNotAllowed, { event: event.name, who: event.who, account: barred });
   }
 
   const name = tidy(str(raw.name));
@@ -254,12 +274,8 @@ export function validateTeamInput(
       if (parsed.ok) {
         collegeEmail = parsed.value.email;
         year = parsed.value.year;
-        if (event && !allowedYears.includes(year) && i > 0) {
-          errors[`${at}collegeEmail`] = fill(text.memberYearNotAllowed, {
-            event: event.name,
-            who: event.who,
-          });
-        }
+        const problem = event && i > 0 && teammateError(event, parsed.value, leader);
+        if (problem) errors[`${at}collegeEmail`] = problem;
       } else if (devBypass && isEmail(rawCollegeEmail)) {
         collegeEmail = rawCollegeEmail;
         year = i === 0 ? leader.year : 1;

@@ -11,6 +11,10 @@ export type EventInfo = {
   description: string;
   /** Years that can join. The form and the server check against this. */
   years: (1 | 2)[];
+  /** Courses that can join. The portal checks against this. */
+  courses: Course[];
+  /** Whether everyone in a team must be from the same year. */
+  oneYear: boolean;
   who: string;
   /** Allowed number of members, counting the leader. */
   team: { min: number; max: number };
