@@ -11,7 +11,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Map | The road and its stops draw themselves |
 | Speaker | A cloth comes off the painting |
 | Team | Light runs over a crowded wall, and the view glides down the stair to a door |
-| Sponsors | A lamplighter's light brings the colour |
+| Sponsors | A lamplighter's light brings the colour, and he gives his flame away |
 | FAQ | We look into the owl tower, and letters open on its desk |
 | Registration | Sunrise, and a window lights up for the team |
 
@@ -66,7 +66,17 @@ Pointing at a portrait makes it lean out with its name, and a click brings it cl
 
 ## 5. Sponsors: the lamplighter
 
-On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. Then a plank with the sponsor's address drops out from behind the sign: one chain catches it first, the other end comes down, and it swings until it hangs still. After the last lamp he walks away and is gone, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
+On a laptop it follows from the team's door, with nothing between them. The street starts as a dark ink sketch. The castle's windows light, and the lamplighter comes down the road on the hill; each lamp there lights as he passes. Then he comes into the street from the left and walks along it with his long pole. At each lamp, light spreads and the next house fills with watercolour, its windows glow and its sign lights up. Then a plank with the sponsor's address drops out from behind the sign: one chain catches it first, the other end comes down, and it swings until it hangs still. After the last lamp he walks away, and the lit street stays. On phones he comes down the hill too. The main sponsor has the biggest house. Logos keep their own colours. A house links to its sponsor. It must work for 1 to 10 sponsors, and for none yet.
+
+It snows lightly, and there is snow on the roofs. Then the sponsors' board, which says what each of them does:
+
+1. A wooden board comes up in front of the street, still dark, with a parchment for each sponsor. The first one has the widest. An owl leaves the castle and flies away behind it.
+2. The lamplighter comes back, larger and nearer, with the cat of the stair behind him. He lifts his pole and puts his flame into the lantern of the board.
+3. One flame becomes many: from the lantern a flame flies to the candle beside each sponsor, one after another, and their parchment is lit.
+4. He turns around and walks away without his flame, the cat ahead of him. That is why he sits on his bench with his flame out at registration.
+5. The lit board stays for a while. The menu's link arrives here.
+
+The words can be read before they are lit. With the mouse on a parchment it swings on its nails, and all of it is the link. While there are fewer than seven sponsors, a last parchment invites the next one. The board fits 1 to 10 sponsors in one window. On small screens it stands below the houses with one parchment in a row, and he doesn't come: the lantern and each candle light as they come in. With "reduce motion" it stands lit below the street. `lib/board.ts` plans it, `styles/board.css` moves it.
 
 ## 6. Registration: sunrise and your window
 
@@ -82,7 +92,7 @@ On the left shore, below the table with the book, the lamplighter sits on a benc
 
 Below the sponsors' street stands the roof of the owl tower. Under it the page is inside: moon and hills through the arches, owls in the wall, a lantern, a candle on the sill. Under the sill the sky turns to sunrise.
 
-1. Owls fly home over the roof while you scroll, and one goes in at the lit window. On a laptop another comes along from the street, over the sponsors' houses and never over their signs, and one crosses the room under the beam while its light comes on.
+1. Owls fly home over the roof while you scroll, and one goes in at the lit window. On a laptop another crosses the room under the beam while its light comes on.
 2. The room is dark, with only eyes in it. The lantern catches, and its light spreads over the wall as you scroll; the candle comes last. The words are readable all the way, and the menu and `#faq` links arrive in the lit room.
 3. The owls live: one at a time blinks, turns its head, ruffles its feathers or hops out of its hole. Eyes open in a dark hole when the mouse comes near, on touch screens by themselves. The owl on the desk follows the mouse with its eyes. The flames flicker, and clouds pass the moon.
 4. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.

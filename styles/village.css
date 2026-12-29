@@ -319,7 +319,7 @@ a.shop-front::after {
     .village-walk { height: calc(100svh + var(--stay) * 1svh); view-timeline: --street block 0px; } /* without the 0, the page's scroll padding shifts it */
     .village-scene { position: sticky; top: 0; }
 
-    .village-sky > * { --at: calc(var(--stay) * 0.2); --takes: calc(var(--stay) * 0.6); }
+    .village-sky > * { --at: calc(var(--done) * 0.2); --takes: calc(var(--done) * 0.6); }
     .village-hill { --from: var(--gate); --to: var(--foot); }
     .village-hill > * { --at: var(--castle); --takes: 30; }
     .village-hill > .village-windows { --at: var(--castle); --takes: 7; }

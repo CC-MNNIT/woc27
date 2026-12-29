@@ -238,14 +238,19 @@ function flame(c, x, y) {
   }
 }
 
-/** All his poses in one row: the walk, then the one with the pole up. */
-export function paintLamplighter(scale) {
+/** All his poses in one row: the walk, then the one with the pole up. Without `lit` his flame is gone. */
+export const paintLamplighter = (lit = true) => (scale) => {
   const out = canvas(MAN.w * (MAN.steps + 1) * scale, MAN.h * scale);
   const o = out.getContext("2d");
   for (let k = 0; k <= MAN.steps; k++) {
     const L = layer(Math.max(2, scale), 761, [MAN.w, MAN.h]);
     const tip = man(L, k < MAN.steps ? k / MAN.steps : null);
-    const picture = warmed(finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 }), scale, tip, 280, 0.6);
+    // without it, the light comes from the lantern in front of him
+    const picture = warmed(finished(L, scale, { edge: 0.8, loose: 0.3 }, { grain: 0.5 }), scale, tip, 280, lit ? 0.6 : 0.4);
+    if (!lit) {
+      o.drawImage(picture, Math.round(k * MAN.w * scale), 0);
+      continue;
+    }
     const c = picture.getContext("2d");
     c.scale(scale, scale);
     // his own small light
@@ -260,7 +265,7 @@ export function paintLamplighter(scale) {
     o.drawImage(picture, Math.round(k * MAN.w * scale), 0);
   }
   return out;
-}
+};
 
 // ---- the same man inside the castle, on the team's stair (lib/team-walk.ts) ---------------------------------
 // Every pose is a box of 200 x 280, `CLIP` from the corner of his frame above. His own point is between his feet, at (120, 338).

@@ -117,7 +117,7 @@
 .flier-in { transform: translate(calc(420 * var(--u)), calc(-262 * var(--u))) scale(0.4); }
 .flier-over { transform: translate(calc(660 * var(--u)), calc(-352 * var(--u))) scale(0.32); }
 .flier:is(.flier-over, .flier-room) .flier-look { transform: scaleX(-1); }
-.flier-far, .flier-street, .flier-room { display: none; } /* the last two only fly: a still picture is full enough without them */
+.flier-far, .flier-room { display: none; } /* the last one only flies: a still picture is full enough without it */
 .flier-bob { scale: 1.3; }
 
 .courier, .wax { display: none; }
@@ -240,6 +240,7 @@
     .flier { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --owlery; }
     .flier-in { animation-name: flier-in-tall; animation-range: cover 0px cover calc(344 * var(--u) + 17svh); }
     .flier-over { animation-name: flier-over-tall; animation-range: cover 4svh cover calc(418 * var(--u) + 66svh); }
+    @media (min-width: 56rem) and (max-width: 71.99rem) { .flier-in { display: none; } } /* it would fly over the sponsors' board */
     /* On the way back up the page they turn round. */
     .flier-look { transition: scale 0.2s; }
     .owlery[data-back] .flier-look { scale: -1 1; }
@@ -249,8 +250,7 @@
       .flier-in { animation-name: flier-in; animation-range: cover 0px cover calc(382 * var(--u) + 21svh); }
       .flier-over { animation-name: flier-over; animation-range: cover 5svh cover calc(478 * var(--u) + 72svh); }
       .flier-far { animation-name: flier-far; animation-range: cover 0px cover calc(478 * var(--u) + 60svh); }
-      /* One comes with the visitor past the houses of the street, and one crosses the room under the beam as the lantern lights it. */
-      .flier-street { display: block; animation-name: flier-street; animation-range: cover 0px cover 62svh; }
+      /* One crosses the room under the beam as the lantern lights it. */
       .flier-room { display: block; animation-name: flier-room; animation-range: cover calc(var(--catch) + 6svh) cover calc(var(--catch) + 46svh); }
     }
   }
@@ -311,21 +311,6 @@
   83.3% { transform: translate(calc(1827 * var(--u)), calc(-408 * var(--u))) rotate(-2.9deg) scale(0.253); }
   91.7% { transform: translate(calc(1984 * var(--u)), calc(-429 * var(--u))) rotate(-4.3deg) scale(0.247); }
   to { transform: translate(calc(2140 * var(--u)), calc(-450 * var(--u))) rotate(-3.3deg) scale(0.240); }
-}
-@keyframes flier-street {
-  from { transform: translate(calc(960 * var(--u) + -60.0vw), calc(-46.0svh - 478 * var(--u))) rotate(-2.1deg) scale(0.420); }
-  8.3% { transform: translate(calc(960 * var(--u) + -48.8vw), calc(-47.3svh - 478 * var(--u))) rotate(-2.1deg) scale(0.439); }
-  16.7% { transform: translate(calc(960 * var(--u) + -34.0vw), calc(-49.0svh - 478 * var(--u))) rotate(-2.6deg) scale(0.460); }
-  25% { transform: translate(calc(960 * var(--u) + -20.0vw), calc(-51.3svh - 478 * var(--u))) rotate(-3.2deg) scale(0.470); }
-  33.3% { transform: translate(calc(960 * var(--u) + -6.0vw), calc(-53.0svh - 478 * var(--u))) rotate(-1.1deg) scale(0.480); }
-  41.7% { transform: translate(calc(960 * var(--u) + 7.8vw), calc(-53.3svh - 478 * var(--u))) rotate(0.7deg) scale(0.496); }
-  50% { transform: translate(calc(960 * var(--u) + 20.0vw), calc(-51.0svh - 478 * var(--u))) rotate(8.4deg) scale(0.520); }
-  58.3% { transform: translate(calc(960 * var(--u) + 28.9vw), calc(-43.8svh - 478 * var(--u))) rotate(19.7deg) scale(0.556); }
-  66.7% { transform: translate(calc(960 * var(--u) + 36.0vw), calc(-34.0svh - 478 * var(--u))) rotate(24.0deg) scale(0.600); }
-  75% { transform: translate(calc(960 * var(--u) + 41.3vw), calc(-22.4svh - 478 * var(--u))) rotate(24.0deg) scale(0.650); }
-  83.3% { transform: translate(calc(960 * var(--u) + 47.0vw), calc(-12.0svh - 478 * var(--u))) rotate(17.3deg) scale(0.700); }
-  91.7% { transform: translate(calc(960 * var(--u) + 57.2vw), calc(-6.6svh - 478 * var(--u))) rotate(6.3deg) scale(0.746); }
-  to { transform: translate(calc(960 * var(--u) + 66.0vw), calc(-4.0svh - 478 * var(--u))) rotate(6.1deg) scale(0.780); }
 }
 @keyframes flier-room {
   from { transform: translate(calc(2140 * var(--u)), calc(330 * var(--u))) rotate(6.3deg) scale(0.620); }
