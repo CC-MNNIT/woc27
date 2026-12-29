@@ -8,8 +8,8 @@ test("the first letter of a visit is brought by the owl, and can be read at most
   assert.ok(BRING.read <= 800);
 });
 
-test("every later letter can be read about 0.2 seconds after the click, and the owl is already on its way out", () => {
-  assert.equal(onPress({ first: false, flight: null }), "leave");
+test("every later letter can be read about 0.2 seconds after the click, and no owl comes with it", () => {
+  assert.equal(onPress({ first: false, flight: null }), null);
   assert.ok(LETTER <= 220);
   assert.ok(OPENED < LETTER); // the paper is open before the words are
 });
@@ -18,8 +18,8 @@ test("a click while the owl still carries a letter ends that flight, and no othe
   assert.equal(onPress({ first: false, flight: "bringing" }), "vanish");
 });
 
-test("a click while the owl flies out lets it go on, so fast clicks never send a second owl", () => {
-  assert.equal(onPress({ first: false, flight: "leaving" }), "keep");
+test("a click while that owl fades away changes nothing about it", () => {
+  assert.equal(onPress({ first: false, flight: "vanishing" }), null);
 });
 
 test("a path starts and ends where it should, and has no corners", () => {

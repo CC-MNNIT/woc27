@@ -1,6 +1,6 @@
-// The owl that brings the letters to the desk. What it does when: delivery.ts. It is painted in art/owlery/flight.js.
+// The owl that brings the first letter of a visit to the desk. What it does when: delivery.ts. It is painted in art/owlery/flight.js.
 
-import { along, beat, BRING, GLIDE, LEAVE, onPress, POSES, REACH, type Flight, type Point } from "./delivery.ts";
+import { along, beat, BRING, GLIDE, onPress, POSES, REACH, type Flight, type Point } from "./delivery.ts";
 
 const FRAME = 34; // ms between two points of its way
 const NIGHT: Point[] = [[1374, 456], [1398, 376], [1406, 318]]; // through the arch and past the moon, in units of the painting
@@ -47,8 +47,8 @@ export function courier(room: HTMLElement) {
 
   const beats = (from: number, to: number, each: number, first: number) => beat(to - from, each, first).slice(0, -1).map(({ at, pose }) => ({ at: from + at * (to - from), pose }));
 
-  function start(kind: Flight, frames: Keyframe[], length: number) {
-    flight = kind;
+  function start(frames: Keyframe[], length: number) {
+    flight = "bringing";
     owl.setAttribute("data-flies", "");
     const main = owl.animate(frames, { duration: length, fill: "both" });
     moves.push(main);
@@ -64,7 +64,6 @@ export function courier(room: HTMLElement) {
     const claws: Point = [hx - 8, hy - 40];
     const over: Point = [dx - 20, dy + 2]; // right of the big owl
     start(
-      "bringing",
       way(
         [
           { from: 0, to: grab, way: [[-210, hy - 330], [-60, hy - 170], claws], size: [0.86, 0.72], ease: late },
@@ -105,22 +104,11 @@ export function courier(room: HTMLElement) {
         ),
       );
     });
-    lose(unit, 900);
-  }
-
-  /** It has put the letter down already: it comes up from behind it, and is gone. */
-  function leave(letter: DOMRect) {
-    const { unit, at } = measure();
-    const [x, y] = at(letter.left + letter.width * 0.56, letter.top);
-    start("leaving", way([{ from: 0, to: LEAVE, way: [[x - 50, y + 96], [x - 10, y - 20], ...NIGHT], size: [0.74, 0.07], ease: early }], LEAVE, unit), LEAVE);
-    poses([...beats(0, LEAVE, 56, 4), { at: LEAVE, pose: GLIDE }], LEAVE);
-    moves.push(look.animate([{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: LEAVE, fill: "both" }));
-    lose(unit, 420);
+    lose(unit);
   }
 
   /** One feather, from the top of the desk down to the sill beside it. */
-  function lose(unit: number, delay: number) {
-    if (falling?.playState === "running") return;
+  function lose(unit: number) {
     const at = ([x, y]: Point, turn: number) => `translate(${x * unit}px, ${y * unit}px) rotate(${turn}deg)`;
     falling = feather.animate(
       [
@@ -132,7 +120,7 @@ export function courier(room: HTMLElement) {
         { transform: at([780, 984], 5), opacity: 1, offset: 0.92 },
         { transform: at([780, 984], 5), opacity: 0 },
       ],
-      { duration: 5200, delay },
+      { duration: 5200, delay: 900 },
     );
   }
 
@@ -150,13 +138,12 @@ export function courier(room: HTMLElement) {
     owl.setAttribute("data-flies", "");
     moves = [owl.animate([{ transform: here }, { transform: here }], { duration: 110 }), look.animate([{ opacity: seen }, { opacity: 0 }], { duration: 110 })];
     moves[0].finished.then(stop, () => {});
-    flight = "leaving";
+    flight = "vanishing";
   }
 
   return {
     press: (first: boolean) => onPress({ first, flight }),
     bring,
-    leave,
     vanish,
     stop() {
       stop();

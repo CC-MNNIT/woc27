@@ -6,8 +6,6 @@ export const BRING = { grab: 180, drop: 455, read: 690, gone: 1700 };
 /** Every other letter lies open at once: the words can be read after `LETTER`, on a paper that is open after `OPENED`. */
 export const LETTER = 200;
 export const OPENED = 170;
-/** The owl that brought it flies up from behind it, and out into the night. */
-export const LEAVE = 1250;
 
 /** The painted poses, in the order of art/owlery/flight.js: eight of a wingbeat, gliding, and reaching for the letter. */
 export const POSES = 10;
@@ -15,16 +13,15 @@ export const BEAT = 8;
 export const GLIDE = 8;
 export const REACH = 9;
 
-export type Flight = "bringing" | "leaving" | null;
+export type Flight = "bringing" | "vanishing" | null;
 
 /**
- * What the owl does when a question is pressed: "bring" the letter, "leave" after it has just put it down, "keep" flying out,
- * or "vanish" with the letter that nobody waits for any more. The letter itself never waits.
+ * What the owl does when a question is pressed: "bring" the first letter, "vanish" with it if somebody already wants another one,
+ * or nothing. Only the first letter of a visit comes by owl, and no other letter waits.
  */
-export function onPress({ first, flight }: { first: boolean; flight: Flight }): "bring" | "leave" | "keep" | "vanish" {
+export function onPress({ first, flight }: { first: boolean; flight: Flight }): "bring" | "vanish" | null {
   if (flight === "bringing") return "vanish";
-  if (flight === "leaving") return "keep";
-  return first ? "bring" : "leave";
+  return first && !flight ? "bring" : null;
 }
 
 export type Point = [number, number];

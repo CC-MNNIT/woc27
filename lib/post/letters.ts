@@ -31,7 +31,7 @@ export function letterRack(rack: HTMLElement) {
     moves.push(element.animate(frames, { duration, fill: "both" }));
   };
 
-  /** The owl has just put it down, still folded, and it opens. */
+  /** It comes out folded, and opens. */
   function unfold(box: HTMLElement) {
     const [sheet, words] = [box.querySelector(".post-paper")!, box.querySelector(".post-words")!];
     move(
