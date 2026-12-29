@@ -2,6 +2,8 @@ export type IconName = "menu" | "close" | "back" | "forward" | "sound" | "mute" 
 
 export type EventId = "devjam" | "codestart" | "turing";
 
+export type Course = "btech" | "mca";
+
 export type EventInfo = {
   id: EventId;
   name: string;

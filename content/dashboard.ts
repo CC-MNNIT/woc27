@@ -20,7 +20,7 @@ export const dashboardPage = {
       "Only Google accounts ending with @mnnit.ac.in.",
       "BTech: registration numbers starting with 2026 (1st year) or 2025 (2nd year).",
       "MCA: 1st year only, with registration numbers such as 2026CA002.",
-      "Example: name.20260001@mnnit.ac.in.",
+      "Your email must end in that number: name.20260001@mnnit.ac.in or name.2026ca002@mnnit.ac.in.",
     ],
     button: "Enter with MNNIT Google",
     notConfigured:
@@ -34,7 +34,7 @@ export const dashboardPage = {
       unverified_email: "Your Google account email is not verified.",
       invalid_domain: "Only @mnnit.ac.in college emails are allowed.",
       invalid_batch:
-        "Only 1st and 2nd year MNNIT accounts (registration number starting with 2025 or 2026) can sign in.",
+        "Only 1st and 2nd year BTech students and 1st year MCA students can sign in. The email must end in a registration number such as 20260001, 20250001 or 2026CA002.",
       unknown: "Could not sign you in right now. Please try again.",
     } as Record<string, string>,
   },
@@ -206,7 +206,7 @@ export const dashboardPage = {
     teamBig: "{event} allows at most {max} members. Remove a teammate.",
     name: "Type the full name.",
     collegeEmail: "Type the college email.",
-    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number, such as name.20260001@mnnit.ac.in. MCA is for 1st years only, with a number such as 2026CA002.",
+    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number, such as name.20260001@mnnit.ac.in. From MCA only 1st years can take part, with an email such as name.2026ca002@mnnit.ac.in.",
     memberYearNotAllowed: "{event} is for {who}, so every member must be from the 2026 batch.",
     personalEmail: "Type the personal email.",
     personalEmailForm: "This is not a valid email address.",
