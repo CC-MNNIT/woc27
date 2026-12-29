@@ -8,6 +8,7 @@ import {
   readHttpUrl,
   resolveTeamStatus,
   shouldKeepMemberVerified,
+  hasAbstract,
   validateAbstract,
   validateFinal,
   validateMemberSelfUpdate,
@@ -174,6 +175,10 @@ test("validates member self-update during verification", () => {
   assert.equal(bad.errors.personalEmail, dashboardPage.errors.personalEmailSame);
   assert.equal(bad.errors.phone, dashboardPage.errors.phoneForm);
   assert.equal(bad.errors.codeforces, dashboardPage.errors.codeforcesForm);
+});
+
+test("only DevJam teams send an abstract", () => {
+  assert.deepEqual((["devjam", "codestart", "turing"] as const).filter(hasAbstract), ["devjam"]);
 });
 
 test("the abstract takes one Google Drive link", () => {

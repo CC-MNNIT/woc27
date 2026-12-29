@@ -83,6 +83,9 @@ export const fill = (sentence: string, values: Record<string, string | number>) 
 
 export const isProjectEvent = (event: EventId): boolean => event === "devjam" || event === "turing";
 
+/** Events whose teams send an abstract. Turing's Playground had one until 29 December 2026, so old teams and dates may still have its fields. */
+export const hasAbstract = (event: EventId): boolean => event === "devjam";
+
 /** The events that ask every member for their GitHub profile. */
 export const asksGithub = isProjectEvent;
 

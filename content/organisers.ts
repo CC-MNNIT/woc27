@@ -138,7 +138,6 @@ export const organisersPage = {
       devjamRound2Starts: "Round 2",
       devjamFinalsFrom: "Presentation round",
       turingStarts: "Development starts",
-      turingAbstractOpens: "Abstract",
       turingMidFrom: "Mid evaluation",
       finalOpens: "Final submission",
       turingFinalsFrom: "Final presentations",

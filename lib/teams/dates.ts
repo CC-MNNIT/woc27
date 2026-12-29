@@ -11,7 +11,7 @@ export const SCHEDULE_GROUPS = {
   codestart: [["contest"]], // at midnight: the time is not known yet
   devjam: [
     ["devjamStarts"],
-    ["abstractOpens", "abstractCloses"], // DevJam's. It once was Turing's too, hence the name
+    ["abstractOpens", "abstractCloses"], // only DevJam has one
     ["devjamMidFrom", "devjamMidTo"],
     ["devjamFinalOpens", "devjamFinalCloses"],
     ["devjamJudgingFrom", "devjamJudgingTo"],
@@ -20,7 +20,6 @@ export const SCHEDULE_GROUPS = {
   ],
   turing: [
     ["turingStarts"],
-    ["turingAbstractOpens", "turingAbstractCloses"],
     ["turingMidFrom", "turingMidTo"],
     ["finalOpens", "finalCloses"], // Turing's final submission
     ["turingFinalsFrom", "turingFinalsTo"],
@@ -58,8 +57,6 @@ export const DEFAULT_SCHEDULE: Schedule = {
   devjamFinalsFrom: day("26"),
   devjamFinalsTo: day("27"),
   turingStarts: Date.parse("2027-01-14T09:00:00+05:30"),
-  turingAbstractOpens: CLOSES_AT,
-  turingAbstractCloses: Date.parse("2027-01-15T23:59:00+05:30"),
   turingMidFrom: day("18"),
   turingMidTo: day("18"),
   finalOpens: day("24"),
@@ -69,11 +66,13 @@ export const DEFAULT_SCHEDULE: Schedule = {
   contest: day("17"),
 };
 
-/** The saved dates as times. A date that was never saved falls back to its default. */
+/** The saved dates as times. A date that was never saved falls back to its default, and what is no date of the site any more is left out. */
 export function scheduleFrom(saved: Partial<Record<ScheduleKey, Date | null>>): Schedule {
-  // Both events shared one abstract window before.
-  const all = { ...saved, turingAbstractOpens: saved.turingAbstractOpens ?? saved.abstractOpens, turingAbstractCloses: saved.turingAbstractCloses ?? saved.abstractCloses };
-  return Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, all[key] ? new Date(all[key]).getTime() : DEFAULT_SCHEDULE[key]])) as Schedule;
+  const read = (key: ScheduleKey) => {
+    const date = saved[key];
+    return date ? new Date(date).getTime() : DEFAULT_SCHEDULE[key];
+  };
+  return Object.fromEntries(SCHEDULE_KEYS.map((key) => [key, read(key)])) as Schedule;
 }
 
 /** Current time, honoring dev-only REGISTRATION_NOW when set. */
@@ -88,14 +87,10 @@ export function windowAt(now: number, start: number, end: number): Phase {
 
 export const teamPhase = (now: number, s: Schedule) => windowAt(now, s.opensAt, s.closesAt);
 
-/** When an event takes abstracts. */
-export const abstractWindow = (s: Schedule, event: EventId) =>
-  event === "devjam" ? { opens: s.abstractOpens, closes: s.abstractCloses } : { opens: s.turingAbstractOpens, closes: s.turingAbstractCloses };
+/** When DevJam takes abstracts. No other event has them: hasAbstract in rules.ts. */
+export const abstractWindow = (s: Schedule) => ({ opens: s.abstractOpens, closes: s.abstractCloses });
 
-export function abstractPhase(now: number, s: Schedule, event: EventId): Phase {
-  const { opens, closes } = abstractWindow(s, event);
-  return windowAt(now, opens, closes);
-}
+export const abstractPhase = (now: number, s: Schedule) => windowAt(now, s.abstractOpens, s.abstractCloses);
 
 /** When an event takes final submissions. DevJam ends earlier than Turing's Playground. */
 export const finalWindow = (s: Schedule, event: EventId) =>

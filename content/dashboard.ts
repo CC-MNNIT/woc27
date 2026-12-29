@@ -1,12 +1,12 @@
 import type { EventId } from "./types.ts";
 
-// The student portal (/dashboard): Google sign-in, team management, member verification, and abstract submission.
+// The student portal (/dashboard): Google sign-in, team management, member verification, and submissions.
 // Words in {braces} are filled in by the code. Keep them when you change a sentence.
 
 export const dashboardPage = {
   meta: {
     title: "My Team | Weekend of Code 10.0",
-    description: "Sign in with your MNNIT Google account to create a team, verify your invite, and submit your abstract.",
+    description: "Sign in with your MNNIT Google account to create a team, verify your invite, and submit your work.",
   },
   loading: "Loading your portal…",
   eyebrow: "Hogwarts ledger",
@@ -244,7 +244,8 @@ export const dashboardPage = {
     notMember: "You are not a member of this team.",
     teamNotFound: "Team not found.",
     teamNotConfirmed: "All team members must verify before sending anything.",
-    notProjectEvent: "Abstracts and final submissions are only for DevJam and Turing's Playground.",
+    noAbstract: "Only DevJam teams send an abstract.",
+    notProjectEvent: "Final submissions are only for DevJam and Turing's Playground.",
     leaderCannotDecline: "The team leader cannot decline. You can delete the team instead.",
     busy: "We could not save your request right now. Please try again in a moment.",
     tooMany: "Too many tries. Wait a few minutes and try again.",

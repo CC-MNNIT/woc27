@@ -25,11 +25,9 @@ test("the default windows", () => {
   assert.equal(teamPhase(at("2027-01-09T22:59:59+05:30"), s), "before");
   assert.equal(teamPhase(at("2027-01-09T23:00:00+05:30"), s), "open");
   assert.equal(teamPhase(at("2027-01-14T11:00:00+05:30"), s), "closed");
-  for (const event of ["devjam", "turing"] as const) {
-    assert.equal(abstractPhase(at("2027-01-14T10:59:59+05:30"), s, event), "before");
-    assert.equal(abstractPhase(at("2027-01-14T11:00:00+05:30"), s, event), "open");
-    assert.equal(abstractPhase(at("2027-01-15T23:59:00+05:30"), s, event), "closed");
-  }
+  assert.equal(abstractPhase(at("2027-01-14T10:59:59+05:30"), s), "before");
+  assert.equal(abstractPhase(at("2027-01-14T11:00:00+05:30"), s), "open");
+  assert.equal(abstractPhase(at("2027-01-15T23:59:00+05:30"), s), "closed");
 });
 
 test("DevJam and Turing's Playground each have their own final submission window", () => {
@@ -79,18 +77,16 @@ test("every date has one place in the organisers' form", () => {
   assert.deepEqual(Object.keys(SCHEDULE_GROUPS), ["all", "codestart", "devjam", "turing"]);
 });
 
-test("DevJam and Turing's Playground each have their own abstract window", () => {
-  const s = { ...DEFAULT_SCHEDULE, turingAbstractCloses: at("2027-01-18T12:00:00+05:30") };
-  assert.equal(abstractPhase(at("2027-01-17T00:00:00+05:30"), s, "devjam"), "closed");
-  assert.equal(abstractPhase(at("2027-01-17T00:00:00+05:30"), s, "turing"), "open");
-  assert.deepEqual(abstractWindow(s, "turing"), { opens: s.turingAbstractOpens, closes: s.turingAbstractCloses });
+test("only DevJam has dates for an abstract", () => {
+  assert.deepEqual(SCHEDULE_KEYS.filter((key) => /abstract/i.test(key)), ["abstractOpens", "abstractCloses"]);
+  assert.deepEqual(abstractWindow(DEFAULT_SCHEDULE), { opens: DEFAULT_SCHEDULE.abstractOpens, closes: DEFAULT_SCHEDULE.abstractCloses });
 });
 
-test("an abstract window saved when both events shared one still counts for both", () => {
-  const abstractCloses = new Date("2027-01-16T20:00:00+05:30");
-  assert.equal(scheduleFrom({ abstractCloses }).turingAbstractCloses, abstractCloses.getTime());
-  const turingAbstractCloses = new Date("2027-01-17T20:00:00+05:30");
-  assert.equal(scheduleFrom({ abstractCloses, turingAbstractCloses }).turingAbstractCloses, turingAbstractCloses.getTime());
+test("dates saved when Turing's Playground still had an abstract load, without it", () => {
+  const saved = Object.fromEntries(Object.entries(DEFAULT_SCHEDULE).map(([key, time]) => [key, new Date(time)]));
+  const older: Record<string, Date> = { ...saved, turingAbstractOpens: new Date("2027-01-14T11:00:00+05:30"), turingAbstractCloses: new Date("2027-01-17T20:00:00+05:30") };
+  assert.deepEqual(scheduleFrom(older), DEFAULT_SCHEDULE);
+  assert.deepEqual(validateSchedule({ ...DEFAULT_SCHEDULE, turingAbstractCloses: 0 }), { schedule: DEFAULT_SCHEDULE });
 });
 
 test("some dates are whole days, and the form sends them without a time", () => {
@@ -106,7 +102,7 @@ test("something of one day may end on the day it starts, but not before", () => 
   assert.equal(s.turingMidFrom, s.turingMidTo);
   assert.deepEqual(validateSchedule({ ...s }), { schedule: s });
   assert.deepEqual(validateSchedule({ ...s, devjamFinalsTo: s.devjamFinalsFrom - 86_400_000 }), { bad: ["devjamFinalsTo"] });
-  assert.deepEqual(validateSchedule({ ...s, turingAbstractCloses: s.turingAbstractOpens }), { bad: ["turingAbstractCloses"] });
+  assert.deepEqual(validateSchedule({ ...s, abstractCloses: s.abstractOpens }), { bad: ["abstractCloses"] });
 });
 
 test("DevJam's Round 2 has times", () => {

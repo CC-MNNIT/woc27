@@ -7,6 +7,7 @@ import type { ListedMentor } from "@/db/queries/mentors";
 import type { ListedTeam } from "@/db/queries/organisers";
 import { matches } from "@/lib/organisers/search";
 import type { Schedule } from "@/lib/teams/dates";
+import { hasAbstract } from "@/lib/teams/rules";
 import AdminsPanel from "./AdminsPanel";
 import DatesForm from "./DatesForm";
 import MentorsPanel from "./MentorsPanel";
@@ -80,7 +81,7 @@ export default function Registrations({ text, events, mentors, schedule, admins,
   const current = events.find((e) => e.id === open);
   const isProject = current ? PROJECT.includes(current.id) : false;
   const filters = (Object.keys(FILTERS) as Filter[]).filter(
-    (f) => isProject || !["abstract", "noAbstract", "final", "noFinal", "noMentor"].includes(f),
+    (f) => (isProject || !["abstract", "noAbstract", "final", "noFinal", "noMentor"].includes(f)) && (!/abstract/i.test(f) || (current && hasAbstract(current.id))),
   );
   const searched = current ? current.teams.filter((team) => matches(team, query)) : [];
   const byStack = current?.id === "devjam" && stack ? searched.filter((t) => t.stack?.tags.includes(stack)) : searched;

@@ -8,7 +8,7 @@ import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { abstractPhase, abstractWindow, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
-import { fill, isProjectEvent } from "@/lib/teams/rules";
+import { fill, hasAbstract, isProjectEvent } from "@/lib/teams/rules";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
 import SubmissionForm from "./SubmissionForm";
@@ -38,11 +38,11 @@ export default function DashboardClient({
   const { opensAt, closesAt: editDeadline } = schedule;
   const windowFor = (kind: "abstract" | "final", event: EventId) =>
     kind === "abstract"
-      ? { phase: abstractPhase(now, schedule, event), ...abstractWindow(schedule, event) }
+      ? { phase: abstractPhase(now, schedule), ...abstractWindow(schedule) }
       : { phase: finalPhase(now, schedule, event), ...finalWindow(schedule, event) };
   const projectEvents = events.filter((event) => isProjectEvent(event.id) && event.years.includes(user.year));
   const windowLines = [
-    ...projectEvents.map((event) => ({ kind: "abstract" as const, event })),
+    ...projectEvents.filter((event) => hasAbstract(event.id)).map((event) => ({ kind: "abstract" as const, event })),
     ...projectEvents.map((event) => ({ kind: "final" as const, event })),
   ];
   const [teams, setTeams] = useState<TeamDTO[]>(initialTeams);
@@ -340,7 +340,7 @@ export default function DashboardClient({
 
                       {isProjectEvent(team.event) && (
                         <>
-                          {(["abstract", "final"] as const).map((kind) => (
+                          {(["abstract", "final"] as const).filter((kind) => kind === "final" || hasAbstract(team.event)).map((kind) => (
                             <SubmissionForm
                               key={kind}
                               kind={kind}

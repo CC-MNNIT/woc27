@@ -12,7 +12,7 @@ const fill = (text: string, changes: Partial<Schedule> = {}) => fillDates(text, 
 
 test("a moment is written the way the site writes it, in India time", () => {
   assert.equal(fill("From {opens} to {closes}."), "From 9 January, 11 PM to 14 January, 11 AM.");
-  assert.equal(fill("{devjamAbstract}, {turingAbstract}", { turingAbstractCloses: at("2027-01-18") }), "15 January, 11:59 PM, 18 January, 12 AM");
+  assert.equal(fill("{devjamAbstract}, {turingCloses}", { finalCloses: at("2027-01-18") }), "15 January, 11:59 PM, 18 January, 12 AM");
   assert.equal(fill("{opensDay} to {closesDay}", { closesAt: at("2027-01-16T17:30") }), "9 January to 16 January");
   assert.equal(fillDates("{closes}", DEFAULT_SCHEDULE), "14 January, 11\u00a0AM");
 });
@@ -70,6 +70,14 @@ test("the rows of an event's dates stay in order, and a whole day comes after th
   assert.deepEqual(rows(), events[0].details.schedule!.map(({ what }) => what));
   const late = rows({ abstractCloses: at("2027-01-19T12:00") });
   assert.ok(late.findIndex((what) => /abstract/.test(what)) > late.findIndex((what) => /Mid/.test(what)));
+});
+
+test("only DevJam's texts speak of an abstract", () => {
+  const about = (id: string) => JSON.stringify(events.find((event) => event.id === id));
+  assert.match(about("devjam"), /abstract/i);
+  for (const id of ["turing", "codestart"]) assert.doesNotMatch(about(id), /abstract/i, id);
+  assert.doesNotMatch(JSON.stringify([faqs, timeline]), /abstract/i);
+  assert.equal(fill("{turingAbstract}"), "{turingAbstract}");
 });
 
 test("no text in content/ names a day itself, and every word in braces about a date is known", () => {

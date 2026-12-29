@@ -102,7 +102,6 @@ export const events: EventInfo[] = [
       about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
       schedule: [
         { when: "{turingStarts}", what: "Development starts" },
-        { when: "{turingAbstract}", what: "Last moment for the abstract. The team leader sends it under My Team" },
         { when: "{turingMid}", what: "Mid evaluation" },
         { when: "{turingOpensDay}", what: "Development ends" },
         { when: "{turingCloses}", what: "Last moment for the final submission. The team leader sends it under My Team" },
