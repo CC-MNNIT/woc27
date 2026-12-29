@@ -93,8 +93,8 @@ function lane(widths: number[], left: number, start: number, extra: boolean, las
 
 const FEWEST = 3; // houses in the street
 
-/** Whose house each one is. Those without a sponsor (null) are coming soon, and they are the first ones, so a single sponsor is on the right. */
-export const housesFor = <T>(sponsors: T[]): (T | null)[] => [...Array.from({ length: Math.max(0, FEWEST - sponsors.length) }, () => null), ...sponsors];
+/** Whose house each one is. Those without a sponsor (null) are coming soon, and they are the last ones, so the first sponsor has the main house. */
+export const housesFor = <T>(sponsors: T[]): (T | null)[] => [...sponsors, ...Array.from({ length: Math.max(0, FEWEST - sponsors.length) }, () => null)];
 
 /** The main house is listed first, wherever it stands. */
 export function planStreet(count: number): Street {
