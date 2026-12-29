@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Dated from "@/components/Dated";
 import Leaderboard from "@/components/leaderboard/Leaderboard";
 import { leaderboard } from "@/content/leaderboard";
 import { leaderboardPage } from "@/content/leaderboard-page";
@@ -9,6 +10,7 @@ import large from "@/public/art/hall/wide-2400.webp";
 import SiteFooter from "@/sections/SiteFooter";
 
 const { title, description } = leaderboardPage.meta;
+const { devjam, codestart, turing } = leaderboardPage.waiting.when;
 
 export const metadata: Metadata = { title, description, openGraph: { title, description, type: "website", images: "/opengraph-image.jpg" } };
 
@@ -32,7 +34,7 @@ export default function LeaderboardPage() {
           fetchPriority="high"
         />
       </picture>
-      <Leaderboard results={results} />
+      <Leaderboard results={results} when={{ devjam: <Dated text={devjam} />, codestart: <Dated text={codestart} />, turing: <Dated text={turing} /> }} />
       <SiteFooter />
     </div>
   );
