@@ -1,12 +1,15 @@
 import type { Team } from "@/db/models/team";
-import type { EventInfo } from "@/content/types";
+import type { EventId, EventInfo } from "@/content/types";
 import { organisersPage } from "../../content/organisers.ts";
-import { isMemberVerified, resolveTeamStatus } from "../teams/rules.ts";
+import { hasAbstract, isMemberVerified, resolveTeamStatus } from "../teams/rules.ts";
 
 export type Row = (string | number)[];
 
 const { columns, yes, no, declined } = organisersPage.sheet;
-export const headings = Object.values(columns);
+export type Column = keyof typeof columns;
+/** The columns of an event's file, in order. Only one has an abstract. */
+export const columnsOf = (event: EventId) => (Object.keys(columns) as Column[]).filter((column) => column !== "abstractUrl" || hasAbstract(event));
+export const headingsOf = (event: EventId) => columnsOf(event).map((column) => columns[column]);
 export const PHONE_COLUMN = Object.keys(columns).indexOf("phone");
 
 // India has had one fixed offset, with no summer time, for as long as WOC has existed.
@@ -20,14 +23,15 @@ function clean(text: string) {
   return text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").toWellFormed().slice(0, 32_000);
 }
 
-/** One row per member, in the same order as `headings`. The first member is the leader. */
+/** One row per member, in the same order as `headingsOf`. The first member is the leader. */
 /** `mentors` maps a mentor id to their name. */
-export function teamRows(teams: Team[], event: Pick<EventInfo, "name">, mentors = new Map<string, string>()): Row[] {
+export function teamRows(teams: Team[], event: Pick<EventInfo, "id" | "name">, mentors = new Map<string, string>()): Row[] {
+  const shown = columnsOf(event.id);
   return teams.flatMap((team) =>
     team.members.map((member, i) => {
       const teamStatus = resolveTeamStatus(team);
       const memberVerified = member.declined ? declined : isMemberVerified(member, team.status) ? yes : no;
-      const row: Record<keyof typeof columns, string | number> = {
+      const row: Record<Column, string | number> = {
         teamId: team.teamId,
         team: team.name,
         event: event.name,
@@ -50,7 +54,7 @@ export function teamRows(teams: Team[], event: Pick<EventInfo, "name">, mentors 
         finalLiveUrl: team.final?.liveUrl ?? "",
         registered: indiaTime(team.createdAt),
       };
-      return (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {
+      return shown.map((key) => {
         const value = row[key];
         return typeof value === "string" ? clean(value) : value;
       });

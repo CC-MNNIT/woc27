@@ -16,6 +16,7 @@ import {
   codeLinkError,
   type Stack,
   type StackTag,
+  hasAbstract,
   isProjectEvent,
   resolveTeamStatus,
   shouldKeepMemberVerified,
@@ -101,7 +102,7 @@ export function toTeamDTO(team: Team): TeamDTO {
     submittedAt: new Date(sent.submittedAt).toISOString(),
     updatedAt: new Date(sent.updatedAt).toISOString(),
   });
-  const abstract: AbstractDTO | undefined = team.abstract
+  const abstract: AbstractDTO | undefined = team.abstract && hasAbstract(team.event as EventId)
     ? { driveUrl: team.abstract.driveUrl, ...times(team.abstract) }
     : undefined;
   const final: FinalDTO | undefined = team.final
@@ -575,7 +576,7 @@ export async function declinePortalInvite(
   return { errors: { form: text.busy } };
 }
 
-/** Saves or updates the abstract or the final submission of a confirmed DevJam or Turing's Playground team (leader only). */
+/** Saves or updates the abstract of a confirmed DevJam team, or the final submission of a DevJam or Turing's Playground one (leader only). */
 export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
@@ -585,11 +586,12 @@ export async function saveTeamSubmission(
   const team = await Team.findOne({ teamId: id }).lean<Team>();
   if (!team) return { errors: { form: text.teamNotFound } };
   if (leaderOf(team) !== leaderEmail.toLowerCase()) return { errors: { form: text.notLeader } };
+  if (sent.kind === "abstract" && !hasAbstract(team.event as EventId)) return { errors: { form: text.noAbstract } };
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
   // The action could not know the event, so its dates and the code link's host are checked here.
-  if (sent.kind === "abstract" && abstractPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.abstractClosed } };
+  if (sent.kind === "abstract" && abstractPhase(currentTime(), schedule) !== "open") return { errors: { form: text.abstractClosed } };
   if (sent.kind === "final") {
     if (finalPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.finalClosed } };
     const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);

@@ -34,6 +34,8 @@ export const events: EventInfo[] = [
     description:
       "A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.",
     years: [1],
+    courses: ["btech", "mca"],
+    oneYear: true,
     who: "1st year only (BTech and MCA)",
     team: { min: 2, max: 4 },
     size: "2 to 4",
@@ -74,16 +76,26 @@ export const events: EventInfo[] = [
     name: "CodeStart",
     room: "The duelling hall",
     description:
-      "A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.",
+      "A competitive coding competition open to both first and second-year BTech students. Test your algorithmic skills and problem-solving abilities.",
     years: [1, 2],
-    who: "1st and 2nd year",
+    courses: ["btech"],
+    oneYear: true,
+    who: "1st and 2nd year BTech students",
     team: { min: 1, max: 3 },
     size: "1 to 3",
     dates: "Contest on Codeforces, {contest}.{untilContestTime: The time will be announced.}",
     details: {
       story: "The duelling code", // draft
-      about: ["A competitive coding contest on Codeforces, for first and second-year students. Every member of the team needs a Codeforces handle."],
-      rules: [], // one sentence per rule, as for DevJam above. Until then the page says that they are coming
+      about: ["A competitive coding contest on Codeforces, for first and second-year BTech students. Every member of the team needs a Codeforces handle."],
+      rules: [
+        "Only first and second-year BTech students can take part.",
+        "A team has 1 to 3 members, counting the leader.",
+        "Everyone in a team must be from the same year. They can be from different branches.",
+        "Teams are ranked by the number of problems solved. If two teams solve the same number, the one with the lower penalty ranks higher.",
+        "For each solved problem, the penalty is the time from the start of the contest to its first accepted submission, plus 15 minutes for each wrong submission.",
+        "Wrong submissions on a problem you haven't solved by the end add no penalty.",
+        "The final ranklist is announced after the submissions are judged.",
+      ],
     },
   },
   {
@@ -93,6 +105,8 @@ export const events: EventInfo[] = [
     description:
       "An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.",
     years: [1, 2],
+    courses: ["btech", "mca"],
+    oneYear: false,
     who: "1st and 2nd year",
     team: { min: 2, max: 4 },
     size: "2 to 4",
@@ -102,7 +116,6 @@ export const events: EventInfo[] = [
       about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
       schedule: [
         { when: "{turingStarts}", what: "Development starts" },
-        { when: "{turingAbstract}", what: "Last moment for the abstract. The team leader sends it under My Team" },
         { when: "{turingMid}", what: "Mid evaluation" },
         { when: "{turingOpensDay}", what: "Development ends" },
         { when: "{turingCloses}", what: "Last moment for the final submission. The team leader sends it under My Team" },

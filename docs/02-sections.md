@@ -55,7 +55,7 @@ Each room has **one parchment** with the short facts: what the event is, who can
 Event descriptions, from last year's site:
 
 - **DevJam:** A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.
-- **CodeStart:** A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.
+- **CodeStart:** A competitive coding competition open to both first and second-year BTech students. Test your algorithmic skills and problem-solving abilities.
 - **Turing's Playground:** An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.
 
 In the library, clicking the book opens `/ps`.
@@ -100,7 +100,7 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 
 - Entry is for MNNIT students only.
 - Add the team size for each event.
-- CodeStart is held on Codeforces.
+- CodeStart is held on Codeforces. How its teams are ranked, how the penalty is counted, and who can be in a team.
 - Where to find the PS, and that Turing teams need a PS number to register.
 - How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
 - DevJam's rounds, marks and hosting. Both piles have the same number of letters, and the last letter has the organisers' email address.

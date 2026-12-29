@@ -78,7 +78,7 @@ export const registerSection = {
   },
 
   portal: {
-    intro: "Sign in with your MNNIT Google account (@mnnit.ac.in, batch 2025 or 2026) to create a team, verify invitations, and submit your abstract.",
+    intro: "Sign in with your MNNIT Google account (@mnnit.ac.in, batch 2025 or 2026) to create a team, verify invitations, and submit your work.",
     button: "Sign in with Google",
     authRequired: "Sign in with your MNNIT Google account on /dashboard to register your team.",
     note: "All teammates verify from their own account before registration is confirmed.",
