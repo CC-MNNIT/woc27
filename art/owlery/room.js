@@ -6,14 +6,14 @@ import { burn } from "../climb/floor.js";
 import { finish, light, loop, shadow, sheet, STONES, timber } from "../climb/tools.js";
 import { lantern } from "../people/wall.js";
 import { space } from "./space.js";
-import { arch, courses, envelope, eyes, feather, hole, ivy, owl, paintNight, scroll, straw } from "./wall.js";
+import { arch, courses, envelope, feather, hole, ivy, owl, paintNight, scroll, straw } from "./wall.js";
 
 /** What every layer covers. The page is 1920 wide, and more of the wall shows at both sides in a low window. */
 export const BOX = [-240, -30, 2400, 1294];
 const ENDS = [-260, 2180];
-const S = space({ eye: [960, 580], drum: 1320, turnBy: 0.36 });
-const A = { x: 1284, foot: 742, w: 400, h: 500 };
-const B = { x: 1822, foot: 742, w: 250, h: 478 };
+export const S = space({ eye: [960, 580], drum: 1320, turnBy: 0.36 });
+export const A = { x: 1284, foot: 742, w: 400, h: 500 };
+export const B = { x: 1822, foot: 742, w: 250, h: 478 };
 export const MOON = [1306, 366, 56];
 const FLAME = [1590, 396];
 const CANDLE = [860, 914];
@@ -27,6 +27,53 @@ const LAMPS = [
   [CANDLE[0], CANDLE[1], 820, "#ff9f58", 0.9, 0.95],
 ];
 const DARK = "#3f4569";
+
+/** The wall is darkest at both ends, and so is the sill. */
+function sides(c, stops) {
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  const g = c.createLinearGradient(-240, 0, 2160, 0);
+  for (const [t, a] of stops) g.addColorStop(t, `rgba(11,11,24,${a})`);
+  c.fillStyle = g;
+  c.fillRect(...BOX);
+  c.restore();
+}
+
+/** What falls on each layer: what is painted apart, because it moves, gets the same light. */
+export const LIT = {
+  wall: (done) => {
+    light(done, DARK, [...LAMPS, [880, 420, 300, "#d0b8a4", 0.5], [734, 270, 210, "#c4b8cc", 0.62], [-104, 510, 200, "#a79cb4", 0.4], [446, 690, 420, "#d6b496", 0.42]]);
+    sides(done.c, [[0, 0.74], [0.1, 0.52], [0.18, 0.26], [0.32, 0.08], [0.5, 0], [0.8, 0], [0.92, 0.42], [1, 0.7]]);
+  },
+  near: (done) => light(done, DARK, [...LAMPS, [1050, 90, 300, "#dcb898", 0.62], [1764, 90, 240, "#dcc4b0", 0.5]]),
+  front: (done) => {
+    light(done, DARK, [...LAMPS, [1330, 730, 620, "#ffb878", 0.6], [130, 950, 300, "#c9a184", 0.6]]);
+    sides(done.c, [[0, 0.6], [0.12, 0.4], [0.26, 0.12], [0.45, 0], [0.85, 0.02], [1, 0.4]]);
+  },
+};
+
+/**
+ * The owls that move. Here only their bodies are painted: life.js has their heads, and the ruffled bodies that go over these.
+ * `sits` is how the head is when nothing happens, a number of a pose in life.js.
+ */
+const inWall = (x, y) => S.bend(x, y) + 2;
+export const OWLS = [
+  { id: "tawny", kind: "tawny", x: 734, y: inWall(734, 330), s: 0.86, low: 3, on: "wall", sits: 2 },
+  { id: "barn", kind: "barn", x: 250, y: inWall(250, 742), s: 0.94, low: 0, on: "wall", sits: 3 },
+  { id: "white", kind: "snowy", x: 640, y: inWall(640, 742), s: 0.84, low: 3, on: "wall", sits: 2 },
+  { id: "eared", kind: "eared", x: 1010, y: 144, s: 1.16, low: 0, on: "near", sits: 1 },
+  { id: "sleeper", kind: "tawny", x: 1092, y: 143, s: 0.98, low: 0, on: "near", sits: 5 },
+  { id: "snowy", kind: "snowy", x: 1764, y: 143, s: 1.22, low: 0, on: "near", sits: 0 },
+  { id: "little", kind: "little", x: 50, y: 1018, s: 1.3, low: 0, on: "front", sits: 4 },
+];
+/** This one comes out of its hole, so all of it is painted apart. */
+export const HOPPER = { kind: "little", x: 905, y: inWall(905, 345), s: 0.92, low: 5, on: "wall" };
+/** Two eyes in the dark of a hole: x, y, size, and where they look. */
+export const LURKERS = [[860, S.bend(860, 652) - 46, 0.95, -0.6], [50, S.bend(44, 420) - 50, 0.95, 0.8]];
+export const sit = (L, owls, id) => {
+  const { x, y, s, kind } = owls.find((one) => one.id === id);
+  owl(L, x, y, s, kind, { part: "body" });
+};
 
 export const paintSky = (scale) => paintNight(scale, { box: [960, 150, 1000, 640], moon: MOON, hills: 580 });
 
@@ -58,24 +105,24 @@ export function paintWall(scale) {
   arch(L, S, A);
   arch(L, S, B);
 
-  const kids = (kind, s, o) => (x, y) => owl(L, x, y + 2, s, kind, o);
-  hole(L, S, 905, 345, 92, 112, kids("little", 0.92, { eyes: "shut", low: 5 }));
+  const home = (id) => () => sit(L, OWLS, id);
+  hole(L, S, 905, 345, 92, 112);
   hole(L, S, 878, 492, 86, 104, (x, y) => {
     envelope(L, x - 12, y - 30, 78, 46, -0.42, { back: false });
     envelope(L, x + 10, y - 25, 82, 48, 0.3, { wax: "#7a2f30" });
   });
-  hole(L, S, 860, 652, 74, 94, (x, y) => eyes(L, x, y - 46, 0.95, -0.6));
+  hole(L, S, 860, 652, 74, 94);
   // behind the rack: they are seen when a subject has few questions, and nothing of them hangs out below a longer one
   const low = { perch: false, mess: false };
-  hole(L, S, 250, 742, 88, 104, kids("barn", 0.94, { look: 0.6, turn: 0.6 }), low);
+  hole(L, S, 250, 742, 88, 104, home("barn"), low);
   hole(L, S, 446, 742, 84, 100, (x, y) => {
     envelope(L, x + 10, y - 28, 78, 46, 0.36, { back: false });
     envelope(L, x - 8, y - 24, 80, 46, -0.18, { wax: "#3f5647" });
   }, low);
-  hole(L, S, 640, 742, 88, 104, kids("snowy", 0.84, { eyes: "half", low: 3 }), low);
-  hole(L, S, -104, 560, 84, 108, kids("eared", 0.84, { eyes: "shut", low: 3 }));
-  hole(L, S, 734, 330, 88, 106, kids("tawny", 0.86, { eyes: "half", low: 3 }));
-  hole(L, S, 44, 420, 80, 110, (x, y) => eyes(L, x + 6, y - 50, 0.95, 0.8));
+  hole(L, S, 640, 742, 88, 104, home("white"), low);
+  hole(L, S, -104, 560, 84, 108, (x, y) => owl(L, x, y + 2, 0.84, "eared", { eyes: "shut", low: 3 }));
+  hole(L, S, 734, 330, 88, 106, home("tawny"));
+  hole(L, S, 44, 420, 80, 110);
 
   ivy(L, [[2070, 860], [2030, 700], [2046, 520], [2010, 370], [1930, 262], [1830, 222]], { n: 150, size: 12, spread: 20 });
 
@@ -90,17 +137,13 @@ export function paintWall(scale) {
   oakRing(L, S, ENDS);
 
   const done = finish(L, scale);
-  light(done, DARK, [...LAMPS, [880, 420, 300, "#d0b8a4", 0.5], [734, 270, 210, "#c4b8cc", 0.62], [-104, 510, 200, "#a79cb4", 0.4], [446, 690, 420, "#d6b496", 0.42]]);
+  LIT.wall(done);
   const c = done.c;
   halo(c, FLAME, 460, 0.42);
   halo(c, CANDLE, 340, 0.36);
   c.save();
   c.globalCompositeOperation = "source-atop";
-  let g = c.createLinearGradient(-240, 0, 2160, 0);
-  for (const [t, a] of [[0, 0.74], [0.1, 0.52], [0.18, 0.26], [0.32, 0.08], [0.5, 0], [0.8, 0], [0.92, 0.42], [1, 0.7]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
-  c.fillStyle = g;
-  c.fillRect(...BOX);
-  g = c.createLinearGradient(0, 800, 0, 1084);
+  const g = c.createLinearGradient(0, 800, 0, 1084);
   g.addColorStop(0, "rgba(9,9,20,0)");
   g.addColorStop(1, "rgba(9,9,20,.7)");
   c.fillStyle = g;
@@ -157,9 +200,7 @@ export function hang(L, x, flame, s, top) {
 export function paintNear(scale) {
   const L = sheet(scale, 931, BOX);
   crossbeam(L, ENDS, 142);
-  owl(L, 1010, 144, 1.16, "eared", { look: -0.7, turn: -0.5 });
-  owl(L, 1092, 143, 0.98, "tawny", { eyes: "shut", tilt: 0.12 });
-  owl(L, 1764, 143, 1.22, "snowy", { look: -0.8, turn: -0.8 });
+  for (const id of ["eared", "sleeper", "snowy"]) sit(L, OWLS, id);
   shadow(L, [[ENDS[0], 196], [ENDS[1], 196], [ENDS[1], 210], [ENDS[0], 210]], 0.35, 6);
   straw(L, 960, 1160, 147, 26, 34, { drop: 0.5 });
   straw(L, 1700, 1830, 147, 18, 34, { drop: 0.5 });
@@ -167,7 +208,7 @@ export function paintNear(scale) {
   const flame = hang(L, ...FLAME, 2, 142);
 
   const done = finish(L, scale);
-  light(done, DARK, [...LAMPS, [1050, 90, 300, "#dcb898", 0.62], [1764, 90, 240, "#dcc4b0", 0.5]]);
+  LIT.near(done);
   burn(done.c, flame, 1.8);
   return done.out;
 }
@@ -265,21 +306,17 @@ export function paintFront(scale) {
   straw(L, -240, 640, 1032, 140, 46, { drop: 0.25, high: 26, at: (x) => N(x, 0) });
   straw(L, 600, 2160, 1064, 84, 38, { drop: 0.3, high: 34, at: (x) => N(x, 0) });
   straw(L, -240, 2160, 1092, 72, 44, { drop: 0.9, high: 8, at: (x) => N(x, 0) });
-  owl(L, 50, 1018, 1.3, "little", { look: 0.8, turn: 0.8 });
+  sit(L, OWLS, "little");
 
   for (const [x, long] of [[-170, 130], [-96, 70], [22, 160], [84, 92], [430, 66], [1392, 58], [1846, 104], [1920, 170], [2070, 120]]) ivy(L, [[x, N(x, 1090)], [x + 8, 1124], [x - 6, 1124 + long * 0.45], [x + 5, 1108 + long * 0.85]], { n: 30 + long / 3, size: 12, spread: 22 });
 
   const done = finish(L, scale);
-  light(done, DARK, [...LAMPS, [1330, 730, 620, "#ffb878", 0.6], [130, 950, 300, "#c9a184", 0.6]]);
+  LIT.front(done);
   const c = done.c;
   burn(c, CANDLE, 0.9);
   c.save();
   c.globalCompositeOperation = "source-atop";
-  let g = c.createLinearGradient(-240, 0, 2160, 0);
-  for (const [t, a] of [[0, 0.6], [0.12, 0.4], [0.26, 0.12], [0.45, 0], [0.85, 0.02], [1, 0.4]]) g.addColorStop(t, `rgba(11,11,24,${a})`);
-  c.fillStyle = g;
-  c.fillRect(...BOX);
-  g = c.createLinearGradient(0, 1074, 0, 1234);
+  const g = c.createLinearGradient(0, 1074, 0, 1234);
   g.addColorStop(0, "rgba(14,17,36,0)");
   g.addColorStop(1, "rgba(14,17,36,.8)");
   c.fillStyle = g;
@@ -288,9 +325,8 @@ export function paintFront(scale) {
   return done.out;
 }
 
-/** A stub of a candle in a dish. (x, y) is the foot of its flame. */
+/** A stub of a candle in a dish. (x, y) is the foot of its flame, which is not painted here. */
 export function candle(L, x, y) {
-  const { C } = L;
   const dish = Array.from({ length: 24 }, (_, k) => [x + Math.cos((k / 24) * TAU) * 52, y + 84 + Math.sin((k / 24) * TAU) * 13]);
   shadow(L, dish, 0.7, 10, 0, 10);
   wash(L, dish, "#8a6a42", { blots: 4, warm: 0.8, lit: 0.4, dark: 0.4 });
@@ -301,14 +337,22 @@ export function candle(L, x, y) {
   pen(L, loop(wax), 1.8, { wob: 0.4 });
   for (const [u, v, l] of [[-12, 16, 26], [6, 14, 38], [14, 18, 18]]) pen(L, [[x + u, y + v], [x + u + 1, y + v + l], [x + u - 3, y + v + l + 5], [x + u - 4, y + v + l - 2]], 1, { passes: 1, a: 0.6, wob: 0.2 });
   pen(L, [[x, y + 8], [x + 1, y - 4]], 2.4, { passes: 1, gap: 0, wob: 0.1 });
-  const flame = [...quad([x - 1, y - 2], [x - 13, y - 14], [x + 1, y - 44], 9), ...quad([x + 1, y - 44], [x + 12, y - 14], [x + 1, y - 2], 9)];
+}
+
+/** Its flame, on a sheet of its own: life.js. `lean` is where the draught pushes it, `tall` how high it stands. */
+export function flame(L, x, y, lean = 0, tall = 1) {
+  const { C } = L;
+  const top = [x + 1 + lean * 11, y - 44 * tall];
+  const drop = (foot, wide, high, n) => [...quad([x - 0.5, y - foot], [x - wide + lean * 2, y - 14], [x + 1 + lean * 11 * high, y - 44 * tall * high], n), ...quad([x + 1 + lean * 11 * high, y - 44 * tall * high], [x + wide - 1 + lean * 2, y - 14], [x + 0.5, y - foot], n)];
+  const body = drop(2, 13, 1, 9);
   C.fillStyle = "#ffd98a";
-  trace(C, flame);
+  trace(C, body);
   C.fill();
   C.fillStyle = "#fff6d8";
-  trace(C, [...quad([x, y - 4], [x - 6, y - 13], [x + 1, y - 30], 7), ...quad([x + 1, y - 30], [x + 6, y - 13], [x, y - 4], 7)]);
+  trace(C, drop(4, 6.4, 0.68, 7));
   C.fill();
-  pen(L, flame, 1, { passes: 1, a: 0.5, wob: 0.2 });
+  pen(L, body, 1, { passes: 1, a: 0.5, wob: 0.2 });
+  return top;
 }
 
 export function inkwell(L, x, y) {
@@ -350,7 +394,6 @@ export function bundle(L, x, y) {
   for (const d of [-34, 40]) {
     pen(L, [[x + d, y - 78], [x + d + 3, y - 40], [x + d - 1, y + 14]], 3, { passes: 2, wob: 0.6, gap: 0 });
   }
-  envelope(L, x - 6, y - 92, 150, 34, -0.03, { wax: "#7a2f30" });
 }
 
 export const LAYERS = { sky: paintSky, wall: paintWall, near: paintNear, front: paintFront };

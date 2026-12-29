@@ -66,13 +66,11 @@ export function paintNight(scale, { box, moon, hills }) {
   }
   o.filter = "none";
   o.restore();
-  // a thin cloud in front of it
+  // far ridges, each darker than the one behind it. The clouds drift in front of the moon, so they are pictures of their own.
   const near = layer(Math.max(1, scale), 911, [w, h]);
   near.C.translate(-bx, -by);
   near.I.translate(-bx, -by);
   const N = near.R;
-  for (let k = 0; k < 7; k++) puddle(near, mx + N.r(-150, 150), my + mr * N.r(0.35, 0.9), N.r(50, 120), N.r(4, 9), N.pick(["#5a6d92", "#8b93aa", "#46598a"]), 0.5);
-  // far ridges, each darker than the one behind it
   [["#5d6f92", 0, 46, 0.006], ["#3d4f76", 34, 34, 0.009], ["#263556", 74, 22, 0.013]].forEach(([col, down, tall, f], i) => {
     const ridge = [];
     const ph = 2.1 + i * 1.7;

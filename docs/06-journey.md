@@ -80,16 +80,20 @@ On the left shore, below the table with the book, the lamplighter sits on a benc
 
 ## 7. FAQ: inside the owl tower
 
-Below the sponsors' street stands the roof of the owl tower, with owls coming home. Under it the page is inside: moon and hills through the arches, owls in the wall, a lantern, a candle on the sill. Under the sill the sky turns to sunrise.
+Below the sponsors' street stands the roof of the owl tower. Under it the page is inside: moon and hills through the arches, owls in the wall, a lantern, a candle on the sill. Under the sill the sky turns to sunrise.
 
-1. The place is still when you arrive. The owl on the desk blinks, and its eyes follow the mouse.
-2. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.
-3. A click on a question: the owl looks at it, and the letter comes out of the wall, over to the desk, and unfolds, in under half a second. The letter that lay there fades. The paper is as long as the answer needs.
-4. The envelope of a letter that was read stays open in the rack for this visit.
-5. On phones the letter slides out from under its shelf, right under the question, and pushes the rest of the rack down.
-6. The last shelf has paper and ink: "Didn't find your answer?" gives the organisers' contact.
+1. Owls fly home over the roof while you scroll, and one goes in at the lit window.
+2. The room is dark, with only eyes in it. The lantern catches, and its light spreads over the wall as you scroll; the candle comes last. The words are readable all the way, and the menu and `#faq` links arrive in the lit room.
+3. The owls live: one at a time blinks, turns its head, ruffles its feathers or hops out of its hole. Eyes open in a dark hole when the mouse comes near, on touch screens by themselves. The owl on the desk follows the mouse with its eyes. The flames flicker, and clouds pass the moon.
+4. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.
+5. The first question of a visit: an owl swoops down, takes the letter out of the rack and drops it on the desk. The seal cracks and the letter unfolds, readable within 0.8 seconds. The owl leaves through the window, and one feather comes down.
+6. Every later question: the letter is open after 0.2 seconds, and no owl comes. A click during the first flight ends it, and the newest letter opens. The paper is as long as the answer needs.
+7. The envelope of a letter that was read stays open in the rack for this visit.
+8. On phones the letter slides out from under its shelf at once, right under the question, and pushes the rest of the rack down. A feather falls through the pigeonhole.
+9. The last shelf has paper and ink: "Didn't find your answer?" gives the organisers' contact.
+10. A press on the candle puts it out: the room goes dark, and many owls look at you. Another press lights it, and so does leaving the section. A press on the big owl makes it puff itself up and hoot, if the sound is on.
 
-The title, all questions of a subject, the owl and the whole letter fit in one laptop window under the menu, down to 1152 wide and 640 high. The painters are in `art/owlery/`, and `lib/post/` moves the letters and the owl.
+The title, all questions of a subject, the owl and the whole letter fit in one laptop window under the menu, down to 1152 wide and 640 high. The painters are in `art/owlery/`, and `lib/post/` moves the letters and the owls. Where everything stands is in `components/owlery/places.ts`.
 
 ## Build order
 

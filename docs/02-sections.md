@@ -94,7 +94,7 @@ A village street below the castle at night. Each sponsor's logo hangs as a shop 
 
 ## 8. FAQ
 
-Owl post: the inside of a round stone owl tower at night. The questions stand in a letter rack on the wall, sorted by subject: General, DevJam, CodeStart, Turing's Playground, Registration. Clicking one takes its letter out of the rack and opens it on the writing desk; on phones the answer opens right under its question. The questions are real buttons, and the browser's search finds text in closed answers, of other subjects too. Without JavaScript all answers lie open under headings.
+Owl post: the inside of a round stone owl tower at night. The questions stand in a letter rack on the wall, sorted by subject: General, DevJam, CodeStart, Turing's Playground, Registration. Clicking one takes its letter out of the rack and opens it on the writing desk; on phones the answer opens right under its question. An owl brings the first letter of a visit. Later ones open at once. The questions are real buttons, and the browser's search finds text in closed answers, of other subjects too. Without JavaScript all answers lie open under headings. The candle and the big owl can be pressed: the room goes dark and full of eyes, and the owl hoots.
 
 Start from the FAQ in `content/faq.ts`, with these changes:
 
