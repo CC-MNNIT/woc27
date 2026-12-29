@@ -39,7 +39,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 ## 4. The rest of the home page
 
 - [ ] Map with footprints. Built. On an M2 MacBook, production build: 60 fps while scrolling through it, longest frame 21 ms with the processor slowed 4x. Checked in Chromium at 390, 1024, 1440 and 1920 wide, before, during and after the event. The painter is in `art/map/`. Tick after Safari and a real Android phone
-- [ ] FAQ. Built as owl post and checked in Chromium. The art is in `art/post/`. Tick after Safari and a phone
+- [ ] FAQ. Built as the inside of an owl tower and checked in Chromium from 320 to 2560 wide. The painter is in `art/owlery/`: run `node art/serve.mjs` and open `/owlery/?save=owlery`. The owl is in `art/post/`. Tick after Safari and a phone
 - [x] Sunrise and footer. The painter is in `art/sunrise/`: serve `art/` and open `/sunrise/?save`. Checked in Chromium at 1440, 1920 and 390 wide
 - [ ] Speaker, team and sponsors. Built, with placeholders while their lists in `content/` are empty. Replace the placeholders before launch. Tried with invented data in Chromium: 1 to 30 people, 1 to 10 sponsors, 60 fps with the processor slowed 4x. The painters are in `art/people/` and `art/village/`. Tick after the first real photo and logo, Safari and a phone
 
@@ -50,7 +50,7 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Registration: sunrise, strap, candle, name in ink, a window for the team. Built. On an M2 MacBook, production build: 60 fps, longest frame 18 to 25 ms, but two first runs on a laptop size had one long frame (178 and 231 ms) that 9 later runs did not repeat. Opening the book: longest frame 33 ms with the processor slowed 4x, and one of 150 ms the first time in a fresh browser. On a 360×640 phone the window is off screen after sending, and "See your window" goes to it. Tick after Safari and a real Android phone
 - [ ] Speaker under a cloth, and the lantern down the team's stairs. Built. On an M2 MacBook, production build: 60 fps, longest frame 17 ms, with 16 and 30 invented people and the processor slowed 4x too. Add a photo with `node art/people/photo.mjs <photo> <short-name>`, and the word `speaker` at the end for the speaker. Tick after Safari, a real Android phone and real photos
 - [ ] The lamplighter on the sponsors' street. Built. On an M2 MacBook, production build: 60 fps, longest frame 33 ms with 10 sponsors and the processor slowed 4x; on a phone's size 50 ms. Tried with 0 to 10 invented sponsors. The pictures are packed with `art/village/pack.mjs`. Tick after Safari and a real Android phone
-- [ ] The owl brings the FAQ letters, and one letter leads to a contact. Built: 60 fps, longest frame 34 ms with the processor slowed 4x. All 13 letters open by mouse, keyboard and touch in Chromium. Needs a contact. Tick after Safari and a real Android phone
+- [ ] The FAQ letters open on the desk of the owl tower, and one leads to a contact. Built. On an M2 MacBook, production build, processor slowed 4x: 60 fps, longest frame 17 ms, at 1470 and 390 wide. All 18 letters open by mouse and touch in Chromium, and the keyboard works. Tick after Safari and a real Android phone
 
 ## 5. Registration
 
