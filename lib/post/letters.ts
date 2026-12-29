@@ -67,18 +67,19 @@ export function letterRack(rack: HTMLElement) {
     move(words, [{ opacity: 0 }, { opacity: 0, offset: at(BRING.read - 120) }, { opacity: 1 }], BRING.read);
   }
 
-  /** One light feather that the owl lost, down over the letter and behind its words. Nobody waits for it. */
+  /** One light feather that the owl lost: down through the pigeonhole and behind the letter, never over words. Nobody waits for it. */
   function feather(box: HTMLElement) {
-    const falls = box.offsetHeight * 0.72;
-    const sway = box.offsetWidth * 0.1;
-    box.querySelector(".post-feather")!.animate(
+    const hole = box.closest("[data-shelf]")!.querySelector<HTMLElement>(".shelf-hole")!;
+    const [w, h] = [hole.offsetWidth, hole.offsetHeight];
+    const at = (x: number, y: number, turn: number) => `translate(${x * w}px, ${y * h}px) rotate(${turn}deg)`;
+    hole.firstElementChild!.animate(
       [
-        { transform: "translate(0, -60%) rotate(-24deg)", opacity: 0, easing: "ease-in-out" },
-        { transform: `translate(${sway}px, ${falls * 0.3}px) rotate(16deg)`, opacity: 1, offset: 0.3, easing: "ease-in-out" },
-        { transform: `translate(${sway * 0.2}px, ${falls * 0.62}px) rotate(-14deg)`, opacity: 1, offset: 0.62, easing: "ease-in-out" },
-        { transform: `translate(${sway * 0.9}px, ${falls}px) rotate(6deg)`, opacity: 0 },
+        { transform: at(0.1, -0.2, -24), opacity: 0, easing: "ease-out" },
+        { transform: at(0.34, 0.08, 14), opacity: 1, offset: 0.25, easing: "ease-in-out" },
+        { transform: at(0.08, 0.42, -16), opacity: 1, offset: 0.6, easing: "ease-in-out" },
+        { transform: at(0.3, 1.04, 12), opacity: 1 },
       ],
-      1500,
+      1300,
     );
   }
 

@@ -29,7 +29,9 @@ function Shelf({ letter: { question, answer }, as: Heading, open, read, onPress 
     <>
       <Heading className="shelf">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onPress}>
-          <span className="shelf-hole" data-read={open || read || undefined} />
+          <span className="shelf-hole" data-read={open || read || undefined}>
+            <span className="post-feather" />
+          </span>
           <span className="shelf-words">{question}</span>
         </button>
       </Heading>
@@ -37,7 +39,6 @@ function Shelf({ letter: { question, answer }, as: Heading, open, read, onPress 
         <div className="post-letter">
           <span className="post-paper" />
           <span className="post-shade" />
-          <span className="post-feather" />
           <div className="post-words">
             <p className="post-title" aria-hidden="true">
               {question}
