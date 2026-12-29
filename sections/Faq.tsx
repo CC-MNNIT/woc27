@@ -1,9 +1,10 @@
 import Dated from "@/components/Dated";
-import Owl from "@/components/Owl";
 import OwlPost from "@/components/OwlPost";
+import Room from "@/components/owlery/Room";
+import Toys from "@/components/owlery/Toys";
 import { contacts, faqs, faqSection } from "@/content/faq";
 
-const { title, intro, subjects, subjectsLabel, last } = faqSection;
+const { title, intro, subjects, subjectsLabel, last, toys } = faqSection;
 
 const sorted = subjects.map((subject) => ({
   ...subject,
@@ -37,34 +38,17 @@ const contact = {
   ),
 };
 
-/** A layer of the painting, for wide and for small screens. */
-function Layer({ name }: { name: string }) {
-  return (
-    <picture className={`owlery-${name}`}>
-      {name !== "near" && <source media="(max-width: 71.99rem)" srcSet={`/art/owlery-tall-${name}.webp`} />}
-      {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
-      <img src={`/art/owlery-${name}.webp`} alt="" loading="lazy" decoding="async" />
-    </picture>
-  );
-}
-
-/** The owlery: the place is painted in art/owlery/ and laid out in styles/faq.css. */
+/** The owlery: the place is painted in art/owlery/ and laid out in styles/faq.css and owlery.css. */
 export default function Faq() {
   return (
     <section id="faq" className="owlery" aria-labelledby="faq-title">
-      <div className="owlery-room">
-        {["sky", "wall", "roof", "near", "front"].map((name) => (
-          <Layer key={name} name={name} />
-        ))}
-        <div className="owlery-owl">
-          <Owl />
-        </div>
-      </div>
+      <Room />
       <div className="owlery-words">
         <h2 id="faq-title">{title}</h2>
         <p className="owlery-intro">{intro}</p>
         <OwlPost subjects={sorted} last={contact} label={subjectsLabel} />
       </div>
+      <Toys names={toys} />
     </section>
   );
 }

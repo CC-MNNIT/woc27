@@ -14,6 +14,8 @@ export const faqSection = {
     { id: "turing", name: "Turing's Playground", short: "Turing" },
     { id: "registration", name: "Registration" },
   ] satisfies FaqSubject[],
+  // Two things in the picture that can be pressed. Only screen readers say these names.
+  toys: { putOut: "Put out the candle", light: "Light the candle", owl: "Greet the owl" },
   // The last letter of every subject. It shows `answer` and the links from `contacts` below, or `soon` while `contacts` is empty.
   last: {
     question: "Didn't find your answer?",
