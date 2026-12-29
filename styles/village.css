@@ -101,7 +101,8 @@ a.shop-front::after {
   text-align: center;
 }
 
-.shop-tier {
+/* Under the sign: the tier, if there is one, and the address of the site. */
+.shop-plank {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -117,8 +118,22 @@ a.shop-front::after {
   text-align: center;
 }
 
-.shop-tier img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
-.shop-front:hover .shop-tier { text-decoration: underline; }
+.shop-plank img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.shop-plank + .shop-plank { margin-top: calc(-4 * var(--s)); }
+.shop-address { text-decoration: underline; }
+
+/* With a mouse it comes out from behind the sign. Its place is always kept, so nothing moves aside. Touch screens always show it. */
+@media (hover: hover) and (pointer: fine) {
+  .shop-address { opacity: 0; transform: translateY(-35%); transition: opacity 0.2s, transform 0.2s ease-out; }
+  .shop-front:is(:hover, :focus-visible) .shop-address { opacity: 1; transform: none; }
+}
+
+/* In the lane behind there is room for one plank above the roofs in front, so there the address takes the place of the tier. */
+@media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (hover: hover) and (pointer: fine) {
+  .shop[data-back] .shop-plank { grid-area: 2 / 1; align-self: start; transition: opacity 0.2s, transform 0.2s ease-out; }
+  .shop[data-back] .shop-address { margin-top: calc(-12 * var(--s)); }
+  .shop[data-back] .shop-front:is(:hover, :focus-visible) .shop-plank:not(.shop-address) { opacity: 0; }
+}
 
 /* ---- lamps and the lamplighter. Their own point is the foot of the lamp, or the middle of his feet ---- */
 

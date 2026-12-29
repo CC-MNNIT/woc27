@@ -22,7 +22,6 @@ const WORDS: Record<string, ScheduleKey[]> = {
   devjamRound2Starts: ["devjamRound2Starts"],
   devjamFinals: ["devjamFinalsFrom", "devjamFinalsTo"],
   turingStarts: ["turingStarts"],
-  turingAbstract: ["turingAbstractCloses"],
   turingMid: ["turingMidFrom", "turingMidTo"],
   turingOpens: ["finalOpens"],
   turingCloses: ["finalCloses"],
@@ -99,7 +98,7 @@ export function timelineOn(stops: TimelineStop[], schedule: Schedule) {
 
 /** The rows of an event's dates, in order. A whole day comes after the hours in it: the judging of 20 January follows the deadline of that morning. */
 export function rowsOn(rows: { when: string; what: string }[], schedule: Schedule) {
-  const dated = rows.map(({ when, what }) => ({ when: fillDates(when, schedule), what, first: firstDate(when, schedule) }));
+  const dated = rows.map(({ when, what }) => ({ when: fillDates(when, schedule), what: fillDates(what, schedule), first: firstDate(when, schedule) }));
   const order = ({ first }: (typeof dated)[number]) => (first ? first.from + (first.whole ? DAY_MS - 1 : 0) : 0);
   if (dated.every(({ first }) => first)) dated.sort((a, b) => order(a) - order(b));
   return dated.map(({ when, what }) => ({ when, what }));

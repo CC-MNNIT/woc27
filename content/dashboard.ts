@@ -1,12 +1,12 @@
-import type { EventId } from "./types.ts";
+import type { Course, EventId } from "./types.ts";
 
-// The student portal (/dashboard): Google sign-in, team management, member verification, and abstract submission.
+// The student portal (/dashboard): Google sign-in, team management, member verification, and submissions.
 // Words in {braces} are filled in by the code. Keep them when you change a sentence.
 
 export const dashboardPage = {
   meta: {
     title: "My Team | Weekend of Code 10.0",
-    description: "Sign in with your MNNIT Google account to create a team, verify your invite, and submit your abstract.",
+    description: "Sign in with your MNNIT Google account to create a team, verify your invite, and submit your work.",
   },
   loading: "Loading your portal…",
   eyebrow: "Hogwarts ledger",
@@ -20,7 +20,7 @@ export const dashboardPage = {
       "Only Google accounts ending with @mnnit.ac.in.",
       "BTech: registration numbers starting with 2026 (1st year) or 2025 (2nd year).",
       "MCA: 1st year only, with registration numbers such as 2026CA002.",
-      "Example: name.20260001@mnnit.ac.in.",
+      "Your email must end in that number: name.20260001@mnnit.ac.in or name.2026ca002@mnnit.ac.in.",
     ],
     button: "Enter with MNNIT Google",
     notConfigured:
@@ -34,7 +34,7 @@ export const dashboardPage = {
       unverified_email: "Your Google account email is not verified.",
       invalid_domain: "Only @mnnit.ac.in college emails are allowed.",
       invalid_batch:
-        "Only 1st and 2nd year MNNIT accounts (registration number starting with 2025 or 2026) can sign in.",
+        "Only 1st and 2nd year BTech students and 1st year MCA students can sign in. The email must end in a registration number such as 20260001, 20250001 or 2026CA002.",
       unknown: "Could not sign you in right now. Please try again.",
     } as Record<string, string>,
   },
@@ -42,6 +42,7 @@ export const dashboardPage = {
     signedInAs: "Signed in as",
     regNo: "Reg. no.",
     year: { 1: "1st year", 2: "2nd year" } as Record<number, string>,
+    course: { btech: "BTech", mca: "MCA" } as Record<Course, string>,
     logOut: "Leave the castle",
     organisers: "Enter the staff room",
     backHome: "Back to home",
@@ -112,7 +113,7 @@ export const dashboardPage = {
     eventLabel: "Choose your challenge",
     eventMeta: "{who}, {size} members",
     eventJoined: "You already have a house here",
-    eventIneligible: "{who} (your account is {year})",
+    eventIneligible: "{who} (your account is {account})",
     teamName: "House name",
     teamNameHint: "No other house in this challenge may share it.",
     stack: "Your stack",
@@ -200,14 +201,16 @@ export const dashboardPage = {
   },
   errors: {
     event: "Pick an event.",
-    eventNotAllowed: "{event} is for {who}, and your account is {year}.",
+    eventNotAllowed: "{event} is for {who}, and your account is {account}.",
     teamName: "Type a team name.",
     teamSmall: "{event} needs at least {min} members. Add a teammate.",
     teamBig: "{event} allows at most {max} members. Remove a teammate.",
     name: "Type the full name.",
     collegeEmail: "Type the college email.",
-    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number, such as name.20260001@mnnit.ac.in. MCA is for 1st years only, with a number such as 2026CA002.",
+    collegeEmailInvalid: "Use an @mnnit.ac.in email with a 2025 or 2026 registration number, such as name.20260001@mnnit.ac.in. From MCA only 1st years can take part, with an email such as name.2026ca002@mnnit.ac.in.",
     memberYearNotAllowed: "{event} is for {who}, so every member must be from the 2026 batch.",
+    memberCourseNotAllowed: "{event} is for {who}, and this is an MCA student's email.",
+    mixedYears: "Everyone in a {event} team must be from the same year, and you are in {year}.",
     personalEmail: "Type the personal email.",
     personalEmailForm: "This is not a valid email address.",
     personalEmailSame: "Use a different email from the college email.",
@@ -244,7 +247,8 @@ export const dashboardPage = {
     notMember: "You are not a member of this team.",
     teamNotFound: "Team not found.",
     teamNotConfirmed: "All team members must verify before sending anything.",
-    notProjectEvent: "Abstracts and final submissions are only for DevJam and Turing's Playground.",
+    noAbstract: "Only DevJam teams send an abstract.",
+    notProjectEvent: "Final submissions are only for DevJam and Turing's Playground.",
     leaderCannotDecline: "The team leader cannot decline. You can delete the team instead.",
     busy: "We could not save your request right now. Please try again in a moment.",
     tooMany: "Too many tries. Wait a few minutes and try again.",

@@ -10,6 +10,7 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
       regNo: "20254082",
       batch: 2025,
       year: 2,
+      course: "btech",
     },
   });
   assert.deepEqual(parseCollegeEmail("riya.20260001@mnnit.ac.in"), {
@@ -19,6 +20,7 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
       regNo: "20260001",
       batch: 2026,
       year: 1,
+      course: "btech",
     },
   });
   assert.deepEqual(parseCollegeEmail("a.b.202612345@mnnit.ac.in"), {
@@ -28,28 +30,38 @@ test("accepts valid 2025 and 2026 @mnnit.ac.in emails and derives year", () => {
       regNo: "202612345",
       batch: 2026,
       year: 1,
+      course: "btech",
     },
   });
 });
 
-test("accepts first-year MCA students, however the college writes their number", () => {
-  const forms = {
-    "asha.2026ca002": "2026CA002",
-    "Asha.2026CA002": "2026CA002",
-    "asha.2026ca02": "2026CA02",
-    "asha.2026mca002": "2026MCA002",
-    "asha_2026ca002": "2026CA002",
-    "asha2026ca002": "2026CA002",
-    "asha.2026-ca-002": "2026CA002",
-    "asha.mca2026002": "MCA2026002",
-    "2026ca002": "2026CA002",
-  };
-  for (const [local, regNo] of Object.entries(forms))
-    assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: true, value: { email: `${local.toLowerCase()}@mnnit.ac.in`, regNo, batch: 2026, year: 1 } }, local);
+test("accepts first-year MCA students: 2026ca and three digits after the last dot", () => {
+  for (const [local, regNo] of [["asha.2026ca002", "2026CA002"], ["Asha.2026CA114", "2026CA114"], ["asha.k.2026Ca050", "2026CA050"]])
+    assert.deepEqual(
+      parseCollegeEmail(`${local}@mnnit.ac.in`),
+      { ok: true, value: { email: `${local.toLowerCase()}@mnnit.ac.in`, regNo, batch: 2026, year: 1, course: "mca" } },
+      local,
+    );
+});
+
+test("refuses every other way to write an MCA number", () => {
+  for (const local of [
+    "asha.2026ca02",
+    "asha.2026ca0002",
+    "asha.2026mca002",
+    "asha.mca2026002",
+    "asha.ca2026002",
+    "asha.2026-ca-002",
+    "asha.2026.ca002",
+    "asha_2026ca002",
+    "asha2026ca002",
+    "2026ca002",
+  ])
+    assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: false, reason: "invalid_batch" }, local);
 });
 
 test("MCA is for the first year only", () => {
-  for (const local of ["ravi.2025ca014", "ravi.2025mca014", "ravi.mca2025014", "senior.2020ca002", "future.2027ca002"])
+  for (const local of ["ravi.2025ca014", "senior.2020ca002", "future.2027ca002"])
     assert.deepEqual(parseCollegeEmail(`${local}@mnnit.ac.in`), { ok: false, reason: "invalid_batch" }, local);
 });
 

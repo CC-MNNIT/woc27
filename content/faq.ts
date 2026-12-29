@@ -34,7 +34,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Who can participate?",
     answer:
-      "Only students of MNNIT Allahabad. DevJam is for 1st years of BTech and MCA. CodeStart and Turing's Playground are for 1st and 2nd years. You register with your college email.",
+      "Only students of MNNIT Allahabad. DevJam is for 1st years of BTech and MCA. CodeStart is for 1st and 2nd years of BTech. Turing's Playground is for 1st and 2nd years. You register with your college email.",
   },
   {
     question: "How big can a team be?",
@@ -46,7 +46,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "Can I join more than one event?",
-    answer: "Yes, every event your year can join. You can only be in one team for each event.",
+    answer: "Yes, every event that is open to you. You can only be in one team for each event.",
   },
   {
     question: "Is it online or on campus?",
@@ -56,6 +56,23 @@ export const faqs: FaqItem[] = [
   {
     question: "When and where is the CodeStart contest?",
     answer: "On Codeforces, on {contest}.{untilContestTime: The time will be announced.} Every member needs a Codeforces handle to register.",
+  },
+  {
+    question: "Can a CodeStart team mix years or branches?",
+    answer: "Branches yes, years no. Everyone in the team must be from the same year.",
+  },
+  {
+    question: "How are CodeStart teams ranked?",
+    answer: "By speed and accuracy. The team that solves more problems ranks higher. If two teams solve the same number, the one with the lower penalty does.",
+  },
+  {
+    question: "How is the CodeStart penalty counted?",
+    answer:
+      "For each problem you solve, take the minutes from the start of the contest to your first accepted submission, and add 15 for each wrong one. Say you solve A after 20 minutes with no wrong submission, and B after 50 minutes with 2 wrong ones. A gives 20 and B gives 50 + 30 = 80, so your penalty is 100 minutes.",
+  },
+  {
+    question: "Do wrong submissions count if we never solve the problem?",
+    answer: "No. In CodeStart, only the problems you have solved by the end add to your penalty.",
   },
   {
     question: "What are the rounds of DevJam?",

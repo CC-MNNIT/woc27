@@ -25,7 +25,7 @@ What happens on click:
 
 Seen from across a dark lake at dusk: a tall, crooked castle on a cliff, a long bridge that is half old stone and half timber, mountains behind, and its reflection in the water. A small boat with a lantern sits on the lake.
 
-- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 9 January, 11 PM. MNNIT Allahabad.
+- **Text:** Weekend of Code 10.0. "Some spells compile." Registration starts from 10 January, 9 AM. MNNIT Allahabad.
 - **Button:** Register, which goes to the form.
 - **Windows:** every window is lit, for everyone. A team lights its own window in the castle at the end of the page.
 - **Optional:** hide a real MNNIT building among the towers. This needs a reference photo.
@@ -55,7 +55,7 @@ Each room has **one parchment** with the short facts: what the event is, who can
 Event descriptions, from last year's site:
 
 - **DevJam:** A development-focused event exclusively for first-year BTech and MCA students. Channel your creativity to build impactful projects and learn new technologies.
-- **CodeStart:** A competitive coding competition open to both first and second-year students. Test your algorithmic skills and problem-solving abilities.
+- **CodeStart:** A competitive coding competition open to both first and second-year BTech students. Test your algorithmic skills and problem-solving abilities.
 - **Turing's Playground:** An AI/ML-focused event for first and second-year students. Explore artificial intelligence and machine learning through innovative projects.
 
 In the library, clicking the book opens `/ps`.
@@ -64,7 +64,7 @@ In the library, clicking the book opens `/ps`.
 
 An old map of the castle grounds. Ink footprints walk from one stop to the next as you scroll. Each stop is a place on the map with a date and a title.
 
-1. Registration opens, 9 Jan, 11 PM
+1. Registration opens, 10 Jan, 9 AM
 2. Inauguration, 14 Jan, 11 AM, on campus
 3. Development starts, 14 Jan, 11 AM (Turing's Playground at 9 AM)
 4. CodeStart contest, 17 Jan
@@ -90,7 +90,7 @@ Use a photo only if that person agrees. Leave out a link they haven't given.
 
 ## 7. Sponsors
 
-A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath. It must look right with one sponsor or with ten. Until one is confirmed, three houses have "Coming soon" on their signs. Don't carry over last year's sponsors.
+A village street below the castle at night. Each sponsor's logo hangs as a shop sign and links to their site, with their tier written underneath if they have one. The address of the site appears on a small plank under the sign when the mouse or the keyboard is on the house, and always on touch screens. CodeCrafters is the first sponsor. It must look right with one sponsor or with ten. With fewer than three sponsors there are still three houses: the first ones have "Coming soon" on their signs, and the sponsors are on the right. Don't carry over last year's sponsors.
 
 ## 8. FAQ
 
@@ -100,7 +100,7 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 
 - Entry is for MNNIT students only.
 - Add the team size for each event.
-- CodeStart is held on Codeforces.
+- CodeStart is held on Codeforces. How its teams are ranked, how the penalty is counted, and who can be in a team.
 - Where to find the PS, and that Turing teams need a PS number to register.
 - How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
 - DevJam's rounds, marks and hosting. Both piles have the same number of letters, and the last letter has the organisers' email address.

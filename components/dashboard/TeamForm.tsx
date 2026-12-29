@@ -10,7 +10,7 @@ import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { parseCollegeEmail } from "@/lib/auth/email";
 import { readPsNumber } from "@/lib/registration/rules";
-import { asksGithub, type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
+import { asksGithub, barredBy, type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
 
 export type ProblemOption = { number: number; title: string };
 
@@ -57,7 +57,7 @@ export default function TeamForm({
   const isEdit = mode === "edit" && Boolean(initialTeam);
 
   const firstEligible =
-    events.find((event) => event.years.includes(user.year) && !joinedEvents.includes(event.id))?.id ?? "";
+    events.find((event) => !barredBy(event, user) && !joinedEvents.includes(event.id))?.id ?? "";
 
   const [eventId, setEventId] = useState<EventId | "">(initialTeam?.event ?? firstEligible);
   const [name, setName] = useState(initialTeam?.name ?? "");
@@ -150,15 +150,21 @@ export default function TeamForm({
           {errors.form}
         </div>
       )}
+      {/* The event can't be changed any more, so there is no field to show its error at. */}
+      {isEdit && errors.event && (
+        <div className="dash-error-banner" role="alert">
+          {errors.event}
+        </div>
+      )}
 
       {!isEdit && (
         <fieldset>
           <legend style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{text.eventLabel}</legend>
           <div className="dash-event-grid">
             {events.map((event) => {
-              const eligible = event.years.includes(user.year);
+              const barred = barredBy(event, user);
               const joined = joinedEvents.includes(event.id);
-              const disabled = !eligible || joined;
+              const disabled = Boolean(barred) || joined;
               const selected = eventId === event.id;
               return (
                 <label
@@ -182,12 +188,9 @@ export default function TeamForm({
                     {fill(text.eventMeta, { who: event.who, size: event.size })}
                   </span>
                   {joined && <span className="dash-field-hint">{text.eventJoined}</span>}
-                  {!eligible && (
+                  {barred && (
                     <span className="dash-field-hint">
-                      {fill(text.eventIneligible, {
-                        who: event.who,
-                        year: dashboardPage.header.year[user.year],
-                      })}
+                      {fill(text.eventIneligible, { who: event.who, account: barred })}
                     </span>
                   )}
                 </label>

@@ -7,7 +7,7 @@ import { Team } from "@/db/models/team";
 import { organiserSession } from "@/lib/organisers/access";
 import type { AddToCount } from "@/lib/organisers/attempts";
 import { indiaTime } from "@/lib/organisers/rows";
-import { isMemberVerified, resolveTeamStatus } from "@/lib/teams/rules";
+import { hasAbstract, isMemberVerified, resolveTeamStatus } from "@/lib/teams/rules";
 
 // Student details. Never add "use cache" here.
 
@@ -62,7 +62,7 @@ export async function listTeams(event: EventId): Promise<ListedTeam[]> {
     psNumber: team.psNumber,
     ...(team.stack?.tags?.length ? { stack: { tags: team.stack.tags, ...(team.stack.tools ? { tools: team.stack.tools } : {}) } } : {}),
     ...(team.mentorId ? { mentorId: team.mentorId, mentorByHand: Boolean(team.mentorByHand) } : {}),
-    ...(team.abstract
+    ...(team.abstract && hasAbstract(event)
       ? { abstract: { driveUrl: team.abstract.driveUrl, updatedAt: indiaTime(new Date(team.abstract.updatedAt)).slice(0, 16) } }
       : {}),
     ...(team.final

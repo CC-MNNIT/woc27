@@ -68,7 +68,8 @@ A link such as `/?event=devjam#register` opens the form with that event already 
 | College email | Must end with exactly `@mnnit.ac.in`. The usual form is `name.registrationnumber@mnnit.ac.in`, such as `name.20260000@mnnit.ac.in`, but only the ending is enforced. Stored in lower case |
 | Personal email | A valid email, different from the college one |
 | WhatsApp number | 10-digit Indian mobile number. Accept `+91`, spaces and a leading 0, and store one format |
-| Year | 1st or 2nd. For DevJam, **every** member must be 1st year |
+| Year | 1st or 2nd. For DevJam, **every** member must be 1st year. For CodeStart, everyone in a team must be from the same year |
+| Course | BTech, or MCA in the 1st year. CodeStart is for BTech only |
 | Team size | DevJam 2 to 4, CodeStart 1 to 3, Turing's Playground 2 to 4, counting the leader |
 | Team name | Unique within the event, ignoring capitals and extra spaces |
 | Members | No repeats inside a team. Nobody can be in two teams for the same event |

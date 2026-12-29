@@ -1,7 +1,10 @@
 // Validates @mnnit.ac.in emails and extracts registration number + academic year.
 // BTech: <name>.<regNo>@mnnit.ac.in, where <regNo> is digits and starts with 2025 (2nd year) or 2026 (1st year).
-// MCA: first year only. How the college writes their emails isn't confirmed yet, so anything that ends with 2026 and CA or MCA
-// next to each other, and a number, is accepted: asha.2026ca002, asha.2026mca02, mca2026002.
+// MCA, first year only: <name>.2026ca002@mnnit.ac.in, which is the year, "ca" and exactly three digits. Aryan confirmed this form of
+// the number on 29 December 2026. That the email ends in it, as BTech ones do, is an assumption: if a real MCA student is turned
+// away, loosen MCA_REG_NO below.
+
+import type { Course } from "../../content/types.ts";
 
 export type EligibleYear = 1 | 2;
 
@@ -10,6 +13,7 @@ export type ParsedCollegeEmail = {
   regNo: string;
   batch: 2025 | 2026;
   year: EligibleYear;
+  course: Course;
 };
 
 export type EmailRejection = "invalid_domain" | "invalid_batch";
@@ -18,7 +22,7 @@ const DOMAIN = "@mnnit.ac.in";
 const MAX_EMAIL_LENGTH = 254;
 const LOCAL_PART = /^[a-z0-9][a-z0-9._-]*$/;
 const BTECH_REG_NO = /^(2025|2026)\d{4,}$/;
-const MCA_REG_NO = /((?<!\d)2026[._-]?m?ca[._-]?\d+|(?<![a-z\d])m?ca[._-]?2026[._-]?\d+)$/;
+const MCA_REG_NO = /^2026ca\d{3}$/; // the email is in lower case by then
 
 /**
  * Checks whether an email ends with exactly `@mnnit.ac.in`.
@@ -36,7 +40,7 @@ export function normalizeMnnitEmail(raw: string): string | null {
 
 /**
  * Parses an MNNIT student email and verifies that its registration number is one that can take part.
- * Example: `ishwar.20254082@mnnit.ac.in` -> `{ regNo: "20254082", batch: 2025, year: 2 }`.
+ * Example: `ishwar.20254082@mnnit.ac.in` -> `{ regNo: "20254082", batch: 2025, year: 2, course: "btech" }`.
  */
 export function parseCollegeEmail(
   raw: string,
@@ -45,19 +49,18 @@ export function parseCollegeEmail(
   if (!email) return { ok: false, reason: "invalid_domain" };
 
   const local = email.slice(0, -DOMAIN.length);
-  const mca = MCA_REG_NO.exec(local);
-  if (mca) return { ok: true, value: { email, regNo: mca[1].replace(/[._-]/g, "").toUpperCase(), batch: 2026, year: 1 } };
-
   const dot = local.lastIndexOf(".");
   if (dot <= 0 || dot === local.length - 1) return { ok: false, reason: "invalid_batch" };
 
   const regNo = local.slice(dot + 1);
+  if (MCA_REG_NO.test(regNo)) return { ok: true, value: { email, regNo: regNo.toUpperCase(), batch: 2026, year: 1, course: "mca" } };
+
   const match = BTECH_REG_NO.exec(regNo);
   if (!match) return { ok: false, reason: "invalid_batch" };
 
   const batch = Number(match[1]) as 2025 | 2026;
   const year: EligibleYear = batch === 2026 ? 1 : 2;
-  return { ok: true, value: { email, regNo, batch, year } };
+  return { ok: true, value: { email, regNo, batch, year, course: "btech" } };
 }
 
 /**

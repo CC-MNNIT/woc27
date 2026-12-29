@@ -2,6 +2,8 @@ export type IconName = "menu" | "close" | "back" | "forward" | "sound" | "mute" 
 
 export type EventId = "devjam" | "codestart" | "turing";
 
+export type Course = "btech" | "mca";
+
 export type EventInfo = {
   id: EventId;
   name: string;
@@ -9,6 +11,10 @@ export type EventInfo = {
   description: string;
   /** Years that can join. The form and the server check against this. */
   years: (1 | 2)[];
+  /** Courses that can join. The portal checks against this. */
+  courses: Course[];
+  /** Whether everyone in a team must be from the same year. */
+  oneYear: boolean;
   who: string;
   /** Allowed number of members, counting the leader. */
   team: { min: number; max: number };
@@ -44,4 +50,4 @@ export type Speaker = { name: string; role: string; about: string[]; photo?: str
 export type TeamMember = { name: string; photo?: string; linkedin?: string; instagram?: string; github?: string };
 
 /** `logo` is a file in public/sponsors/. */
-export type Sponsor = { name: string; tier: string; logo: string; href: string };
+export type Sponsor = { name: string; tier?: string; logo: string; href: string };

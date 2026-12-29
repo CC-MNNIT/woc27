@@ -16,7 +16,7 @@ Every heading, sentence, button, link, date and name on the site is in this fold
 | The sponsors | `sponsors.ts` |
 | The FAQ, and how to contact an organiser | `faq.ts` |
 | The registration form, its error messages and the WhatsApp group links | `registration.ts` |
-| The student portal (`/dashboard`): Google login, team management, verification, abstract submission | `dashboard.ts` |
+| The student portal (`/dashboard`): Google login, team management, verification, submissions | `dashboard.ts` |
 | The problem statements | `problems.ts` |
 | The words around the problem statements | `problems-page.ts` |
 | The results | `leaderboard.ts` |
@@ -58,7 +58,7 @@ This folder is public on GitHub. Never put a password, a student's details, an u
 | `{opens}`, `{closes}` | When registration opens and closes: "14 January, 11 AM" |
 | `{inauguration}`, `{mentors}` | The inauguration, and the day teams get their mentors |
 | `{devjamStarts}`, `{turingStarts}` | When development starts |
-| `{devjamAbstract}`, `{turingAbstract}` | When the abstract closes |
+| `{devjamAbstract}` | When DevJam's abstract closes. Turing's Playground has none |
 | `{devjamMid}`, `{turingMid}` | The days of the mid evaluation: "17 and 18 January" |
 | `{devjamCloses}` | When DevJam's development ends and its final submission closes |
 | `{turingOpens}`, `{turingCloses}` | When Turing's final submission opens and closes. Its development ends on the first of these days |

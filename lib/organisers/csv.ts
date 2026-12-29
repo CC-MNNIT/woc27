@@ -1,4 +1,4 @@
-import { headings, PHONE_COLUMN, type Row } from "./rows.ts";
+import { PHONE_COLUMN, type Row } from "./rows.ts";
 
 // The wide versions of the four signs are here because some spreadsheets treat them the same.
 const FORMULA = /^[=+\-@\t\r\n＝＋－＠]/;
@@ -14,7 +14,7 @@ export function csvPhone(phone: string) {
   return phone.replace(/^(\d{5})(\d{5})$/, "$1 $2");
 }
 
-export function csvFile(rows: Row[]) {
+export function csvFile(rows: Row[], headings: string[]) {
   const lines = rows.map((row) => row.map((cell, i) => csvCell(i === PHONE_COLUMN ? csvPhone(String(cell)) : cell)));
   // The mark at the start tells Excel the file is UTF-8, so names in any script open correctly.
   return `\ufeff${[headings.map(csvCell), ...lines].map((line) => line.join(",")).join("\r\n")}\r\n`;

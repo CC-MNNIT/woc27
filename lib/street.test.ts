@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hillFrames, planStreet, turns, walkFrames } from "./street.ts";
+import { addressOf, hillFrames, housesFor, planStreet, turns, walkFrames } from "./street.ts";
 
 const counts = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -12,9 +12,26 @@ test("every sponsor has one house, up to five in the front lane alone", () => {
   }
 });
 
-test("houses in a lane stand side by side, first to last", () => {
+test("houses in a lane stand side by side", () => {
   for (const n of counts)
-    for (const { houses } of planStreet(n).lanes) houses.slice(1).forEach((h, i) => assert.ok(h.x - houses[i].x > 519.9));
+    for (const { houses } of planStreet(n).lanes) {
+      const places = houses.map((h) => h.x).sort((a, b) => a - b);
+      places.slice(1).forEach((x, i) => assert.ok(x - places[i] > 519.9));
+    }
+});
+
+test("the street never has fewer than three houses, and those still coming soon are the first ones", () => {
+  assert.deepEqual(housesFor([]), [null, null, null]);
+  assert.deepEqual(housesFor(["a"]), [null, null, "a"]);
+  assert.deepEqual(housesFor(["a", "b"]), [null, "a", "b"]);
+  assert.deepEqual(housesFor(["a", "b", "c", "d"]), ["a", "b", "c", "d"]);
+});
+
+test("of three houses the main one stands in the middle", () => {
+  const [main, left, right] = planStreet(3).lanes[0].houses;
+  assert.equal(main.x, 0);
+  assert.ok(left.x < 0 && right.x === -left.x);
+  assert.ok(left.at < main.at && main.at < right.at, "they light from left to right");
 });
 
 test("the light comes down from the castle, then goes along the street, and the visitor has time to look", () => {
@@ -61,4 +78,9 @@ test("keyframes stay between 0 and 100 percent", () => {
     for (const lane of lanes)
       for (const [, percent] of walkFrames("a", lane, stay).matchAll(/([\d.-]+)%/g)) assert.ok(Number(percent) >= 0 && Number(percent) <= 100);
   }
+});
+
+test("a sponsor's sign shows the short address of their site", () => {
+  assert.equal(addressOf("https://codecrafters.io"), "codecrafters.io");
+  assert.equal(addressOf("https://www.example.com/in/?utm_source=woc"), "example.com");
 });

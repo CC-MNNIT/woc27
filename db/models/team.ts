@@ -18,7 +18,7 @@ const memberSchema = new Schema(
   { _id: false },
 );
 
-// Sent before development starts.
+// Sent before development starts, by DevJam teams. Older Turing's Playground teams may have one too, which nothing shows.
 const abstractSchema = new Schema(
   {
     driveUrl: { type: String, required: true },

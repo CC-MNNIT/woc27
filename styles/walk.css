@@ -84,6 +84,10 @@
     .passage-scene,
     .rooms-frame { animation-name: walk-wait; animation-fill-mode: backwards; animation-range: contain 0% contain 1px; }
 
+    /* The room before shows through for a while longer, and its parchment can still be clicked until it has dropped away.
+       So this one catches clicks only from when its own parchment is let down. */
+    .room:nth-of-type(n + 2) .room-scene { animation-name: walk-wait, walk-through; animation-range: contain 0% contain 1px, contain 0% contain calc(var(--in) * 0.62); }
+
     /* One ragged edge for all the rooms, which stays where it is while they move. */
     .rooms-frame {
       display: block;
@@ -298,6 +302,7 @@
 }
 
 @keyframes walk-wait { from { opacity: 0; pointer-events: none; } }
+@keyframes walk-through { from, to { pointer-events: none; } }
 @keyframes walk-words { to { opacity: 0; pointer-events: none; } }
 @keyframes walk-dark { to { opacity: 0; } }
 @keyframes walk-light { from { opacity: 0; } }
