@@ -101,3 +101,10 @@ test("with the usual dates the texts read as before", () => {
   ])
     assert.ok(text.includes(line), line);
 });
+
+test("CodeStart's details give the time of the contest as soon as the organisers have saved it", () => {
+  const { schedule = [] } = events.find(({ id }) => id === "codestart")!.details;
+  const rows = (saved = {}) => rowsOn(schedule, { ...DEFAULT_SCHEDULE, ...saved });
+  assert.deepEqual(rows(), [{ when: "17 January", what: "The contest, on Codeforces. The time will be announced" }]);
+  assert.deepEqual(rows({ contest: at("2027-01-17T21:00") }), [{ when: "17 January, 9\u00a0PM", what: "The contest, on Codeforces" }]);
+});

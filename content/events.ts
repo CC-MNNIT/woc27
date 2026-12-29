@@ -87,6 +87,7 @@ export const events: EventInfo[] = [
     details: {
       story: "The duelling code", // draft
       about: ["A competitive coding contest on Codeforces, for first and second-year BTech students. Every member of the team needs a Codeforces handle."],
+      schedule: [{ when: "{contest}", what: "The contest, on Codeforces{untilContestTime:. The time will be announced}" }],
       rules: [
         "Only first and second-year BTech students can take part.",
         "A team has 1 to 3 members, counting the leader.",
