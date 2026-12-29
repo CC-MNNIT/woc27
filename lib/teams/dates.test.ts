@@ -22,8 +22,8 @@ const at = (time: string) => Date.parse(time);
 
 test("the default windows", () => {
   const s = DEFAULT_SCHEDULE;
-  assert.equal(teamPhase(at("2027-01-09T22:59:59+05:30"), s), "before");
-  assert.equal(teamPhase(at("2027-01-09T23:00:00+05:30"), s), "open");
+  assert.equal(teamPhase(at("2027-01-10T08:59:59+05:30"), s), "before");
+  assert.equal(teamPhase(at("2027-01-10T09:00:00+05:30"), s), "open");
   assert.equal(teamPhase(at("2027-01-14T11:00:00+05:30"), s), "closed");
   assert.equal(abstractPhase(at("2027-01-14T10:59:59+05:30"), s), "before");
   assert.equal(abstractPhase(at("2027-01-14T11:00:00+05:30"), s), "open");

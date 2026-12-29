@@ -11,9 +11,9 @@ const at = (time: string) => Date.parse(`${time.includes("T") ? time : `${time}T
 const fill = (text: string, changes: Partial<Schedule> = {}) => fillDates(text, { ...DEFAULT_SCHEDULE, ...changes }).replaceAll("\u00a0", " ");
 
 test("a moment is written the way the site writes it, in India time", () => {
-  assert.equal(fill("From {opens} to {closes}."), "From 9 January, 11 PM to 14 January, 11 AM.");
+  assert.equal(fill("From {opens} to {closes}."), "From 10 January, 9 AM to 14 January, 11 AM.");
   assert.equal(fill("{devjamAbstract}, {turingCloses}", { finalCloses: at("2027-01-18") }), "15 January, 11:59 PM, 18 January, 12 AM");
-  assert.equal(fill("{opensDay} to {closesDay}", { closesAt: at("2027-01-16T17:30") }), "9 January to 16 January");
+  assert.equal(fill("{opensDay} to {closesDay}", { closesAt: at("2027-01-16T17:30") }), "10 January to 16 January");
   assert.equal(fillDates("{closes}", DEFAULT_SCHEDULE), "14 January, 11\u00a0AM");
 });
 
@@ -55,7 +55,7 @@ test("other words in braces, and text without any, are left alone", () => {
 test("the map's stops get their moment and their words", () => {
   const stops = timelineOn(timeline, DEFAULT_SCHEDULE);
   assert.deepEqual(stops.map(({ title }) => title), timeline.map(({ title }) => title));
-  assert.equal(stops[0].date, "2027-01-09T23:00");
+  assert.equal(stops[0].date, "2027-01-10T09:00");
   assert.equal(stops[4].date, "2027-01-17");
 });
 
@@ -100,4 +100,11 @@ test("with the usual dates the texts read as before", () => {
     "Then comes Round 2, from 22 January, 11 AM, which is a mystery for now. The top teams present their work on 26 and 27 January.",
   ])
     assert.ok(text.includes(line), line);
+});
+
+test("CodeStart's details give the time of the contest as soon as the organisers have saved it", () => {
+  const { schedule = [] } = events.find(({ id }) => id === "codestart")!.details;
+  const rows = (saved = {}) => rowsOn(schedule, { ...DEFAULT_SCHEDULE, ...saved });
+  assert.deepEqual(rows(), [{ when: "17 January", what: "The contest, on Codeforces. The time will be announced" }]);
+  assert.deepEqual(rows({ contest: at("2027-01-17T21:00") }), [{ when: "17 January, 9\u00a0PM", what: "The contest, on Codeforces" }]);
 });

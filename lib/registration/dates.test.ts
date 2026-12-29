@@ -4,11 +4,11 @@ import { CLOSES_AT, daysUntil, OPENS_AT, phaseAt, pretendTime, untilNextDay, unt
 
 const at = (time: string) => phaseAt(Date.parse(time));
 
-test("opens on 9 January at 11 PM in India", () => {
+test("opens on 10 January at 9 AM in India", () => {
   assert.equal(at("2026-12-26T00:00:00+05:30"), "before");
-  assert.equal(at("2027-01-09T22:59:59.999+05:30"), "before");
-  assert.equal(at("2027-01-09T23:00:00+05:30"), "open");
-  assert.equal(at("2027-01-09T17:30:00Z"), "open");
+  assert.equal(at("2027-01-10T08:59:59.999+05:30"), "before");
+  assert.equal(at("2027-01-10T09:00:00+05:30"), "open");
+  assert.equal(at("2027-01-10T03:30:00Z"), "open");
 });
 
 test("closes on 14 January at 11 AM in India", () => {
@@ -33,14 +33,14 @@ test("the pretend time is ignored in production", () => {
 
 test("counts days by the date in India", () => {
   const left = (time: string) => daysUntil(Date.parse(time), OPENS_AT);
-  assert.equal(left("2026-12-25T10:00:00+05:30"), 15);
-  assert.equal(left("2027-01-02T00:00:00+05:30"), 7);
-  assert.equal(left("2027-01-02T23:59:59.999+05:30"), 7);
+  assert.equal(left("2026-12-26T10:00:00+05:30"), 15);
+  assert.equal(left("2027-01-03T00:00:00+05:30"), 7);
+  assert.equal(left("2027-01-03T23:59:59.999+05:30"), 7);
   // One second later it is the next day in India, though not in London
-  assert.equal(left("2027-01-02T18:30:00Z"), 6);
-  assert.equal(left("2027-01-08T00:00:00+05:30"), 1);
-  assert.equal(left("2027-01-08T23:59:59.999+05:30"), 1);
-  assert.equal(left("2027-01-09T00:00:00+05:30"), 0);
+  assert.equal(left("2027-01-03T18:30:00Z"), 6);
+  assert.equal(left("2027-01-09T00:00:00+05:30"), 1);
+  assert.equal(left("2027-01-09T23:59:59.999+05:30"), 1);
+  assert.equal(left("2027-01-10T00:00:00+05:30"), 0);
 });
 
 test("still says today if the moment is later in the day", () => {

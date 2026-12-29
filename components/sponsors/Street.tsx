@@ -1,19 +1,17 @@
 import type { CSSProperties } from "react";
 import { sponsorsSection } from "@/content/sponsors";
 import type { Sponsor } from "@/content/types";
-import { hillFrames, planStreet, shares, turns } from "@/lib/street";
+import { hillFrames, housesFor, planStreet, shares, turns } from "@/lib/street";
 import Picture from "./Picture";
 import Shop from "./Shop";
 import StreetLane, { StreetLamp } from "./StreetLane";
 import WayBack from "./WayBack";
 
-const EMPTY = 3; // houses on the street while there is no sponsor
-
 // The street starts as an ink sketch. A lamplighter comes down the hill from the castle, and its lamps light as he passes. Then he
 // walks along the street, each lamp brings the colour to the next house, and he is gone. lib/street.ts plans it, styles/village.css moves it.
-// Until `sponsors` is filled in, the signs say that the names are coming.
+// With fewer than three sponsors, the signs of the other houses say that more are coming.
 export default function Street({ sponsors }: { sponsors: Sponsor[] }) {
-  const houses = sponsors.length ? sponsors : Array.from({ length: EMPTY }, () => null);
+  const houses = housesFor(sponsors);
   const street = planStreet(houses.length);
   const places = street.lanes.flatMap((lane, back) => lane.houses.map((house) => ({ ...house, back: back > 0 })));
 

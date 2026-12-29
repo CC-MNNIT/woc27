@@ -1,7 +1,7 @@
 import type { Sponsor } from "./types";
 
 // The sponsors. How to edit safely: README.md in this folder.
-// Until `sponsors` below is filled in, the section shows placeholders. Add only what the club has confirmed.
+// The street always has three houses or more. Those without a sponsor say "Coming soon". Add only what the club has confirmed.
 
 export const sponsorsSection = {
   title: "Hogsmeade", // draft
@@ -10,7 +10,8 @@ export const sponsorsSection = {
   visit: "Visit {name} at {address}", // read aloud for the link on a sign
 };
 
-// HOW TO ADD A SPONSOR: one line each, the biggest first. The first one gets the biggest house. Up to 10 look good.
+// HOW TO ADD A SPONSOR: one line each, the biggest first. With three or more, the first one gets the
+// biggest house. With fewer, the sponsors are on the right and the houses before them say "Coming soon". Up to 10 look good.
 //   { name: "Company Name", tier: "Gold sponsor", logo: "company-name.svg", href: "https://..." },
 // Link: the address of their site, starting with https://. It shows under the sign, as "company.com", when the mouse is over it,
 // and always on a phone.
