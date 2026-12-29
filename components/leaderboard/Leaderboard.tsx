@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import Banners from "@/components/leaderboard/Banners";
 import Results from "@/components/leaderboard/Results";
 import { events } from "@/content/events";
@@ -21,7 +21,8 @@ function openTab(id: EventId) {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
-export default function Leaderboard({ results }: { results: Record<string, RankedTeam[]> }) {
+/** `when` says for each event when its results can be expected. */
+export default function Leaderboard({ results, when }: { results: Record<string, RankedTeam[]>; when: Record<EventId, ReactNode> }) {
   const open = useSyncExternalStore<EventId | null>(onHashChange, eventInAddress, () => null);
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -89,7 +90,7 @@ export default function Leaderboard({ results }: { results: Record<string, Ranke
               <div className="hall-waiting">
                 <h2>{waiting.title}</h2>
                 <p>
-                  {name} {waiting.noResults} {waiting.finalEvaluation}
+                  {name} {waiting.noResults} {when[id]}
                 </p>
               </div>
             </div>

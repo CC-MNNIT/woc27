@@ -1,5 +1,3 @@
-import { timeline } from "./timeline.ts";
-
 // The words on the leaderboard page. The results themselves are in leaderboard.ts.
 // How to edit safely: README.md in this folder.
 // Kept apart from leaderboard.ts so that unpublished results never reach the browser.
@@ -14,7 +12,12 @@ export const leaderboardPage = {
   waiting: {
     title: "The hall is waiting",
     noResults: "has no results yet.", // follows the event's name
-    finalEvaluation: `The final evaluation is on ${timeline[timeline.length - 1].when}.`,
+    // then when to expect them
+    when: {
+      devjam: "The final round is on {devjamFinals}.",
+      codestart: "The contest is on {contest}.",
+      turing: "The final presentations are on {turingFinals}.",
+    },
   },
   results: "results", // follows the event's name
   topThree: "Top three", // screen-reader label

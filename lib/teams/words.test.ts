@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { events } from "../../content/events.ts";
 import { faqs } from "../../content/faq.ts";
+import { leaderboardPage } from "../../content/leaderboard-page.ts";
 import { timeline } from "../../content/timeline.ts";
 import { DEFAULT_SCHEDULE, type Schedule } from "./dates.ts";
 import { fillDates, rowsOn, timelineOn } from "./words.ts";
@@ -86,7 +87,7 @@ test("no text in content/ names a day itself, and every word in braces about a d
     const text = readFileSync(new URL(file, folder), "utf8").replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(text, /\d(?: |\\u00a0)(January|February|Jan|Feb)\b/, file);
   }
-  const all = JSON.stringify([events, faqs, timeline]);
+  const all = JSON.stringify([events, faqs, timeline, leaderboardPage]);
   assert.doesNotMatch(fill(all), /[^\\]\{\w+\}/);
 });
 
@@ -100,6 +101,13 @@ test("with the usual dates the texts read as before", () => {
     "Then comes Round 2, from 22 January, 11 AM, which is a mystery for now. The top teams present their work on 26 and 27 January.",
   ])
     assert.ok(text.includes(line), line);
+});
+
+test("the empty leaderboard names each event's own day", () => {
+  const { devjam, codestart, turing } = leaderboardPage.waiting.when;
+  assert.equal(fill(devjam), "The final round is on 26 and 27 January.");
+  assert.equal(fill(codestart), "The contest is on 17 January.");
+  assert.equal(fill(turing), "The final presentations are on 25 and 26 January.");
 });
 
 test("CodeStart's details give the time of the contest as soon as the organisers have saved it", () => {
