@@ -34,10 +34,10 @@ const Shining = ({ eyes, className }: { eyes: Eyes[]; className: string }) => (
   </div>
 );
 
-/** Owls that come home over the roof. The first one goes in at the lit window. */
+/** Owls that come home as the page is scrolled: over the roof, past the houses of the street and through the room. The first one goes in at the lit window. */
 const Fliers = () => (
   <div className="fliers">
-    {["in", "over", "far"].map((way) => (
+    {["in", "over", "far", "street", "room"].map((way) => (
       <span key={way} className={`flier flier-${way}`}>
         <span className="flier-look">
           <span className="flier-bob">

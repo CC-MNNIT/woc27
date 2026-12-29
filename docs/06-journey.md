@@ -82,7 +82,7 @@ On the left shore, below the table with the book, the lamplighter sits on a benc
 
 Below the sponsors' street stands the roof of the owl tower. Under it the page is inside: moon and hills through the arches, owls in the wall, a lantern, a candle on the sill. Under the sill the sky turns to sunrise.
 
-1. Owls fly home over the roof while you scroll, and one goes in at the lit window.
+1. Owls fly home over the roof while you scroll, and one goes in at the lit window. On a laptop another comes along from the street, over the sponsors' houses and never over their signs, and one crosses the room under the beam while its light comes on.
 2. The room is dark, with only eyes in it. The lantern catches, and its light spreads over the wall as you scroll; the candle comes last. The words are readable all the way, and the menu and `#faq` links arrive in the lit room.
 3. The owls live: one at a time blinks, turns its head, ruffles its feathers or hops out of its hole. Eyes open in a dark hole when the mouse comes near, on touch screens by themselves. The owl on the desk follows the mouse with its eyes. The flames flicker, and clouds pass the moon.
 4. The rack on the wall shows one subject at a time. It is as long as its questions, and with a short one you see the owls behind it. Nothing else on the page moves when the subject changes.
