@@ -1,17 +1,34 @@
 // The open letter on the slope. Blank: the page writes the question and its answer.
 
-import { mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
+import { canvas, mix, pen, puddle, quad, rgba, TAU, trace, wash } from "../castle/tools.js";
 import { finish, light, loop, shadow, sheet } from "../climb/tools.js";
 import { ring } from "../people/frames.js";
 
-export const LETTERS = { wide: [800, 480], tall: [720, 860] };
+export const LETTERS = { wide: [740, 640], tall: [720, 860] };
+
+/** An answer needs more or less paper. The page shows as much of the sheet as it needs, from its foot upwards, and lays this piece with
+    the upper edge over it. From HEAD on it fades into the sheet below. */
+export const HEAD = [124, 166];
+export function paintHead(scale) {
+  const [w] = LETTERS.wide;
+  const out = canvas(w * scale, HEAD[1] * scale);
+  const c = out.getContext("2d");
+  c.drawImage(paintLetter(scale, LETTERS.wide), 0, 0);
+  const g = c.createLinearGradient(0, HEAD[0] * scale, 0, HEAD[1] * scale);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, "#000");
+  c.globalCompositeOperation = "destination-out";
+  c.fillStyle = g;
+  c.fillRect(0, 0, out.width, out.height);
+  return out;
+}
 
 export function paintLetter(scale, [w, h], even = false) {
   const L = sheet(scale, 981, [0, 0, w, h]);
   const { C, R } = L;
   const m = 22;
   const edge = (a, b, n, by) => Array.from({ length: n }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n + R.r(-by, by), a[1] + ((b[1] - a[1]) * i) / n + R.r(-by, by)]);
-  const p = [...edge([m, m + 5], [w - m, m - 3], 18, 1.6), ...edge([w - m, m - 3], [w - m + 4, h - m - 30], 12, 1.8), [w - m - 1, h - m - 14], [w - m - 20, h - m + 1], ...edge([w - m - 26, h - m + 2], [m - 3, h - m - 1], 18, 1.8), ...edge([m - 3, h - m - 1], [m, m + 5], 12, 1.6)];
+  const p = [...edge([m, m + 5], [w - m, m - 3], 18, 1.6), ...edge([w - m, m - 3], [w - m, h - m - 30], 12, 1.3), [w - m - 3, h - m - 14], [w - m - 20, h - m + 1], ...edge([w - m - 26, h - m + 2], [m, h - m - 1], 18, 1.8), ...edge([m, h - m - 1], [m, m + 5], 12, 1.2)];
   shadow(L, p, 0.85, 12, -6, 9);
   shadow(L, p, 0.6, 4, -2, 3);
   L.I.fillStyle = "#000";
@@ -33,27 +50,20 @@ export function paintLetter(scale, [w, h], even = false) {
     C.stroke();
   }
   C.filter = "none";
-  // it was folded in three
-  for (const t of [0.35, 0.675]) {
-    const y = m + (h - 2 * m) * t;
-    const g = C.createLinearGradient(0, y - 26, 0, y + 30);
-    g.addColorStop(0, "rgba(255,248,226,0)");
-    g.addColorStop(0.44, "rgba(255,248,226,.5)");
-    g.addColorStop(0.47, "rgba(110,78,48,.3)");
-    g.addColorStop(0.6, "rgba(110,78,48,.12)");
-    g.addColorStop(1, "rgba(110,78,48,0)");
+  // It was folded. The creases are soft, because words lie on them, and only their ends at the edges are inked.
+  const creases = even ? [h * 0.35, h * 0.66] : [h - 172, h - 322, h - 472];
+  for (const y of creases) {
+    const g = C.createLinearGradient(0, y - 30, 0, y + 34);
+    for (const [t, col] of [[0, "rgba(255,248,226,0)"], [0.44, "rgba(255,250,232,.5)"], [0.5, "rgba(150,112,72,.13)"], [1, "rgba(150,112,72,0)"]]) g.addColorStop(t, col);
     C.fillStyle = g;
-    C.fillRect(0, y - 26, w, 56);
+    C.fillRect(0, y - 30, w, 64);
   }
   C.restore();
-  for (const t of [0.35, 0.675]) {
-    const y = m + (h - 2 * m) * t;
-    pen(L, [[m + 4, y], [w * 0.4, y - 2], [w - m - 4, y + 1]], 0.9, { passes: 1, a: 0.3, gap: 0.24 });
-  }
+  for (const y of creases) for (const [a, b] of [[m + 2, m + 25], [w - m - 24, w - m - 2]]) pen(L, [[a, y], [(a + b) / 2, y - 0.6], [b, y]], 1, { passes: 1, a: 0.5 });
   pen(L, loop(p), 1.7, { wob: 0.7 });
   if (!even) {
     // where it was franked, in tired ink: a tower in a ring
-    const [x, y] = [w - m - 92, m + 62];
+    const [x, y] = [w - m - 66, m + 58];
     const faint = { passes: 1, gap: 0.12, wob: 0.5, a: 0.34 };
     for (const r of [39, 28]) pen(L, loop(ring(x, y, r, r * 0.97, 34)), 1.9, faint);
     pen(L, [[-10, 17], [-8, -3], [-13, -5], [-13, -15], [-7, -15], [-7, -10], [-3, -10], [-3, -15], [3, -15], [3, -10], [7, -10], [7, -15], [13, -15], [13, -5], [8, -3], [10, 17], [-10, 17]].map(([u, v]) => [x + u, y + v]), 1.6, { ...faint, wob: 0.25, gap: 0.05 });
@@ -62,7 +72,6 @@ export function paintLetter(scale, [w, h], even = false) {
       const a = (k / 14) * TAU;
       pen(L, [[x + Math.cos(a) * 31, y + Math.sin(a) * 30.5], [x + Math.cos(a + 0.12) * 35.5, y + Math.sin(a + 0.12) * 35]], 1.8, faint);
     }
-    for (let k = 0; k < 4; k++) pen(L, Array.from({ length: 11 }, (_, i) => [x - 146 + i * 10, y - 16 + k * 10 + Math.sin(i * 1.05 + k * 0.2) * 3]), 1.6, faint);
   }
   // a corner that will not lie flat
   const fold = [[w - m + 3, h - m - 32], ...quad([w - m + 3, h - m - 32], [w - m - 20, h - m - 26], [w - m - 27, h - m + 1], 8)];
@@ -100,6 +109,6 @@ export function paintLetter(scale, [w, h], even = false) {
     pen(L, loop(ring(x, y, 7, 7, 14)), 1.5, { passes: 1, wob: 0.2 });
   }
   const done = finish(L, scale, { edge: 0.8, loose: 0.4 });
-  light(done, even ? "#ecdcc6" : "#b3a48f", even ? [] : [[w * 0.74, -30, w * 1.05, "#ffb98e", 0.42]]);
+  light(done, even ? "#ecdcc6" : "#dccbb5", even ? [] : [[w * 0.74, -30, w * 1.05, "#ffb98e", 0.26]]);
   return done.out;
 }

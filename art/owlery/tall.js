@@ -8,6 +8,7 @@ import { space } from "./space.js";
 import { arch, courses, envelope, eyes, feather, hole, ivy, owl, paintNight, straw } from "./wall.js";
 
 const W = 780;
+const ENDS = [-60, W + 60];
 export const TOP = [-20, -30, 820, 1050];
 const S = space({ eye: [390, 860], drum: 640, turnBy: 0.34 });
 const A = { x: 462, foot: 632, w: 372, h: 410 };
@@ -18,7 +19,8 @@ const LAMPS = [
   [...FLAME, 190, "#ffcf8c", 0.6],
   [A.x, 480, 460, "#8fb0ee", 0.44],
   [240, 90, 260, "#dcb898", 0.5],
-  [120, 500, 300, "#b8a3a6", 0.42],
+  [128, 330, 220, "#c9bccb", 0.6],
+  [120, 540, 260, "#c4a89c", 0.5],
 ];
 
 export const paintSkyTall = (scale) => paintNight(scale, { box: [240, 200, 420, 440], moon: [502, 412, 46], hills: 580 });
@@ -45,8 +47,8 @@ export function paintWallTall(scale) {
   });
   hole(L, S, 50, 520, 74, 96, (x, y) => eyes(L, x + 4, y - 46, 0.95, 0.7));
   ivy(L, [[812, 780], [792, 640], [806, 520], [778, 380], [752, 250]], { n: 90, size: 11, spread: 16 });
-  oakRing(L, S, W);
-  crossbeam(L, W, 142);
+  oakRing(L, S, ENDS);
+  crossbeam(L, ENDS, 142);
   owl(L, 214, 144, 1.14, "eared", { look: 0.7, turn: 0.5 });
   owl(L, 292, 143, 0.96, "tawny", { eyes: "shut", tilt: 0.12 });
   owl(L, 632, 143, 1.1, "snowy", { look: -0.8, turn: -0.7 });
@@ -85,7 +87,7 @@ export function paintTile(scale) {
 export const FOOT = [-20, -210, 820, 510];
 export function paintFootTall(scale) {
   const L = sheet(scale, 1129, FOOT);
-  const N = ledge(L, W, 0, 20);
+  const N = ledge(L, ENDS, W / 2, 0, 20);
   bundle(L, 214, 34);
   owl(L, 78, 42, 1.28, "little", { look: 0.8, turn: 0.7 });
   candle(L, 560, -58);
