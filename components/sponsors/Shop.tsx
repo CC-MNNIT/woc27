@@ -20,8 +20,8 @@ const Plank = ({ className, children }: { className?: string; children: ReactNod
 );
 
 /** What the link says aloud: whose site it opens, and what they are to us */
-const nameOf = ({ name, href, tier }: Sponsor) =>
-  [sponsorsSection.visit.replace("{name}", name).replace("{address}", addressOf(href)), tier].filter(Boolean).join(". ");
+const nameOf = ({ name, href, tier, flag }: Sponsor) =>
+  [sponsorsSection.visit.replace("{name}", name).replace("{address}", addressOf(href)), tier, flag].filter(Boolean).join(". ");
 
 /** One sponsor's house with its sign. On small screens the houses stand in pairs, the first one alone, and every row
     has a lamp and a lamplighter of its own. */
@@ -65,6 +65,14 @@ export default function Shop({ sponsor, place, index, count }: Props) {
         <Picture name={`village-house-${house}-mid`} className="shop-mid" />
         <Picture name={`village-house-${house}`} className="shop-whole" />
         <Picture name={`village-house-${house}-windows`} className="shop-windows" />
+        {sponsor?.flag && (
+          <span className="shop-flag" aria-hidden="true">
+            <span className="shop-flag-pole" />
+            <span className="shop-flag-cloth">
+              <span className="shop-flag-text">{sponsor.flag}</span>
+            </span>
+          </span>
+        )}
       </div>
       {sponsor ? (
         <a className="shop-front" href={sponsor.href} aria-label={nameOf(sponsor)}>
