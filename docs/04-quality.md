@@ -31,6 +31,7 @@ Test the laptop target at 1440×900 on a high-density screen, and again with the
 ## Paint once, then only move it
 
 - The castle and rooms are finished images. Never repaint a canvas or run a live SVG filter on every frame.
+- Never write a `:has()` that looks at a `style` attribute. The browser then styles the whole page anew whenever a script moves anything. `lib/styles.test.ts` checks it.
 - When a window lights, redraw only the small window-light picture, not the castle.
 - Bake any filtered SVG art into an image before moving it.
 - In CSS, animate only `transform` and `opacity`.
