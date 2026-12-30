@@ -35,20 +35,18 @@ const DOWN = { from: 11, to: 52 }; // the lamplighter comes down the hill
 const COMES = { from: 50, to: 70 }; // he walks past the window to the lantern
 const LEAVES = { from: 79, to: 102 };
 const LIGHTS = 74; // his flame is in the lantern
-const NEAR = { from: 88, to: 124 }; // we go to the window
-const FROST = { from: 117, to: 140 };
-const NAMES = 131; // the first shelf
-const APART = 6; // from shelf to shelf
-const REST = 22; // to read, before the page goes on
+const NEAR = { from: 88, to: 119 }; // we go to the window
+const OPENS = { from: 121, to: 143 }; // its shutter rolls up
+const REST = 24; // to read, before the page goes on
 
 /** `count` is the number of shelves. */
 export function planShop(count: number) {
-  const names = Array.from({ length: count }, (_, i) => NAMES + i * APART);
-  const letter = names[count - 1] + 4;
-  const ready = letter + 10; // it has its seal
-  const slide = { from: ready, to: ready + Math.max(0, count - FULL) * 16 };
+  const more = Math.max(0, count - FULL); // shelves below the window
+  const ready = OPENS.to + (more ? 6 : 0);
+  const slide = { from: ready, to: ready + more * 16 };
   const stay = slide.to + REST;
   // where the menu's link arrives
-  const arrive = count > FULL ? ready : stay - 6;
-  return { castle: CASTLE, down: DOWN, comes: COMES, lights: LIGHTS, leaves: LEAVES, near: NEAR, frost: FROST, names, letter, slide, arrive, stay };
+  const arrive = more ? ready : stay - 6;
+  return { castle: CASTLE, down: DOWN, comes: COMES, lights: LIGHTS, leaves: LEAVES, near: NEAR, opens: OPENS, slide, arrive, stay };
 }
+export type Plan = ReturnType<typeof planShop>;

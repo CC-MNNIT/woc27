@@ -61,24 +61,23 @@ An open letter with a wax seal stands in the middle of the bottom shelf: "Want y
 
 On a laptop:
 
-1. **The street.** Hogsmeade at night, in falling snow, as an ink sketch. In the middle stands one big, crooked old shop with a leaning tower. Its window is dark and frosted. Smaller houses stand around it.
-2. **He comes.** The castle's windows light, and the lamplighter walks down the hill with his flame. He comes out from behind the shop and walks past its dark window, the cat behind him.
+1. **The street.** Hogsmeade at night, in falling snow, as an ink sketch. In the middle stands one big, crooked old shop with a leaning tower. Its window is closed with a wooden shutter. Smaller houses stand around it.
+2. **He comes.** The castle's windows light, and the lamplighter walks down the hill with his flame. He comes out from behind the shop and walks past its closed window, the cat behind him.
 3. **He lights the lamp.** He puts his flame in the lantern beside the window. The light spreads, colour runs into the shop, and its upper windows light one floor after another.
 4. **We go to the window**, until it fills the screen. He walks away without his flame. That is why it is out when he sits on his bench at registration.
-5. **The frost melts**, from the lantern's side on, and the shelves are there behind the glass.
-6. **The names appear.** The logos and words come onto the labels, shelf by shelf from the top, then the tags drop down. The letter comes last and is stamped with its seal.
-7. **It stays**, lit and readable. The menu's link arrives here.
+5. **The shutter rolls up**, like a wooden curtain, and all the sponsors are there behind it. They don't arrive one by one: logos, words, tags and the letter stand still and finished from the start, so everyone can read at once.
+6. **It stays**, lit and readable. The menu's link arrives here.
 
 We stop outside the glass, because the castle's opening already goes through a window. With the mouse on a box it comes forward and shows the address of its site. The whole box is the link, and a small arrow says so on phones.
 
-Phones show the street with the shop first, where he lights the lantern, and below it the shelves. Each shelf clears as it comes in. With "reduce motion", without JavaScript, and in browsers that can't move things by scrolling, the finished shelves stand below the street.
+Phones show the street with the shop first, where he lights the lantern, and below it the shelves. A second shutter hangs over the top of the shelves and rolls up as they come in. With "reduce motion" and without JavaScript, the finished shelves stand open below the street.
 
 ## Rules for the design
 
 - It must feel like Harry Potter and still be our own: no shop, sign or name copied from the films.
 - Red is only for tags and the wax seal, yellow only for what is lit or can be clicked.
-- Nothing covers a logo or a line of text once the frost has melted: no snow, no frost, no owl.
-- Only `transform` and `opacity` move. It must meet `04-quality.md`: 60 frames a second with the processor slowed 4x.
+- Nothing covers a logo or a line of text once the shutter is up: no snow, no owl. Logos and words are never animated.
+- The street and the way to the window are drawn on **one canvas**. Don't turn them back into many moving pictures: enlarged, they need more memory than Chrome gives a page, and it then leaves out parts of the picture, even of the menu. On the page itself only `transform` and `opacity` move. It must meet `04-quality.md`: 60 frames a second with the processor slowed 4x.
 - Try every change with 0, 1, 4, 15 and 20 sponsors, at 1280×720, 1470×800, 1920×1080 and 390×844.
 
 ## Where things are
@@ -89,6 +88,7 @@ Phones show the street with the shop first, where he lights the lantern, and bel
 | Logos | `public/sponsors/` |
 | Which shelf, and when things happen | `lib/shop.ts`, `lib/street.ts` |
 | The rules above, as tests | `lib/shop.test.ts` |
-| The parts of the page | `components/sponsors/` |
+| The street, the walk and the zoom, drawn on a canvas; the shutter | `components/sponsors/StreetStage.tsx` |
+| The other parts of the page | `components/sponsors/` |
 | How it looks and moves | `styles/village.css` (street), `styles/shop.css` (shelves) |
 | The paintings | `art/village/shop.js` and the files next to it |

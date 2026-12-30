@@ -735,6 +735,7 @@
 
   .team + .village { margin-top: calc(-100svh - var(--over) - 296 * min(100vw / 1600, 100svh / 900)); --over: 12svh; }
   .team + .village::before { content: none; }
+  .team + .village { scroll-margin-top: calc(-5rem - var(--arrive) * 1svh); } /* as in styles/village.css, without the night above it */
 
   .portrait-hook { scroll-margin-block: -3rem; } /* they are all in the window already */
 
@@ -785,12 +786,6 @@
 
   /* Only near the wall: each of these is a picture of its own on the graphics chip. */
   .team[data-around] :is(.team-wall, .team-text, .team-near, .team-far, .team-door, .team-gleam, .team-stair, .team-rail, .team-dark, .team-man, .team-poses, .team-leaves, .team-leaf) { will-change: transform; }
-}
-
-@supports (animation-timeline: view()) {
-  @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .team + .village { scroll-margin-top: calc(-5rem - var(--arrive) * 1svh); } /* as in styles/village.css, without the night above it */
-  }
 }
 
 @keyframes team-lit { from { opacity: 0.2; } }

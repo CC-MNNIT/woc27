@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { sponsorsSection } from "@/content/sponsors";
 import Picture from "./Picture";
 
@@ -16,9 +15,9 @@ const Words = ({ text }: { text: string }) => (
   </>
 );
 
-/** It unfolds when everyone's name is on the shelves, and then it gets its seal. */
-export const Letter = ({ at }: { at: number }) => (
-  <a className="wanted" href={href} style={{ "--at": at } as CSSProperties}>
+/** It stands on the bottom shelf, sealed with wax. */
+export const Letter = () => (
+  <a className="wanted" href={href}>
     <span className="wanted-paper">
       <Picture name="shop-letter" />
       <Words text={title} />
@@ -28,8 +27,8 @@ export const Letter = ({ at }: { at: number }) => (
 );
 
 /** Under the window, when the shelves are full. */
-export const Plank = ({ at }: { at: number }) => (
-  <a className="invite" href={href} style={{ "--at": at } as CSSProperties}>
+export const Plank = () => (
+  <a className="invite" href={href}>
     <Picture name="shop-invite" />
     <Words text={plank} />
   </a>

@@ -2,7 +2,7 @@
 // together: the roof over the window, its posts, the sill, the shelves, and what stands on them. docs/07-sponsors.md
 
 import { chimney } from "../castle/buildings.js";
-import { arc, canvas, hatch, layer, mix, pen, puddle, quad, rng, stones, TAU, trace, wash } from "../castle/tools.js";
+import { arc, hatch, layer, mix, pen, puddle, quad, stones, TAU, trace, wash } from "../castle/tools.js";
 import { beam, between, door, framed, onlyLight, PAPER, pane, ring, roof, snow, stoneFloor } from "./houses.js";
 import { finished, reached, sketch, warmed } from "./tools.js";
 
@@ -13,85 +13,55 @@ const GREEN = "#2c4a48";
 const BRASS = "#b08a4a";
 const OAK = "#7a5236";
 
-// ---- frost -------------------------------------------------------------------------------------------
+// ---- the shutter --------------------------------------------------------------------------------------
 
-/** Ice needles that grow from a corner, `r` far. */
-function needles(c, R, [cx, cy], [dx, dy], r, n, a = 0.55) {
-  for (let i = 0; i < n; i++) {
-    const turn = (R() * Math.PI) / 2;
-    const far = R() ** 1.7 * r;
-    const [x, y] = [cx + dx * Math.cos(turn) * far * 1.2, cy + dy * Math.sin(turn) * far];
-    star(c, R, x, y, (1 - far / r) * r * 0.12 + 2.5, a * (1 - far / r) + 0.05);
-  }
-}
-function star(c, R, x, y, size, a) {
-  const turn = R() * TAU;
-  c.strokeStyle = `rgba(220,232,250,${a})`;
-  c.lineWidth = Math.max(0.8, size * 0.07);
-  c.beginPath();
-  for (let k = 0; k < 3; k++) {
-    const [u, v] = [Math.cos(turn + (k * TAU) / 6), Math.sin(turn + (k * TAU) / 6)];
-    c.moveTo(x - u * size, y - v * size);
-    c.lineTo(x + u * size, y + v * size);
-    for (const d of [-0.6, 0.6]) for (const side of [-1, 1]) {
-      const [bx, by] = [x + u * size * d, y + v * size * d];
-      const way = Math.sign(d);
-      c.moveTo(bx, by);
-      c.lineTo(bx + (u * 0.5 * way - v * 0.5 * side) * size * 0.4, by + (v * 0.5 * way + u * 0.5 * side) * size * 0.4);
+const SLATS = 11;
+/** A shutter of oak slats that rolls up, with a brass star on it. `k` is how large it is drawn: 1 near by. */
+function shutter(L, [x, y, w, h], k) {
+  const { R } = L;
+  const foot = h * 0.05;
+  const step = (h - foot) / SLATS;
+  for (let i = 0; i < SLATS; i++) {
+    const [t, b] = [y + i * step, y + (i + 1) * step];
+    const p = [[x, t], [x + w, t], [x + w, b], [x, b]];
+    wash(L, p, mix(OAK, R.pick(["#5a3a2c", "#8a6040", "#6b4634", "#75543c"]), R.r(0.3, 0.8)), { blots: Math.round(w / 60), warm: 0.7, lit: 0.35, dark: 0.35 });
+    // the grain
+    for (let n = 0; n < Math.max(2, Math.round((w * k) / 130)); n++) {
+      const [gx, gy] = [x + R.r(0, w * 0.86), R.r(t + step * 0.25, b - step * 0.18)];
+      pen(L, [[gx, gy], [gx + R.r(0.06, 0.2) * w, gy + R.r(-1, 1) * k]], 0.9 * k + 0.2, { passes: 1, a: 0.4, gap: 0.2 });
     }
+    // each slat lies a little over the next
+    L.C.fillStyle = "rgba(255,214,160,.16)";
+    L.C.fillRect(x, t + 1.5 * k, w, 3 * k);
+    L.C.fillStyle = "rgba(18,10,16,.5)";
+    L.C.fillRect(x, b - 5 * k, w, 5 * k);
+    pen(L, [[x, b], [x + w, b]], 2.2 * k + 0.4, { passes: 1, wob: 0.5 });
+    if (k > 0.6) for (const nx of [x + 26, x + w - 26]) pen(L, ring(nx, (t + b) / 2, 3, 3, 9), 1.5, { passes: 1, wob: 0.2 });
   }
-  c.stroke();
+  const bar = [[x, y + h - foot], [x + w, y + h - foot], [x + w, y + h], [x, y + h]];
+  wash(L, bar, "#4a4754", { blots: Math.round(w / 90), lit: 0.5 });
+  pen(L, loop(bar), 2 * k + 0.4, { passes: 1 });
+  for (const u of [0.3, 0.7]) {
+    const grip = ring(x + w * u, y + h - foot * 1.1, 17 * k, 12 * k, 20);
+    L.C.strokeStyle = BRASS;
+    L.C.lineWidth = 5 * k;
+    trace(L.C, grip);
+    L.C.stroke();
+    pen(L, loop(grip), 1.4 * k + 0.3, { passes: 1, wob: 0.2 });
+  }
+  const [cx, cy, size] = [x + w / 2, y + h * 0.47, Math.min(h * 0.27, w * 0.32)];
+  const points = Array.from({ length: 16 }, (_, i) => {
+    const far = i % 2 ? 0.36 : i % 4 ? 0.62 : 1;
+    return [cx + Math.sin((i * TAU) / 16) * size * far, cy - Math.cos((i * TAU) / 16) * size * far];
+  });
+  wash(L, points, BRASS, { blots: 7, warm: 0.6, lit: 0.45, dark: 0.4 });
+  for (let i = 0; i < 16; i += 2) pen(L, [[cx, cy], points[i]], 1.2 * k + 0.2, { passes: 1, a: 0.55 });
+  pen(L, loop(points), 2.2 * k + 0.4);
+  const rim = ring(cx, cy, size * 0.74, size * 0.74, 44);
+  pen(L, loop(rim), 1.8 * k + 0.3, { passes: 1, a: 0.7 });
 }
 
-/** One of the pieces the frost on the window is made of. Its edge is soft, and they lie over each other: 420 x 360, the middle is closed. */
-export const paintFrost = (seed) => (scale) => {
-  const [w, h] = [420, 360];
-  const out = canvas(w * scale, h * scale);
-  const c = out.getContext("2d");
-  c.scale(scale, scale);
-  const R = rng(seed);
-  c.fillStyle = "#28365a";
-  c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 46; i++) {
-    const [x, y, r] = [R.r(0, w), R.r(0, h), R.r(30, 110)];
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, R.pick(["rgba(150,176,214,.22)", "rgba(92,118,166,.3)", "rgba(24,32,60,.34)", "rgba(196,214,240,.12)"]));
-    g.addColorStop(1, "rgba(80,100,150,0)");
-    c.fillStyle = g;
-    c.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 90; i++) star(c, R, R.r(0, w), R.r(0, h), R.r(4, 26), R.r(0.12, 0.5));
-  // soft all around, with a ragged edge
-  c.globalCompositeOperation = "destination-in";
-  c.filter = `blur(${26 * scale}px)`;
-  c.fillStyle = "#000";
-  trace(c, Array.from({ length: 60 }, (_, i) => {
-    const t = (i / 60) * TAU;
-    const k = R.r(0.86, 1.02);
-    const [u, v] = [Math.cos(t), Math.sin(t)];
-    const edge = 1 / Math.max(Math.abs(u) / (w / 2 - 44), Math.abs(v) / (h / 2 - 44));
-    return [w / 2 + u * Math.min(edge, w * 0.5) * k, h / 2 + v * Math.min(edge, w * 0.5) * k];
-  }));
-  c.fill();
-  return out;
-};
-
-/** What stays in the corners of the window. The corner is the top left one. */
-export function paintCorner(scale) {
-  const out = canvas(260 * scale, 170 * scale);
-  const c = out.getContext("2d");
-  c.scale(scale, scale);
-  const g = c.createRadialGradient(0, 0, 0, 0, 0, 120);
-  g.addColorStop(0, "rgba(214,226,246,.75)");
-  g.addColorStop(0.4, "rgba(200,216,242,.3)");
-  g.addColorStop(1, "rgba(200,216,242,0)");
-  c.fillStyle = g;
-  c.fillRect(0, 0, 260, 170);
-  needles(c, rng(31), [0, 0], [1, 1], 165, 190, 0.6);
-  return out;
-}
-
-// ---- the building: 900 x 980, its doorstep at y 960. The window it shows is x 118 to 642, y 700 to 896 -------------
+// ---- the building: 900 x 980, its doorstep at y 960. The window with its shutter is x 118 to 642, y 700 to 896 -------------
 
 export const SHOP = { w: 900, h: 980 };
 export const paintShop = (part) => (scale) => {
@@ -209,8 +179,7 @@ export const paintShop = (part) => (scale) => {
   roof(L, quad([72, 662], [84, 650], [116, 630], 6), quad([688, 660], [676, 648], [644, 628], 6), "#6b3433", 3);
   snow(L, line(24, 74, 686, 660), 8);
   const glass = [[118, 700], [642, 700], [642, 896], [118, 896]];
-  wash(L, glass, "#28365a", { blots: 24, warm: 0.05, lit: 0.12, dark: 0.3 });
-  L.frost = glass;
+  shutter(L, [118, 700, 524, 196], 0.36);
   pen(L, loop(glass), 2.6);
   for (const x of [118, 642]) beam(L, [x, 694], [x, 902], 11, "#1f3836");
   beam(L, [92, 904], [668, 904], 13, "#35524f");
@@ -240,24 +209,11 @@ export const paintShop = (part) => (scale) => {
 
   for (let x = 80; x < w - 90; x += 9) puddle(L, x, h - 19, 14, 5, "#0b0c18", 0.5, 4);
   const look = [scale, { edge: 1.2, loose: 0.6 }, { view: [0, 0, w, h], grain: 0.7 }];
-  const ice = (picture, a) => {
-    const c = picture.getContext("2d");
-    c.save();
-    c.scale(scale, scale);
-    trace(c, L.frost);
-    c.clip();
-    const F = rng(77);
-    c.globalAlpha = a;
-    for (let i = 0; i < 260; i++) star(c, F, F.r(118, 642), F.r(700, 896), F.r(2, 9), F.r(0.15, 0.55));
-    for (const [x, dx] of [[118, 1], [642, -1]]) for (const [y, dy] of [[700, 1], [896, -1]]) needles(c, F, [x, y], [dx, dy], 74, 70, 0.6);
-    c.restore();
-    return picture;
-  };
-  if (part === "ink") return ice(sketch(L, PAPER, ...look), 0.5);
+  if (part === "ink") return sketch(L, PAPER, ...look);
   const lamp = [70, 760];
   const n = Number(part.at(-1)); // windows-1 to windows-3, from the ground up
   if (n) return onlyLight(finished(L, ...look), scale, L.lit.slice(...floors[3 - n]));
-  const painted = ice(warmed(finished(L, ...look), scale, lamp, 640, 0.55), 1);
+  const painted = warmed(finished(L, ...look), scale, lamp, 640, 0.55);
   if (part === "near") return reached(painted, scale, lamp, 380, 1);
   if (part === "mid") return reached(painted, scale, lamp, 720, 2);
   return painted;
@@ -315,6 +271,13 @@ export const paintFoot = (w) => (scale) => {
   beam(L, [8, 15], [w - 8, 15], 21, "#35524f");
   snow(L, line(Math.round(w / 26), 14, w - 14, 5), 12);
   return warmed(finished(L, scale, { edge: 1, loose: 0.5 }, { view: [0, 0, w, h], grain: 0.5 }), scale, [40, 0], 480, 0.3);
+};
+
+/** The shutter in front of the shelves. The page pulls it up. `w` x 640. */
+export const paintShutter = (w) => (scale) => {
+  const L = layer(Math.max(1.2, scale), 1521);
+  shutter(L, [0, 0, w, 640], 1);
+  return warmed(finished(L, scale, { edge: 0.8, loose: 0.4 }, { view: [0, 0, w, 640], grain: 0.5 }), scale, [-60, 380], 900, 0.5);
 };
 
 export const paintPost = (scale) => {

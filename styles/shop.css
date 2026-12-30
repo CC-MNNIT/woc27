@@ -1,6 +1,6 @@
 /* The window of the sponsors' shop from near by, painted in art/village/shop.js: a roof, two posts, a sill, and between them the shelves.
-   docs/07-sponsors.md. It stands finished below the street. In a wide window where scrolling can drive it, it lies over the shop in the
-   street instead, grows with it until it fills the screen, and its frost melts. Only opacity and transform move. */
+   docs/07-sponsors.md. It stands finished below the street. In a wide window it lies over the shop
+   in the street instead: components/sponsors/StreetStage.tsx shows it when we have come up to it, and rolls up its shutter. */
 
 .front { --top: 4.5rem; --foot: 3.5rem; --side: 2.6%; position: relative; z-index: 3; width: calc(100% - 0.5rem); margin: 1.5rem auto 0; color: var(--color-ink); }
 .front img { display: block; }
@@ -14,12 +14,10 @@
 .front-post-right { right: calc(var(--side) - 0.25rem); left: auto; }
 .front-foot { position: relative; z-index: 3; display: grid; place-items: center; height: var(--foot); }
 
-.front-corner { position: absolute; z-index: 0; width: 5.5rem; height: 3.6rem; pointer-events: none; }
-.top-left { inset: 0 auto auto 0; }
-.top-right { inset: 0 0 auto auto; scale: -1 1; }
-.bottom-left { inset: auto auto 0 0; scale: 1 -1; }
-.bottom-right { inset: auto 0 0 auto; scale: -1 -1; }
-.frost { display: none; }
+/* Up, unless a script lets it down. On a small screen it covers no more of the shelves than can be seen. */
+.shutter { position: absolute; z-index: 2; inset: 0 0 auto; height: min(100%, 85svh); transform: translateY(-101%); pointer-events: none; }
+.shutter img { width: 100%; height: 100%; }
+.village[data-around] .shutter, .front[data-around] .shutter { will-change: transform; }
 
 /* ---- shelves. On small screens every box has its own piece of shelf, so that a row can break ---- */
 
@@ -74,8 +72,7 @@
 .box-lid { position: absolute; top: 0; right: 7%; left: 7%; display: grid; grid-template-columns: 1fr auto; align-items: center; justify-items: end; gap: 0.4rem; height: 21%; font-size: clamp(0.875rem, 5.4cqh, 1.125rem); font-weight: 700; line-height: 1; white-space: nowrap; }
 [data-place="top"] .box-lid { top: -7%; right: -1%; }
 .box-lid > * { grid-area: 1 / 1; }
-.box-tag { overflow: clip; }
-.box-tag > span { display: block; padding: 0.3em 1.05em 0.32em 0.65em; background: #8a2f33; color: #fbf1dc; clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%); }
+.box-tag { display: block; padding: 0.3em 1.05em 0.32em 0.65em; background: #8a2f33; color: #fbf1dc; clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%); }
 .box-address { padding: 0.3em 0.6em 0.32em; background: var(--color-ink); color: var(--color-candle); opacity: 0; }
 .box-lid > .box-arrow { grid-area: 1 / 2; width: 1.125rem; fill: none; stroke: var(--color-candle); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -129,7 +126,7 @@ a.box:is(:hover, :focus-visible) .box-tag { opacity: 0; }
     .invite:hover { transform: rotate(-1deg) scale(1.03); }
   }
   .case-waits img { animation: wand-floats 5s ease-in-out infinite alternate; }
-  .candle-light { animation: lantern-flickers 2.9s ease-in-out infinite; }
+  .candle-light { animation: candle-flickers 2.9s ease-in-out infinite; }
   .village:not([data-live]) :is(.case-waits img, .candle-light) { animation-play-state: paused; }
 }
 
@@ -162,67 +159,25 @@ a.box:is(:hover, :focus-visible) .box-tag { opacity: 0; }
   .things > .wanted { width: min(33cqw, 88cqh * 2.21); height: 88cqh; margin-bottom: 7cqh; }
 }
 
-/* ---- it comes with the scrolling ---- */
+/* ---- a wide window: it fills the screen ---- */
 
-@supports (animation-timeline: view()) {
-  /* Small screens: each piece of shelf clears as it comes in. */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 55.99rem) {
-    .item, .things { view-timeline: --piece block 0px; }
-    .front :is(.item, .things)::after { content: ""; position: absolute; z-index: 2; inset: -8% -6%; background: url("/art/shop-frost-1.webp") 50% 50% / 100% 100%; opacity: 0; pointer-events: none; animation: frost-was 1ms linear both; animation-timeline: --piece; animation-range: cover 9rem cover calc(9rem + 24svh); }
-    .front .item:nth-child(even)::after { background-image: url("/art/shop-frost-2.webp"); }
-    .item .box-words, .item .box-tag > span, .case-waits, .things .wanted-paper, .things .wanted-seal { animation: street-in 1ms linear backwards; animation-timeline: --piece; animation-range: cover calc(9rem + 12svh) cover calc(9rem + 26svh); }
-    .item .box-tag > span { animation-name: tag-drops; animation-range: cover calc(9rem + 24svh) cover calc(9rem + 31svh); }
-    .things .wanted-paper { animation-name: letter-opens; }
-    .things .wanted-seal { animation-name: seal-stamps; animation-range: cover calc(9rem + 26svh) cover calc(9rem + 30svh); }
+@media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .front {
+    --top: 10.5svh;
+    --avail: calc(100svh - 4rem - var(--top) - var(--foot));
+    --tall: max(var(--avail), var(--rows) * 8.4rem);
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--fw) / 2);
+    width: var(--fw);
+    margin: 0;
   }
+  .shutter { height: 100%; }
+  .village[data-far] .front { opacity: 0; pointer-events: none; }
 
-  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
-    .front {
-      --top: 10.5svh;
-      --avail: calc(100svh - 4rem - var(--top) - var(--foot));
-      --tall: max(var(--avail), var(--rows) * 8.4rem);
-      position: absolute;
-      bottom: 0;
-      left: calc(50% - var(--fw) / 2);
-      width: var(--fw);
-      margin: 0;
-      transform-origin: 50% 100%;
-    }
-
-    /* Everything here happens once, on the street's timeline: from --at, for --takes. */
-    .front, .shop-shelves, .frost img, .front :is(.box-words, .box-tag > span, .case-waits, .wanted-paper, .wanted-seal, .invite) {
-      animation: street-in 1ms linear backwards;
-      animation-timeline: --street;
-      animation-range: contain calc((var(--at) + var(--after, 0)) * 1svh) contain calc((var(--at) + var(--after, 0) + var(--takes, 5)) * 1svh);
-    }
-    .front {
-      animation-name: front-nears, front-seen;
-      animation-timing-function: ease-in-out, linear;
-      animation-range: contain calc(var(--near) * 1svh) contain calc(var(--there) * 1svh), contain calc(var(--near) * 1svh) contain calc((var(--near) + 9) * 1svh);
-    }
-    .shop-shelves { animation-name: shelves-slide; animation-timing-function: ease-in-out; animation-fill-mode: both; animation-range: contain calc(var(--slide) * 1svh) contain calc(var(--slid) * 1svh); }
-    .front .box-words { --after: calc(var(--late) * 0.8); }
-    .front .box-tag > span { --after: calc(6 + var(--late) * 0.8); --takes: 4; animation-name: tag-drops; }
-    .front .wanted-paper { --takes: 7; animation-name: letter-opens; }
-    .front .wanted-seal { --after: 7; --takes: 3; animation-name: seal-stamps; }
-
-    .frost { display: block; position: absolute; z-index: 3; inset: 0; pointer-events: none; }
-    .frost img { position: absolute; top: calc(var(--fy) * 33.4% - 14%); left: calc(var(--fx) * 16.67% - 7%); width: 30.7%; height: 61.4%; opacity: 0; animation-name: frost-melts; animation-fill-mode: both; }
-    /* The lantern's light on it, which goes with the last of the frost. */
-    .frost::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 110% at -4% 60%, rgb(255 196 108 / 0.5), rgb(236 160 84 / 0.2) 45%, transparent); opacity: 0; animation: frost-was 1ms linear both; animation-timeline: --street; animation-range: contain calc(var(--melts) * 1svh) contain calc(var(--clear) * 1svh); }
-    .village[data-live] :is(.front, .shop-shelves) { will-change: transform; }
-
-    /* Whoever comes with the keyboard sees the finished shelves. */
-    .village:has(.front :focus-visible) { & .front, & .front *, & .frost::after { animation-name: none; } & .village-text { visibility: hidden; } & .front .case-waits img { animation-name: wand-floats; } }
-  }
+  /* Whoever comes with the keyboard sees the open shelves. */
+  .village:has(.front :focus-visible) { & .front { opacity: 1 !important; } & .shutter, & .village-text { visibility: hidden !important; } }
 }
 
-@keyframes front-nears { from { transform: translate(calc(44cqw - 50cqw), calc(var(--fw) / var(--z) / 616 * 0.73 * -92)) scale(calc(1 / var(--z))); } }
-@keyframes front-seen { from { opacity: 0; pointer-events: none; } }
-@keyframes shelves-slide { to { transform: translateY(calc(var(--avail) - var(--tall))); } }
-@keyframes frost-melts { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(5%) scale(1.12); } }
-@keyframes frost-was { from { opacity: 1; } }
-@keyframes tag-drops { from { opacity: 0; transform: translateY(-110%); } }
-@keyframes letter-opens { from { opacity: 0; transform: scaleY(0.12); } 35% { opacity: 1; } }
-@keyframes seal-stamps { from { opacity: 0; transform: scale(2.2) rotate(-24deg); } }
+@keyframes candle-flickers { 0%, 100% { transform: scale(1); } 22% { transform: scale(1.05); } 38% { transform: scale(0.97); } 61% { transform: scale(1.03); } 80% { transform: scale(0.98); } }
 @keyframes wand-floats { from { transform: translateY(-4%) rotate(-3deg); } to { transform: translateY(5%) rotate(3deg); } }

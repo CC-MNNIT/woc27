@@ -11,7 +11,7 @@ Agreed with Aryan on 25 December 2026, after the first version of every section 
 | Map | The road and its stops draw themselves |
 | Speaker | A cloth comes off the painting |
 | Team | Light runs over a crowded wall, and the view glides down the stair to a door |
-| Sponsors | A lamplighter gives his flame to a shop, and the frost melts from its window |
+| Sponsors | A lamplighter gives his flame to a shop, and its wooden shutter rolls up |
 | FAQ | We look into the owl tower, and letters open on its desk |
 | Registration | Sunrise, and a window lights up for the team |
 
@@ -66,7 +66,7 @@ Pointing at a portrait makes it lean out with its name, and a click brings it cl
 
 ## 5. Sponsors: the shop window
 
-On a laptop it follows from the team's door, with nothing between them. The lamplighter comes down from the castle and lights the lantern of a big old shop, we go up to its window, the frost melts, and the sponsors stand on the shelves. He leaves without his flame. Step by step: `07-sponsors.md`.
+On a laptop it follows from the team's door, with nothing between them. The lamplighter comes down from the castle and lights the lantern of a big old shop, we go up to its window, its shutter rolls up, and the sponsors stand on the shelves. He leaves without his flame. Step by step: `07-sponsors.md`.
 
 ## 6. Registration: sunrise and your window
 

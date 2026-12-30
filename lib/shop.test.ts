@@ -43,26 +43,24 @@ test("the shop never looks empty, and there is always exactly one invitation", (
 test("things happen one after another, and the visitor has time to read", () => {
   for (const count of [3, 4, 5, 7]) {
     const t = planShop(count);
-    const all = [t.castle, t.down.from, t.down.to, t.lights, t.near.from, t.frost.from, t.near.to, ...t.names, t.letter, t.slide.from, t.slide.to, t.stay];
+    const all = [t.castle, t.down.from, t.down.to, t.lights, t.near.from, t.near.to, t.opens.from, t.opens.to, t.slide.from, t.slide.to, t.stay];
     assert.deepEqual(all, [...all].sort((a, b) => a - b));
-    assert.equal(t.names.length, count);
     assert.ok(t.stay - t.slide.to >= 20);
-    assert.ok(t.frost.from < t.near.to && t.names[0] < t.frost.to, "no empty moments");
   }
-  assert.ok(planShop(3).stay < 220, "a visitor who isn't interested is soon past it");
+  assert.ok(planShop(3).stay < 200, "a visitor who isn't interested is soon past it");
 });
 
-test("he lights the lantern when he has come to it, and is gone before the shelves are read", () => {
-  const { down, comes, lights, leaves, near, names } = planShop(3);
+test("he lights the lantern when he has come to it, and is gone before the shutter opens", () => {
+  const { down, comes, lights, leaves, near, opens } = planShop(3);
   assert.ok(comes.from <= down.to && comes.from >= down.to - 4, "there is one lamplighter: on the hill, then in the street");
   assert.ok(comes.to < lights && lights < leaves.from);
-  assert.ok(leaves.from < near.from && leaves.to < names[0]);
+  assert.ok(leaves.from < near.from && leaves.to < opens.from);
 });
 
-test("the menu's link arrives when everything is there, and before the view leaves the main sponsor", () => {
+test("the menu's link arrives when the shutter is open, and before the view leaves the main sponsor", () => {
   for (const count of [3, 4, 5, 7]) {
-    const { letter, slide, arrive, stay } = planShop(count);
-    assert.ok(arrive >= letter + 10 && arrive < stay);
+    const { opens, slide, arrive, stay } = planShop(count);
+    assert.ok(arrive >= opens.to && arrive < stay);
     if (count > 4) assert.ok(arrive <= slide.from);
   }
 });

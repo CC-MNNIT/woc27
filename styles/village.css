@@ -1,9 +1,7 @@
-/* The sponsors' street, painted in art/village/. Every picture is there twice: as an ink sketch, and finished. The page shows the finished
-   street, with the shop's shelves below it (shop.css). Where scrolling can drive it, the finished pictures start see-through, and come in
-   after the lamplighter has lit the lantern. In a wide window the street then grows around the shop until its window fills the screen.
-   lib/shop.ts says when. Only opacity and transform move.
-   --b is one unit of the shop's painting, --u of the houses far behind, --m of the lamplighter. --at is the time of something in
-   hundredths of the window's height. */
+/* The sponsors' street, painted in art/village/. Here is the finished street, for those without JavaScript or who want no motion, with the
+   shop's shelves below it (shop.css). For everyone else components/sponsors/StreetStage.tsx draws it on a canvas over these pictures, and
+   measures on them where things are. lib/street.ts says where they stand, and lib/shop.ts when what happens.
+   --b is one unit of the shop's painting. */
 
 .village {
   --dark: #1b2240; /* the hillside, and the top of the sky */
@@ -23,82 +21,28 @@
 .village-street {
   --b: min(100cqw / 880, 0.72px);
   --gx: calc(50cqw - 65 * var(--b)); /* the middle of the shop's window */
-  --u: calc(0.73 * var(--b));
-  --m: calc(0.66 * var(--b));
-  --g: calc(92 * var(--u)); /* the ground */
+  --g: calc(67 * var(--b)); /* the ground */
   position: relative;
   height: calc(980 * var(--b) + var(--g) + 13.5rem);
   overflow: clip;
 }
 .village-street > :not(.village-text) { pointer-events: none; }
+.village-stage { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .village-text { position: relative; z-index: 2; padding: 1rem clamp(1.25rem, 5vw, 4rem) 0; }
 .village-text p { max-width: 24rem; margin-top: 0.75rem; }
 
-.village-sky { position: absolute; inset: 0 0 calc(390 * var(--u)); overflow: clip; }
+.village-sky { position: absolute; inset: 0 0 calc(285 * var(--b)); overflow: clip; }
 .village-sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 100%; }
 .village-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dark), transparent 9rem); }
 
-.village-hill { position: absolute; top: 5rem; right: -12%; width: min(92cqw, 38rem); aspect-ratio: 1300 / 1050; transform-origin: 40% 80%; }
+.village-hill { position: absolute; top: 5rem; right: -12%; width: min(92cqw, 38rem); aspect-ratio: 1300 / 1050; }
 .village-hill > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .village-hill > .village-spark { inset: auto; width: 9.2%; height: auto; margin: -4.6%; }
 
-/* The lamplighter on the road down from the castle. The corner of his box, which is as large as the hill, is under his feet. */
-.hill-way { position: absolute; inset: 0; transform-origin: 0 0; opacity: 0; }
-.hill-look { position: absolute; inset: 0; transform-origin: 0 0; }
-.hill-man { position: absolute; top: 0; left: 0; width: 10.5%; aspect-ratio: 300 / 350; overflow: clip; transform: translate(-40%, -96.5%); }
-.hill-man img { position: absolute; top: 0; left: 0; width: 700%; height: 100%; }
-.hill-flame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 24%;
-  aspect-ratio: 1;
-  transform: translate(-33%, -74%);
-  background: radial-gradient(closest-side, rgb(255 206 107 / 0.6), rgb(233 160 82 / 0.32) 22%, rgb(233 160 82 / 0.1) 55%, transparent);
-}
-
-/* ---- the street. --x is a place in the shop's painting ---- */
-
-.street { position: absolute; inset: 0; transform-origin: var(--gx) calc(100% - var(--g)); }
-.street > * { position: absolute; left: calc(var(--gx) + (var(--x, 0) - 380) * var(--b)); }
-.street img { position: absolute; }
-
-.street > .street-lane { bottom: 0; width: calc(780 * var(--u)); height: calc(820 * var(--u)); margin-left: calc(-390 * var(--u)); }
-
-.street-house { bottom: calc(var(--g) - 4 * var(--b)); width: calc(346 * var(--b)); height: calc(590 * var(--b)); margin-left: calc(-173 * var(--b)); }
-.street-shop { bottom: calc(var(--g) - 20 * var(--b)); width: calc(900 * var(--b)); height: calc(980 * var(--b)); }
-:is(.street-house, .street-shop) img { inset: 0; width: 100%; height: 100%; }
-
-.street-lamp { bottom: calc(var(--g) - 26 * var(--b)); width: 0; }
-.street-lamp img { bottom: 0; left: calc(-60 * var(--b)); width: calc(120 * var(--b)); height: calc(330 * var(--b)); }
-.street-lamp > .street-light { bottom: calc(-108 * var(--b)); left: calc(-360 * var(--b)); width: calc(720 * var(--b)); height: calc(620 * var(--b)); }
-
-.street-lantern { --x: 98; bottom: calc(var(--g) + 246 * var(--m)); width: calc(112.5 * var(--m)); height: calc(127.5 * var(--m)); margin-left: calc(-112.5 * var(--m)); }
-.street-lantern img { inset: 0; width: 100%; height: 100%; }
-.lantern-glow { position: absolute; top: 63.5%; left: 34.7%; width: calc(620 * var(--b)); aspect-ratio: 1; margin: calc(-310 * var(--b)); }
-.lantern-glow i { position: absolute; inset: 0; background: radial-gradient(closest-side, rgb(255 206 107 / 0.5), rgb(233 160 82 / 0.22) 28%, rgb(233 160 82 / 0.07) 62%, transparent); }
-
-/* His own point is under his feet, and he looks to the left. At the end he is gone. */
-.walker { --x: 98; --w: 300; --h: 350; --feet: 120; bottom: calc(var(--g) - 26 * var(--m)); width: 0; margin-left: calc(21.5 * var(--m)); opacity: 0; }
-.walker-cat { --w: 130; --h: 90; --feet: 60; bottom: calc(var(--g) - 34 * var(--m)); margin-left: calc(170 * var(--m)); }
-.walker > span {
-  position: absolute;
-  bottom: 0;
-  left: calc(var(--feet) * -1 * var(--m));
-  width: calc(var(--w) * var(--m));
-  height: calc(var(--h) * var(--m));
-  overflow: clip;
-  scale: -1 1;
-  transform-origin: calc(var(--feet) * var(--m)) 50%;
-}
-.walker img { top: 0; left: 0; width: 700%; height: 100%; transform: translateX(-85.714%); }
-.village-street .walker-flame { opacity: 0; }
-/* On the way back up the page he turns round. */
-.village[data-back] .walker > span { scale: 1 1; }
-.village[data-back] .hill-look { scale: -1 1; }
-
-@media (max-width: 40rem) { .street-house { display: none; } } /* outside the picture */
+/* --x, --y, --w and --h come from lib/street.ts: a place from the shop's left edge, and from the ground up. */
+.street { position: absolute; inset: 0; }
+.street img { position: absolute; bottom: calc(var(--g) + var(--y) * var(--b)); left: calc(var(--gx) + (var(--x) - 380) * var(--b)); width: calc(var(--w) * var(--b)); height: calc(var(--h) * var(--b)); }
 
 /* ---- snow: two layers that fall at their own speed, behind the shelves ---- */
 
@@ -109,8 +53,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .village-snow i { animation: snow-falls 19s linear infinite; }
   .village-snow i + i { animation: snow-drifts 11s linear infinite; }
-  .lantern-glow i { animation: lantern-flickers 3.7s ease-in-out infinite; }
-  .village:not([data-live]) :is(.village-snow i, .lantern-glow i) { animation-play-state: paused; }
+  .village:not([data-live]) .village-snow i { animation-play-state: paused; }
 }
 
 /* ---- a wide window: the street fills it ---- */
@@ -127,90 +70,18 @@
   .village-text { padding-top: 5rem; }
 }
 
-/* ---- the light comes with the scrolling ---- */
+/* ---- the street is drawn ---- */
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .village { --part: cover; --line: --street; --shift: 28; }
-    .village-street { view-timeline: --street block 0px; } /* without the 0, the page's scroll padding shifts it */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .village-stage { display: block; }
+  .village-street > :is(.village-sky, .village-hill, .street) { visibility: hidden; }
 
-    /* Everything that comes in: `--at` when it starts, and `--takes` how long. */
-    .village-street .comes {
-      animation: street-in 1ms linear backwards;
-      animation-timeline: var(--line);
-      animation-range: var(--part) calc((var(--at) + var(--shift)) * 1svh) var(--part) calc((var(--at) + var(--shift) + var(--takes, 4)) * 1svh);
-    }
-    .village-street :is(.lantern-glow, .street-light) { animation-name: street-glow; }
-
-    .hill-way, .hill-look, .hill-man img {
-      /* not in one line: the CSS build drops an `animation` that has no name */
-      animation-name: hill-way, hill-seen;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: var(--line);
-      animation-range: var(--part) calc((var(--from) + var(--shift)) * 1svh) var(--part) calc((var(--to) + var(--shift)) * 1svh);
-    }
-    .hill-look { animation-name: hill-look; animation-timing-function: step-end; }
-    .hill-man img { animation-name: walker-poses; animation-timing-function: steps(6); animation-iteration-count: 12; }
-
-    .walker, .walker img {
-      --in: var(--part) calc((var(--comes) + var(--shift)) * 1svh) var(--part) calc((var(--stands) + var(--shift)) * 1svh);
-      --out: var(--part) calc((var(--leaves) + var(--shift)) * 1svh) var(--part) calc((var(--gone) + var(--shift)) * 1svh);
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-timeline: var(--line);
-    }
-    .walker {
-      animation-name: walker-comes, walker-leaves, walker-seen;
-      animation-fill-mode: backwards, forwards, none;
-      animation-range: var(--in), var(--out), var(--part) calc((var(--comes) + var(--shift)) * 1svh) var(--part) calc((var(--gone) + var(--shift)) * 1svh);
-    }
-    /* His poses pass at the speed of his feet. When he stands, it is the last one. */
-    .walker img {
-      animation-name: walker-poses, walker-poses;
-      animation-timing-function: steps(6);
-      animation-iteration-count: var(--steps-in), var(--steps-out);
-      animation-fill-mode: backwards, forwards;
-      animation-range: var(--in), var(--out);
-    }
-    .walker-flame, .walker-out {
-      animation: walker-gives 1ms linear backwards;
-      animation-timeline: var(--line);
-      animation-range: var(--part) calc((var(--lights) + var(--shift) + 0.6) * 1svh) var(--part) calc((var(--lights) + var(--shift) + 1.2) * 1svh);
-    }
-    .walker-out { animation-name: street-in; }
-  }
-
-  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
-    .village { --part: contain; --shift: 0; scroll-margin-top: calc(-12rem - var(--arrive) * 1svh); } /* links arrive at the finished shelves */
-    .village-walk { height: calc(100svh + var(--stay) * 1svh); view-timeline: --street block 0px; }
+  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) {
+    .village { scroll-margin-top: calc(-12rem - var(--arrive) * 1svh); } /* links arrive at the finished shelves */
+    .village-walk { height: calc(100svh + var(--stay) * 1svh); }
     .village-scene { position: sticky; top: 0; height: 100svh; overflow: clip; }
-    .village-street { view-timeline: none; }
-
-    /* The street grows around the shop, and the front (shop.css) with it. */
-    .street, .village-hill, .village-text {
-      animation: street-nears 1ms ease-in-out both;
-      animation-timeline: --street;
-      animation-range: contain calc(var(--near) * 1svh) contain calc(var(--there) * 1svh);
-    }
-    .village-hill { animation-name: hill-nears; }
-    .village-text { animation-name: text-goes; animation-range: contain calc(var(--near) * 1svh) contain calc((var(--near) + 9) * 1svh); }
-    .village[data-live] :is(.street, .village-hill) { will-change: transform; }
   }
 }
 
-@keyframes street-in { from { opacity: 0; } }
-@keyframes street-glow { from { opacity: 0; transform: scale(0.2); } }
-@keyframes street-nears { to { transform: translate(calc(50cqw - var(--gx)), var(--g)) scale(var(--z)); } }
-@keyframes hill-nears { to { transform: scale(1.35); } }
-@keyframes text-goes { to { opacity: 0; } }
-@keyframes hill-seen { from { opacity: 0; } 5%, 93% { opacity: 1; } to { opacity: 0; } }
-@keyframes walker-comes { from { transform: translateX(calc(850 * var(--b))); } }
-@keyframes walker-leaves { to { transform: translateX(calc(-990 * var(--b))); } }
-@keyframes walker-seen { from { opacity: 0; } 4%, 96% { opacity: 1; } to { opacity: 0; } }
-@keyframes walker-poses { from { transform: translateX(0%); } to { transform: translateX(-85.714%); } }
-@keyframes walker-gives { from { opacity: 1; } }
 @keyframes snow-falls { to { transform: translate(0px, 480px); } }
 @keyframes snow-drifts { from { transform: translate(-480px, 0px); } to { transform: translate(0px, 480px); } }
-@keyframes lantern-flickers { 0%, 100% { transform: scale(1); } 22% { transform: scale(1.05); } 38% { transform: scale(0.97); } 61% { transform: scale(1.03); } 80% { transform: scale(0.98); } }

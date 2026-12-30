@@ -4,7 +4,7 @@
 import { paintHouse, paintLane } from "./houses.js";
 import { paintLamp, paintLamplighter, paintLampLight } from "./lamplighter.js";
 import { paintCandleFlame, paintCat, paintLantern, paintSnow } from "./light.js";
-import { paintBox, paintCase, paintCorner, paintFloating, paintFoot, paintFrost, paintInvite, paintJar, paintLabel, paintLetter, paintPost, paintQuill, paintShelf, paintShop, paintThings, paintTop, paintTrunk, paintWax } from "./shop.js";
+import { paintBox, paintCase, paintFloating, paintFoot, paintInvite, paintJar, paintLabel, paintLetter, paintPost, paintQuill, paintShelf, paintShutter, paintShop, paintThings, paintTop, paintTrunk, paintWax } from "./shop.js";
 import { paintHill, paintSky, paintSpark } from "./sky.js";
 
 /** name: [painter, pixels per unit, WebP quality, quality of the see-through parts: high where light fades out] */
@@ -33,6 +33,7 @@ for (const [part, scale, quality, alpha] of [["ink", 1.2, 58, 45], ["near", 1, 4
 for (const [size, w] of [["", 1320], ["-tall", 420]]) {
   list[`shop-top${size}`] = [paintTop(w), 1.6, 62];
   list[`shop-foot${size}`] = [paintFoot(w), 1.5, 58];
+  list[`shop-shutter${size}`] = [paintShutter(w), size ? 1.4 : 1.2, 56];
   for (const k of [1, 2]) list[`shop-shelf${size}-${k}`] = [paintShelf(w, 1330 + k), 1.3, 52];
 }
 Object.assign(list, {
@@ -44,9 +45,6 @@ Object.assign(list, {
   "shop-wax": [paintWax, 2, 70],
   "shop-quill": [paintQuill, 1.8, 64],
   "shop-invite": [paintInvite, 1.6, 62],
-  "shop-corner": [paintCorner, 1.5, 60, 90],
-  "shop-frost-1": [paintFrost(1501), 1, 46, 70],
-  "shop-frost-2": [paintFrost(1502), 1, 46, 70],
 });
 ["#6b3a34", "#3f4a5c", "#6a5230", "#35504a"].forEach((col, k) => (list[`shop-trunk-${k + 1}`] = [paintTrunk(col, 1340 + k), 1.8, 64]));
 ["#5a3550", "#2f5552", "#7a4a30", "#3f4a6a", "#6b3433"].forEach((col, k) => (list[`shop-box-${k + 1}`] = [paintBox(col, 1380 + k), 1.8, 64]));
