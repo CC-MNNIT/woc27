@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useRef } from "react";
+import Away from "@/components/Away";
 import { psPage } from "@/content/problems-page";
 import { swipe } from "@/lib/ps";
 import { play } from "@/lib/sound";
@@ -95,6 +96,7 @@ export default function PageTabs({ previous, next }: Props) {
       {previous && link("previous", previous, "ArrowLeft")}
       {next && link("next", next, "ArrowRight")}
       {link("close", "/ps", "Escape")}
+      <Away />
     </nav>
   );
 }

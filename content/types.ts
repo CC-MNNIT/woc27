@@ -53,5 +53,5 @@ export type Speaker = { name: string; role: string; about: string[]; photo?: str
 
 export type TeamMember = { name: string; photo?: string; linkedin?: string; instagram?: string; github?: string };
 
-/** `logo` is a file in public/sponsors/. */
-export type Sponsor = { name: string; tier?: string; flag?: string; logo: string; href: string };
+/** `logo` is a file in public/sponsors/. The rest is explained in docs/07-sponsors.md. */
+export type Sponsor = { name: string; place: "top" | "big" | "middle" | "small"; tag?: string; about: string; logo: string; href: string };

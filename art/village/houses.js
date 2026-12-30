@@ -1,11 +1,10 @@
-// Five crooked houses for the sponsors' signs, the darker row behind them with the cobbled lane, and the sign itself.
-// A house is 480 x 820 with its doorstep at y 800, the main sponsor's is 620 x 940 with its doorstep at y 920.
-// The sign hangs over the middle, so nothing there needs to be seen. Each picture also comes as an ink sketch, exactly
-// under the finished one: see tools.js here.
+// Four crooked houses around the sponsors' shop, and the darker row behind them with the cobbled lane. A house is 480 x 820 with
+// its doorstep at y 800. Each picture also comes as an ink sketch, exactly under the finished one: see tools.js here. The shop itself
+// is in shop.js.
 
 import { arc, canvas, hatch, layer, mix, pen, puddle, quad, rgba, rng, stones, TAU, trace, wash } from "../castle/tools.js";
 import { chimney } from "../castle/buildings.js";
-import { finished, reached, sketch, warmed } from "./tools.js";
+import { finished, sketch, warmed } from "./tools.js";
 
 const loop = (p) => [...p, p[0]];
 const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -14,7 +13,6 @@ export const ring = (x, y, rx, ry = rx, n = 40, from = 0, to = TAU) =>
 
 const WOOD = "#3b2c30";
 export const HOUSE = { w: 480, h: 820 };
-export const MAIN = { w: 620, h: 940 };
 export const PAPER = "#4a546c"; // the houses as a sketch, by moonlight
 
 /** A beam from a to b, `w` thick. */
@@ -30,7 +28,7 @@ export function beam(L, a, b, w, col = WOOD) {
 }
 
 /** A lit window, `p` its four corners from the top left. The light goes in afterwards: see `light`. */
-function pane(L, p, across = 2, down = 3) {
+export function pane(L, p, across = 2, down = 3) {
   wash(L, p, "#1a1826", { blots: 0 });
   const bars = [];
   for (let k = 1; k < across; k++) bars.push([at(p[0], p[1], k / across), at(p[3], p[2], k / across)]);
@@ -42,7 +40,7 @@ function pane(L, p, across = 2, down = 3) {
   L.lit.push({ p, bars });
 }
 
-function door(L, x, y, w, h, col) {
+export function door(L, x, y, w, h, col) {
   const p = [[x - w / 2, y], [x - w / 2, y - h + w * 0.4], ...ring(x, y - h + w * 0.42, w / 2, w * 0.42, 12, Math.PI, TAU), [x + w / 2, y]];
   wash(L, p, col, { blots: 6, warm: 0.6, lit: 0.4, dark: 0.5 });
   for (let k = 1; k < 4; k++) pen(L, [[x - w / 2 + (w * k) / 4, y - 2], [x - w / 2 + (w * k) / 4, y - h + 10]], 1.1, { passes: 1, a: 0.8 });
@@ -56,8 +54,22 @@ function door(L, x, y, w, h, col) {
   pen(L, loop(step), 1.7);
 }
 
+const SNOW = "#b4c0da"; // in lamplight it turns warm by itself
+
+/** Snow that lies on a line, such as a ridge or a slope: thin at its ends, and it hangs over a little. `down` is the way it hangs. */
+export function snow(L, line, thick = 9, down = [0, 1]) {
+  const n = line.length - 1;
+  const lower = line.map(([x, y], i) => {
+    const t = thick * (0.35 + 0.65 * Math.sin((i / n) * Math.PI)) * L.R.r(0.5, 1.35);
+    return [x + down[0] * t, y + down[1] * t];
+  });
+  const p = [...line.map(([x, y]) => [x - down[0] * 3, y - 4]), ...lower.reverse()];
+  wash(L, p, SNOW, { blots: 3, warm: 0.1, lit: 0.12, dark: 0.22 });
+  pen(L, loop(p), 1.2, { passes: 1, a: 0.6, wob: 0.6 });
+}
+
 /** Slates between two slopes. `left` and `right` run from the eaves to the ridge. */
-function roof(L, left, right, col, rows = 11) {
+export function roof(L, left, right, col, rows = 11) {
   const shape = [...left, ...right.slice().reverse()];
   wash(L, shape, col, { lit: 0.36, dark: 0.55, blots: 16, size: 0.7 });
   const on = (line, t) => {
@@ -81,10 +93,19 @@ function roof(L, left, right, col, rows = 11) {
   pen(L, left, 2.4, { over: 6 });
   pen(L, right, 2.6, { over: 6 });
   pen(L, [left[0], right[0]], 2.2, { over: 5 });
+  // snow under the ridge, sliding down, and a rest of it above the eaves
+  const n = 18;
+  const edge = Array.from({ length: n + 1 }, (_, i) => at(on(left, 0.8 - L.R.r(0, 0.16)), on(right, 0.8 - L.R.r(0, 0.16)), i / n));
+  const top = [on(left, 0.999), on(right, 0.999)];
+  const cap = [on(left, 0.86), top[0], top[1], on(right, 0.86), ...edge.slice(1, -1).reverse()];
+  wash(L, cap, SNOW, { blots: 6, warm: 0.1, lit: 0.14, dark: 0.3 });
+  pen(L, [on(right, 0.86), ...edge.slice(1, -1).reverse(), on(left, 0.86)], 1.2, { passes: 1, a: 0.6, wob: 0.8 });
+  const eaves = Array.from({ length: 25 }, (_, i) => at(on(left, 0.05), on(right, 0.05), i / 24));
+  for (const [a, b] of [[0, 9], [11, 17], [18, 24]]) snow(L, eaves.slice(a, b + 1), 9);
 }
 
 /** Plaster and beams. `p` runs from the top left, clockwise. */
-function framed(L, p, col, posts, brace = true) {
+export function framed(L, p, col, posts, brace = true) {
   wash(L, p, col, { blots: 14, warm: 0.5, lit: 0.34, dark: 0.45, size: 0.6 });
   hatch(L, p, 0.82, 6, 0.35);
   const [a, b, c, d] = p;
@@ -97,12 +118,12 @@ function framed(L, p, col, posts, brace = true) {
   beam(L, [d[0] - 10, d[1]], [c[0] + 10, c[1]], 16);
 }
 
-const between = (p, u0, v0, u1, v1) => {
+export const between = (p, u0, v0, u1, v1) => {
   const q = (u, v) => at(at(p[0], p[1], u), at(p[3], p[2], u), v);
   return [q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)];
 };
 
-function stoneFloor(L, p, col) {
+export function stoneFloor(L, p, col) {
   wash(L, p, col, { blots: 14, lit: 0.34, dark: 0.45, size: 0.6 });
   stones(L, p[0][0] + 12, p[0][1] + 12, p[1][0] - 24, p[2][1] - 14, 46, 0.6);
   hatch(L, p, 0.8, 6, 0.4);
@@ -119,6 +140,7 @@ function gabled(L) {
   stoneFloor(L, floor, "#4a4c64");
   pane(L, [[108, 688], [246, 686], [246, 766], [108, 768]], 5, 2);
   door(L, 324, 800, 78, 128, "#5a3634");
+  for (const x of [128, 268]) pane(L, [[x, 474], [x + 84, 473], [x + 84, 588], [x, 589]], 3, 3);
   const up = [[64, 256], [412, 246], [418, 396], [60, 402]];
   const peak = quad([56, 262], [150, 170], [226, 40], 14);
   const gable = [...peak, ...quad([226, 40], [322, 150], [424, 250], 14)];
@@ -138,6 +160,7 @@ function gabled(L) {
     wash(L, p, "#6b3433", { blots: 8, warm: 0.7, lit: 0.5, dark: 0.55, size: 1.4 });
     for (let k = 1; k < line.length - 1; k++) pen(L, [line[k], [line[k][0] - side * 3, line[k][1] + 23]], 1.1, { passes: 1, a: 0.7 });
     pen(L, loop(p), 2.3);
+    snow(L, line.slice(2, -1), 10, [-side * 0.25, 1]);
   };
   slope(quad([32, 270], [146, 164], [224, 16], 15), -1);
   slope(quad([224, 16], [330, 142], [448, 258], 15), 1);
@@ -151,6 +174,7 @@ function saddle(L) {
   framed(L, floor, "#5f5a66", 5, false);
   door(L, 130, 800, 80, 130, "#33454a");
   pane(L, [[206, 684], [392, 686], [392, 768], [206, 766]], 6, 2);
+  for (const x of [84, 206, 328]) pane(L, [[x, 470], [x + 70, 470], [x + 70, 584], [x, 584]], 2, 3);
   const up = [[44, 290], [440, 298], [442, 396], [42, 390]];
   framed(L, up, "#6a625f", 5);
   for (const u of [0.24, 0.44, 0.64]) pane(L, between(up, u, 0.18, u + 0.13, 0.76), 2, 2);
@@ -164,6 +188,7 @@ function saddle(L) {
   ridge.forEach((q, i) => (i ? L.C.lineTo(...q) : L.C.moveTo(...q)));
   L.C.stroke();
   pen(L, ridge.map(([x, y]) => [x, y - 6]), 2.4, { over: 5 });
+  snow(L, ridge.map(([x, y]) => [x, y - 5]), 10);
   pen(L, ridge.map(([x, y]) => [x, y + 6]), 1.5, { passes: 1 });
   // the dormer
   const face = [[206, 214], [282, 212], [284, 282], [204, 284]];
@@ -174,6 +199,7 @@ function saddle(L) {
   wash(L, cap, "#40325a", { blots: 4, lit: 0.5 });
   hatch(L, cap, 0.6, 5, 0.5);
   pen(L, loop(cap), 2.1);
+  snow(L, [...quad([198, 212], [220, 184], [244, 157], 6), ...quad([244, 157], [268, 184], [290, 210], 6).slice(1)], 9);
 }
 
 /** Narrow, with a turret on its shoulder. */
@@ -183,12 +209,14 @@ function turret(L) {
   door(L, 226, 800, 84, 134, "#40325a");
   pane(L, [[92, 692], [162, 691], [162, 766], [92, 767]], 3, 2);
   pane(L, [[288, 691], [354, 690], [354, 766], [288, 766]], 3, 2);
+  for (const x of [104, 212]) pane(L, [[x, 478], [x + 74, 477], [x + 74, 596], [x, 597]], 2, 3);
   const up = [[56, 236], [352, 232], [386, 392], [58, 396]];
   framed(L, up, "#6c5f62", 4);
   pane(L, between(up, 0.28, 0.24, 0.45, 0.8), 2, 3);
   pane(L, between(up, 0.53, 0.24, 0.7, 0.8), 2, 3);
   roof(L, quad([28, 252], [92, 178], [146, 62], 12), quad([372, 248], [310, 168], [262, 58], 12), "#40325a", 10);
   pen(L, [[142, 62], [266, 57]], 2.6, { over: 8 });
+  snow(L, Array.from({ length: 9 }, (_, i) => at([142, 60], [266, 55], i / 8)), 9);
   // the turret
   const [x, w] = [386, 104];
   const shaft = [[x - w / 2, 210], [x + w / 2, 208], [x + w / 2 - 3, 410], [x + 26, 456], [x, 474], [x - 26, 456], [x - w / 2 + 4, 410]];
@@ -204,6 +232,8 @@ function turret(L) {
   for (let k = 1; k < 13; k++) pen(L, arc(x - 74 + k * 7, x + 72 - k * 4.4, 218 - k * 16, -5), 0.95, { passes: 1, a: 0.6, gap: 0.3 });
   pen(L, hat, 2.4);
   pen(L, arc(x - 74, x + 72, 218, -7), 2.2);
+  snow(L, hat.slice(1, 14), 13, [0.8, 0.6]);
+  snow(L, arc(x - 66, x + 62, 210, -7), 9);
 }
 
 /** A bell-shaped roof with a round window, mossy with age. */
@@ -213,6 +243,7 @@ function bell(L) {
   framed(L, floor, "#66585a", 4, false);
   door(L, 352, 800, 78, 130, "#6b3433");
   pane(L, [[98, 686], [290, 685], [290, 767], [98, 768]], 6, 2);
+  for (const x of [98, 204, 310]) pane(L, [[x, 470], [x + 72, 470], [x + 72, 586], [x, 586]], 2, 3);
   const up = [[60, 292], [424, 286], [428, 392], [58, 398]];
   framed(L, up, "#75695f", 4);
   pane(L, between(up, 0.29, 0.18, 0.47, 0.78), 3, 2);
@@ -230,51 +261,6 @@ function bell(L) {
   for (const b of bars) pen(L, b, 1.6, { passes: 1, wob: 0.4 });
   L.lit.push({ p: glass, bars });
   pen(L, [[238, 36], [240, 8]], 2.8, { passes: 1, wob: 0.3 });
-}
-
-/** The main sponsor's: broad, with a clock turret on the roof and two gables in it. */
-function guild(L) {
-  chimney(L, 92, 236, 40, 150, "#5b4147", -6);
-  chimney(L, 540, 226, 36, 128, "#5b4147", 7);
-  const floor = [[52, 504], [566, 500], [560, 920], [56, 920]];
-  stoneFloor(L, floor, "#54505f");
-  door(L, 470, 920, 96, 150, "#6b3433");
-  pane(L, [[90, 796], [372, 794], [372, 884], [90, 886]], 8, 2);
-  const up = [[36, 338], [584, 330], [588, 500], [30, 506]];
-  framed(L, up, "#75695f", 7);
-  for (const u of [0.165, 0.31, 0.455, 0.595, 0.74]) pane(L, between(up, u, 0.17, u + 0.1, 0.7), 2, 3);
-  roof(L, quad([6, 356], [70, 268], [112, 132], 14), quad([616, 346], [554, 260], [510, 126], 14), "#6b3433", 12);
-  const ridge = quad([106, 132], [310, 150], [516, 125], 16);
-  L.C.strokeStyle = "#7d4a44";
-  L.C.lineWidth = 12;
-  L.C.beginPath();
-  ridge.forEach((q, i) => (i ? L.C.lineTo(...q) : L.C.moveTo(...q)));
-  L.C.stroke();
-  pen(L, ridge.map(([x, y]) => [x, y - 6]), 2.5, { over: 6 });
-  pen(L, ridge.map(([x, y]) => [x, y + 6]), 1.5, { passes: 1 });
-  for (const [x, y] of [[176, 318], [440, 312]]) {
-    const face = [[x - 48, y - 82], [x + 48, y - 84], [x + 50, y + 6], [x - 50, y + 8]];
-    wash(L, face, "#75695f", { blots: 5 });
-    pen(L, loop(face), 1.9);
-    pane(L, [[x - 27, y - 66], [x + 27, y - 67], [x + 27, y - 8], [x - 27, y - 7]], 2, 2);
-    const cap = [...quad([x - 72, y - 66], [x - 26, y - 108], [x, y - 168], 10), ...quad([x, y - 168], [x + 28, y - 110], [x + 72, y - 69], 10), [x + 54, y - 64], [x, y - 124], [x - 54, y - 62]];
-    wash(L, cap, "#40325a", { blots: 6, lit: 0.5 });
-    hatch(L, cap, 0.58, 5, 0.5);
-    pen(L, loop(cap), 2.2);
-  }
-  // the clock turret
-  const x = 308;
-  const shaft = [[x - 36, 74], [x + 36, 73], [x + 40, 158], [x - 40, 160]];
-  wash(L, shaft, "#5f5a66", { blots: 6, lit: 0.45, dark: 0.55 });
-  pen(L, loop(shaft), 2);
-  const face = ring(x, 114, 24, 24, 26);
-  wash(L, face, "#1a1826", { blots: 0 });
-  pen(L, loop(face), 2.1, { wob: 0.4 });
-  L.lit.push({ p: face, bars: [[[x, 114], [x - 1, 97]], [[x, 114], [x + 12, 121]]] });
-  const hat = [...quad([x - 54, 82], [x - 20, 52], [x - 2, -2 + 8], 12), ...quad([x - 2, 6], [x + 22, 50], [x + 54, 79], 12)];
-  wash(L, hat, "#29404f", { blots: 6, lit: 0.5, dark: 0.6 });
-  hatch(L, hat, 0.56, 4, 0.5);
-  pen(L, loop(hat), 2.2);
 }
 
 // ---- light in the windows -------------------------------------------------------------------------
@@ -324,13 +310,12 @@ export function light(picture, scale, lit, k = 1, dx = 0, dy = 0, around = true)
   return picture;
 }
 
-const HOUSES = [guild, gabled, saddle, turret, bell];
+const HOUSES = { 1: gabled, 2: saddle, 3: turret, 4: bell };
 const LAMP = [-22, 262]; // the street lamp by its left wall: x, and height above the doorstep
 
-/** One house in the pictures the page needs. The light comes from the lamp, so the colour does too: first `near`, then
-    `mid`, then the whole house, and last the windows. */
+/** One house, `k` from 1: the sketch, the whole house, and the light of its windows. */
 export const paintHouse = (k, part) => (scale) => {
-  const { w, h } = k ? HOUSE : MAIN;
+  const { w, h } = HOUSE;
   const L = layer(Math.max(1.4, scale), 490 + k * 11);
   L.lit = [];
   HOUSES[k](L);
@@ -338,18 +323,14 @@ export const paintHouse = (k, part) => (scale) => {
   for (let x = 60; x < w - 60; x += 9) puddle(L, x, h - 19, 14, 5, "#0b0c18", 0.5, 4);
   const look = [scale, { edge: 1.2, loose: 0.6 }, { view: [0, 0, w, h], grain: 0.7 }];
   if (part === "ink") return sketch(L, PAPER, ...look);
-  const lamp = [LAMP[0], h - 20 - LAMP[1]];
   if (part === "windows") {
     return onlyLight(finished(L, ...look), scale, L.lit);
   }
-  const painted = warmed(finished(L, ...look), scale, lamp, 520, 0.5);
-  if (part === "near") return reached(painted, scale, lamp, w * 0.62, k);
-  if (part === "mid") return reached(painted, scale, lamp, w * 1.15, k + 9);
-  return painted;
+  return warmed(finished(L, ...look), scale, [LAMP[0], h - 20 - LAMP[1]], 520, 0.5);
 };
 
 /** The light of the windows without the house. */
-function onlyLight(picture, scale, lit) {
+export function onlyLight(picture, scale, lit) {
   const out = canvas(picture.width, picture.height);
   const c = out.getContext("2d");
   c.scale(scale, scale);
@@ -410,6 +391,9 @@ export const paintLane = (k, part) => (scale) => {
       wash(L, cap, mix(col, R.pick(["#1c2440", "#3b2b3c", "#22364a"]), 0.6), { blots: 7, lit: 0.24, dark: 0.45 });
       hatch(L, cap, 0.6, 6, 0.4, 1);
       pen(L, loop(cap), 1.7, { a: 0.75 });
+      L.C.globalAlpha = 0.62; // far away, in the mist
+      snow(L, cap.slice(3, -3), 9);
+      L.C.globalAlpha = 1;
       // most people have gone to bed
       for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) {
         const wx = x + w * (0.27 + q * 0.38) + R.r(-5, 5);
@@ -512,71 +496,3 @@ function stretch(picture, scale, k) {
   c.fillRect(0, 0, out.width, out.height);
   return out;
 }
-
-// ---- the sign -------------------------------------------------------------------------------------
-
-export const SIGN = { w: 400, h: 252 };
-
-/** An iron arm, two chains and a board of plain parchment, where the logo goes. The plain part is x 38 to 362, y 78 to 226. */
-export const paintSign = (part) => (scale) => {
-  const L = layer(Math.max(1.5, scale), 701);
-  const { C } = L;
-  const IRON = "#4a4754";
-  const bar = (line, w) => {
-    C.strokeStyle = IRON;
-    C.lineWidth = w;
-    C.lineCap = "round";
-    C.beginPath();
-    line.forEach((p, i) => (i ? C.lineTo(...p) : C.moveTo(...p)));
-    C.stroke();
-    for (const d of [-w / 2, w / 2]) pen(L, line.map(([x, y]) => [x + d * 0.3, y + d]), 1.6, { passes: 1, wob: 0.4 });
-  };
-  const plate = [[6, 6], [26, 4], [27, 70], [7, 72]];
-  wash(L, plate, IRON, { blots: 3, lit: 0.6 });
-  pen(L, loop(plate), 2);
-  bar([[24, 22], [366, 26]], 8);
-  bar(quad([24, 58], [80, 54], [104, 28], 12), 5);
-  bar([...quad([366, 26], [394, 26], [392, 8], 9), ...quad([392, 8], [386, -4], [376, 8], 7)], 5);
-  for (const x of [78, 322]) {
-    for (let k = 0; k < 3; k++) {
-      const link = ring(x, 36 + k * 11, k % 2 ? 2.6 : 5, 7.5, 12);
-      C.strokeStyle = "#5c5866";
-      C.lineWidth = 3;
-      trace(C, link);
-      C.stroke();
-      pen(L, loop(link), 1.3, { passes: 1, wob: 0.2 });
-    }
-  }
-  const board = [[22, 64], [378, 60], [376, 240], [24, 242]];
-  wash(L, board, "#4a3634", { blots: 9, warm: 0.7, lit: 0.45, dark: 0.45 });
-  pen(L, loop(board), 2.6, { over: 5 });
-  const face = [[37, 78], [363, 75], [361, 226], [39, 227]];
-  C.fillStyle = part === "ink" ? "#b3b5bd" : "#efe1c0"; // the same paper, by moonlight and by lamplight
-  trace(C, face);
-  C.fill();
-  L.I.fillStyle = "#000";
-  trace(L.I, face);
-  L.I.fill();
-  L.C.save();
-  trace(L.C, face);
-  L.C.clip();
-  for (const [x, y] of [[40, 80], [360, 80], [44, 226], [356, 226]]) puddle(L, x, y, 46, 20, part === "ink" ? "#8d92a3" : "#c9ae86", 0.25, 8);
-  L.C.restore();
-  pen(L, loop(face), 1.8, { wob: 0.6 });
-  for (const [x, y] of [[30, 70], [370, 68], [31, 234], [369, 233]]) pen(L, ring(x, y, 3, 3, 9), 1.5, { passes: 1, wob: 0.2 });
-  const look = [scale, { edge: 0.9, loose: 0.5 }, { view: [0, 0, SIGN.w, SIGN.h], grain: 0.5 }];
-  if (part !== "ink") return warmed(finished(L, ...look), scale, [-10, 330], 420, 0.34);
-  return sketch(L, "#3a4460", ...look, face);
-};
-
-/** The small plank under it, for the tier. It is stretched to fit its words. */
-export const paintPlank = (part) => (scale) => {
-  const L = layer(Math.max(1.5, scale), 711);
-  for (const x of [60, 240]) for (let k = 0; k < 2; k++) pen(L, ring(x, 7 + k * 9, k ? 2.4 : 4.4, 6, 12), 2, { passes: 1, wob: 0.2 });
-  const p = [[8, 22], [292, 19], [294, 74], [10, 77]];
-  wash(L, p, "#4a3634", { blots: 9, warm: 0.7, lit: 0.3, dark: 0.35 });
-  for (const y of [34, 48, 62]) pen(L, [[16, y], [286, y - 2]], 0.9, { passes: 1, a: 0.45, gap: 0.2 });
-  pen(L, loop(p), 2.4, { over: 5 });
-  const look = [scale, { edge: 1, loose: 0.5 }, { view: [0, 0, 302, 82], grain: 0.6 }];
-  return part === "ink" ? sketch(L, "#2b3350", ...look) : finished(L, ...look);
-};

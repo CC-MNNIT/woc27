@@ -8,7 +8,7 @@ import sharp from "sharp"; // comes with Next.js
 const folder = join(import.meta.dirname, "..", "..", "public", "art");
 let all = 0;
 for (const file of await readdir(folder)) {
-  const [, name, quality, alpha] = file.match(/^(village-.+)@(\d+)@(\d+)\.png$/) ?? [];
+  const [, name, quality, alpha] = file.match(/^((?:village|shop)-.+)@(\d+)@(\d+)\.png$/) ?? [];
   if (!name) continue;
   const to = join(folder, `${name}.webp`);
   await sharp(join(folder, file)).webp({ quality: Number(quality), alphaQuality: Number(alpha), effort: 6 }).toFile(to);

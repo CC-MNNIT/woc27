@@ -10,6 +10,8 @@ This folder is the plan for the redesign on the `aryan` branch. Read it before b
 | `03-features.md` | PS book, registration form, organiser page, leaderboard |
 | `04-quality.md` | Frame rate, sharpness, loading speed, and how we check them |
 | `05-tasks.md` | Build order, with checkboxes |
+| `06-journey.md` | What happens in each part as you scroll |
+| `07-sponsors.md` | The sponsors' shop: how to add a sponsor, who stands where, and how it grows |
 
 **This repo is public.** Never put the organiser password, student details or unreleased problem statements in it, on any branch.
 
@@ -124,10 +126,11 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | The castle shrinks into the map's title picture, a small ink drawing. The last stop stays the big castle in colour | The two castles can't be mixed up |
 | The map draws itself while scrolling. The Timeline link, searching the page and printing show it finished, and once finished it stays so until the page is reloaded | The dates are never hidden from someone looking for them |
 | The country, the road and the castle on the map are inked in one canvas. A small picture says when each spot is drawn | As about 60 separate pieces they were heavy, and hills and houses showed up cut in half, which looked like lag |
-| CodeCrafters is the first sponsor, in the big house in the middle. When the windows of a sponsor's house are lit, a small plank with the address of their site drops out from behind the sign and swings on its chains. Houses in a second lane show it with the mouse or the keyboard, because there it takes the place of the tier. The whole house is the link, and the tier may be left out | Asked for by Aryan, 29 December 2026: visitors see where the sign leads. No tier was given, so none is shown |
-| SSOJet is the second sponsor, in the house left of CodeCrafters, with the black logo from their press page | Asked for by Aryan, 29 December 2026. No tier was given. Their rules: black on light, never recoloured or stretched |
-| The sponsors' street never has fewer than three houses. The first sponsor has the big one, which stands in the middle of three, and those without a sponsor say "Coming soon" | Asked for by Aryan, 29 December 2026 |
-| Sponsors: one lane for up to 5, two lanes for 6 to 10. A sign is grey before the lamplighter comes and cream after, and its logo is never recoloured. A link to `#sponsors` arrives at the lit street | The names can be read and clicked at any moment |
+| The sponsors stand on the shelves of one big old shop, seen through its window from the snowy street. Each has a logo, two lines and, if they have a role, a tag. What they give decides the shelf. All of it is in `07-sponsors.md` | Asked for by Aryan, 30 December 2026: up to 15 sponsors at one glance, ranked, without walking past them one by one. It takes the place of the houses with signs and of the board. A newspaper, a wand shop to click through and a Christmas tree were turned down |
+| The glass case on the top shelf stays empty until there is a main sponsor. The four so far are equal | Decided by Aryan, 30 December 2026 |
+| A letter on the bottom shelf invites the next sponsor | Asked for by Aryan, 30 December 2026 |
+| A wooden shutter closes the shop's window and rolls up as you scroll. Logos, words and tags don't move | Asked for by Aryan, 30 December 2026, instead of frost that melted and names that came one by one: everyone can be read at once |
+| SSOJet's logo is the black one from their press page | Asked for by Aryan, 29 December 2026. Their rules: black on light, never recoloured or stretched |
 | The logo in the menu is off-white (`public/woc-logo-white.png`), as the club supplied it. The gold one stays only for the wax seal's painting in `art/` | Chosen by Aryan, 29 December 2026: gold has been used every year. Yellow stays for what can be clicked |
 | The FAQ is the inside of the owl tower at night, not a pile of letters on plain blue. Its roof stands below the sponsors' street, and its sill opens onto the sunrise. The questions are sorted by subject, one subject at a time, and the answer lies open on a writing desk; on phones it opens under its question | Asked for by Aryan, 29 December 2026: the letters all looked the same, and the page broke off into flat blue there |
 | The owl tower is alive. An owl brings the first letter of a visit, and it can be read within 0.8 seconds. Every later letter is open after 0.2 seconds, without an owl. On phones the letter opens at once and one feather falls | Asked for by Aryan, 29 December 2026: the place was fully static. An owl with every letter was too much, so it comes only once. The owls that fly while you scroll stay, bigger and more of them |

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Away from "@/components/Away";
 import BookStage from "@/components/BookStage";
 import InlineScript from "@/components/InlineScript";
 import { markBeforePaint } from "@/lib/scene/book/when";
@@ -14,6 +15,7 @@ export default function PsLayout({ children }: LayoutProps<"/ps">) {
       <div className="desk-candle" />
       <div className="desk-quill" />
       <div className="ps-book">{children}</div>
+      <Away />
     </div>
   );
 }
