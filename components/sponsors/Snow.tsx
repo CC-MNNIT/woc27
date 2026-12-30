@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 
 /** It snows on the street, behind the signs. While the street is off screen or the tab hidden, the snow and the lantern's flicker stand
-    still: the section has data-live only then. styles/board.css */
+    still: the section has data-live only then. styles/village.css */
 export default function Snow() {
   const here = useRef<HTMLDivElement>(null);
 

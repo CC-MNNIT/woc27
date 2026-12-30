@@ -240,7 +240,7 @@
     .flier { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --owlery; }
     .flier-in { animation-name: flier-in-tall; animation-range: cover 0px cover calc(344 * var(--u) + 17svh); }
     .flier-over { animation-name: flier-over-tall; animation-range: cover 4svh cover calc(418 * var(--u) + 66svh); }
-    @media (min-width: 56rem) and (max-width: 71.99rem) { .flier-in { display: none; } } /* it would fly over the sponsors' board */
+    @media (min-width: 56rem) and (max-width: 71.99rem) { .flier-in { display: none; } } /* it would fly over the sponsors' shelves */
     /* On the way back up the page they turn round. */
     .flier-look { transition: scale 0.2s; }
     .owlery[data-back] .flier-look { scale: -1 1; }
@@ -268,8 +268,8 @@
 
 /* The ways of the owls over the roof. */
 @keyframes flier-in {
-  from { transform: translate(calc(230 * var(--u)), calc(-486 * var(--u))) rotate(18.8deg) scale(0.660); }
-  8.3% { transform: translate(calc(298 * var(--u)), calc(-429 * var(--u))) rotate(20.6deg) scale(0.653); }
+  from { transform: translate(calc(230 * var(--u)), calc(-486 * var(--u))) rotate(18.8deg) scale(0.660); opacity: 0; } /* or it would wait in front of the sponsors' shelves */
+  8.3% { transform: translate(calc(298 * var(--u)), calc(-429 * var(--u))) rotate(20.6deg) scale(0.653); opacity: 1; }
   16.7% { transform: translate(calc(366 * var(--u)), calc(-373 * var(--u))) rotate(18.3deg) scale(0.647); }
   25% { transform: translate(calc(440 * var(--u)), calc(-330 * var(--u))) rotate(10.7deg) scale(0.640); }
   33.3% { transform: translate(calc(526 * var(--u)), calc(-312 * var(--u))) rotate(2.6deg) scale(0.613); }

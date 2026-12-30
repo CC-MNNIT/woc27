@@ -789,7 +789,7 @@
 
 @supports (animation-timeline: view()) {
   @media (min-width: 60rem) and (min-aspect-ratio: 125/100) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .team + .village { scroll-margin-top: calc(-5rem - (var(--stay) - 6) * 1svh); } /* as in styles/village.css, without the night above it */
+    .team + .village { scroll-margin-top: calc(-5rem - var(--arrive) * 1svh); } /* as in styles/village.css, without the night above it */
   }
 }
 

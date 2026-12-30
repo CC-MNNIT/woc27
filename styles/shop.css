@@ -1,0 +1,228 @@
+/* The window of the sponsors' shop from near by, painted in art/village/shop.js: a roof, two posts, a sill, and between them the shelves.
+   docs/07-sponsors.md. It stands finished below the street. In a wide window where scrolling can drive it, it lies over the shop in the
+   street instead, grows with it until it fills the screen, and its frost melts. Only opacity and transform move. */
+
+.front { --top: 4.5rem; --foot: 3.5rem; --side: 2.6%; position: relative; z-index: 3; width: calc(100% - 0.5rem); margin: 1.5rem auto 0; color: var(--color-ink); }
+.front img { display: block; }
+.front .if-wide { display: none; }
+
+.front-top { position: relative; z-index: 3; height: var(--top); }
+.front-top img, .front-foot > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.front-top p { position: absolute; inset: 53% 0 12%; display: grid; place-items: center; margin: 0; color: var(--color-parchment); font: 400 clamp(1.125rem, calc(var(--top) * 0.32), 2rem) / 1 var(--font-story); letter-spacing: 0.04em; }
+.front-glass { position: relative; margin-inline: var(--side); overflow: clip; background: #2a1a20; }
+.front-post { position: absolute; z-index: 2; top: calc(var(--top) - 4px); left: calc(var(--side) - 0.25rem); width: 0.75rem; height: calc(100% - var(--top) - var(--foot) + 8px); }
+.front-post-right { right: calc(var(--side) - 0.25rem); left: auto; }
+.front-foot { position: relative; z-index: 3; display: grid; place-items: center; height: var(--foot); }
+
+.front-corner { position: absolute; z-index: 0; width: 5.5rem; height: 3.6rem; pointer-events: none; }
+.top-left { inset: 0 auto auto 0; }
+.top-right { inset: 0 0 auto auto; scale: -1 1; }
+.bottom-left { inset: auto auto 0 0; scale: 1 -1; }
+.bottom-right { inset: auto 0 0 auto; scale: -1 -1; }
+.frost { display: none; }
+
+/* ---- shelves. On small screens every box has its own piece of shelf, so that a row can break ---- */
+
+.shop-shelf { position: relative; }
+.shop-shelf ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.item, .things { position: relative; display: flex; align-items: flex-end; justify-content: center; container-type: size; }
+@media (max-width: 55.99rem) {
+  .things:not(:has(.wanted)) > :nth-child(n + 3) { display: none; }
+  .things:not(:has(.wanted)) > img { height: min(62cqh, 27cqw); }
+  .item, .things { background: url("/art/shop-shelf-tall-1.webp") 0 0 / 100% 100%; }
+  .shop-shelf[data-board="2"] :is(.item, .things) { background-image: url("/art/shop-shelf-tall-2.webp"); }
+}
+.item { flex: 1 1 min(100%, 20rem); height: 12.25rem; }
+:is([data-place="middle"], [data-place="small"]) .item { flex-basis: max(9rem, 34%); height: 10.75rem; }
+[data-place="top"] .item { height: 10rem; }
+@media (max-width: 23.9rem) { :is([data-place="middle"], [data-place="small"]) .item { height: 12rem; } } /* room for a third line */
+
+/* ---- a box. --share is the room it has, --long and --short how far its picture may be stretched ---- */
+
+.shop-shelf { --share: 93cqw; --long: 2.2; --short: 1.35; }
+[data-place="top"] { --long: 5.2; --short: 2.3; }
+[data-place="middle"] { --long: 1.8; --short: 1.15; }
+[data-place="small"] { --long: 1.6; --short: 1.05; }
+
+.box {
+  --high: min(85cqh, var(--share) / var(--short));
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  width: min(var(--share), var(--high) * var(--long));
+  height: var(--high);
+  margin-bottom: 8.6cqh;
+  color: inherit;
+  text-decoration: none;
+  transform-origin: 50% 100%;
+}
+.box-picture { width: 100%; height: 100%; }
+/* The label's place in each painting. Nothing else may lie on it. */
+.box-label { position: absolute; inset: 21.8% 8.5% 7.6%; container-type: size; }
+[data-place="middle"] .box-label { inset: 21.8% 6.2% 6.6%; }
+[data-place="small"] .box-label { inset: 23.6% 6.4% 11.8%; }
+[data-place="top"] .box-label, .box-paper { inset: 10% 5% 15%; }
+.box-paper { position: absolute; width: 90%; height: 75%; }
+
+.box-words { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 6cqh; height: 100%; padding: 7cqh 4cqw 6cqh; text-align: center; }
+:is([data-place="middle"], [data-place="small"]) .box-words { padding-inline: 1.5cqw; }
+.box-logo { width: 90%; height: 100%; object-fit: contain; }
+.box-about { font-size: clamp(0.875rem, min(15cqh, 6.6cqw), 1.5rem); font-weight: 500; line-height: 1.18; text-wrap: balance; }
+
+/* On the lid: what they are to us. With the mouse on it, the address of their site. */
+.box-lid { position: absolute; top: 0; right: 7%; left: 7%; display: grid; grid-template-columns: 1fr auto; align-items: center; justify-items: end; gap: 0.4rem; height: 21%; font-size: clamp(0.875rem, 5.4cqh, 1.125rem); font-weight: 700; line-height: 1; white-space: nowrap; }
+[data-place="top"] .box-lid { top: -7%; right: -1%; }
+.box-lid > * { grid-area: 1 / 1; }
+.box-tag { overflow: clip; }
+.box-tag > span { display: block; padding: 0.3em 1.05em 0.32em 0.65em; background: #8a2f33; color: #fbf1dc; clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%); }
+.box-address { padding: 0.3em 0.6em 0.32em; background: var(--color-ink); color: var(--color-candle); opacity: 0; }
+.box-lid > .box-arrow { grid-area: 1 / 2; width: 1.125rem; fill: none; stroke: var(--color-candle); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+a.box:focus-visible { outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .box-lid > .box-arrow { display: none; }
+  .box-lid { grid-template-columns: 1fr; }
+  a.box:hover { z-index: 2; }
+}
+a.box:is(:hover, :focus-visible) .box-address { opacity: 1; }
+a.box:is(:hover, :focus-visible) .box-tag { opacity: 0; }
+
+/* The glass case, while it waits for a main sponsor */
+.case-waits { position: absolute; inset: 12% 6% 20%; display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin: 0; color: var(--color-parchment); font: italic clamp(1.125rem, 2.5cqw, 2.375rem) / 1.15 var(--font-story); }
+.case-waits img { height: 100%; }
+
+/* ---- the shopkeeper's own things, and the letter to the next sponsor ---- */
+
+.things { z-index: 1; height: 11.5rem; justify-content: space-evenly; }
+.things > * { position: relative; flex: none; height: 62cqh; margin-bottom: 8.6cqh; }
+.things img { height: 100%; }
+.things > img { height: 62cqh; }
+.things > .quill { height: min(58cqh, 22cqw); }
+.things-candle .candle-light { position: absolute; top: 18.9%; left: 30.7%; width: 40%; height: auto; translate: -50% -57%; }
+.things:has(.wanted) :is(.things-candle, .things-owl) { display: none; }
+
+.things > .wanted { width: min(77cqw, 78cqh * 2.21); height: min(78cqh, 77cqw / 1.6); container-type: size; color: inherit; text-decoration: none; }
+.wanted-paper { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 7cqh; padding: 0 5cqw 2cqh; text-align: center; transform-origin: 50% 100%; }
+.wanted-paper > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.wanted-title { font: 400 clamp(1.125rem, 16cqh, 2.5rem) / 1.1 var(--font-story); text-wrap: balance; }
+.wanted-link { display: grid; justify-items: center; font-size: clamp(1rem, 11cqh, 1.5rem); line-height: 1.2; }
+.wanted-link > * { grid-area: 1 / 1; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+.wanted-link > span { opacity: 0; }
+:is(.wanted, .invite):is(:hover, :focus-visible) .wanted-link { & > b { opacity: 0; } & > span { opacity: 1; } }
+.wanted > .wanted-seal { position: absolute; right: -2.5cqw; bottom: -5cqh; width: auto; height: 40cqh; }
+
+.invite { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: min(94%, 25rem); height: 3rem; padding-top: 0.5rem; color: var(--color-parchment); text-decoration: none; }
+.invite > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.invite .wanted-title, .invite .wanted-link { font-size: 1.125rem; }
+.invite .wanted-link { color: var(--color-candle); }
+.invite .wanted-link > span { position: absolute; inset: 0.5rem 0 0; display: grid; place-items: center; }
+.invite .wanted-title { transition: opacity 0.18s; }
+.invite:is(:hover, :focus-visible) .wanted-title { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .box, .wanted, .invite { transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); }
+  .box-address, .box-tag, .wanted-link > * { transition: opacity 0.18s; }
+  @media (hover: hover) and (pointer: fine) {
+    a.box:hover { transform: translateY(2.5%) scale(1.06); }
+    .wanted:hover { transform: translateY(-4%) rotate(-1.2deg) scale(1.03); }
+    .invite:hover { transform: rotate(-1deg) scale(1.03); }
+  }
+  .case-waits img { animation: wand-floats 5s ease-in-out infinite alternate; }
+  .candle-light { animation: lantern-flickers 2.9s ease-in-out infinite; }
+  .village:not([data-live]) :is(.case-waits img, .candle-light) { animation-play-state: paused; }
+}
+
+/* ---- wide: whole shelves. --avail is the height of the window, --tall of all shelves together ---- */
+
+@media (min-width: 56rem) {
+  .front { --top: 6rem; --avail: calc(var(--rows) * 10.5rem); --tall: var(--avail); width: min(100% - 4rem, 82rem); }
+  .front .if-wide { display: block; }
+  .front .if-tall { display: none; }
+  .front-glass { height: var(--avail); }
+  .front-post { width: 1.6rem; }
+  .shop-shelves { display: flex; flex-direction: column; height: var(--tall); }
+  .shop-shelf { flex: 1 1 0; container-type: size; background: url("/art/shop-shelf-1.webp") 0 0 / 100% 100%; --share: calc(96cqw / var(--n) - 0.5rem); }
+  .shop-shelf[data-board="2"] { background-image: url("/art/shop-shelf-2.webp"); }
+  .shop-shelf[data-place="top"] { flex-grow: 0.95; --share: 82cqw; --long: 6; }
+  .shop-shelf[data-place="big"] { flex-grow: 1.16; --share: min(33cqw, 96cqw / var(--n) - 0.5rem); }
+  .shop-shelf[data-place="middle"] { --share: min(25cqw, 96cqw / var(--n) - 0.5rem); }
+  .shop-shelf[data-place="small"] { --share: min(20cqw, 96cqw / var(--n) - 0.5rem); }
+  /* the main sponsor: the logo beside the words, on a paper with velvet around it */
+  [data-place="top"] .box-label, .box-paper { inset: 9% 15% 14%; }
+  .box-paper { width: 70%; height: 77%; }
+  [data-place="top"] .box-words { grid-template: minmax(0, 1fr) / 38% minmax(0, 1fr); align-items: center; gap: 4cqw; padding: 10cqh 3cqw 10cqh 4cqw; text-align: left; }
+  [data-place="top"] .box-about { font-size: clamp(0.9375rem, min(19cqh, 3.6cqw), 1.375rem); }
+  [data-place="top"] .box-lid { top: 9%; right: -6%; }
+  .shop-shelf ul { flex-wrap: nowrap; justify-content: space-evenly; height: 100%; padding-inline: 1cqw; }
+  .shop-shelf .item, .shop-shelf .things { flex: none; height: 100%; container-type: normal; }
+  .shop-shelf .things { padding-inline: 2cqw; }
+  .shop-shelf .things:has(.wanted) :is(.things-candle, .things-owl) { display: block; }
+  .things:has(.wanted) > :is(img, .things-candle) { height: min(56cqh, 8.7cqw); }
+  .things > .wanted { width: min(33cqw, 88cqh * 2.21); height: 88cqh; margin-bottom: 7cqh; }
+}
+
+/* ---- it comes with the scrolling ---- */
+
+@supports (animation-timeline: view()) {
+  /* Small screens: each piece of shelf clears as it comes in. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 55.99rem) {
+    .item, .things { view-timeline: --piece block 0px; }
+    .front :is(.item, .things)::after { content: ""; position: absolute; z-index: 2; inset: -8% -6%; background: url("/art/shop-frost-1.webp") 50% 50% / 100% 100%; opacity: 0; pointer-events: none; animation: frost-was 1ms linear both; animation-timeline: --piece; animation-range: cover 9rem cover calc(9rem + 24svh); }
+    .front .item:nth-child(even)::after { background-image: url("/art/shop-frost-2.webp"); }
+    .item .box-words, .item .box-tag > span, .case-waits, .things .wanted-paper, .things .wanted-seal { animation: street-in 1ms linear backwards; animation-timeline: --piece; animation-range: cover calc(9rem + 12svh) cover calc(9rem + 26svh); }
+    .item .box-tag > span { animation-name: tag-drops; animation-range: cover calc(9rem + 24svh) cover calc(9rem + 31svh); }
+    .things .wanted-paper { animation-name: letter-opens; }
+    .things .wanted-seal { animation-name: seal-stamps; animation-range: cover calc(9rem + 26svh) cover calc(9rem + 30svh); }
+  }
+
+  @media (min-aspect-ratio: 105/100) and (min-height: 35rem) and (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    .front {
+      --top: 10.5svh;
+      --avail: calc(100svh - 4rem - var(--top) - var(--foot));
+      --tall: max(var(--avail), var(--rows) * 8.4rem);
+      position: absolute;
+      bottom: 0;
+      left: calc(50% - var(--fw) / 2);
+      width: var(--fw);
+      margin: 0;
+      transform-origin: 50% 100%;
+    }
+
+    /* Everything here happens once, on the street's timeline: from --at, for --takes. */
+    .front, .shop-shelves, .frost img, .front :is(.box-words, .box-tag > span, .case-waits, .wanted-paper, .wanted-seal, .invite) {
+      animation: street-in 1ms linear backwards;
+      animation-timeline: --street;
+      animation-range: contain calc((var(--at) + var(--after, 0)) * 1svh) contain calc((var(--at) + var(--after, 0) + var(--takes, 5)) * 1svh);
+    }
+    .front {
+      animation-name: front-nears, front-seen;
+      animation-timing-function: ease-in-out, linear;
+      animation-range: contain calc(var(--near) * 1svh) contain calc(var(--there) * 1svh), contain calc(var(--near) * 1svh) contain calc((var(--near) + 9) * 1svh);
+    }
+    .shop-shelves { animation-name: shelves-slide; animation-timing-function: ease-in-out; animation-fill-mode: both; animation-range: contain calc(var(--slide) * 1svh) contain calc(var(--slid) * 1svh); }
+    .front .box-words { --after: calc(var(--late) * 0.8); }
+    .front .box-tag > span { --after: calc(6 + var(--late) * 0.8); --takes: 4; animation-name: tag-drops; }
+    .front .wanted-paper { --takes: 7; animation-name: letter-opens; }
+    .front .wanted-seal { --after: 7; --takes: 3; animation-name: seal-stamps; }
+
+    .frost { display: block; position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+    .frost img { position: absolute; top: calc(var(--fy) * 33.4% - 14%); left: calc(var(--fx) * 16.67% - 7%); width: 30.7%; height: 61.4%; opacity: 0; animation-name: frost-melts; animation-fill-mode: both; }
+    /* The lantern's light on it, which goes with the last of the frost. */
+    .frost::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 110% at -4% 60%, rgb(255 196 108 / 0.5), rgb(236 160 84 / 0.2) 45%, transparent); opacity: 0; animation: frost-was 1ms linear both; animation-timeline: --street; animation-range: contain calc(var(--melts) * 1svh) contain calc(var(--clear) * 1svh); }
+    .village[data-live] :is(.front, .shop-shelves) { will-change: transform; }
+
+    /* Whoever comes with the keyboard sees the finished shelves. */
+    .village:has(.front :focus-visible) { & .front, & .front *, & .frost::after { animation-name: none; } & .village-text { visibility: hidden; } & .front .case-waits img { animation-name: wand-floats; } }
+  }
+}
+
+@keyframes front-nears { from { transform: translate(calc(44cqw - 50cqw), calc(var(--fw) / var(--z) / 616 * 0.73 * -92)) scale(calc(1 / var(--z))); } }
+@keyframes front-seen { from { opacity: 0; pointer-events: none; } }
+@keyframes shelves-slide { to { transform: translateY(calc(var(--avail) - var(--tall))); } }
+@keyframes frost-melts { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(5%) scale(1.12); } }
+@keyframes frost-was { from { opacity: 1; } }
+@keyframes tag-drops { from { opacity: 0; transform: translateY(-110%); } }
+@keyframes letter-opens { from { opacity: 0; transform: scaleY(0.12); } 35% { opacity: 1; } }
+@keyframes seal-stamps { from { opacity: 0; transform: scale(2.2) rotate(-24deg); } }
+@keyframes wand-floats { from { transform: translateY(-4%) rotate(-3deg); } to { transform: translateY(5%) rotate(3deg); } }
