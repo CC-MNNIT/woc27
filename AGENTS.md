@@ -5,6 +5,7 @@ Read `README.md` first: setup, layout, and the database workflow are there.
 ## The plan (redesign)
 
 - Before building anything, read `docs/00-overview.md`, then the doc for the part you are working on. `docs/` is the source of truth for the redesign.
+- Before adding, moving or removing a sponsor, or changing the Sponsors section, read `docs/07-sponsors.md` and follow it. A new sponsor is one line in `content/sponsors.ts` and one logo, never a change to components, styles or art.
 - If the docs don't answer a question, ask; don't invent. Record new decisions in `docs/00-overview.md`.
 - Every scene must meet `docs/04-quality.md` (steady 60 fps, fixed sharpness). Tick tasks in `docs/05-tasks.md` only after checking.
 - This repo is public. Never commit passwords, student details or unreleased problem statements.
