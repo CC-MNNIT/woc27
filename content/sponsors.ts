@@ -27,9 +27,12 @@ export const sponsorsSection = {
 // Logo: put the file the sponsor sent in public/sponsors/. SVG is best; otherwise a PNG or WebP about 600 pixels wide,
 // under 40 KB. It hangs on a light board (grey at first, then cream when its lamp is lit), so ask for the
 // version made for light backgrounds. A wide logo fills the board best. Never redraw or recolour it.
+// Add `flag: "Technology Partner"` to fly role text on a pennant above the house.
 // Tier: keep it under about 20 letters, or leave `tier` out if there is none. Add this year's sponsors only.
-// The two lines about them are drafts, from their own sites.
+// The lines about them are drafts, from their own sites.
 export const sponsors: Sponsor[] = [
+  { name: "Adaption Labs", flag: "Technology Partner", about: "Train custom AI models on your own data, and keep them learning.", logo: "adaptionlabs.png", href: "https://adaptionlabs.ai" },
   { name: "CodeCrafters", about: "Rebuild the tools you use every day from scratch: Redis, Git, SQLite and more.", logo: "codecrafters.svg", href: "https://codecrafters.io" },
   { name: "SSOJet", about: "Company sign-in (SSO) for software teams, without rebuilding their login.", logo: "ssojet.svg", href: "https://ssojet.com" },
+  { name: "Interview Cake", about: "Coding interview practice, with hints and answers explained step by step.", logo: "interviewcake.svg", href: "https://www.interviewcake.com" },
 ];
