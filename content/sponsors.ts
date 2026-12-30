@@ -22,4 +22,5 @@ export const sponsorsSection = {
 export const sponsors: Sponsor[] = [
   { name: "CodeCrafters", logo: "codecrafters.svg", href: "https://codecrafters.io" },
   { name: "SSOJet", logo: "ssojet.svg", href: "https://ssojet.com" },
+  { name: "Interview Cake", logo: "interviewcake.svg", href: "https://www.interviewcake.com" },
 ];
