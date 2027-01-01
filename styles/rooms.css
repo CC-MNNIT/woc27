@@ -166,7 +166,7 @@ html:has(.room-over[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .room-columns > div + div { margin-top: 0; }
 }
 
-.room-dates > div { display: grid; grid-template-columns: 8rem 1fr; gap: 0 1rem; padding-block: 0.3rem; border-top: 1px solid rgb(22 19 29 / 0.22); }
+.room-dates > div { display: grid; grid-template-columns: 9.75rem 1fr; gap: 0 0.75rem; padding-block: 0.3rem; border-top: 1px solid rgb(22 19 29 / 0.22); }
 .room-dates dt { font-weight: 700; }
 
 .room-marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.1rem 1rem; margin-top: 0.3rem; padding-left: 1.1rem; list-style: disc; }
@@ -271,3 +271,6 @@ html:has(.room-over[open]) { overflow: hidden; scrollbar-gutter: stable; }
   background: var(--color-ink);
   opacity: 0;
 }
+
+.room-tentative { display: block; margin-top: 0.35rem; font-size: 1em; font-style: italic; }
+h3 > .room-tentative { display: inline-block; margin: 0 0 0 0.5rem; font: italic 1rem/1.2 var(--font-plain); }

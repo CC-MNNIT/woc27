@@ -9,7 +9,7 @@ import type { EventDetails, EventId } from "@/content/types";
 import type { Stair } from "@/lib/climb";
 import { windowOf } from "@/lib/scene/castle/windows";
 
-const { labels, title } = eventsSection;
+const { labels, tentative, title } = eventsSection;
 
 // What the climb passes on its way up into a room, drawn in art/climb: the stairwell behind, and the wall it is cut into.
 // Over each lies the same picture with the lamp out, which fades as the lamp is lit.
@@ -85,6 +85,7 @@ export default function Events() {
                     <dt>{labels.dates}</dt>
                     <dd>
                       <Dated text={event.dates} />
+                      <small className="room-tentative">{tentative}</small>
                     </dd>
                   </dl>
                   <div className="room-actions">

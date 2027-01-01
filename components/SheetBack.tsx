@@ -151,7 +151,9 @@ export default function SheetBack({ id, name, details }: Props) {
                 </section>
                 {details.schedule && (
                   <section>
-                    <h3>{words.schedule}</h3>
+                    <h3>
+                      {words.schedule} <small className="room-tentative">{eventsSection.tentative}</small>
+                    </h3>
                     <dl className="room-dates">{details.schedule}</dl>
                   </section>
                 )}
