@@ -29,7 +29,7 @@ export const sponsors: Sponsor[] = [
   { name: "CodeCrafters", place: "big", about: "Rebuild Redis, Git and SQLite yourself, from scratch.", logo: "codecrafters.svg", href: "https://codecrafters.io" },
   { name: "SSOJet", place: "big", about: "Company sign-in for software, without a rebuild.", logo: "ssojet.svg", href: "https://ssojet.com" },
   { name: "Interview Cake", place: "big", about: "Coding interview practice, explained step by step.", logo: "interviewcake.svg", href: "https://www.interviewcake.com" },
-  { name: "Adaption Labs", place: "big", tag: "Technology Partner", about: "Train custom AI models that keep learning.", logo: "adaptionlabs.png", href: "https://adaptionlabs.ai" },
+  { name: "Adaption Labs", place: "big", about: "Train custom AI models that keep learning.", logo: "adaptionlabs.png", href: "https://adaptionlabs.ai" },
   { name: "Prune", place: "big", about: "One gateway to cut AI costs and keep API keys safe.", logo: "prune.png", href: "https://www.withprune.com" },
   { name: "Fueler", place: "big", about: "Portfolios for students, freelancers and professionals.", logo: "fueler.webp", href: "https://fueler.io" },
   { name: "n8n", place: "big", about: "Automate workflows with AI, in code or without it.", logo: "n8n.png", href: "https://n8n.io" },
