@@ -32,7 +32,6 @@ export type ValidatedTeam = {
   event: EventId;
   name: string;
   nameKey: string;
-  psNumber?: number;
   stack?: Stack;
   members: ValidatedMember[];
 };
@@ -222,7 +221,6 @@ function repeats(values: string[]): number[] {
 export function validateTeamInput(
   input: unknown,
   leader: LeaderIdentity,
-  psNumbers: number[],
   options?: { devBypass?: boolean },
 ): { team: ValidatedTeam } | { errors: Errors } {
   const devBypass = options?.devBypass === true;
@@ -334,13 +332,6 @@ export function validateTeamInput(
     }
   }
 
-  const rawPs = str(raw.psNumber);
-  const psNumber = readPsNumber(rawPs);
-  if (event?.id === "turing") {
-    if (!rawPs.trim()) errors.psNumber = text.psNumber;
-    else if (psNumber === null || !psNumbers.includes(psNumber)) errors.psNumber = text.psNumberUnknown;
-  }
-
   const stack = event?.id === "devjam" ? readStack(raw.stack) : null;
   if (stack && "error" in stack) errors.stack = stack.error;
 
@@ -350,7 +341,6 @@ export function validateTeamInput(
       event: event.id,
       name,
       nameKey: nameKey(name),
-      ...(event.id === "turing" ? { psNumber: psNumber! } : {}),
       ...(stack && "stack" in stack ? { stack: stack.stack } : {}),
       members,
     },
@@ -411,10 +401,25 @@ export function validateAbstract(input: unknown): { abstract: ValidatedAbstract 
   return { abstract: { driveUrl: url } };
 }
 
-/** Validates the final submission: a PPT link, the code link, and a deployed link if the team has one. */
-export function validateFinal(input: unknown, event: EventId): { final: ValidatedFinal } | { errors: Errors } {
+/**
+ * The problem statement a team has solved, sent with its final submission. Only Turing's Playground has any, and `psNumbers` is
+ * empty until they are announced. Then a team must choose one of them.
+ */
+export function readFinalPs(input: unknown, event: EventId, psNumbers: number[]): { psNumber?: number } | { error: string } {
+  if (event !== "turing" || !psNumbers.length) return {};
+  const sent = str(record(input).psNumber);
+  if (!sent.trim()) return { error: text.psNumber };
+  const psNumber = readPsNumber(sent);
+  return psNumber !== null && psNumbers.includes(psNumber) ? { psNumber } : { error: text.psNumberUnknown };
+}
+
+/** Validates the final submission: a PPT link, the code link, a deployed link if the team has one, and the number of Turing's problem statement. */
+export function validateFinal(input: unknown, event: EventId, psNumbers: number[] = []): { final: ValidatedFinal; psNumber?: number } | { errors: Errors } {
   const raw = record(input);
   const errors: Errors = {};
+
+  const ps = readFinalPs(input, event, psNumbers);
+  if ("error" in ps) errors.psNumber = ps.error;
 
   const rawPpt = str(raw.pptUrl, LONGEST.url + 50).trim();
   const pptUrl = rawPpt ? readHttpUrl(rawPpt) : null;
@@ -435,5 +440,5 @@ export function validateFinal(input: unknown, event: EventId): { final: Validate
   if (rawLive && !liveUrl) errors.liveUrl = text.urlInvalid;
 
   if (Object.keys(errors).length > 0) return { errors };
-  return { final: { pptUrl: pptUrl!, repoUrl: repoUrl!, ...(liveUrl ? { liveUrl } : {}) } };
+  return { final: { pptUrl: pptUrl!, repoUrl: repoUrl!, ...(liveUrl ? { liveUrl } : {}) }, ...ps };
 }

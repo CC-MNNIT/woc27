@@ -18,7 +18,7 @@ const CLIMB = "(min-aspect-ratio: 105/100) and (min-height: 35rem) and (prefers-
 type Spot = ReturnType<typeof boxOnScreen>;
 
 /** The moving painting of a room, over its finished picture. In the library, the book can be clicked. */
-export default function RoomStage({ id }: { id: EventId }) {
+export default function RoomStage({ id, soon = false }: { id: EventId; /** There are no problem statements yet */ soon?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
   const router = useRouter();
@@ -45,7 +45,7 @@ export default function RoomStage({ id }: { id: EventId }) {
       const scene = new RoomScene(id, painted, across);
       look = scene.look.bind(scene);
       await stage.open(scene, box);
-      if (place && !closed) getBookReady();
+      if (place && !closed && !soon) getBookReady();
     };
     let sizes = new ResizeObserver(() => {});
     // The finished picture stays under the canvas, so the page still works if this fails.
@@ -83,10 +83,11 @@ export default function RoomStage({ id }: { id: EventId }) {
       room.removeEventListener("pointermove", follow);
       room.removeEventListener("focusin", enter);
     };
-  }, [id]);
+  }, [id, soon]);
 
   // On a laptop, both links to the book move in on it until it is the 3D one on its own page.
   useEffect(() => {
+    if (soon) return;
     const view = host.current!.closest<HTMLElement>(".room-view")!;
     const room = view.closest<HTMLElement>(".room")!;
     const readBook = (event: MouseEvent) => {
@@ -103,14 +104,16 @@ export default function RoomStage({ id }: { id: EventId }) {
     };
     room.addEventListener("click", readBook);
     return () => room.removeEventListener("click", readBook);
-  }, [router]);
+  }, [router, soon]);
+
+  const label = soon ? rooms.book.soon : rooms.book.label;
 
   return (
     <>
       <div ref={host} className="room-canvas" />
       {spot && (
-        <Link className="room-spot" href={rooms.book.href} prefetch={true} aria-label={rooms.book.label} style={spot}>
-          <span>{rooms.book.label}</span>
+        <Link className="room-spot" href={rooms.book.href} prefetch={true} aria-label={label} style={spot}>
+          <span>{label}</span>
         </Link>
       )}
     </>

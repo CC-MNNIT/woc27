@@ -5,6 +5,7 @@ import type { EventInfo } from "./types";
 export const eventsSection = {
   title: "Three rooms are lit", // draft
   labels: { who: "Who can join", size: "Team size", dates: "Dates" },
+  tentative: "All dates are tentative and may change.", // under the dates of every room, on both sides of the parchment
   // The other side of each parchment
   details: {
     open: "Details and rules",
@@ -23,7 +24,7 @@ export const rooms = {
   // The arrows. The name of the room is added after the colon.
   previous: "Previous room",
   next: "Next room",
-  book: { label: "Read the problem statements", href: "/ps" },
+  book: { label: "Read the problem statements", soon: "Problem statements: coming soon", href: "/ps" }, // `soon` until problems.ts has some,
 };
 
 export const events: EventInfo[] = [
@@ -93,7 +94,7 @@ export const events: EventInfo[] = [
         "A team has 1 to 3 members, counting the leader.",
         "Everyone in a team must be from the same year. They can be from different branches.",
         "Teams are ranked by the number of problems solved. If two teams solve the same number, the one with the lower penalty ranks higher.",
-        "For each solved problem, the penalty is the time from the start of the contest to its first accepted submission, plus 15 minutes for each wrong submission.",
+        "For each solved problem, the penalty is the time from the start of the contest to its first accepted submission, plus 20 minutes for each wrong submission.",
         "Wrong submissions on a problem you haven't solved by the end add no penalty.",
         "The final ranklist is announced after the submissions are judged.",
       ],
@@ -114,9 +115,10 @@ export const events: EventInfo[] = [
     dates: "Development from {turingStarts}, to {turingOpensDay}. Mid evaluation on {turingMid}. Final presentations on {turingFinals}.",
     details: {
       story: "The library's laws", // draft
-      about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
+      about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it. They will be announced on {problems}."],
       schedule: [
         { when: "{turingStarts}", what: "Development starts" },
+        { when: "{problems}", what: "The problem statements are announced" },
         { when: "{turingMid}", what: "Mid evaluation" },
         { when: "{turingOpensDay}", what: "Development ends" },
         { when: "{turingCloses}", what: "Last moment for the final submission. The team leader sends it under My Team" },

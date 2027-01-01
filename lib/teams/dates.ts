@@ -20,6 +20,7 @@ export const SCHEDULE_GROUPS = {
   ],
   turing: [
     ["turingStarts"],
+    ["problems"], // the day the problem statements are announced
     ["turingMidFrom", "turingMidTo"],
     ["finalOpens", "finalCloses"], // Turing's final submission
     ["turingFinalsFrom", "turingFinalsTo"],
@@ -33,7 +34,7 @@ const ROWS: readonly (readonly ScheduleKey[])[] = Object.values(SCHEDULE_GROUPS)
 export const SCHEDULE_KEYS: ScheduleKey[] = ROWS.flat();
 
 /** Whole days, saved as the midnight they start with */
-const DAYS = /^mentors$|(From|To)$/;
+const DAYS = /^(mentors|problems)$|(From|To)$/;
 export const isDay = (key: ScheduleKey) => DAYS.test(key);
 
 const day = (date: string) => Date.parse(`2027-01-${date}T00:00:00+05:30`);
@@ -57,6 +58,7 @@ export const DEFAULT_SCHEDULE: Schedule = {
   devjamFinalsFrom: day("26"),
   devjamFinalsTo: day("27"),
   turingStarts: Date.parse("2027-01-14T09:00:00+05:30"),
+  problems: day("16"),
   turingMidFrom: day("18"),
   turingMidTo: day("18"),
   finalOpens: day("24"),

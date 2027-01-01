@@ -9,10 +9,11 @@ import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { abstractPhase, abstractWindow, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
 import { barredBy, fill, hasAbstract, isProjectEvent } from "@/lib/teams/rules";
+import { fillDates } from "@/lib/teams/words";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
-import SubmissionForm from "./SubmissionForm";
-import TeamForm, { type ProblemOption } from "./TeamForm";
+import SubmissionForm, { type ProblemOption } from "./SubmissionForm";
+import TeamForm from "./TeamForm";
 
 type Props = {
   user: { name: string; email: string; regNo: string; year: 1 | 2 };
@@ -86,6 +87,12 @@ export default function DashboardClient({
     setNotice(message);
   }
 
+  function dropTeam(teamId: string, message: string) {
+    setTeams((prev) => prev.filter((t) => t.teamId !== teamId));
+    setError(null);
+    setNotice(message);
+  }
+
   async function handleDelete(team: TeamDTO) {
     const eventName = dashboardPage.eventNames[team.event];
     if (!window.confirm(fill(dashboardPage.teams.deleteConfirm, { name: team.name, teamId: team.teamId, event: eventName }))) {
@@ -99,8 +106,7 @@ export default function DashboardClient({
       if ("errors" in result) {
         setError(result.errors.form ?? dashboardPage.errors.busy);
       } else {
-        setTeams((prev) => prev.filter((t) => t.teamId !== team.teamId));
-        setNotice(dashboardPage.notices.teamDeleted);
+        dropTeam(team.teamId, dashboardPage.notices.teamDeleted);
       }
     } catch {
       setError(dashboardPage.errors.busy);
@@ -111,6 +117,7 @@ export default function DashboardClient({
 
   const headerText = dashboardPage.header;
   const scheduleText = dashboardPage.schedule;
+  const psLater = fillDates(dashboardPage.create.psLater, schedule);
   const tips = dashboardPage.tips;
   const teamText = dashboardPage.teams;
 
@@ -181,7 +188,7 @@ export default function DashboardClient({
           <p>{dashboardPage.invites.intro}</p>
           <div className="dash-cards">
             {pendingInvites.map(({ team, member }) => (
-              <InviteCard key={team.teamId} team={team} member={member} canEdit={canEdit} onUpdated={upsertTeam} />
+              <InviteCard key={team.teamId} team={team} member={member} canEdit={canEdit} onUpdated={upsertTeam} onDeclined={() => dropTeam(team.teamId, dashboardPage.notices.declined)} />
             ))}
           </div>
         </section>
@@ -253,7 +260,7 @@ export default function DashboardClient({
                     <TeamForm
                       mode="edit"
                       user={user}
-                      problems={problems}
+                      psLater={psLater}
                       joinedEvents={joinedEvents}
                       initialTeam={team}
                       devBypass={devBypass}
@@ -345,6 +352,7 @@ export default function DashboardClient({
                               key={kind}
                               kind={kind}
                               team={team}
+                              problems={problems}
                               isLeader={isLeader}
                               {...windowFor(kind, team.event)}
                               onSaved={(updated) =>
@@ -387,7 +395,7 @@ export default function DashboardClient({
             <TeamForm
               mode="create"
               user={user}
-              problems={problems}
+              psLater={psLater}
               joinedEvents={joinedEvents}
               devBypass={devBypass}
               onSaved={(created) => upsertTeam(created, dashboardPage.notices.teamCreated)}

@@ -26,6 +26,7 @@ const scheduleSchema = new Schema(
     devjamFinalsFrom: Date,
     devjamFinalsTo: Date,
     turingStarts: Date,
+    problems: Date,
     turingMidFrom: Date,
     turingMidTo: Date,
     turingFinalsFrom: Date,

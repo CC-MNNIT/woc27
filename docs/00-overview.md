@@ -39,7 +39,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 | Address | What it is |
 |---|---|
 | `/` | Home: letter, castle, rooms, map, speaker, team, sponsors, FAQ, registration form |
-| `/ps` | The PS book for Turing's Playground |
+| `/ps` | The PS book for Turing's Playground. Asleep until they are announced |
 | `/ps/3` | The same book, opened at PS 3, so a team can share the link |
 | `/leaderboard` | Results |
 | `/dashboard` | Student portal (Google Sign-In): create/edit team, verify membership, send the abstract (DevJam) and the final submission |
@@ -65,7 +65,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 |---|---|---|---|---|
 | **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub profile for each member | Workshop |
 | **CodeStart** | 1st and 2nd year BTech students, one year per team | 1 to 3 | Codeforces handle for each member | Duelling hall |
-| **Turing's Playground** | 1st and 2nd year | 2 to 4 | PS number, and GitHub profile for each member | Library |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | GitHub profile for each member | Library |
 
 - CodeStart is a contest on Codeforces.
 - Only Turing's Playground has problem statements.
@@ -101,9 +101,11 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Watercolour layers for the castle and rooms; real 3D only for the PS book | Lighter on phones, and the book feels more special |
 | Rooms are for looking and reading, with no mini-games | People come to learn about the event and register |
 | No "which event suits you" quiz | We want people to explore the rooms |
-| The PS book is read-only, with no "choose this PS" button | Teams type the PS number in the form |
+| The PS book is read-only, with no "choose this PS" button | The team leader chooses it in the final submission |
 | PS text appears at once; only the title gets an ink effect | Watching long text being written gets annoying |
-| All PS are public from launch | Teams need a PS number to register |
+| The PS are announced on 16 January, after registration has closed. Until `content/problems.ts` has its first one, `/ps` is a sleeping book that says "Coming soon", and teams register without one. The team leader must choose the team's PS in Turing's final submission, from the list in that file. So the list has to be there before that opens | Aryan, 1 January 2027. Nothing of a PS may be in this public repo before that day |
+| The rooms say that all dates are tentative. On the map, a stop that DevJam and Turing's Playground share names both, each with its own days | Asked for by Aryan, 1 January 2027 |
+| In CodeStart a wrong submission costs 20 minutes | Aryan, 1 January 2027. It was 15 |
 | Registrations are stored in the repo's MongoDB | It is already set up |
 | Organisers download registrations as Excel or CSV from a password-protected page | Nothing about it shows on the site |
 | Organiser login lasts 4 hours, and changing the password logs everyone out | The cookie is signed with a key made from the password, so there is no second secret |
@@ -184,6 +186,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Student login uses direct Google OAuth 2.0 (PKCE + signed HTTP-only cookies, zero extra dependencies) and restricts access to verified `@mnnit.ac.in` emails whose registration number starts with `2025` (2nd year) or `2026` (1st year). MCA is for first years only, with a number that is the year, `ca` and exactly three digits, such as `2026ca002` in small or capital letters (confirmed by Aryan, 29 December 2026). He confirmed the numbers, not the email addresses: we assume that MCA emails end in the number after the last dot, as BTech ones do. If a real MCA student is turned away, loosen `MCA_REG_NO` in `lib/auth/email.ts` | Ensures only eligible 1st and 2nd year MNNIT students can register, matching the organiser auth pattern |
 | Team management, member verification, and submissions live on `/dashboard` (linked from the menu and `/#register`) | Keeps the home page light and static while giving logged-in teams one focused workspace |
 | Leaders create and edit teams between the "Teams open" and "Teams close" dates set on `/organisers`. Teams stay `pending` until every teammate signs in and verifies (or declines); newly added/replaced members reset the team to `pending`. Solo CodeStart teams confirm automatically | Prevents registering someone without their consent and enforces 1st/2nd year eligibility for all members |
+| A team disappears from the page of someone who declines it. The leader still sees who declined. If the leader saves the team with them still in it, they are invited again | Asked for by Aryan, 1 January 2027: the phone numbers in it are for the team. Who has not answered yet sees the team, as before |
 | Confirmed teams send their work, leader only. DevJam: the **abstract** (one Google Drive link; default window 14 Jan 11 AM to 15 Jan 11:59 PM). DevJam and Turing's Playground: the **final submission** (a PPT link, plus a deployed link if they have one; default windows: DevJam 20 Jan, 12 AM to 11 AM; Turing's Playground 24 Jan to 25 Jan 9 AM). Each can be changed until its window closes | The abstract comes before development starts; the final submission at its end. Links, because no file storage is configured |
 | Every date of the site is stored in the database and edited on `/organisers` under "Dates", in a section for all events and one each for CodeStart, DevJam and Turing's Playground. DevJam has an abstract window, and DevJam and Turing's Playground each have their own final submission window. The texts in `content/` name dates only through words such as `{closes}`. Defaults live in `lib/teams/dates.ts` | Asked for by Aryan, 27 December 2026: moving a date must not need a deploy, and the page must never say something else than the portal does. Without the database the site shows the defaults |
 | CodeStart is ranked by the number of problems solved, then by the lower penalty. The penalty is, for each solved problem, the time from the start of the contest to its first accepted submission, plus 15 minutes for each wrong submission. Wrong submissions on problems that stay unsolved don't count. The rules are in `content/events.ts` and the questions about them in `content/faq.ts` | Given by Aryan, 29 December 2026 |

@@ -120,9 +120,7 @@ export const dashboardPage = {
     stackHint: "Tick everything you will build with. We use it to find you the right mentor.",
     stackTools: "Tools (optional)",
     stackToolsHint: "Such as Next.js, Flutter, Firebase, PyTorch",
-    psNumber: "PS number",
-    psNumberHint: "For PS 03, type 3.",
-    psFound: "PS {number}: {title}",
+    psLater: "You don't need a problem statement to register. They are announced on {problems}, and you choose yours in the final submission.",
     membersHeading: "Housemates",
     leaderNote: "You, the house leader (already sworn in)",
     teammateLabel: "Housemate {number}",
@@ -167,6 +165,8 @@ export const dashboardPage = {
   },
   final: {
     heading: "Final scroll",
+    // Only for Turing's Playground, and only once problems.ts has some
+    ps: { label: "Problem statement", choose: "Choose the one you solved", option: "PS {number}: {title}" },
     leaderOnly: "Only the house leader can send or change the final submission.",
     notConfirmed: "Every housemate must be sworn in before the final submission can be sent.",
     notOpen: "The final submission opens on {date} (IST).",
@@ -220,7 +220,7 @@ export const dashboardPage = {
     codeforcesForm: "Use 3 to 24 letters, numbers, dots, _ or -.",
     github: "Paste the GitHub profile link.",
     githubForm: "This is not a GitHub profile. Use a link such as github.com/username.",
-    psNumber: "Type the PS number.",
+    psNumber: "Choose your problem statement.",
     stackRequired: "Tick at least one.",
     psNumberUnknown: "There is no PS with this number.",
     repeatedEmail: "Another member of this team already has this email.",

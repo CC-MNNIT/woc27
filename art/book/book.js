@@ -2,6 +2,7 @@
 // Each canvas has a file name and a quality. They are saved to public/book/ as WebP, with alphaQuality 60 to keep them
 // small (sharp, which comes with Next.js, can do that). ?only=tower paints one.
 
+import * as asleep from "./asleep.js";
 import * as pieces from "./pieces.js";
 import * as scene from "./scene.js";
 import * as surfaces from "./surfaces.js";
@@ -21,6 +22,10 @@ const list = {
   sprig: [pieces.paintSprig, 2, 84],
   dab: [pieces.paintDab, 2, 84],
   tab: [pieces.paintTab, 2, 84],
+  // until the problem statements are announced
+  asleep: [asleep.paintAsleep, 1.5, 80],
+  "asleep-eye": [asleep.paintEye, 1.5, 84],
+  "asleep-iris": [asleep.paintIris, 1.5, 84],
   // only for the 3D book
   room: [scene.paintRoom, 1.2, 70],
   props: [scene.paintProps, 1.5, 80],

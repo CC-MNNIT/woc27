@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import BookBack from "@/components/BookBack";
+import ComingSoon from "@/components/ComingSoon";
 import Leaf from "@/components/Leaf";
 import { problems } from "@/content/problems";
 import { psPage } from "@/content/problems-page";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function Contents() {
+  if (!problems.length) return <ComingSoon />;
   // A short list has the right-hand page to itself. A long one starts under the title and runs over.
   const long = problems.length > 9;
   return (

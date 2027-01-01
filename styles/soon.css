@@ -1,0 +1,77 @@
+/* The problem statements before they are announced: a sleeping book on the desk of styles/ps.css. Its pictures are painted by
+   art/book/asleep.js, and its measures are the ones there: a sheet of 800 x 960, with the middle of the eye at 400, 445. */
+
+.desk-soon { display: grid; align-items: center; padding-block: 6.5rem 3rem; }
+
+.soon { display: grid; justify-items: center; gap: 1.5rem; width: min(100%, 76rem); margin-inline: auto; }
+
+.soon-book { position: relative; width: min(74vw, 50svh); }
+.soon-book button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.soon-book button:focus-visible { outline: 3px solid var(--color-candle); outline-offset: 0.25rem; }
+.soon-breath { position: relative; display: block; transform-origin: 48% 55%; }
+.soon-breath img { display: block; width: 100%; height: auto; }
+
+.soon-eye { position: absolute; top: calc(355 / 960 * 100%); left: calc(260 / 800 * 100%); width: 35%; opacity: 0; transform: scaleY(0.12); transform-origin: 50% 64%; }
+.soon-breath .soon-iris { position: absolute; top: calc(26 / 180 * 100%); left: calc(80 / 280 * 100%); width: calc(120 / 280 * 100%); }
+.soon-book[data-awake] .soon-eye { opacity: 1; transform: none; }
+
+/* What it says, on a slip of paper under its eye */
+.soon-says {
+  position: absolute;
+  z-index: 1;
+  top: 67%;
+  left: 47%;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.5rem 1.1rem 0.6rem;
+  background: var(--color-parchment) url("/book/paper.webp") 0 0 / 640px;
+  box-shadow: 0 3px 0 rgb(12 10 20 / 0.45);
+  color: var(--color-ink);
+  font: italic 1.35rem/1.25 var(--font-story);
+  text-align: center;
+  rotate: -2deg;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.soon-says:empty { visibility: hidden; }
+
+.soon-snores { position: absolute; top: 34%; left: 64%; font: italic 2.5rem/1 var(--font-story); color: var(--color-parchment); pointer-events: none; }
+.soon-snores i { position: absolute; }
+.soon-snores i:nth-child(1) { top: 0; left: 0; font-size: 0.8em; }
+.soon-snores i:nth-child(2) { top: -1.1em; left: 0.9em; }
+.soon-snores i:nth-child(3) { top: -2em; left: 1.6em; font-size: 1.25em; }
+.soon-book[data-awake] .soon-snores { visibility: hidden; }
+
+.soon-words { max-width: 31rem; padding-inline: 1.25rem; color: var(--color-parchment); font-size: 1.125rem; text-align: center; }
+.soon-words h1 { font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 1; }
+.soon-words > p { margin-top: 0.75rem; }
+.soon-words .soon-story { margin-top: 0.5rem; font: italic clamp(1.35rem, 2vw, 1.75rem)/1.3 var(--font-story); }
+.soon-words .tab-back { position: relative; inset: auto; margin: 1.5rem auto 0; }
+
+.desk-soon .desk-candle { display: none; }
+
+@media (min-width: 56rem) {
+  .soon { grid-template-columns: auto minmax(0, 31rem); justify-content: center; align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+  .soon-book { width: min(42vw, 66svh); }
+  .soon-words { padding: 0; text-align: left; }
+  .soon-words .tab-back { margin-left: -0.5rem; }
+}
+
+@media (min-width: 75rem) and (min-height: 40rem) {
+  .desk-soon .desk-candle { display: block; top: auto; bottom: 2rem; left: -3rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soon-breath { animation: soon-breathes 4.6s ease-in-out infinite; }
+  .soon-breath[data-jumps] { animation: soon-jumps 0.5s ease-out, soon-breathes 4.6s 0.5s ease-in-out infinite; }
+  .soon-eye { transition: transform 0.28s ease-in, opacity 0.1s 0.2s; }
+  .soon-book[data-awake] .soon-eye { transition: transform 0.22s ease-out, opacity 0.06s; }
+  .soon-iris { transition: transform 0.18s ease-out; }
+  .soon-snores i { animation: soon-snores 4.6s ease-in-out infinite both; }
+  .soon-snores i:nth-child(2) { animation-delay: 0.45s; }
+  .soon-snores i:nth-child(3) { animation-delay: 0.9s; }
+}
+
+@keyframes soon-breathes { 50% { transform: scale(1.014, 1.022); } }
+@keyframes soon-jumps { 15% { transform: translateY(-2.2%) rotate(-1.6deg); } 35% { transform: translateY(0) rotate(1.3deg); } 55% { transform: rotate(-0.8deg); } 75% { transform: rotate(0.5deg); } }
+@keyframes soon-snores { 0%, 30% { opacity: 0; transform: translate(-0.5em, 0.5em); } 55%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(0.3em, -0.5em); } }

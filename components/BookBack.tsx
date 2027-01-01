@@ -9,7 +9,7 @@ import { play } from "@/lib/sound";
 import { cameFrom, stepBack } from "@/lib/trail";
 
 /** The way out of the book: to the exact place people came from, or else to the room the book lies in. Also Escape. */
-export default function BookBack() {
+export default function BookBack({ flat = false }: { /** There is no 3D book to move out of */ flat?: boolean }) {
   const link = useRef<HTMLAnchorElement>(null);
   const router = useRouter();
 
@@ -30,7 +30,7 @@ export default function BookBack() {
     // Someone who opened the book directly has nothing of ours to go back to. The room takes the book's place, so that the browser's back button doesn't open it again.
     const go = () => (from ? stepBack() : router.replace(psPage.back.href));
     // The move out of the 3D book, on laptops. The flat one simply closes, which is faster.
-    if ((from ?? "/") === "/" && matchMedia(HAS_ROOM).matches) void flyFromBook(new URL(psPage.back.href, location.href).hash.slice(1), go);
+    if (!flat && (from ?? "/") === "/" && matchMedia(HAS_ROOM).matches) void flyFromBook(new URL(psPage.back.href, location.href).hash.slice(1), go);
     else go();
   };
 

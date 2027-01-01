@@ -38,7 +38,6 @@ test("validates DevJam team and rejects 2025 batch members", () => {
       members: [validMember(1, 2026), validMember(2, 2026)],
     },
     leader2026,
-    [1, 2, 3],
   );
   assert.ok("team" in ok, JSON.stringify(ok));
   // Leader email and year come from session, not form input
@@ -46,7 +45,7 @@ test("validates DevJam team and rejects 2025 batch members", () => {
   assert.equal(ok.team.members[0].year, 1);
   assert.deepEqual(ok.team.stack, { tags: ["web"], tools: "Next.js, Supabase" });
 
-  const noStack = validateTeamInput({ event: "devjam", name: "X", members: [validMember(1, 2026), validMember(2, 2026)] }, leader2026, [1]);
+  const noStack = validateTeamInput({ event: "devjam", name: "X", members: [validMember(1, 2026), validMember(2, 2026)] }, leader2026);
   assert.ok("errors" in noStack);
   assert.equal(noStack.errors.stack, dashboardPage.errors.stackRequired);
 
@@ -57,7 +56,6 @@ test("validates DevJam team and rejects 2025 batch members", () => {
       members: [validMember(1, 2025), validMember(2, 2026)],
     },
     leader2025,
-    [1, 2, 3],
   );
   assert.ok("errors" in badLeader && badLeader.errors.event);
 
@@ -68,7 +66,6 @@ test("validates DevJam team and rejects 2025 batch members", () => {
       members: [validMember(1, 2026), validMember(2, 2025)],
     },
     leader2026,
-    [1, 2, 3],
   );
   assert.ok("errors" in badMate && badMate.errors["members.1.collegeEmail"]);
 });
@@ -78,11 +75,9 @@ test("rejects 2024 or invalid teammate emails and duplicate fields", () => {
     {
       event: "turing",
       name: "Old Batch",
-      psNumber: "1",
       members: [validMember(1, 2026), { ...validMember(2, 2025), collegeEmail: "x.20244082@mnnit.ac.in" }],
     },
     leader2026,
-    [1, 2, 3],
   );
   assert.ok("errors" in old);
   assert.equal(old.errors["members.1.collegeEmail"], dashboardPage.errors.collegeEmailInvalid);
@@ -91,14 +86,12 @@ test("rejects 2024 or invalid teammate emails and duplicate fields", () => {
     {
       event: "turing",
       name: "Dev Bypass",
-      psNumber: "1",
       members: [
         { ...validMember(1, 2026), collegeEmail: "ishwar.20244082@mnnit.ac.in" },
         { ...validMember(2, 2025), collegeEmail: "friend@gmail.com" },
       ],
     },
     { name: "Ishwar", email: "ishwar.20244082@mnnit.ac.in", year: 1 },
-    [1, 2, 3],
     { devBypass: true },
   );
   assert.ok("team" in bypassed, JSON.stringify(bypassed));
@@ -114,7 +107,6 @@ test("rejects 2024 or invalid teammate emails and duplicate fields", () => {
       ],
     },
     leader2026,
-    [1, 2, 3],
   );
   assert.ok("errors" in dup);
   assert.equal(dup.errors["members.1.phone"], dashboardPage.errors.repeatedPhone);
@@ -124,7 +116,7 @@ test("rejects 2024 or invalid teammate emails and duplicate fields", () => {
 const mca2026 = { name: "Meera Test", email: "meera.2026ca901@mnnit.ac.in", year: 1 as const };
 const mcaMember = (n: number) => ({ ...validMember(n), collegeEmail: `m${n}.2026ca90${n}@mnnit.ac.in` });
 const errorsFor = (leader: typeof leader2026 | typeof leader2025, event: string, members: object[]) => {
-  const result = validateTeamInput({ event, name: "Test Team", psNumber: "1", stack: { tags: ["web"] }, members }, leader, [1]);
+  const result = validateTeamInput({ event, name: "Test Team", stack: { tags: ["web"] }, members }, leader);
   return "errors" in result ? result.errors : {};
 };
 
@@ -270,7 +262,7 @@ test("GitHub usernames for DevJam", () => {
   for (const bad of ["", "-octo", "octo-", "oc--to", "octo_cat", "x".repeat(40), "github.com/a/b"]) assert.equal(readGithub(bad), null, bad);
 
   const team = (members: object[]) =>
-    validateTeamInput({ event: "devjam", name: "Gits", stack: { tags: ["web"] }, members }, leader2026, [1]);
+    validateTeamInput({ event: "devjam", name: "Gits", stack: { tags: ["web"] }, members }, leader2026);
   const ok = team([validMember(1), { ...validMember(2), github: "https://github.com/Someone" }]);
   assert.ok("team" in ok, JSON.stringify(ok));
   assert.equal(ok.team.members[1].github, "Someone");
@@ -283,7 +275,7 @@ test("GitHub usernames for DevJam", () => {
   assert.ok("errors" in twin);
   assert.equal(twin.errors["members.1.github"], dashboardPage.errors.repeatedGithub);
 
-  const codestart = validateTeamInput({ event: "codestart", name: "CF", members: [validMember(1)] }, leader2026, [1]);
+  const codestart = validateTeamInput({ event: "codestart", name: "CF", members: [validMember(1)] }, leader2026);
   assert.ok("team" in codestart && !("github" in codestart.team.members[0]));
 
   const self = validateMemberSelfUpdate({ personalEmail: "me@example.com", phone: "9876543210", github: "bad_name" }, "m2.20260002@mnnit.ac.in", "devjam");
@@ -297,7 +289,7 @@ test("GitHub usernames for DevJam", () => {
 
 test("Turing's Playground asks every member for GitHub too", () => {
   const team = (members: object[]) =>
-    validateTeamInput({ event: "turing", name: "Bletchley", psNumber: "1", members }, leader2026, [1]);
+    validateTeamInput({ event: "turing", name: "Bletchley", members }, leader2026);
   const ok = team([validMember(1), { ...validMember(2, 2025), github: "https://github.com/Someone" }]);
   assert.ok("team" in ok, JSON.stringify(ok));
   assert.equal(ok.team.members[1].github, "Someone");
@@ -319,4 +311,26 @@ test("Turing's Playground asks every member for GitHub too", () => {
 
   const prev = { name: "A", personalEmail: "a@x.com", phone: "9876543210", github: "Octo", verified: true };
   assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "other" }, "turing", "confirmed"), false);
+});
+
+test("registration asks for no PS: a number sent anyway is left out", () => {
+  const result = validateTeamInput({ event: "turing", name: "Bletchley", psNumber: "3", members: [validMember(1), validMember(2, 2025)] }, leader2026);
+  assert.ok("team" in result, JSON.stringify(result));
+  assert.ok(!("psNumber" in result.team));
+});
+
+test("Turing's final submission must name one of the announced problem statements", () => {
+  const sent = { pptUrl: "https://docs.google.com/presentation/d/1", repoUrl: "https://github.com/a/b" };
+  const send = (psNumber: unknown, event: "turing" | "devjam" = "turing", numbers = [1, 2, 5]) => validateFinal({ ...sent, psNumber }, event, numbers);
+  const good = send("2");
+  assert.ok("final" in good && good.psNumber === 2);
+  assert.ok(!("psNumber" in good.final)); // it belongs to the team
+  for (const nothing of ["", undefined, null]) {
+    const result = send(nothing);
+    assert.ok("errors" in result);
+    assert.equal(result.errors.psNumber, dashboardPage.errors.psNumber);
+  }
+  for (const unknown of ["3", "two", "-1", { $gt: 0 }]) assert.ok("errors" in send(unknown), String(unknown));
+  // DevJam has none, and nobody can choose before they are announced
+  for (const result of [send("2", "devjam"), send("2", "turing", []), send("", "turing", [])]) assert.ok("final" in result && result.psNumber === undefined);
 });

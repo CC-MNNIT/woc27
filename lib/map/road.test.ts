@@ -65,7 +65,7 @@ test("the timeline in content/timeline.ts is in order, and its dates match what 
   spotsFor(timeline.length);
   for (const stop of timeline) {
     const time = new Date(momentOf(stop.date) + 5.5 * 3600_000);
-    assert.equal(Number.parseInt(stop.when), time.getUTCDate(), stop.when);
+    assert.equal(Number(/\d+/.exec(stop.when)![0]), time.getUTCDate(), stop.when);
     const hour = /(\d+)(?::(\d+))?\s(AM|PM)/.exec(stop.when);
     assert.equal(stop.date.includes("T"), hour !== null, stop.when);
     if (hour) assert.equal(time.getUTCHours() * 60 + time.getUTCMinutes(), ((Number(hour[1]) % 12) + (hour[3] === "PM" ? 12 : 0)) * 60 + Number(hour[2] ?? 0), stop.when);

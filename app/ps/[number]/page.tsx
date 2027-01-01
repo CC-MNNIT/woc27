@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import Leaf from "@/components/Leaf";
 import PageTabs from "@/components/PageTabs";
@@ -11,11 +11,13 @@ import { openAt, psLabel, splitLinks } from "@/lib/ps";
 
 // Built once for each problem. Any other number is a real 404.
 export const ensureStatic = "navigation";
-export const generateStaticParams = () => problems.map((problem) => ({ number: String(problem.number) }));
+// It needs at least one, so while there are no problems a number that none will have.
+export const generateStaticParams = () => (problems.length ? problems : [{ number: 0 }]).map(({ number }) => ({ number: String(number) }));
 // The links fetch whole pages ahead of time, so nothing has to stand in while one loads.
 export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/ps/[number]">): Promise<Metadata> {
+  if (!problems.length) return { title: psPage.metaTitle, description: psPage.description };
   const page = openAt(problems, (await params).number);
   if (!page) return { title: `${psPage.missing.title} | ${meta.ogTitle}`, description: psPage.missing.text };
   const { number, body } = page.problem;
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/ps/[number]">): P
 const parts = Object.entries(psPage.parts) as [keyof typeof psPage.parts, string][];
 
 export default async function ProblemPage({ params }: PageProps<"/ps/[number]">) {
+  if (!problems.length) redirect("/ps"); // the sleeping book
   const page = openAt(problems, (await params).number);
   if (!page) notFound();
   const { problem, previous, next } = page;

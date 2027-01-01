@@ -22,6 +22,7 @@ const WORDS: Record<string, ScheduleKey[]> = {
   devjamRound2Starts: ["devjamRound2Starts"],
   devjamFinals: ["devjamFinalsFrom", "devjamFinalsTo"],
   turingStarts: ["turingStarts"],
+  problems: ["problems"],
   turingMid: ["turingMidFrom", "turingMidTo"],
   turingOpens: ["finalOpens"],
   turingCloses: ["finalCloses"],

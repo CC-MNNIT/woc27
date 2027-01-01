@@ -101,7 +101,7 @@ Start from the FAQ in `content/faq.ts`, with these changes:
 - Entry is for MNNIT students only.
 - Add the team size for each event.
 - CodeStart is held on Codeforces. How its teams are ranked, how the penalty is counted, and who can be in a team.
-- Where to find the PS, and that Turing teams need a PS number to register.
+- When the PS are announced, and that Turing teams can register before that.
 - How to fix a mistake after registering: the leader edits the team on `/dashboard` until registration closes.
 - DevJam's rounds, marks and hosting. The last letter of every subject has the organisers' email address.
 

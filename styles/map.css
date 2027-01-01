@@ -54,7 +54,7 @@
 }
 
 .map-words h3 { font-size: 1.45rem; line-height: 1.08; }
-.map-words p { margin-top: 0.2rem; font-size: 1rem; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+.map-words p { margin-top: 0.2rem; font-size: min(1rem, 4.1cqw); font-weight: 500; line-height: 1.25; text-wrap: balance; white-space: pre-line; }
 
 /* Written along the road, the way a map names its rivers */
 .map-stop[data-note] h3 { font-style: italic; }
@@ -125,7 +125,7 @@
   }
 
   .map-words h3 { font-size: clamp(1.3rem, 1.75cqw, 1.7rem); }
-  .map-words p { font-size: clamp(1.0625rem, 1.3cqw, 1.25rem); }
+  .map-words p { font-size: clamp(0.9rem, 1.3cqw, 1.25rem); }
 
   .map-prints > i { width: 0.6cqw; }
   .map-prints > b { width: 1.9cqw; }

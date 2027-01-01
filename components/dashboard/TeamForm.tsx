@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { createTeamAction, updateTeamAction } from "@/app/actions/dashboard";
 import { dashboardPage } from "@/content/dashboard";
@@ -9,10 +8,7 @@ import { events } from "@/content/events";
 import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { parseCollegeEmail } from "@/lib/auth/email";
-import { readPsNumber } from "@/lib/registration/rules";
 import { asksGithub, barredBy, type Errors, fill, STACK_TAGS, type StackTag, validateTeamInput } from "@/lib/teams/rules";
-
-export type ProblemOption = { number: number; title: string };
 
 type MemberState = {
   name: string;
@@ -26,7 +22,8 @@ type MemberState = {
 type Props = {
   mode: "create" | "edit";
   user: { name: string; email: string; year: 1 | 2 };
-  problems: ProblemOption[];
+  /** For Turing's Playground: when a team chooses its problem statement */
+  psLater: string;
   joinedEvents: EventId[];
   initialTeam?: TeamDTO;
   devBypass?: boolean;
@@ -46,7 +43,7 @@ const emptyMember = (): MemberState => ({
 export default function TeamForm({
   mode,
   user,
-  problems,
+  psLater,
   joinedEvents,
   initialTeam,
   devBypass = false,
@@ -61,7 +58,6 @@ export default function TeamForm({
 
   const [eventId, setEventId] = useState<EventId | "">(initialTeam?.event ?? firstEligible);
   const [name, setName] = useState(initialTeam?.name ?? "");
-  const [psNumber, setPsNumber] = useState(initialTeam?.psNumber != null ? String(initialTeam.psNumber) : "");
   const [stackTags, setStackTags] = useState<StackTag[]>(initialTeam?.stack?.tags ?? []);
   const [stackTools, setStackTools] = useState(initialTeam?.stack?.tools ?? "");
   const [members, setMembers] = useState<MemberState[]>(() => {
@@ -84,11 +80,6 @@ export default function TeamForm({
   const [busy, setBusy] = useState(false);
 
   const activeEvent = events.find((e) => e.id === eventId);
-  const psNumbers = problems.map((p) => p.number);
-  const matchedProblem = (() => {
-    const num = readPsNumber(psNumber);
-    return num === null ? null : (problems.find((p) => p.number === num) ?? null);
-  })();
 
   function chooseEvent(next: EventId) {
     setEventId(next);
@@ -118,8 +109,8 @@ export default function TeamForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const payload = { event: eventId, name, psNumber, stack: { tags: stackTags, tools: stackTools }, members };
-    const checked = validateTeamInput(payload, user, psNumbers, { devBypass });
+    const payload = { event: eventId, name, stack: { tags: stackTags, tools: stackTools }, members };
+    const checked = validateTeamInput(payload, user, { devBypass });
     if ("errors" in checked) {
       setErrors(checked.errors);
       return;
@@ -249,29 +240,7 @@ export default function TeamForm({
           </fieldset>
         )}
 
-        {activeEvent?.id === "turing" && (
-          <div className="dash-field">
-            <label htmlFor={`${mode}-ps-number`}>{text.psNumber}</label>
-            <input
-              id={`${mode}-ps-number`}
-              type="text"
-              inputMode="numeric"
-              value={psNumber}
-              onChange={(e) => setPsNumber(e.target.value)}
-              aria-invalid={Boolean(errors.psNumber)}
-            />
-            <span className="dash-field-hint">
-              {matchedProblem
-                ? fill(text.psFound, {
-                    number: String(matchedProblem.number).padStart(2, "0"),
-                    title: matchedProblem.title,
-                  })
-                : text.psNumberHint}{" "}
-              <Link href="/ps">{dashboardPage.teams.readPs}</Link>
-            </span>
-            {errors.psNumber && <span className="dash-field-error">{errors.psNumber}</span>}
-          </div>
-        )}
+        {activeEvent?.id === "turing" && <p className="dash-field-hint">{psLater}</p>}
       </div>
 
       <div>

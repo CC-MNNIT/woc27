@@ -10,7 +10,7 @@ export default function LoginForm({ text, error }: { text: typeof organisersPage
   return (
     <form action={action} className="organisers-login">
       <h1>{text.title}</h1>
-      {error && <p role="alert">{text.errors[error] ?? text.errors.failed}</p>}
+      {error && <p role="alert">{Object.hasOwn(text.errors, error) ? text.errors[error] : text.errors.failed}</p>}
       {/* A plain link: Google sign-in is a redirect, not a page. */}
       {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
       <a className="button" href="/api/auth/google?next=/organisers">
