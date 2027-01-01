@@ -14,6 +14,7 @@ import {
   findEvent,
   isMemberVerified,
   codeLinkError,
+  readFinalPs,
   type Stack,
   type StackTag,
   hasAbstract,
@@ -368,7 +369,6 @@ export async function updatePortalTeam(
             nameKey: input.nameKey,
             status,
             members: updatedMembers,
-            ...(input.psNumber != null ? { psNumber: input.psNumber } : {}),
             ...(input.stack ? { stack: input.stack } : {}),
           },
           $inc: { __v: 1 },
@@ -580,7 +580,7 @@ export async function declinePortalInvite(
 export async function saveTeamSubmission(
   id: string,
   leaderEmail: string,
-  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal },
+  sent: { kind: "abstract"; data: ValidatedAbstract } | { kind: "final"; data: ValidatedFinal; input: unknown; psNumbers: number[] },
   schedule: Schedule,
 ): Promise<{ team: TeamDTO } | { errors: Errors }> {
   const team = await Team.findOne({ teamId: id }).lean<Team>();
@@ -590,12 +590,16 @@ export async function saveTeamSubmission(
   if (!isProjectEvent(team.event as EventId)) return { errors: { form: text.notProjectEvent } };
 
   if (resolveTeamStatus(team) !== "confirmed") return { errors: { form: text.teamNotConfirmed } };
-  // The action could not know the event, so its dates and the code link's host are checked here.
+  // The action could not know the event, so its dates, the code link's host and the problem statement are checked here.
+  let psNumber: number | undefined;
   if (sent.kind === "abstract" && abstractPhase(currentTime(), schedule) !== "open") return { errors: { form: text.abstractClosed } };
   if (sent.kind === "final") {
     if (finalPhase(currentTime(), schedule, team.event as EventId) !== "open") return { errors: { form: text.finalClosed } };
     const wrongHost = codeLinkError(team.event as EventId, sent.data.repoUrl);
     if (wrongHost) return { errors: { repoUrl: wrongHost } };
+    const ps = readFinalPs(sent.input, team.event as EventId, sent.psNumbers);
+    if ("error" in ps) return { errors: { psNumber: ps.error } };
+    psNumber = ps.psNumber;
   }
 
   const now = new Date();
@@ -604,6 +608,7 @@ export async function saveTeamSubmission(
     {
       $set: {
         [sent.kind]: { ...sent.data, submittedAt: team[sent.kind]?.submittedAt ?? now, updatedAt: now },
+        ...(psNumber ? { psNumber } : {}),
       },
       $inc: { __v: 1 },
     },

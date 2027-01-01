@@ -20,7 +20,7 @@ export type Problem = {
   picture?: { src: string; alt: string; width: number; height: number };
 };
 
-// Empty until the club announces them: then /ps shows a sleeping book, and the form asks for no PS number. The first entry here wakes
+// Empty until the club announces them: then /ps shows a sleeping book, and Turing's final submission can't ask which one a team has solved. Fill it before that opens. The first entry here wakes
 // the book. It looks like this, and everything after `body` can be left out:
 //   {
 //     number: 1,

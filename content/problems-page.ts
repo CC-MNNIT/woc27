@@ -8,7 +8,7 @@ export const psPage = {
   number: "PS {number}", // how a problem's number is written. {number} is filled in by the page, such as 03
   event: "For Turing's Playground",
   story: "One of these pages is meant for you.", // draft
-  note: "Pick a problem and remember its number. The registration form asks for it.",
+  note: "Your team chooses one. The team leader says which one in the final submission, under My Team.",
   contents: "Contents",
   back: { label: "Back", href: "/#turing" }, // goes to where people came from. `href` is for those who opened the book directly
   // Headings on a PS page, in reading order

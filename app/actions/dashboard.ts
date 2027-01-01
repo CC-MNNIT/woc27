@@ -58,7 +58,7 @@ export async function createTeamAction(input: unknown): Promise<TeamActionResult
   const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
-  const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
+  const checked = validateTeamInput(input, session, { devBypass: isDevEmailBypassEnabled() });
   if ("errors" in checked) return checked;
 
   try {
@@ -80,7 +80,7 @@ export async function updateTeamAction(teamId: string, input: unknown): Promise<
   const windowError = await editWindowError();
   if (windowError) return { errors: { form: windowError } };
 
-  const checked = validateTeamInput(input, session, problemNumbers, { devBypass: isDevEmailBypassEnabled() });
+  const checked = validateTeamInput(input, session, { devBypass: isDevEmailBypassEnabled() });
   if ("errors" in checked) return checked;
 
   try {
@@ -151,7 +151,7 @@ async function submit(kind: "abstract" | "final", teamId: string, input: unknown
 
   try {
     await connectDB();
-    const sent = "abstract" in checked ? { kind: "abstract" as const, data: checked.abstract } : { kind: "final" as const, data: checked.final };
+    const sent = "abstract" in checked ? { kind: "abstract" as const, data: checked.abstract } : { kind: "final" as const, data: checked.final, input, psNumbers: problemNumbers };
     const result = await saveTeamSubmission(String(teamId).trim(), session.email, sent, await getSchedule());
     if ("team" in result) revalidatePath("/dashboard");
     return result;

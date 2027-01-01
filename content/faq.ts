@@ -122,7 +122,7 @@ export const faqs: FaqItem[] = [
     subject: "turing",
     question: "Where are the problem statements?",
     answer:
-      "They will be announced on {problems}, on the Problem Statements page. They are only for Turing's Playground. You can register before that, without choosing one.",
+      "They will be announced on {problems}, on the Problem Statements page. They are only for Turing's Playground. You can register before that. Your team leader says which one you have solved in the final submission.",
   },
   {
     subject: "registration",

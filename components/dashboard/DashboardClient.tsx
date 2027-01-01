@@ -12,8 +12,8 @@ import { barredBy, fill, hasAbstract, isProjectEvent } from "@/lib/teams/rules";
 import { fillDates } from "@/lib/teams/words";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
-import SubmissionForm from "./SubmissionForm";
-import TeamForm, { type ProblemOption } from "./TeamForm";
+import SubmissionForm, { type ProblemOption } from "./SubmissionForm";
+import TeamForm from "./TeamForm";
 
 type Props = {
   user: { name: string; email: string; regNo: string; year: 1 | 2 };
@@ -117,7 +117,7 @@ export default function DashboardClient({
 
   const headerText = dashboardPage.header;
   const scheduleText = dashboardPage.schedule;
-  const psSoon = fillDates(dashboardPage.create.psSoon, schedule);
+  const psLater = fillDates(dashboardPage.create.psLater, schedule);
   const tips = dashboardPage.tips;
   const teamText = dashboardPage.teams;
 
@@ -260,8 +260,7 @@ export default function DashboardClient({
                     <TeamForm
                       mode="edit"
                       user={user}
-                      problems={problems}
-                      psSoon={psSoon}
+                      psLater={psLater}
                       joinedEvents={joinedEvents}
                       initialTeam={team}
                       devBypass={devBypass}
@@ -353,6 +352,7 @@ export default function DashboardClient({
                               key={kind}
                               kind={kind}
                               team={team}
+                              problems={problems}
                               isLeader={isLeader}
                               {...windowFor(kind, team.event)}
                               onSaved={(updated) =>
@@ -395,8 +395,7 @@ export default function DashboardClient({
             <TeamForm
               mode="create"
               user={user}
-              problems={problems}
-              psSoon={psSoon}
+              psLater={psLater}
               joinedEvents={joinedEvents}
               devBypass={devBypass}
               onSaved={(created) => upsertTeam(created, dashboardPage.notices.teamCreated)}

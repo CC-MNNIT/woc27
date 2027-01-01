@@ -65,7 +65,7 @@ The feeling is a school of magic, but the castle, names and art are our own. See
 |---|---|---|---|---|
 | **DevJam** | 1st year only (BTech and MCA) | 2 to 4 | GitHub profile for each member | Workshop |
 | **CodeStart** | 1st and 2nd year BTech students, one year per team | 1 to 3 | Codeforces handle for each member | Duelling hall |
-| **Turing's Playground** | 1st and 2nd year | 2 to 4 | GitHub profile for each member, and a PS number once they are announced | Library |
+| **Turing's Playground** | 1st and 2nd year | 2 to 4 | GitHub profile for each member | Library |
 
 - CodeStart is a contest on Codeforces.
 - Only Turing's Playground has problem statements.
@@ -101,9 +101,9 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | Watercolour layers for the castle and rooms; real 3D only for the PS book | Lighter on phones, and the book feels more special |
 | Rooms are for looking and reading, with no mini-games | People come to learn about the event and register |
 | No "which event suits you" quiz | We want people to explore the rooms |
-| The PS book is read-only, with no "choose this PS" button | Teams type the PS number in the form |
+| The PS book is read-only, with no "choose this PS" button | The team leader chooses it in the final submission |
 | PS text appears at once; only the title gets an ink effect | Watching long text being written gets annoying |
-| The PS are announced on 16 January, after registration has closed. Until `content/problems.ts` has its first one, `/ps` is a sleeping book that says "Coming soon", and teams register without a PS number. **Open:** how a team then tells us its PS | Aryan, 1 January 2027. Nothing of a PS may be in this public repo before that day |
+| The PS are announced on 16 January, after registration has closed. Until `content/problems.ts` has its first one, `/ps` is a sleeping book that says "Coming soon", and teams register without one. The team leader must choose the team's PS in Turing's final submission, from the list in that file. So the list has to be there before that opens | Aryan, 1 January 2027. Nothing of a PS may be in this public repo before that day |
 | The rooms say that all dates are tentative. On the map, a stop that DevJam and Turing's Playground share names both, each with its own days | Asked for by Aryan, 1 January 2027 |
 | In CodeStart a wrong submission costs 20 minutes | Aryan, 1 January 2027. It was 15 |
 | Registrations are stored in the repo's MongoDB | It is already set up |
