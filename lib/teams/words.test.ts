@@ -116,3 +116,10 @@ test("CodeStart's details give the time of the contest as soon as the organisers
   assert.deepEqual(rows(), [{ when: "17 January", what: "The contest, on Codeforces. The time will be announced" }]);
   assert.deepEqual(rows({ contest: at("2027-01-17T21:00") }), [{ when: "17 January, 9\u00a0PM", what: "The contest, on Codeforces" }]);
 });
+
+test("the map says which event an evaluation belongs to", () => {
+  const stops = timelineOn(timeline, DEFAULT_SCHEDULE);
+  const when = (title: RegExp) => stops.find((stop) => title.test(stop.title))!.when.replaceAll("\u00a0", " ");
+  assert.equal(when(/mid evaluation/), "DevJam 17 and 18 January\nTuring's 18 January");
+  assert.equal(when(/final presentations/), "Turing's 25 and 26 January\nDevJam 26 and 27 January");
+});

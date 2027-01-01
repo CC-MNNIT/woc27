@@ -103,6 +103,7 @@ Aryan gave the registration times, the DevJam plan and the CodeStart date on 27 
 | No "which event suits you" quiz | We want people to explore the rooms |
 | The PS book is read-only, with no "choose this PS" button | Teams type the PS number in the form |
 | PS text appears at once; only the title gets an ink effect | Watching long text being written gets annoying |
+| The rooms say that all dates are tentative. On the map, a stop that DevJam and Turing's Playground share names both, each with its own days | Asked for by Aryan, 1 January 2027 |
 | In CodeStart a wrong submission costs 20 minutes | Aryan, 1 January 2027. It was 15 |
 | All PS are public from launch | Teams need a PS number to register |
 | Registrations are stored in the repo's MongoDB | It is already set up |

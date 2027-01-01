@@ -13,7 +13,7 @@ export const timelineSection = {
 
 // The words in braces are the dates from /organisers: README.md in this folder. The first one in `when` gives a stop its place on
 // the road, and the map puts them in order. A stop with none needs its own `date`, in India time: "2027-01-17", or "2027-01-17T11:00".
-// The map has room for 6 to 10 stops. A `note` is written along the road instead of being a place.
+// \n starts a new line: for a stop that two events share. The map has room for 6 to 10 stops. A `note` is written along the road instead of being a place.
 export const timeline: TimelineStop[] = [
   { when: "{opens}", title: "The book opens" },
   { when: "{inauguration}, on campus", title: "The Opening Feast" },
@@ -21,8 +21,8 @@ export const timeline: TimelineStop[] = [
   { when: "{devjamStarts} (Turing's {turingStartsTime})", title: "Wands out: the build begins" },
   { when: "{contest}", title: "The CodeStart duel" },
   { when: "{mentors}", title: "The Sorting of mentors" },
-  { when: "{midEvaluations}", title: "O.W.L.s: mid evaluation" },
+  { when: "DevJam {devjamMid}\nTuring's {turingMid}", title: "O.W.L.s: mid evaluation" },
   { when: "{devjamJudging}", title: "DevJam's Level 1 judging" },
   { when: "{devjamRound2Day}", title: "DevJam's mystery round" },
-  { when: "{finals}", title: "N.E.W.T.s: final presentations" },
+  { when: "Turing's {turingFinals}\nDevJam {devjamFinals}", title: "N.E.W.T.s: final presentations" },
 ];
