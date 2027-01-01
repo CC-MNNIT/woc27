@@ -12,9 +12,10 @@ type Props = {
   member: MemberDTO;
   canEdit: boolean;
   onUpdated: (team: TeamDTO, notice: string) => void;
+  onDeclined: () => void;
 };
 
-export default function InviteCard({ team, member, canEdit, onUpdated }: Props) {
+export default function InviteCard({ team, member, canEdit, onUpdated, onDeclined }: Props) {
   const text = dashboardPage.invites;
   const fields = dashboardPage.create.fields;
   const eventName = dashboardPage.eventNames[team.event];
@@ -60,7 +61,7 @@ export default function InviteCard({ team, member, canEdit, onUpdated }: Props) 
       if ("errors" in result) {
         setErrors(result.errors);
       } else {
-        onUpdated(result.team, dashboardPage.notices.declined);
+        onDeclined();
       }
     } catch {
       setErrors({ form: dashboardPage.errors.busy });

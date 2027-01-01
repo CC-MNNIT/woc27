@@ -125,7 +125,7 @@ export async function verifyMemberAction(teamId: string, input: unknown): Promis
   }
 }
 
-export async function declineInviteAction(teamId: string): Promise<TeamActionResult> {
+export async function declineInviteAction(teamId: string): Promise<DeleteActionResult> {
   const session = await getSession();
   if (!session) return { errors: { form: text.unauthenticated } };
   const windowError = await editWindowError();
@@ -134,7 +134,7 @@ export async function declineInviteAction(teamId: string): Promise<TeamActionRes
   try {
     await connectDB();
     const result = await declinePortalInvite(String(teamId).trim(), session.email);
-    if ("team" in result) revalidatePath("/dashboard");
+    if ("ok" in result) revalidatePath("/dashboard");
     return result;
   } catch (error) {
     return dbError("Could not decline invite", error);

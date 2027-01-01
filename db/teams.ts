@@ -130,10 +130,10 @@ export function toTeamDTO(team: Team): TeamDTO {
   };
 }
 
-/** Loads all teams that include `email`, newest first. */
+/** Loads all teams that include `email`, newest first. Not those they declined: the details in them are only for the team. */
 export async function getTeamsForUser(email: string): Promise<TeamDTO[]> {
   const normalized = email.trim().toLowerCase();
-  const docs = await Team.find({ "members.collegeEmail": normalized })
+  const docs = await Team.find({ members: { $elemMatch: { collegeEmail: normalized, declined: { $ne: true } } } })
     .sort({ createdAt: -1 })
     .lean<Team[]>();
   const ids = [...new Set(docs.flatMap((team) => (team.mentorId ? [team.mentorId] : [])))];
@@ -540,7 +540,7 @@ export async function verifyPortalMember(
 export async function declinePortalInvite(
   id: string,
   memberEmail: string,
-): Promise<{ team: TeamDTO } | { errors: Errors }> {
+): Promise<{ ok: true } | { errors: Errors }> {
   const normalized = memberEmail.toLowerCase();
 
   for (let attempt = 0; attempt < MAX_CONCURRENCY_RETRIES; attempt++) {
@@ -570,7 +570,7 @@ export async function declinePortalInvite(
     if (!updated) continue;
 
     await Signup.deleteOne({ _id: `${team.event}:${normalized}` });
-    return { team: toTeamDTO(updated) };
+    return { ok: true };
   }
 
   return { errors: { form: text.busy } };

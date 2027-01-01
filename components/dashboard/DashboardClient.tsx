@@ -87,6 +87,12 @@ export default function DashboardClient({
     setNotice(message);
   }
 
+  function dropTeam(teamId: string, message: string) {
+    setTeams((prev) => prev.filter((t) => t.teamId !== teamId));
+    setError(null);
+    setNotice(message);
+  }
+
   async function handleDelete(team: TeamDTO) {
     const eventName = dashboardPage.eventNames[team.event];
     if (!window.confirm(fill(dashboardPage.teams.deleteConfirm, { name: team.name, teamId: team.teamId, event: eventName }))) {
@@ -100,8 +106,7 @@ export default function DashboardClient({
       if ("errors" in result) {
         setError(result.errors.form ?? dashboardPage.errors.busy);
       } else {
-        setTeams((prev) => prev.filter((t) => t.teamId !== team.teamId));
-        setNotice(dashboardPage.notices.teamDeleted);
+        dropTeam(team.teamId, dashboardPage.notices.teamDeleted);
       }
     } catch {
       setError(dashboardPage.errors.busy);
@@ -183,7 +188,7 @@ export default function DashboardClient({
           <p>{dashboardPage.invites.intro}</p>
           <div className="dash-cards">
             {pendingInvites.map(({ team, member }) => (
-              <InviteCard key={team.teamId} team={team} member={member} canEdit={canEdit} onUpdated={upsertTeam} />
+              <InviteCard key={team.teamId} team={team} member={member} canEdit={canEdit} onUpdated={upsertTeam} onDeclined={() => dropTeam(team.teamId, dashboardPage.notices.declined)} />
             ))}
           </div>
         </section>
