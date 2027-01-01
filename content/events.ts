@@ -93,7 +93,7 @@ export const events: EventInfo[] = [
         "A team has 1 to 3 members, counting the leader.",
         "Everyone in a team must be from the same year. They can be from different branches.",
         "Teams are ranked by the number of problems solved. If two teams solve the same number, the one with the lower penalty ranks higher.",
-        "For each solved problem, the penalty is the time from the start of the contest to its first accepted submission, plus 15 minutes for each wrong submission.",
+        "For each solved problem, the penalty is the time from the start of the contest to its first accepted submission, plus 20 minutes for each wrong submission.",
         "Wrong submissions on a problem you haven't solved by the end add no penalty.",
         "The final ranklist is announced after the submissions are judged.",
       ],

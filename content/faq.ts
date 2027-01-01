@@ -89,7 +89,7 @@ export const faqs: FaqItem[] = [
     subject: "codestart",
     question: "How is the CodeStart penalty counted?",
     answer:
-      "For each problem you solve, take the minutes from the start of the contest to your first accepted submission, and add 15 for each wrong one. Say you solve A after 20 minutes with no wrong submission, and B after 50 minutes with 2 wrong ones. A gives 20 and B gives 50 + 30 = 80, so your penalty is 100 minutes.",
+      "For each problem you solve, take the minutes from the start of the contest to your first accepted submission, and add 20 for each wrong one. Say you solve A after 20 minutes with no wrong submission, and B after 50 minutes with 2 wrong ones. A gives 20 and B gives 50 + 40 = 90, so your penalty is 110 minutes.",
   },
   {
     subject: "codestart",
