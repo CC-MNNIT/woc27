@@ -35,7 +35,7 @@ What a sponsor gives decides the shelf. Within a shelf, the order in the file co
 | `small` | Community and media partners | Jars | up to 6 |
 
 - **The glass case is kept for the main sponsor.** Until there is one, nobody stands there: a wand floats in it, waiting for its wizard. Don't move someone up only to fill it.
-- The four sponsors so far are equal: all `big`, in one row. What each of them gives has not been written down yet. Move one only when the club decides it.
+- The eight sponsors so far are equal: all `big`, in two rows of four. What each of them gives has not been written down yet. Move one only when the club decides it.
 - Everyone's logo gets the same room as the others on their shelf.
 
 ## How the shop grows
