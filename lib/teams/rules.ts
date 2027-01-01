@@ -334,9 +334,11 @@ export function validateTeamInput(
     }
   }
 
+  // While no problem statement is announced, teams register without one.
+  const asksPs = event?.id === "turing" && psNumbers.length > 0;
   const rawPs = str(raw.psNumber);
   const psNumber = readPsNumber(rawPs);
-  if (event?.id === "turing") {
+  if (asksPs) {
     if (!rawPs.trim()) errors.psNumber = text.psNumber;
     else if (psNumber === null || !psNumbers.includes(psNumber)) errors.psNumber = text.psNumberUnknown;
   }
@@ -350,7 +352,7 @@ export function validateTeamInput(
       event: event.id,
       name,
       nameKey: nameKey(name),
-      ...(event.id === "turing" ? { psNumber: psNumber! } : {}),
+      ...(asksPs ? { psNumber: psNumber! } : {}),
       ...(stack && "stack" in stack ? { stack: stack.stack } : {}),
       members,
     },

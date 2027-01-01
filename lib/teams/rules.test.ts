@@ -320,3 +320,15 @@ test("Turing's Playground asks every member for GitHub too", () => {
   const prev = { name: "A", personalEmail: "a@x.com", phone: "9876543210", github: "Octo", verified: true };
   assert.equal(shouldKeepMemberVerified(prev, { ...prev, github: "other" }, "turing", "confirmed"), false);
 });
+
+test("a Turing team needs no PS number while none are announced", () => {
+  const send = (psNumber: string, numbers: number[]) =>
+    validateTeamInput({ event: "turing", name: "Bletchley", psNumber, members: [validMember(1), validMember(2, 2025)] }, leader2026, numbers);
+  for (const sent of ["", "3"]) {
+    const result = send(sent, []); // a form opened earlier may still send a number
+    assert.ok("team" in result, JSON.stringify(result));
+    assert.ok(!("psNumber" in result.team));
+  }
+  const asked = send("", [1]);
+  assert.ok("errors" in asked && asked.errors.psNumber);
+});

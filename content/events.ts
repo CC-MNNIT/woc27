@@ -24,7 +24,7 @@ export const rooms = {
   // The arrows. The name of the room is added after the colon.
   previous: "Previous room",
   next: "Next room",
-  book: { label: "Read the problem statements", href: "/ps" },
+  book: { label: "Read the problem statements", soon: "Problem statements: coming soon", href: "/ps" }, // `soon` until problems.ts has some,
 };
 
 export const events: EventInfo[] = [
@@ -115,9 +115,10 @@ export const events: EventInfo[] = [
     dates: "Development from {turingStarts}, to {turingOpensDay}. Mid evaluation on {turingMid}. Final presentations on {turingFinals}.",
     details: {
       story: "The library's laws", // draft
-      about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it."],
+      about: ["An event about artificial intelligence and machine learning, for first and second-year students. Your team chooses one of the problem statements and builds a project for it. They will be announced on {problems}."],
       schedule: [
         { when: "{turingStarts}", what: "Development starts" },
+        { when: "{problems}", what: "The problem statements are announced" },
         { when: "{turingMid}", what: "Mid evaluation" },
         { when: "{turingOpensDay}", what: "Development ends" },
         { when: "{turingCloses}", what: "Last moment for the final submission. The team leader sends it under My Team" },

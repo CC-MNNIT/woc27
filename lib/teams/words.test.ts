@@ -117,6 +117,14 @@ test("CodeStart's details give the time of the contest as soon as the organisers
   assert.deepEqual(rows({ contest: at("2027-01-17T21:00") }), [{ when: "17 January, 9\u00a0PM", what: "The contest, on Codeforces" }]);
 });
 
+test("the day the problem statements come out is one of the organisers' dates", () => {
+  assert.equal(fill("{problems}"), "16 January");
+  assert.equal(fill("{problems}", { problems: at("2027-01-19") }), "19 January");
+  const turing = events.find(({ id }) => id === "turing")!;
+  assert.ok(turing.details.schedule!.some(({ when }) => when === "{problems}"));
+  assert.match(faqs.find(({ subject, question }) => subject === "turing" && /problem statements/.test(question))!.answer, /\{problems\}/);
+});
+
 test("the map says which event an evaluation belongs to", () => {
   const stops = timelineOn(timeline, DEFAULT_SCHEDULE);
   const when = (title: RegExp) => stops.find((stop) => title.test(stop.title))!.when.replaceAll("\u00a0", " ");

@@ -9,6 +9,7 @@ import type { EventId } from "@/content/types";
 import type { TeamDTO } from "@/db/teams";
 import { abstractPhase, abstractWindow, finalPhase, finalWindow, formatIndiaDateTime, type Schedule, teamPhase } from "@/lib/teams/dates";
 import { barredBy, fill, hasAbstract, isProjectEvent } from "@/lib/teams/rules";
+import { fillDates } from "@/lib/teams/words";
 import InviteCard from "./InviteCard";
 import { tip } from "./tip";
 import SubmissionForm from "./SubmissionForm";
@@ -111,6 +112,7 @@ export default function DashboardClient({
 
   const headerText = dashboardPage.header;
   const scheduleText = dashboardPage.schedule;
+  const psSoon = fillDates(dashboardPage.create.psSoon, schedule);
   const tips = dashboardPage.tips;
   const teamText = dashboardPage.teams;
 
@@ -254,6 +256,7 @@ export default function DashboardClient({
                       mode="edit"
                       user={user}
                       problems={problems}
+                      psSoon={psSoon}
                       joinedEvents={joinedEvents}
                       initialTeam={team}
                       devBypass={devBypass}
@@ -388,6 +391,7 @@ export default function DashboardClient({
               mode="create"
               user={user}
               problems={problems}
+              psSoon={psSoon}
               joinedEvents={joinedEvents}
               devBypass={devBypass}
               onSaved={(created) => upsertTeam(created, dashboardPage.notices.teamCreated)}

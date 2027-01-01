@@ -14,6 +14,16 @@ export const psPage = {
   // Headings on a PS page, in reading order
   parts: { body: "The problem", output: "Expected output", data: "Data", constraints: "Constraints", judging: "Judging" },
   nav: { label: "Turn the page", previous: "Previous", next: "Next", close: "Close" },
+  // While problems.ts is empty: a book that is still asleep
+  soon: {
+    title: "Coming soon",
+    story: "Shh. This book is still asleep.", // draft
+    text: "The problem statements for Turing's Playground will be announced on {problems}.",
+    note: "You don't need one to register.",
+    book: "Wake the book", // for screen readers: it can be pressed
+    awake: ["Not yet. Let me sleep.", "Is it {problemsDay} already? No.", "Five more minutes.", "You again."], // draft. What it says, one after another
+    snore: "z",
+  },
   missing: {
     title: "This page is missing", // draft
     text: "There is no problem statement with this number.",

@@ -66,7 +66,8 @@ Rules for this branch: work on `aryan`, never on `main`. One change per commit. 
 - [ ] Flat version first, for phones and as the fallback. Built. On an M2 MacBook a page turn runs at about 60 fps, longest frame 38 ms with the processor slowed 4x (83 ms for a 40-paragraph problem, over the 50 ms target). Tick after Safari and a real Android phone
 - [ ] 3D book, page lift, Next and Previous. Built. On an M2 MacBook, production build: 59 to 60 fps while pages move, longest frame once open 33 ms, and 50 ms with the processor slowed 4x (83 ms while loading). Contents ready in 0.5 s, 0.75 s slowed. Three.js is 144 KB compressed and loads only here. Ten visits keep the same 11 textures. During a page lift the paper passes behind the menu for about 0.2 s. Tick after Safari and an ordinary laptop
 - [x] Links like `/ps/3`
-- [ ] Real PS in place of the dummy ones
+- [ ] Real PS in `content/problems.ts`, on 16 January and not before. It is empty until then, and `/ps` shows a sleeping book
+- [ ] Decide how teams choose their PS after registration has closed
 
 ## 7. Leaderboard
 

@@ -2,6 +2,8 @@
 
 ## 1. PS book (`/ps`)
 
+**Until the PS are announced** (the date is set on `/organisers`), `content/problems.ts` is empty and a sleeping book lies on the desk instead. Addresses such as `/ps/3` lead to it. It breathes and snores. Pressed, it opens its eye, grumbles and falls asleep again. The first entry in `content/problems.ts` brings back everything below, and the question for the PS number in the form. The page is `components/ComingSoon.tsx`, painted by `art/book/asleep.js`.
+
 A real 3D book on a desk in the library. It is only for reading.
 
 ### Opening it
@@ -53,7 +55,7 @@ At the bottom of the home page (`/#register`), as the castle's admission book.
 1. **Leader:** full name, college email, personal email, WhatsApp number, year
 2. **Event:** only events open to that year can be picked. The others show why not
 3. **Team name and teammates:** the same five details for each teammate, with "Add teammate" and "Remove". The form shows the allowed team size
-4. **Event question:** Turing's Playground asks for the PS number. CodeStart asks for each member's Codeforces handle. DevJam skips this step
+4. **Event question:** Turing's Playground asks for the PS number, once there are any. CodeStart asks for each member's Codeforces handle. DevJam skips this step
 5. **Check and sign:** everything on one page, with Edit links, then Submit
 
 After submitting: a large **team ID**, such as `CS-014`, a note to take a screenshot, and the WhatsApp group link when we have one.
@@ -73,7 +75,7 @@ A link such as `/?event=devjam#register` opens the form with that event already 
 | Team size | DevJam 2 to 4, CodeStart 1 to 3, Turing's Playground 2 to 4, counting the leader |
 | Team name | Unique within the event, ignoring capitals and extra spaces |
 | Members | No repeats inside a team. Nobody can be in two teams for the same event |
-| PS number | Must exist in `content/problems.ts` |
+| PS number | Must exist in `content/problems.ts`. Not asked while that is empty |
 | Codeforces handle | Letters, numbers, `_`, `-` and `.`, 3 to 24 characters |
 | Dates | The server rejects entries before opening and after 14 January 2027, 11:00 AM, India time |
 

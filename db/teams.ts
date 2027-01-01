@@ -368,7 +368,7 @@ export async function updatePortalTeam(
             nameKey: input.nameKey,
             status,
             members: updatedMembers,
-            ...(input.event === "turing" ? { psNumber: input.psNumber } : {}),
+            ...(input.psNumber != null ? { psNumber: input.psNumber } : {}),
             ...(input.stack ? { stack: input.stack } : {}),
           },
           $inc: { __v: 1 },

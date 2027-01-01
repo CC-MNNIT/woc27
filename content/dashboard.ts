@@ -122,6 +122,7 @@ export const dashboardPage = {
     stackToolsHint: "Such as Next.js, Flutter, Firebase, PyTorch",
     psNumber: "PS number",
     psNumberHint: "For PS 03, type 3.",
+    psSoon: "The problem statements will be announced on {problems}. You don't need one to register.", // until problems.ts has some
     psFound: "PS {number}: {title}",
     membersHeading: "Housemates",
     leaderNote: "You, the house leader (already sworn in)",

@@ -5,11 +5,14 @@ import Icon from "@/components/Icon";
 import RoomStage, { BackToCastle } from "@/components/RoomStage";
 import SheetBack from "@/components/SheetBack";
 import { events, eventsSection, rooms } from "@/content/events";
+import { problems } from "@/content/problems";
 import type { EventDetails, EventId } from "@/content/types";
 import type { Stair } from "@/lib/climb";
 import { windowOf } from "@/lib/scene/castle/windows";
 
 const { labels, tentative, title } = eventsSection;
+/** Until they are announced, /ps is a sleeping book. */
+const soon = problems.length === 0;
 
 // What the climb passes on its way up into a room, drawn in art/climb: the stairwell behind, and the wall it is cut into.
 // Over each lies the same picture with the lamp out, which fades as the lamp is lit.
@@ -43,7 +46,7 @@ export default function Events() {
                 <div className="room-view">
                   {/* oxlint-disable-next-line nextjs/no-img-element -- already sized and compressed */}
                   <img src={`/art/room-${event.id}.webp`} alt="" loading="lazy" decoding="async" />
-                  <RoomStage id={event.id} />
+                  <RoomStage id={event.id} soon={soon} />
                 </div>
                 {climb && (
                   <div className={`climb ${climb[0]}`} aria-hidden="true">
@@ -90,7 +93,7 @@ export default function Events() {
                   </dl>
                   <div className="room-actions">
                     <SheetBack id={event.id} name={event.name} details={dated(event.details)} />
-                    {event.id === "turing" && <Link href={rooms.book.href} prefetch={true}>{rooms.book.label}</Link>}
+                    {event.id === "turing" && <Link href={rooms.book.href} prefetch={true}>{soon ? rooms.book.soon : rooms.book.label}</Link>}
                   </div>
                   <nav className="room-ways" aria-label={rooms.label}>
                     <BackToCastle />

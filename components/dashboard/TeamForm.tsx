@@ -27,6 +27,8 @@ type Props = {
   mode: "create" | "edit";
   user: { name: string; email: string; year: 1 | 2 };
   problems: ProblemOption[];
+  /** Instead of the PS number, while there are no problems yet */
+  psSoon: string;
   joinedEvents: EventId[];
   initialTeam?: TeamDTO;
   devBypass?: boolean;
@@ -47,6 +49,7 @@ export default function TeamForm({
   mode,
   user,
   problems,
+  psSoon,
   joinedEvents,
   initialTeam,
   devBypass = false,
@@ -249,7 +252,8 @@ export default function TeamForm({
           </fieldset>
         )}
 
-        {activeEvent?.id === "turing" && (
+        {activeEvent?.id === "turing" && problems.length === 0 && <p className="dash-field-hint">{psSoon}</p>}
+        {activeEvent?.id === "turing" && problems.length > 0 && (
           <div className="dash-field">
             <label htmlFor={`${mode}-ps-number`}>{text.psNumber}</label>
             <input
